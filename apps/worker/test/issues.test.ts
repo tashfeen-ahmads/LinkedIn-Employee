@@ -223,3 +223,36 @@ describe("collectIssues", () => {
     expect(ids(issues).some((id) => id.startsWith("unipile:sales-navigator-probe"))).toBe(false);
   });
 });
+
+describe("why a search stopped (30 Nov 2026)", () => {
+  it("names the places a search ran without, and what to do", async () => {
+    const { explainSearchStop } = await import("../src/jobs/issues.js");
+    const text = explainSearchStop(
+      { reason: "Nobody scored above the minimum fit of 60.", scored: 49, bestScore: 35, disqualified: 45 },
+      ['LinkedIn has no location called "New York, NY", so it was left out of the search.', 'LinkedIn has no location called "White Plains, NY", so it was left out of the search.'],
+    );
+    expect(text).toContain("49 scored, best 35 of 100, 45 ruled out.");
+    expect(text).toContain("Searched without New York, NY, White Plains, NY");
+  });
+
+  it("says when the search worked and the strategy is too broad", async () => {
+    const { explainSearchStop } = await import("../src/jobs/issues.js");
+    const text = explainSearchStop(
+      { reason: "Nobody scored above the minimum fit of 60.", scored: 10, bestScore: 45, disqualified: 0 },
+      ["Nobody matched inside those industries, so the industry filter was dropped. Read the names carefully."],
+    );
+    expect(text).toContain("The search ran as asked (without its industry filter)");
+    expect(text).toContain("Add a sharper keyword");
+  });
+
+  it("carries the notes of the last search into the row, even from an earlier event", async () => {
+    const issues = await harness((db) =>
+      db.seed("events", [
+        { workspace_id: WS, name: "campaign.extended", subject_id: "c1", payload: { filterNotes: ['LinkedIn has no location called "Garden City, NY", so it was left out of the search.'] }, created_at: "2026-10-04T10:00:00Z" },
+        { workspace_id: WS, name: "targeting.stopped", subject_id: "cp1", payload: { reason: "Nobody scored above the minimum fit of 60.", scored: 5, bestScore: 20, disqualified: 5 }, created_at: "2026-10-05T10:00:00Z" },
+      ]),
+    );
+    const row = issues.find((i) => i.id.startsWith("campaigns:targeting:"));
+    expect(row?.detail).toContain("Searched without Garden City, NY");
+  });
+});

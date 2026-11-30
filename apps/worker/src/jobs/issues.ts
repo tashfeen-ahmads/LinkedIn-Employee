@@ -340,8 +340,13 @@ export async function collectIssues(
   // cleared, so the list looked worse the more somebody tried.
   const searchEvents = [...(events ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const stops = new Map<string, { event: (typeof searchEvents)[number]; count: number }>();
+  // What the workspace's last search could not apply, from whichever event
+  // last recorded it: a stop from before stops carried notes still explains.
+  const lastNotes = new Map<string, string[]>();
   for (const event of searchEvents) {
     if (!event.workspace_id) continue;
+    const recorded = ((event.payload ?? {}) as { filterNotes?: unknown }).filterNotes;
+    if (Array.isArray(recorded) && recorded.length) lastNotes.set(event.workspace_id, recorded.map(String));
     if (event.name === "targeting.stopped") {
       const prior = stops.get(event.workspace_id);
       stops.set(event.workspace_id, { event, count: (prior?.count ?? 0) + 1 });
@@ -359,7 +364,7 @@ export async function collectIssues(
       severity: "warning",
       area: "Campaigns",
       title: count > 1 ? `Finding prospects stopped (${count} times this week)` : "Finding prospects stopped",
-      detail: String(payload.reason ?? "No reason recorded."),
+      detail: explainSearchStop(payload, lastNotes.get(workspaceId) ?? []),
       ...at(workspaceId),
       since: event.created_at,
     });
@@ -456,4 +461,41 @@ export async function collectIssues(
   return issues
     .filter((issue) => !(issue.workspaceId && hidden.has(issue.workspaceId)))
     .sort((a, b) => rank[a.severity] - rank[b.severity] || a.area.localeCompare(b.area));
+}
+
+/**
+ * Why a search stopped, and what would fix it, for the operator reading Issues.
+ *
+ * "Nobody scored above the minimum fit of 60" was all the row said, for two
+ * different problems (30 Nov 2026): New York Life's places had all been
+ * dropped, so its searches ran nationwide and the scorer rightly turned the
+ * people down; Nova First's search worked and its titles were simply too
+ * broad for plain search. One is ours to fix, the other is the strategy's.
+ * Pure: the stop's own counts and the last notes the search recorded.
+ */
+export function explainSearchStop(payload: Record<string, unknown>, notes: readonly string[]): string {
+  const parts = [String(payload.reason ?? "No reason recorded.")];
+  const scored = typeof payload.scored === "number" ? payload.scored : null;
+  const best = typeof payload.bestScore === "number" ? payload.bestScore : null;
+  const ruledOut = typeof payload.disqualified === "number" ? payload.disqualified : 0;
+  if (scored !== null) {
+    parts.push(`${scored} scored, best ${best ?? 0} of 100${ruledOut ? `, ${ruledOut} ruled out` : ""}.`);
+  }
+
+  const places = notes
+    .map((n) => n.match(/no location called "([^"]+)"/)?.[1] ?? n.match(/The location "([^"]+)" could not be looked up/)?.[1])
+    .filter((p): p is string => Boolean(p));
+  const noIndustry = notes.some((n) => /industry filter was dropped/i.test(n));
+  if (places.length) {
+    parts.push(
+      `Searched without ${places.join(", ")}, so it ran wider than the strategy asked. Builds from 30 Nov look these up again; if they still fail, rewrite them on the strategy as LinkedIn names them, like "New York, New York, United States".`,
+    );
+  } else if (scored !== null && ruledOut * 2 > scored) {
+    parts.push("Most were ruled out as the wrong fit, often competitors. Check the strategy's titles and keywords.");
+  } else if (scored !== null) {
+    parts.push(
+      `The search ran as asked${noIndustry ? " (without its industry filter)" : ""}, and the people it returns do not fit the strategy. Add a sharper keyword to its titles, like the kind of business, or use Sales Navigator on that account.`,
+    );
+  }
+  return parts.join(" ");
 }
