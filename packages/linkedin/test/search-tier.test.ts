@@ -30,6 +30,16 @@ import { isPublicProfileUrl } from "@le/shared";
  * connected account, a queued job, and nobody found.
  */
 
+/**
+ * LinkedIn knows every place these tests name and none of their industries.
+ * A search whose every place matched nothing is not run at all (it would be
+ * a search of everywhere), so a test about something else names real places.
+ */
+function placesOnly(url: unknown): Response {
+  const asked = new URL(String(url)).searchParams;
+  return json({ items: asked.get("type") === "LOCATION" ? [{ id: "geo-1", title: asked.get("keywords") ?? "" }] : [] });
+}
+
 const QUERY: SearchQuery = {
   titles: ["Head of Operations"],
   seniorities: ["Director"],
@@ -162,7 +172,7 @@ describe("searchProspects tier", () => {
     const bodies: Record<string, unknown>[] = [];
     let refuse = 2;
     const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
       bodies.push(body);
       if (body.api === "sales_navigator" && refuse-- > 0) {
@@ -228,7 +238,7 @@ describe("searchProspects tier", () => {
   it("does not name filters a profile never set when the narrower search answers", async () => {
     let refuse = 1;
     const fetchImpl = (async (url: string | URL | Request) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       if (refuse-- > 0) return new Response(JSON.stringify({ title: "Invalid parameters" }), { status: 400 });
       return json({ items: [{ provider_id: "p1", public_identifier: "jane" }], cursor: null });
     }) as typeof fetch;
@@ -247,7 +257,7 @@ describe("searchProspects tier", () => {
   it("keeps the narrower Sales Navigator list when only the full search is refused", async () => {
     let refuse = 1;
     const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       void init;
       if (refuse-- > 0) return new Response(JSON.stringify({ title: "Invalid parameters" }), { status: 400 });
       return json({ items: [{ provider_id: "p1", public_identifier: "jane" }], cursor: "sn-next" });
@@ -265,7 +275,7 @@ describe("searchProspects tier", () => {
     function scripted(refuseFull: boolean) {
       const asked: Array<{ body: Record<string, unknown>; cursor: string | null }> = [];
       const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
-        if (String(url).includes("/search/parameters")) return json({ items: [] });
+        if (String(url).includes("/search/parameters")) return placesOnly(url);
         const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
         asked.push({ body, cursor: new URL(String(url)).searchParams.get("cursor") });
         if (refuseFull && body.seniority) {
@@ -341,7 +351,7 @@ describe("searchProspects tier", () => {
 
   it("does not paper over a provider that failed to answer", async () => {
     const fetchImpl = (async (url: string | URL | Request) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       return new Response(JSON.stringify({ title: "Service unavailable" }), { status: 503 });
     }) as typeof fetch;
     const provider = new UnipileProvider({ dsn: "https://api.test", accessToken: "t", fetchImpl });
@@ -417,7 +427,9 @@ describe("searchProspects tier", () => {
       tier: "classic",
     });
 
-    expect(bodies[0]?.location).toBeUndefined();
+    // The only place named is not a place, so nothing was searched at all.
+    expect(bodies).toHaveLength(0);
+    expect(page.refused).toMatch(/Wakanda/);
     expect(page.filterNotes).toContain(
       'LinkedIn has no location called "Wakanda", so it was left out of the search.',
     );
@@ -693,7 +705,7 @@ describe("a classic search that finds nobody", () => {
 describe("reading a prospect out of a search result", () => {
   async function candidateFrom(raw: Record<string, unknown>) {
     const fetchImpl = (async (url: string | URL | Request) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       return json({ items: [raw], cursor: null });
     }) as typeof fetch;
     const provider = new UnipileProvider({ dsn: "https://api.test", accessToken: "t", fetchImpl });
@@ -764,7 +776,7 @@ describe("reading a prospect out of a search result", () => {
 describe("a profile LinkedIn will not show", () => {
   async function candidateFor(raw: Record<string, unknown>) {
     const fetchImpl = (async (url: string | URL | Request) => {
-      if (String(url).includes("/search/parameters")) return json({ items: [] });
+      if (String(url).includes("/search/parameters")) return placesOnly(url);
       return json({ items: [raw], cursor: null });
     }) as typeof fetch;
     const provider = new UnipileProvider({ dsn: "https://api.test", accessToken: "t", fetchImpl });

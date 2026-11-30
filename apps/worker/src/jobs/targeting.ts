@@ -283,6 +283,13 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
     });
   }
 
+  // Not run at all: every place the strategy named failed to match, and a
+  // search without them is a search of everywhere. Nothing was read, so the
+  // position is left exactly where it was.
+  if (page.refused) {
+    return giveUp(ctx, job, page.refused, { searchTier, filterNotes: page.filterNotes ?? [] });
+  }
+
   // Written before anything else can stop the run, and whatever the run finds.
   //
   // A page read is a page spent: those profiles came off a seat somebody pays
@@ -431,6 +438,9 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
     .filter((r) => !r.disqualified && r.fitScore >= MIN_FIT_TO_QUEUE);
   if (shortlist.length === 0) {
     return giveUp(ctx, job, `Nobody scored above the minimum fit of ${MIN_FIT_TO_QUEUE}.`, {
+      // What the search could not apply is usually why: a strategy searched
+      // without its places or industries finds people it was never about.
+      filterNotes: page.filterNotes ?? [],
       scored: ranked.length,
       disqualified: ranked.filter((r) => r.disqualified).length,
       bestScore: ranked.reduce((best, r) => Math.max(best, clampFitScore(r.fitScore).score), 0),

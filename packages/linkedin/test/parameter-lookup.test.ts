@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UnipileProvider, currentIndustryName, matchParameter } from "../src/unipile.js";
+import { UnipileProvider, currentIndustryName, locationQueries, matchParameter } from "../src/unipile.js";
 import type { SearchQuery } from "../src/provider.js";
 
 /**
@@ -62,7 +62,9 @@ describe("looking up a place", () => {
 
     const page = await search(provider, { geographies: ["New York, NY"] });
 
-    expect(bodies[0]?.location).toBeUndefined();
+    // The only place named matched nothing, so nothing was searched at all.
+    expect(bodies).toHaveLength(0);
+    expect(page.refused).toMatch(/nothing was searched rather than searching everywhere/);
     expect(page.filterNotes).toContain(
       'LinkedIn has no location called "New York, NY", so it was left out of the search.',
     );
@@ -186,7 +188,66 @@ describe("remembering answers", () => {
     ];
     await search(provider, { geographies: ["New York, NY"] });
 
-    expect(bodies[0]?.location).toBeUndefined();
-    expect(bodies.at(-1)?.location).toEqual(["nyc"]);
+    // The near-miss ran no search at all; the next one found the city.
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.location).toEqual(["nyc"]);
+  });
+});
+
+/*
+ * New York Life, 30 Nov 2026: "New York, NY", "White Plains, NY" and
+ * "Greenwich, CT" all failed the lookup, were left out, and every search ran
+ * nationwide; the scorer then turned down nearly everybody it found.
+ */
+describe("a place written with a state abbreviation", () => {
+  it("is asked as written, then with the state spelled out, then as the city", () => {
+    expect(locationQueries("White Plains, NY")).toEqual(["White Plains, NY", "White Plains, New York", "White Plains"]);
+    expect(locationQueries("Greenwich, CT")).toEqual(["Greenwich, CT", "Greenwich, Connecticut", "Greenwich"]);
+    expect(locationQueries("United States")).toEqual(["United States"]);
+  });
+
+  it("is found by the city when the abbreviation finds nothing, and matched strictly", async () => {
+    const { provider, lookups, bodies } = providerWithTypeahead({
+      White: [],
+      "White Plains": [
+        { id: "wp-md", title: "White Plains, Maryland, United States" },
+        { id: "wp-ny", title: "White Plains, New York, United States" },
+      ],
+    });
+    const page = await search(provider, { geographies: ["White Plains, NY"] });
+    expect(lookups).toEqual(["White Plains, NY", "White Plains, New York", "White Plains"]);
+    expect(bodies[0]?.location).toEqual(["wp-ny"]);
+    expect(page.refused).toBeUndefined();
+  });
+
+  it("never takes a different place because it was asked more widely", async () => {
+    const { provider, bodies } = providerWithTypeahead({
+      "Greenwich": [{ id: "london", title: "Greenwich, England, United Kingdom" }],
+    });
+    const page = await search(provider, { geographies: ["Greenwich, CT"] });
+    expect(bodies).toHaveLength(0);
+    expect(page.refused).toMatch(/Greenwich, CT/);
+  });
+
+  it("searches the places that matched when only some did", async () => {
+    const { provider, bodies } = providerWithTypeahead({
+      "New York": [{ id: "nyc", title: "New York, New York, United States" }],
+    });
+    const page = await search(provider, { geographies: ["New York, NY", "Garden City, NY"] });
+    expect(bodies[0]?.location).toEqual(["nyc"]);
+    expect(page.refused).toBeUndefined();
+    expect(page.filterNotes).toContain('LinkedIn has no location called "Garden City, NY", so it was left out of the search.');
+  });
+
+  it("keeps the position it was given when nothing was searched", async () => {
+    const { provider } = providerWithTypeahead({});
+    const page = await provider.searchProspects({
+      accountId: "a1",
+      query: { titles: ["Founder"], geographies: ["Nowhere, ZZ"] },
+      tier: "classic",
+      cursor: "classic:abc",
+    });
+    expect(page.cursor).toBe("classic:abc");
+    expect(page.items).toHaveLength(0);
   });
 });

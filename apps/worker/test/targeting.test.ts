@@ -2166,3 +2166,32 @@ describe("groupByAngle", () => {
     expect(plain.sharedOpeners).toEqual([founders]);
   });
 });
+
+/*
+ * New York Life, 30 Nov 2026: every New York place failed LinkedIn's lookup,
+ * the search ran nationwide, and the scorer turned nearly everybody down,
+ * night after night. A search with none of the places it named is not run.
+ */
+describe("a search none of whose places matched", () => {
+  it("stops in words, scores nobody, and leaves the campaign's position alone", async () => {
+    const { db, ctx, linkedin } = harness();
+    const { runTargetingJob } = await import("../src/jobs/targeting.js");
+    linkedin.candidates = { items: [candidate("p1", "https://www.linkedin.com/in/jane-one")], cursor: null, droppedFilters: [] };
+    scoreMock.mockResolvedValue([ranked("https://www.linkedin.com/in/jane-one", "p1", 90)]);
+    const campaignId = await runTargetingJob(ctx, job);
+    db.rows("campaigns")[0]!.search_cursor = "page-2";
+    db.rows("campaigns")[0]!.search_exhausted = false;
+    scoreMock.mockClear();
+
+    const refused = "None of the places this strategy names (New York, NY) could be matched on LinkedIn, so nothing was searched rather than searching everywhere.";
+    linkedin.candidates = { items: [], cursor: "page-2", droppedFilters: [], refused, filterNotes: [refused] };
+    expect(await runTargetingJob(ctx, { ...job, campaignId: campaignId! })).toBeNull();
+
+    expect(scoreMock).not.toHaveBeenCalled();
+    const campaign = db.find("campaigns", { id: campaignId! });
+    expect(campaign?.search_cursor).toBe("page-2");
+    expect(campaign?.search_exhausted).toBe(false);
+    const stopped = db.rows("events").filter((e) => e.name === "targeting.stopped").at(-1);
+    expect((stopped?.payload as { reason: string }).reason).toBe(refused);
+  });
+});

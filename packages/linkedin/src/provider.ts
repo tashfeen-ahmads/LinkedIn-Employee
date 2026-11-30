@@ -83,6 +83,14 @@ export interface ProspectPage {
    * and the tests build pages by hand.
    */
   filterNotes?: string[];
+  /**
+   * Set when the search was not run, in words for the person reading why.
+   * Every place the strategy named failed to match LinkedIn's own, and a
+   * search with none of them is a search of the whole world under a strategy
+   * that asked for one city (New York Life, 30 Nov 2026). The cursor is the
+   * one the search was given, so nothing reads this as the end of the list.
+   */
+  refused?: string;
 }
 
 /** What the provider reports the account pays for. */

@@ -517,13 +517,22 @@ export async function handleInboundMessage(
   const intent = effectiveIntent(classification.intent, job.text, facts);
   const move = replyMove(intent, job.text, { linkAlreadySent, ...facts });
   if (!move.reply && !bookedMeeting && !bookingHeld) {
-    // An auto-reply or spam: answering it is a message to nobody.
+    // An auto-reply or spam: answering it is a message to nobody. The owner
+    // is still told it arrived (rule 71), with what Nora did about it.
     await recordEvent(db, {
       workspaceId: job.workspaceId,
       name: "reply.not_answered",
       subjectType: "conversation",
       subjectId: conversation.id,
       payload: { intent: classification.intent },
+    });
+    await notifyOwnerOfMessage(ctx, {
+      ownerUserId: account.user_id as string,
+      conversationId: conversation.id,
+      fromName: [prospect.first_name, prospect.last_name].filter(Boolean).join(" ").trim() || "Somebody",
+      text: job.text,
+      whatNoraDid: NOT_ANSWERED,
+      at: new Date(job.receivedAt),
     });
     return;
   }
@@ -854,6 +863,10 @@ function shortHash(text: string): string {
   for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
   return (hash >>> 0).toString(36);
 }
+
+/** Told to the owner about a message Nora left unanswered. */
+export const NOT_ANSWERED =
+  "Nora did not reply: it reads as an automatic reply or as somebody selling to you. Answer it yourself if it matters.";
 
 /** Said when a message arrives in a conversation that is already waiting for the rep. */
 export const STANDING_HOLD = "This conversation is already waiting for you, so Nora is not replying in it.";

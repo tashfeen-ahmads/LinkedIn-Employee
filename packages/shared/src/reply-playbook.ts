@@ -215,6 +215,24 @@ export function replyMove(
 ): ReplyMove {
   const intent = effectiveIntent(classified, message, context);
   const asked = ASKS_FOR_NEXT_STEP.test(message) || context.askedForNextStep === true;
+  // An auto-reply or unsolicited selling is answered by nobody, whoever wrote
+  // it and on whatever agenda. It was only checked at the end, so a stranger's
+  // cold pitch reached the wrote-first branch first and got a reply drafted
+  // (New York Life, 29 Nov 2026).
+  if (classified === "spam" || classified === "out_of_office") {
+    return { reply: false, pitch: false, link: false, slots: false, guidance: "Do not reply." };
+  }
+  // Moving off LinkedIn is the rep's call before anything else it asks.
+  if (MOVE_OFF_LINKEDIN.test(message)) {
+    return {
+      reply: true,
+      pitch: false,
+      link: false,
+      slots: false,
+      guidance: "They want to move the conversation off LinkedIn. Do not agree to it and do not offer times. One short, polite line that keeps the conversation here.",
+      holdReason: "They asked to continue on another app or by phone, so Nora drafted a reply for you to decide on rather than sending it.",
+    };
+  }
   // A file only the rep has. Nora cannot attach one, so nothing it writes
   // can answer this, and saying it is attached is a lie under the rep's name.
   const file = requestedFile(message);
@@ -258,16 +276,6 @@ export function replyMove(
       slots: false,
       guidance:
         "They only said hello. Say hello back by first name, warmly and briefly, the way a person would (for example: hope your week is going well), and ask how you can help. Nothing about their business, no pitch, no question about their tools or process.",
-    };
-  }
-  if (MOVE_OFF_LINKEDIN.test(message)) {
-    return {
-      reply: true,
-      pitch: false,
-      link: false,
-      slots: false,
-      guidance: "They want to move the conversation off LinkedIn. Do not agree to it and do not offer times. One short, polite line that keeps the conversation here.",
-      holdReason: "They asked to continue on another app or by phone, so Nora drafted a reply for you to decide on rather than sending it.",
     };
   }
   /*

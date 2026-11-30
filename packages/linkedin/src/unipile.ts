@@ -256,6 +256,15 @@ export class UnipileProvider implements LinkedInProvider {
     const { body, droppedFilters } = toUnipileSearchBody(input.query, tier, resolved);
     const notes = [...resolved.notes];
 
+    // Places were asked for and none of them matched: searching without them
+    // is searching everywhere, which is a different campaign from the one
+    // somebody approved. Nothing is asked of LinkedIn and nothing moves.
+    const named = (input.query.geographies ?? []).filter((g) => g.trim());
+    if (named.length && resolved.locations.length === 0) {
+      const refused = noPlaceMatched(named);
+      return { items: [], cursor: input.cursor ?? null, droppedFilters, filterNotes: [...notes, refused], refused };
+    }
+
     // Sales Navigator takes the whole profile as one structured query, which is
     // what the seat is for.
     if (tier === "sales_navigator") {
@@ -520,11 +529,30 @@ export class UnipileProvider implements LinkedInProvider {
       if (renamed.failed) return renamed;
       if (renamed.found) looked = { ...renamed, renamed: true };
     }
-    looked ??= await this.askParameter(accountId, type, name);
+    looked ??= type === "LOCATION" ? await this.askLocation(accountId, name) : await this.askParameter(accountId, type, name);
     if (looked.failed) return looked;
 
     if (looked.found) this.parameterIds.set(key, looked);
     return looked;
+  }
+
+  /**
+   * One place, asked the ways LinkedIn's typeahead understands.
+   *
+   * Asked "New York, NY", "White Plains, NY" or "Greenwich, CT" the typeahead
+   * offered nothing that was the place, so every one of New York Life's
+   * locations was left out and its searches ran nationwide. The same strict
+   * match then decides (`matchParameter`); only the words asked change: the
+   * state written out, then the city alone.
+   */
+  private async askLocation(accountId: string, name: string): Promise<Lookup> {
+    let last: Lookup = { found: null };
+    for (const words of locationQueries(name)) {
+      const looked = await this.askParameter(accountId, "LOCATION", words, name);
+      if (looked.found || looked.failed) return looked;
+      last = looked;
+    }
+    return last;
   }
 
   /** One typeahead request, and only a candidate that genuinely is the term. */
@@ -532,6 +560,8 @@ export class UnipileProvider implements LinkedInProvider {
     accountId: string,
     type: SearchParameterType,
     name: string,
+    /** The term the answer has to be, when the words asked differ from it. */
+    term: string = name,
   ): Promise<Lookup> {
     const params = new URLSearchParams({ account_id: accountId, type, keywords: name });
     let items: Array<{ id?: string; title?: string; name?: string }> = [];
@@ -549,7 +579,7 @@ export class UnipileProvider implements LinkedInProvider {
     }
 
     const usable = items.filter((i): i is typeof i & { id: string } => typeof i.id === "string" && i.id !== "");
-    const match = matchParameter(type, name, usable.map((i) => i.title ?? i.name ?? ""));
+    const match = matchParameter(type, term, usable.map((i) => i.title ?? i.name ?? ""));
     if (!match) return { found: null };
     const hit = usable[match.index]!;
     return { found: { id: hit.id, title: hit.title ?? hit.name ?? name }, ambiguous: match.ambiguous || undefined };
@@ -1368,6 +1398,31 @@ const REGION_ALIASES: Record<string, string[]> = {
   us: ["united states"], usa: ["united states"], "u s": ["united states"], "u s a": ["united states"],
   uk: ["united kingdom"], "u k": ["united kingdom"], uae: ["united arab emirates"],
 };
+
+/**
+ * The words to ask the typeahead for one place, in order: as written, with
+ * each abbreviated region spelled out, then the city alone. Pure. The match is
+ * still made against the term as written, so asking more widely never
+ * accepts a different place.
+ */
+export function locationQueries(term: string): string[] {
+  const parts = term.split(",").map((p) => p.trim()).filter(Boolean);
+  const queries = [term.trim()];
+  if (parts.length > 1) {
+    const spelled = parts.map((part, i) => {
+      if (i === 0) return part;
+      const full = REGION_ALIASES[normaliseParameter(part)]?.[0];
+      return full ? full.replace(/\b\w/g, (c) => c.toUpperCase()) : part;
+    });
+    queries.push(spelled.join(", "), parts[0]!);
+  }
+  return [...new Set(queries.filter(Boolean))];
+}
+
+/** Said when no place a strategy named matched LinkedIn, and nothing was searched. */
+export function noPlaceMatched(places: string[]): string {
+  return `None of the places this strategy names (${places.join(", ")}) could be matched on LinkedIn, so nothing was searched rather than searching everywhere. Write the places as LinkedIn does, like "New York, New York, United States", on the strategy.`;
+}
 
 function regionMatches(region: string, segments: string[]): boolean {
   const wanted = [region, ...(REGION_ALIASES[region] ?? [])];

@@ -170,6 +170,17 @@ tests that were verified by deliberately breaking the code.
     city campaign quietly became a small town's. An exact title wins; a place
     also matches on its first segment plus every region it names; anything
     else is dropped with a note. Only matches are cached.
+
+    **A place is asked the ways LinkedIn understands, and a strategy with no
+    place left is not searched** (`locationQueries`, `noPlaceMatched`).
+    "New York, NY", "White Plains, NY" and "Greenwich, CT" each matched
+    nothing as written, so every place New York Life named was dropped, every
+    search ran nationwide, and the scorer turned nearly everybody down night
+    after night ("Nobody scored above the minimum fit"). A place is asked as
+    written, then with its state spelled out, then as the city alone, always
+    matched strictly against the term as written. When every named place
+    still fails, the search is not run (`refused` on the page): the position
+    stays where it was and the stop says which places to rewrite.
 13. **Nobody enters a campaign whose profile cannot be opened and checked**
     (`verifyProfiles` in `apps/worker/src/jobs/targeting.ts`). LinkedIn hides a
     profile's public address from anyone outside the viewer's network, so a
@@ -2215,6 +2226,11 @@ tests that were verified by deliberately breaking the code.
     it handled. Every hold emails the owner its reason, one email per reason
     (`held-message:` steps), never swallowed by the "Nora is replying" email
     sent for an earlier message the same hour.
+
+    *Spam and auto-replies are answered by nobody* (`replyMove`), from a
+    campaign or not: the check sat at the end, so a stranger's cold pitch
+    reached the wrote-first branch and had a reply drafted. The owner is still
+    emailed that it arrived and that Nora left it (`NOT_ANSWERED`).
 
     *Answering strangers is not using the product.* Rule 63's conversation
     signal counts only conversations a campaign owns, or every account that

@@ -155,7 +155,8 @@ describe("somebody who came with their own agenda (16 Nov 2026)", () => {
 describe("what is the rep's own decision (18 Nov 2026)", () => {
   it("a request to move to another app is held for a person, whoever asks", () => {
     const move = replyMove("interested", "Before moving to Signal, please send your CV", { agenda: "hiring_us", fromCampaign: true });
-    expect(move.holdReason).toBeTruthy();
+    // Named for what it is, ahead of the CV it also asks for.
+    expect(move.holdReason).toMatch(/another app or by phone/);
     expect(move).toMatchObject({ link: false, slots: false });
   });
 
@@ -230,5 +231,15 @@ describe("somebody hiring the rep asking about the rep's own terms", () => {
   it("is a buyer's ordinary question when the agenda is our offer", () => {
     const move = replyMove("question", "Is it remote friendly?", { fromCampaign: true, agenda: "evaluating_our_offer" });
     expect(move.holdReason).toBeUndefined();
+  });
+});
+
+describe("spam and auto-replies (New York Life, 29 Nov 2026)", () => {
+  it("are answered by nobody, whoever wrote them and on whatever agenda", () => {
+    for (const intent of ["spam", "out_of_office"] as const) {
+      expect(replyMove(intent, "We do multifamily financing, can we set up a call?", { fromCampaign: false }).reply).toBe(false);
+      expect(replyMove(intent, "We do SEO, can we book a call?", { fromCampaign: true, agenda: "selling_to_us" }).reply).toBe(false);
+      expect(replyMove(intent, "Hi", { fromCampaign: false }).reply).toBe(false);
+    }
   });
 });

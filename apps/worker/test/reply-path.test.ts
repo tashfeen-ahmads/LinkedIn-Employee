@@ -1682,3 +1682,21 @@ describe("a prospect asking for a file Nora cannot send", () => {
     expect(String(conversation(db).needs_human_reason)).toContain("your own terms");
   });
 });
+
+describe("a message Nora leaves unanswered", () => {
+  it("is still told to the owner, with why", async () => {
+    const { ctx, queues, log } = harness();
+    const sent: Array<{ to: string; subject: string; text: string }> = [];
+    (ctx as unknown as { email: unknown }).email = {
+      send: async (m: { to: string; subject: string; text: string }) => {
+        sent.push(m);
+        return { id: "e1" };
+      },
+    };
+    classifyMock.mockResolvedValue(classification({ intent: "spam" }));
+    await handleInboundMessage(ctx, queues, inboundJob("We do multifamily financing, can we set up a call?"));
+    expect(draftMock).not.toHaveBeenCalled();
+    expect(replyJobs(log)).toHaveLength(0);
+    expect(sent.find((m) => m.to === "rep@acme.test")?.text).toContain("Nora did not reply");
+  });
+});
