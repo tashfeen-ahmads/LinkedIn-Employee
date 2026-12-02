@@ -191,7 +191,7 @@ describe("invite notes and openers written for other people", () => {
   const note = (text: string) => ({ notes: [{ providerId: "p1", note: text, grounding: ["Owner at Lopez Staffing"], tooThin: false }] });
 
   it("hands the agent's openers over as optional and tells the writer when to ignore them", async () => {
-    const { ctx, systems } = scriptedCtx([note("Hi Maria, you run a staffing agency. Are new clients still mostly referrals?")]);
+    const { ctx, systems } = scriptedCtx([note("Hi Maria, you run a staffing agency. How did you get into recruiting?")]);
     await personalizeInvites(ctx, input);
     expect(systems[0]).toMatch(/otherApprovedOpeners/);
     expect(systems[0]).toContain(FOUNDERS_OPENER);
@@ -201,7 +201,7 @@ describe("invite notes and openers written for other people", () => {
   it("rewrites the founders question that went to a recruiter", async () => {
     const { ctx, users } = scriptedCtx([
       note("Quick yes or no Maria: do founders still run outbound where you hire"),
-      note("Hi Maria, you run a staffing agency. Are new clients still mostly referrals?"),
+      note("Hi Maria, you run a staffing agency. How did you get into recruiting?"),
     ]);
     const out = await personalizeInvites(ctx, input);
     expect(users).toHaveLength(2);
@@ -219,7 +219,7 @@ describe("invite notes and openers written for other people", () => {
   it("refuses a note that offers to send something", async () => {
     const { ctx, users } = scriptedCtx([
       note("Hi Maria, can I send a quick checklist for staffing owners?"),
-      note("Hi Maria, you run a staffing agency. Are new clients still mostly referrals?"),
+      note("Hi Maria, you run a staffing agency. How did you get into recruiting?"),
     ]);
     await personalizeInvites(ctx, input);
     expect(users[1]).toMatch(/checklist/);

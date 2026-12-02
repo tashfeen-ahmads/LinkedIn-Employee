@@ -526,14 +526,17 @@ export async function handleInboundMessage(
       subjectId: conversation.id,
       payload: { intent: classification.intent },
     });
-    await notifyOwnerOfMessage(ctx, {
-      ownerUserId: account.user_id as string,
-      conversationId: conversation.id,
-      fromName: [prospect.first_name, prospect.last_name].filter(Boolean).join(" ").trim() || "Somebody",
-      text: job.text,
-      whatNoraDid: NOT_ANSWERED,
-      at: new Date(job.receivedAt),
-    });
+    // A thumbs-up or a closing "thanks" is not worth an email either.
+    if (!move.quiet) {
+      await notifyOwnerOfMessage(ctx, {
+        ownerUserId: account.user_id as string,
+        conversationId: conversation.id,
+        fromName: [prospect.first_name, prospect.last_name].filter(Boolean).join(" ").trim() || "Somebody",
+        text: job.text,
+        whatNoraDid: NOT_ANSWERED,
+        at: new Date(job.receivedAt),
+      });
+    }
     return;
   }
   const sendableLink = move.link ? offeredLink : null;

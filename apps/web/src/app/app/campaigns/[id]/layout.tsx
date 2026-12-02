@@ -6,7 +6,8 @@ import { SectionLayout, SectionNav, type SectionNavItem } from "@/components/sec
 import { SubmitButton } from "@/components/submit-button";
 import { label } from "@/lib/labels";
 import { loadCampaign, type CampaignView } from "./data";
-import { retryFailed, sendOneNow, setStatus } from "./actions";
+import { deleteCampaign, retryFailed, sendOneNow, setStatus } from "./actions";
+import { ConfirmButton } from "@/components/confirm-button";
 import { CAMPAIGN_SECTIONS, sectionHref, type CampaignSection } from "./sections";
 
 /**
@@ -94,6 +95,12 @@ export default async function CampaignLayout({
               indistinguishable from one that cannot, and the difference took
               eight days to establish once.
             */}
+            <form action={deleteCampaign}>
+              <input type="hidden" name="campaignId" value={campaign.id} />
+              <ConfirmButton className="btn ghost" confirmLabel="Delete for good" pendingLabel="Deleting…">
+                Delete
+              </ConfirmButton>
+            </form>
             {running && queued.length > 0 ? (
               <form action={sendOneNow}>
                 <input type="hidden" name="campaignId" value={campaign.id} />

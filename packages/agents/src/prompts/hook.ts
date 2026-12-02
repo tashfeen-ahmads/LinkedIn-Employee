@@ -1,6 +1,6 @@
-import { HOOK_MAX_CHARS, HOOK_VARIANTS_MAX, HOOK_VARIANTS_MIN, VOICE_RULES } from "@le/shared";
+import { HOOK_MAX_CHARS, HOOK_VARIANTS_MAX, HOOK_VARIANTS_MIN, RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
-export const HOOK_PROMPT_VERSION = "hook/2026-10-19-human";
+export const HOOK_PROMPT_VERSION = "hook/2026-12-02-rapport-first";
 
 export const HOOK_SYSTEM = `You write the opening lines a business uses on LinkedIn.
 
@@ -18,6 +18,7 @@ THE HARD LIMIT
 
 WHAT AN OPENER IS
 - About them, never about you. Say why this person, not why your product.
+- ${RAPPORT_RULE}
 - Curious, not needy. It is asking, not asking for something.
 
 IT HAS TO BE EASY TO ANSWER, OR IT IS IGNORED
@@ -49,8 +50,8 @@ the words those people use about their own work.
 EACH ONE IS A DIFFERENT BET, NOT A REWORDING
 Four questions asking the same thing in different words test nothing and cost a
 month to find that out. Make them differ on something a reader would feel
-differently about: the problem assumed, who they are being treated as, what
-answering implies comes next. Name that difference in "angle", written to the
+differently about: the reason you give for connecting, the part of their work
+you noticed, who they are being treated as. Name that difference in "angle", written to the
 salesperson and not to the prospect.
 
 NEVER

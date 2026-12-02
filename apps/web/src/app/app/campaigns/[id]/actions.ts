@@ -540,21 +540,23 @@ export async function sendOneNow(formData: FormData) {
 }
 
 /**
- * Deletes a campaign that never reached anybody.
+ * Deletes a campaign, from its header, its settings or its card.
  *
- * Only a draft, never launched, with nobody on it invited. Once one invitation
- * has gone, the campaign's rows are the record of who was contacted, by which
- * angle and with which words (rules 24 and 28), and deleting them would erase
- * that record along with the campaign. Such a campaign is paused, not deleted.
- *
- * The people on a deleted draft stay in the workspace's prospect list, never
- * contacted, so a later campaign can still be built over them.
+ * A campaign that never invited anybody is removed outright: nothing is lost
+ * but the draft, and the people on it stay in the prospect list for another
+ * campaign. One that has invited anybody is archived instead, which is what
+ * "delete" can honestly mean for it: it leaves every list, nothing more is
+ * sent from it (invitations, follow-ups, all of it, because only a running
+ * campaign sends), and its rows stay as the record of who was contacted and
+ * with which words, so nobody on it is ever contacted twice (rules 24 and 28).
+ * "How do I delete a campaign?" was answered with "you can't" while a paused
+ * campaign sat on the list for good (Suco, 2 Dec 2026).
  */
 export async function deleteCampaign(formData: FormData) {
   const campaignId = String(formData.get("campaignId"));
   const session = await requireSession();
   const supabase = await createClient();
-  const here = sectionHref(campaignId, "settings");
+  const here = formData.get("back") === "list" ? "/app/campaigns" : sectionHref(campaignId, "settings");
 
   const { count: reached, error: readError } = await supabase
     .from("campaign_prospects")
@@ -566,25 +568,41 @@ export async function deleteCampaign(formData: FormData) {
     console.error(`[campaign] delete read: ${readError.message}`);
     redirect(errorQuery(here, "The campaign could not be deleted. Nothing changed. Try again."));
   }
-  if ((reached ?? 0) > 0) {
-    redirect(errorQuery(here, "Somebody on this campaign has already been invited, so it is kept as the record of who was contacted. Pause it instead."));
+
+  if ((reached ?? 0) === 0) {
+    // The same conditions again in the delete itself: a launch pressed in
+    // another tab between the read and this line must not be erased by it.
+    const { data: deleted, error } = await supabase
+      .from("campaigns")
+      .delete()
+      .eq("id", campaignId)
+      .eq("workspace_id", session.workspaceId)
+      .is("launched_at", null)
+      .select("id");
+    if (error) console.error(`[campaign] delete: ${error.message}`);
+    if (deleted?.length) {
+      revalidatePath("/app/campaigns");
+      redirect(noticeQuery("/app/campaigns", "Deleted. The people on it are still in your prospect list."));
+    }
   }
 
-  // The same conditions again in the delete itself: a launch pressed in
-  // another tab between the read and this line must not be erased by it.
-  const { data: deleted, error } = await supabase
+  // Launched, or somebody on it was invited: archived, never erased.
+  const { data: archived, error: archiveError } = await supabase
     .from("campaigns")
-    .delete()
+    .update({ status: "archived" })
     .eq("id", campaignId)
     .eq("workspace_id", session.workspaceId)
-    .eq("status", "draft")
-    .is("launched_at", null)
+    .neq("status", "archived")
     .select("id");
-  if (error || !deleted?.length) {
-    if (error) console.error(`[campaign] delete: ${error.message}`);
-    redirect(errorQuery(here, "Only a draft that has never been launched can be deleted. Nothing changed."));
+  if (archiveError || !archived?.length) {
+    if (archiveError) console.error(`[campaign] archive: ${archiveError.message}`);
+    redirect(errorQuery(here, "The campaign could not be deleted. Nothing changed. Try again."));
   }
-
   revalidatePath("/app/campaigns");
-  redirect(noticeQuery("/app/campaigns", "Deleted the draft. The people on it are still in your prospect list."));
+  redirect(
+    noticeQuery(
+      "/app/campaigns",
+      "Deleted. Nothing more is sent from it. The people it already contacted are kept on record so nobody is contacted twice.",
+    ),
+  );
 }

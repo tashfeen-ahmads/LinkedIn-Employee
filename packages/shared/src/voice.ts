@@ -167,6 +167,8 @@ export function repeatedQuestion(text: string, earlier: readonly string[]): stri
 export interface VoiceOptions {
   /** What the prospect just wrote, for a reply: never read back to them. */
   theirMessage?: string;
+  /** This reply may not sell: a qualifying question about the offer fails (`salesQuestion`). */
+  noPitch?: boolean;
   /** Everything we have already said in this conversation: a question in it is never asked again. */
   ourEarlierMessages?: readonly string[];
   /**
@@ -294,6 +296,87 @@ export function claimsFileSent(text: string): string | null {
   if (/https?:\/\/|www\./i.test(lower)) return null;
   const sent = lower.match(SENT_CLAIM);
   return sent ? sent[0] : null;
+}
+
+/*
+ * Relationship before business.
+ *
+ * Nearly every connection note and first message asked about the prospect's
+ * business before they knew who was asking: "Do weekend leads ever sit until
+ * Monday?", "Are referrals still your main source of new matters?". Two
+ * customers wrote in about it the same week (BeenThere and ShyMarketing,
+ * 25 Nov 2026): it reads as a sales discovery call, not a person connecting.
+ */
+export const RAPPORT_RULE = `Relationship before business. Give one specific reason you want to connect, drawn from their work, or ask about them: their work, how they got into it, something they shared. Never ask about a problem, a gap or how they run their business (their leads, enquiries, clients, referrals, follow-up, pipeline, sales, marketing, tools or processes) before they have told you anything. Those questions belong later, once they have replied.`;
+
+const BUSINESS_PROBE =
+  /\b(?:leads|inquir\w*|enquir\w*|referrals?|clients?|customers?|patients?|pipeline|follow[- ]?ups?|outreach|sales|revenue|bookings?|no-?shows?|after[- ]hours|overnight|weekends?|DMs?|conver(?:t|ts|ting|sion)|drop-?off|spreadsheets?|retainers?|funding|budget|marketing|recommend\w*|show up|find (?:you|it|your|them)|sources?|in-house|BDC|priority|challeng\w*|struggl\w*|problems?|issues?|gaps?|bottlenecks?|missed|go quiet|handle|handling|approvals?|signoffs?|liquidity|onboarding|visibility)\b/i;
+
+/**
+ * The question in a first-touch message that probes their business, or null.
+ * Pure. Applied to connection notes and first messages only: once somebody
+ * has replied, asking about their business is the conversation.
+ */
+export function discoveryQuestion(text: string): string | null {
+  const body = text.replace(/\{\{[^}]+\}\}/g, "");
+  const sentences = body.split(/(?<=[.?!])\s+/);
+  for (const [i, own] of sentences.entries()) {
+    if (!own.includes("?")) continue;
+    // "Do you?" asks the sentence before it.
+    const sentence = own.split(/\s+/).length <= 4 && i > 0 ? `${sentences[i - 1]} ${own}` : own;
+    if (/\b(?:connect|connecting|network)\b/i.test(sentence) && !BUSINESS_PROBE.test(sentence.replace(/\bconnect\w*/gi, ""))) continue;
+    if (BUSINESS_PROBE.test(sentence)) return sentence.trim();
+  }
+  return null;
+}
+
+/*
+ * Saying the rep did, or will do, what only the rep can.
+ *
+ * "Sorry about that, Rob. I booked the wrong day. I'll correct the calendar
+ * invite" went out under a real rep's name, and nothing corrected anything.
+ * "I'll keep your CV in mind and pass it along" promised a referral nobody
+ * would make. Nora can write; it cannot book, move, send an invite or
+ * introduce anybody.
+ */
+const REP_ACTION = new RegExp(
+  [
+    String.raw`\bi(?:'ve| have)? (?:just )?(?:booked|rescheduled|moved|corrected|updated|cancell?ed|sent (?:you )?(?:an? |the )?(?:invite|invitation|calendar))\b`,
+    String.raw`\bi booked the wrong\b`,
+    String.raw`\bi(?:'ll| will) (?:correct|fix|update|move|reschedule|resend|re-send|cancel|change|book|set up|add|send(?: you)?) (?:the |a |an |our |your |you an? )?(?:calendar )?(?:invites?|invitations?|meetings?|calls?|times?|slots?|bookings?|calendar)\b`,
+    String.raw`\bi(?:'ll| will)\b[^.?!]{0,40}?\b(?:pass (?:it|this|that|your \w+|them) (?:along|on)|introduce you|put you in touch|forward (?:it|this|your \w+)|follow up with (?:him|her|them)|reach out to (?:him|her|them))\b`,
+  ].join("|"),
+  "i",
+);
+
+/** A promise or claim of an action only the rep can take, or null. Pure. */
+export function claimsRepAction(text: string): string | null {
+  return text.replace(/[‘’]/g, "'").match(REP_ACTION)?.[0] ?? null;
+}
+
+/*
+ * A sales question where the move allows no pitch.
+ *
+ * "Would having one predictable source beyond referrals be useful?" to a
+ * coach who had just said her work comes from referrals; "Is generating more
+ * inquiries something you want to work on right now?" to somebody who said
+ * she has no paid inquiries. Each turned a conversation into a qualification
+ * call, and the customer was told they were "too pitchy" (ShyMarketing).
+ */
+const SALES_QUESTION = new RegExp(
+  [
+    String.raw`\bwould (?:it|that|having|a|an|one|more|some)\b[^?]{0,80}\b(?:useful|helpful|valuable|worth (?:it|a look|exploring|a chat))\b[^?]*\?`,
+    String.raw`\bis (?:that|this|it|generating|growing|getting|finding|adding)\b[^?]{0,60}\bsomething you(?:'re| are)?\b[^?]{0,40}\b(?:want|looking|open|interested|working on|thinking about|focused on)\b[^?]*\?`,
+    String.raw`\bare you (?:open|interested) (?:to|in) (?:discussing|exploring|a call|a chat|chatting|talking|hearing|learning|seeing)\b`,
+    String.raw`\bis that how you'?re thinking about\b`,
+    String.raw`\b(?:want|would you like) (?:me )?to (?:see|hear|show you|walk you through|explain) (?:how|what) (?:we|i)\b`,
+  ].join("|"),
+  "i",
+);
+
+/** A qualifying or selling question, or null. Pure. */
+export function salesQuestion(text: string): string | null {
+  return text.replace(/[‘’]/g, "'").match(SALES_QUESTION)?.[0] ?? null;
 }
 
 /*
@@ -495,6 +578,30 @@ export function voiceProblems(text: string, kind: MessageKind, options: VoiceOpt
       problems.push(
         `It offers ${/^[aeiou]/.test(asset) ? "an" : "a"} ${asset} that does not exist, so a yes cannot be answered. Offer only what you were told exists, or ask a question instead.`,
       );
+    }
+  }
+  if (kind === "invite_note" || kind === "first_message") {
+    const probe = discoveryQuestion(body);
+    if (probe) {
+      problems.push(
+        `It asks about their business before they know you ("${probe}"). Say why you want to connect, or ask about them and their work, never their leads, clients, problems or processes.`,
+      );
+    }
+  }
+  if (kind === "reply") {
+    const action = claimsRepAction(body);
+    if (action) {
+      problems.push(
+        `It says "${action}", something only the rep can do. Never say you booked, moved, sent or will pass anything on: say the rep will sort it, or leave it out.`,
+      );
+    }
+    if (options.noPitch) {
+      const sell = salesQuestion(body);
+      if (sell) {
+        problems.push(
+          `It asks a selling question ("${sell}") when this message should only respond to them. React to what they said like a person, with no question about your service.`,
+        );
+      }
     }
   }
   if (kind === "reply") {

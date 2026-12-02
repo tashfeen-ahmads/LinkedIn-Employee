@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimsFileSent, offeredAsset, tidyVoice, voiceProblems } from "../src/voice";
+import { claimsFileSent, claimsRepAction, discoveryQuestion, offeredAsset, salesQuestion, tidyVoice, voiceProblems } from "../src/voice";
 
 /*
  * Calibrated on what this deployment actually sent to real prospects in
@@ -40,7 +40,7 @@ describe("what was sent and should not have been", () => {
   it("flags a step that relies on a field some people do not have", () => {
     const step = "Hi {{first_name}}, how does {{company}} handle DMs overnight?";
     expect(voiceProblems(step, "first_message").join(" ")).toMatch(/\{\{company\}\}/);
-    expect(voiceProblems("Hi {{first_name}}, how do you handle DMs overnight?", "first_message")).toEqual([]);
+    expect(voiceProblems("Hi {{first_name}}, how did you get into this line of work?", "first_message")).toEqual([]);
   });
 
   it("flags a sign-off and a placeholder in a reply", () => {
@@ -54,8 +54,8 @@ describe("what a person would send", () => {
     const good = [
       ["Makes sense. What do you think the owner will push back on most, the cost or the change?", "reply"],
       ["No worries, appreciate you saying so. Good luck with the season.", "reply"],
-      ["Thanks for connecting, Keon. Are most of your leads coming in after hours?", "first_message"],
-      ["Hi Sefina, which part of handling inbound inquiries takes the most time for your team?", "first_message"],
+      ["Thanks for connecting, Keon. How long have you been running the shop?", "first_message"],
+      ["Hi Sefina, which part of the work do you enjoy most these days?", "first_message"],
       ["Worth a look? {{cta_link}}", "follow_up"],
     ] as const;
     for (const [text, kind] of good) expect(voiceProblems(text, kind), text).toEqual([]);
@@ -101,8 +101,8 @@ describe("questions a stranger will answer", () => {
   });
 
   it("lets an easy question through", () => {
-    expect(voiceProblems("Hi {{first_name}}, thanks for connecting. Are you taking on new clients at the moment?", "first_message", { template: true })).toEqual([]);
-    expect(voiceProblems("Hi {{first_name}}, thanks for connecting. How do you handle calls after hours?", "first_message", { template: true })).toEqual([]);
+    expect(voiceProblems("Hi {{first_name}}, thanks for connecting. What got you into this line of work?", "first_message", { template: true })).toEqual([]);
+    expect(voiceProblems("Hi {{first_name}}, thanks for connecting. How long have you been in the trade?", "first_message", { template: true })).toEqual([]);
   });
 
   it("flags a step that is only the offer", () => {
@@ -172,5 +172,50 @@ describe("a reply saying a file went when nothing can go (Freelancer, 22 Nov 202
   it("an offer of a resume nobody holds is an offer of nothing", () => {
     expect(offeredAsset("Thanks for offering to take a look. I can send my resume here.", [])).toBe("resume");
     expect(offeredAsset("Happy to share my portfolio", ["Portfolio"])).toBeNull();
+  });
+});
+
+describe("relationship before business (BeenThere and ShyMarketing, 25 Nov 2026)", () => {
+  it("catches a first touch that asks about their business", () => {
+    for (const text of [
+      "Hi {{first_name}}, thanks for connecting. How are you handling new enquiries at the moment?",
+      "Camaran, thanks for connecting. Do most of your clients find you through referrals?",
+      "David, thanks for connecting. Do weekend VDP leads ever sit until Monday at your Fremont dealership?",
+      "Maureen, curious if NW Orthopaedic Massage has someone covering overnight Instagram DMs. Do you?",
+    ]) {
+      expect(discoveryQuestion(text), text).toBeTruthy();
+      expect(voiceProblems(text, "first_message").join(" ")).toMatch(/before they know you/);
+    }
+  });
+
+  it("lets a reason to connect, or a question about them, through", () => {
+    for (const text of [
+      "Hi Tabitha, I work with clinics and saw you help lead Calm Minds Clinic. Open to connecting?",
+      "Jesse, how did you get into growth after seven companies?",
+      "Hi {{first_name}}, thanks for connecting.",
+    ]) {
+      expect(discoveryQuestion(text), text).toBeNull();
+    }
+  });
+
+  it("is not applied to a reply, where asking about their business is the conversation", () => {
+    expect(voiceProblems("Do most of your clients come through referrals?", "reply").join(" ")).not.toMatch(/before they know you/);
+  });
+});
+
+describe("a reply that sells or promises what only the rep can do (ShyMarketing, Nov 2026)", () => {
+  it("catches a qualifying question when the move allows no pitch, and only then", () => {
+    const text = "That’s a strong referral base. Would having one predictable source beyond referrals be useful?";
+    expect(salesQuestion(text)).toBeTruthy();
+    expect(voiceProblems(text, "reply", { noPitch: true }).join(" ")).toMatch(/selling question/);
+    expect(voiceProblems(text, "reply").join(" ")).not.toMatch(/selling question/);
+    expect(salesQuestion("Congrats on the launch. How long did it take?")).toBeNull();
+  });
+
+  it("catches a booking, an invite or a referral promised for the rep", () => {
+    expect(claimsRepAction("Sorry about that, Rob. I booked the wrong day. I’ll correct the calendar invite.")).toBeTruthy();
+    expect(claimsRepAction("I’ll keep your CV in mind and pass it along if something comes up.")).toBeTruthy();
+    expect(claimsRepAction("See you then, Rob.")).toBeNull();
+    expect(voiceProblems("I’ll correct the calendar invite to match.", "reply").join(" ")).toMatch(/only the rep can do/);
   });
 });

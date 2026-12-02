@@ -376,7 +376,7 @@ export class RecordingLlm implements LlmClient {
         return campaignPlan(system, user, this.stubbornCtaLabel);
       case "first-message": {
         const who = JSON.parse(between(user, "Who they are:\n", "\n\nWrite")?.trim() ?? "{}") as { firstName?: string };
-        return { message: `Thanks for accepting, ${who.firstName ?? "there"}. Is referral follow-up on your plate this quarter?` };
+        return { message: `Thanks for accepting, ${who.firstName ?? "there"}. How did you get into this line of work?` };
       }
       case "revise": {
         // A literal reviser: it fixes what the instruction names and nothing else.

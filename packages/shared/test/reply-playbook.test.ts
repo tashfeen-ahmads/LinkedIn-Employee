@@ -243,3 +243,27 @@ describe("spam and auto-replies (New York Life, 29 Nov 2026)", () => {
     }
   });
 });
+
+describe("what a person does not answer, and what is the rep's (ShyMarketing, Nov 2026)", () => {
+  it("never answers a reaction or a closing thanks, and says so quietly", () => {
+    for (const text of ["Rob reacted 👍", "👍", "Thank you", "Likewise, Ronald", "Thanks so much, sir. Talk soon", "Perfect"]) {
+      const move = replyMove("other", text, { fromCampaign: true });
+      expect(move.reply, text).toBe(false);
+      expect(move.quiet, text).toBe(true);
+    }
+    expect(replyMove("question", "Thanks! How much is it?", { fromCampaign: true }).reply).toBe(true);
+    expect(replyMove("other", "Yes", { fromCampaign: true }).reply).toBe(true);
+  });
+
+  it("holds a request to move or cancel a meeting for the rep", () => {
+    const move = replyMove("interested", "Hey, I see you booked it for Saturday, which doesn't work. Can we do Thursday?", { fromCampaign: true });
+    expect(move.holdReason).toMatch(/change or cancel a meeting/);
+    expect(move).toMatchObject({ pitch: false, link: false, slots: false });
+  });
+
+  it("confirms a meeting they booked without pitching again", () => {
+    const move = replyMove("interested", "Sounds good. I just scheduled a session 12/11. Thanks!", { fromCampaign: true });
+    expect(move).toMatchObject({ reply: true, pitch: false, link: false, slots: false });
+    expect(move.holdReason).toBeUndefined();
+  });
+});

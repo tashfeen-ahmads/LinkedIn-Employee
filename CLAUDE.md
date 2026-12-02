@@ -495,6 +495,14 @@ tests that were verified by deliberately breaking the code.
     dropped this way is `closed` with a reason, because a name that quietly
     goes missing from a list somebody reviewed is its own bug report.
 
+    **Every campaign can be deleted, and deleting keeps the record**
+    (`deleteCampaign`, on the card, the header and Settings). One that never
+    invited anybody is removed; one that did is archived: it leaves every
+    list and nothing more is sent from it, and its rows stay as the record of
+    who was contacted. The support assistant had told a customer a campaign
+    could not be deleted, because its guide did not say; `HOW_TO` in the
+    support prompt is where those answers live.
+
     `/app/prospects` is the history: who has been reached out to and when,
     filterable, contacted-first. Ranked by fit alone, somebody messaged last
     week sat wherever their score put them and looked exactly like somebody
@@ -1936,6 +1944,17 @@ tests that were verified by deliberately breaking the code.
     A read that fails leaves the reply as it was. History is the latest forty
     messages, never the oldest.
 
+    **Relationship before business** (`RAPPORT_RULE`, `discoveryQuestion`).
+    Nearly every connection note and first message asked about the
+    prospect's business before they knew who was asking ("Do weekend leads
+    ever sit until Monday?"), and two customers wrote in the same week that
+    it read as a discovery call. A first touch gives a reason to connect or
+    asks about them and their work; a question about their leads, clients,
+    referrals, follow-up, sales or processes fails the voice check on
+    `invite_note` and `first_message` (templates included), so the nightly
+    repair rewrites stored copy too. Every writer's prompt carries the rule:
+    notes, openers, campaigns, first messages.
+
     **The first message is written for the person who accepted.** Step 1 was
     one template for everybody, so every acceptance read the same sentence.
     `writeFirstMessages` (`apps/worker/src/jobs/first-message.ts`) runs in the
@@ -2231,6 +2250,18 @@ tests that were verified by deliberately breaking the code.
     campaign or not: the check sat at the end, so a stranger's cold pitch
     reached the wrote-first branch and had a reply drafted. The owner is still
     emailed that it arrived and that Nora left it (`NOT_ANSWERED`).
+
+    *A person does not answer a thumbs-up, and does not sell in small talk*
+    (ShyMarketing, Nov 2026). A reaction or a closing "thanks" gets no reply
+    and no email (`isQuietAck`, `quiet`): "Rob reacted 👍" was answered six
+    times and a goodbye went four rounds. Somebody moving or cancelling a
+    meeting is held for the rep (`CHANGE_MEETING`), and somebody who booked
+    is confirmed without the offer again (`THEY_BOOKED`). A reply never says
+    the rep booked, moved, sent or will pass anything on (`claimsRepAction`:
+    "I booked the wrong day. I'll correct the calendar invite" went out and
+    nothing corrected it), and when the move allows no pitch a qualifying
+    question ("would X be useful?", "are you open to discussing…") fails the
+    check (`salesQuestion`, `noPitch`).
 
     *Answering strangers is not using the product.* Rule 63's conversation
     signal counts only conversations a campaign owns, or every account that

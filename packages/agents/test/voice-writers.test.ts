@@ -125,6 +125,24 @@ describe("the reply writer rewrites a draft that reads like a model", () => {
     expect(out.voiceProblems.join(" ")).toMatch(/does not exist/);
   });
 
+  it("sends back a selling question when the move allows no pitch (ShyMarketing, Nov 2026)", async () => {
+    const sell = "That’s a strong referral base. Would having one predictable source beyond referrals be useful?";
+    const { ctx, users } = scriptedCtx([reply(sell), reply(sell)]);
+    const out = await draftReply(ctx, {
+      business,
+      repName: "Rep",
+      knowledge: [],
+      history: [],
+      message: "Yes, north of 80% of my clients are referrals",
+      classification,
+      rules,
+      availableSlots: [],
+      move: { reply: true, pitch: false, link: false, slots: false, guidance: "Respond to what they said." },
+    });
+    expect(users).toHaveLength(2);
+    expect(out.voiceProblems.join(" ")).toMatch(/selling question/);
+  });
+
   it("does not spend a rewrite on a draft that is already fine", async () => {
     const { ctx, users } = scriptedCtx([reply(HUMAN)]);
     const out = await draftReply(ctx, {
@@ -210,7 +228,7 @@ describe("the campaign writer rewrites a sequence that reads like a model", () =
     // A raw {{company}} reached a live prospect: nothing fills it in.
     const { ctx, users } = scriptedCtx([
       plan("Hi {{first_name}}, how does {{company}} handle calls after hours?"),
-      plan("Hi {{first_name}}, thanks for connecting. How do you handle calls after hours?"),
+      plan("Hi {{first_name}}, thanks for connecting. How long have you been in the trade?"),
     ]);
     const out = await buildCampaign(ctx, input);
     expect(users).toHaveLength(2);
@@ -269,13 +287,13 @@ describe("reviseForVoice", () => {
   const msg = (message: string) => ({ message });
 
   it("returns a clean rewrite of stored copy", async () => {
-    const { ctx } = scriptedCtx([msg("Hi {{first_name}}, thanks for connecting. How do you handle calls after hours?")]);
+    const { ctx } = scriptedCtx([msg("Hi {{first_name}}, thanks for connecting. How long have you been in the trade?")]);
     const out = await reviseForVoice(ctx, {
       text: "Hi {{first_name}}, I'm reaching out about how {{company}} handles calls after hours.",
       kind: "first_message",
       template: true,
     });
-    expect(out).toBe("Hi {{first_name}}, thanks for connecting. How do you handle calls after hours?");
+    expect(out).toBe("Hi {{first_name}}, thanks for connecting. How long have you been in the trade?");
   });
 
   it("never drops the link placeholder or adds a link", async () => {
@@ -307,7 +325,7 @@ describe("writeFirstMessage", () => {
   const msg = (message: string) => ({ message });
 
   it("keeps a short, personal message", async () => {
-    const { ctx, users } = scriptedCtx([msg("Hi Jane, thanks for connecting. Are most leads at Lee RV coming in after hours?")]);
+    const { ctx, users } = scriptedCtx([msg("Hi Jane, thanks for connecting. How long have you been at Lee RV?")]);
     expect(await writeFirstMessage(ctx, input)).toMatch(/Lee RV/);
     expect(users).toHaveLength(1);
   });

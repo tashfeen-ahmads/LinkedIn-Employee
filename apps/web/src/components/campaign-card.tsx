@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { stagesFor, type CtaKind, type FunnelCounts } from "@le/shared";
+import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { label } from "@/lib/labels";
 
@@ -37,12 +38,15 @@ export interface CampaignCardData {
 export function CampaignCard({
   campaign,
   statusAction,
+  deleteAction,
 }: {
   campaign: CampaignCardData;
   /** Kept for callers; the card no longer prints a date. */
   timezone?: string | null;
   /** The campaign's own pause and launch action, so this card never has a second way to do either. */
   statusAction: (formData: FormData) => Promise<void>;
+  /** The campaign's own delete, the same one its settings use. */
+  deleteAction?: (formData: FormData) => Promise<void>;
 }) {
   const { counts } = campaign;
   const invited = counts.invited;
@@ -149,6 +153,15 @@ export function CampaignCard({
             ) : null}
           </>
         )}
+        {deleteAction ? (
+          <form action={deleteAction} className="campaign-card-side">
+            <input type="hidden" name="campaignId" value={campaign.id} />
+            <input type="hidden" name="back" value="list" />
+            <ConfirmButton className="btn ghost" confirmLabel="Delete for good" pendingLabel="Deleting…">
+              Delete
+            </ConfirmButton>
+          </form>
+        ) : null}
       </div>
     </article>
   );

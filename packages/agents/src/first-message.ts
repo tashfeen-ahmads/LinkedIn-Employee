@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  RAPPORT_RULE,
   VOICE_RULES,
   containsLink,
   rewriteInstruction,
@@ -9,14 +10,15 @@ import {
 } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 
-export const FIRST_MESSAGE_PROMPT_VERSION = "first-message/2026-10-20";
+export const FIRST_MESSAGE_PROMPT_VERSION = "first-message/2026-12-02-rapport-first";
 
 const FIRST_MESSAGE_SYSTEM = `You write the first LinkedIn message a salesperson sends to one person who has just accepted their connection request.
 
 This is the message that decides whether a conversation starts. It is not a pitch. The goal is one reply.
 
 - Write to this one person. Use something real from their details: what their company does, their role, where they are, what they posted about in their headline. Say it in your own words, never by pasting their title or headline.
-- Thank them for connecting in a few words or not at all, then say the one reason you wrote, then ask one easy question they can answer in a breath.
+- Thank them for connecting in a few words or not at all, then say the one reason you wrote, then ask one easy question about them they can answer in a breath.
+- ${RAPPORT_RULE}
 - Never name the product, never describe what the company sells, never offer a call or a link. That comes after they reply.
 - Use only details you were given. Never invent a shared connection, a post, a mutual interest or a fact about their business.
 - One or two short sentences, under 200 characters. Use their first name once at the start.

@@ -296,8 +296,8 @@ describe("writing the pitches", () => {
 const HOOK_SET = {
   variants: [
     { name: "Measurement", body: "How does your chapter measure which introductions convert?", angle: "proof" },
-    { name: "Admin", body: "Is your referral tracking still a spreadsheet?", angle: "friction" },
-    { name: "Partners", body: "How do you find partners who actually send you clients?", angle: "supply" },
+    { name: "Admin", body: "How long have you been running the chapter?", angle: "friction" },
+    { name: "Partners", body: "What got you into hosting the group?", angle: "supply" },
     { name: "Value", body: "What do members say they get out of the group?", angle: "retention" },
   ],
 };

@@ -338,7 +338,7 @@ export async function draftReply(ctx: AgentContext, input: DraftInput): Promise<
     ...(move.link && input.rules.bookingLink ? [input.rules.bookingLink] : []),
   ];
   const check = (message: string) =>
-    voiceProblems(message, "reply", { theirMessage: input.message, ourEarlierMessages, assets });
+    voiceProblems(message, "reply", { theirMessage: input.message, ourEarlierMessages, assets, noPitch: !move.pitch });
   const first = await ask();
   const tidied = { ...first, message: tidyVoice(first.message) };
   const firstProblems = check(tidied.message);

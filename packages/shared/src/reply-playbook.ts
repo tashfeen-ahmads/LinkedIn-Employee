@@ -32,6 +32,12 @@ export interface ReplyMove {
   guidance: string;
   /** Set when a person should read this reply before it goes, whatever the mode. */
   holdReason?: string;
+  /**
+   * Not answered and not worth an email to the owner either: a reaction, a
+   * "thanks" that ends an exchange. Every one of these used to be answered
+   * (ShyMarketing, Nov 2026: "Rob reacted 👍" got "Talk soon, Rob" six times).
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -180,6 +186,38 @@ export function asksRepTerms(message: string): boolean {
   return REP_TERMS.test(message);
 }
 
+/**
+ * A reaction LinkedIn relays as a message ("Rob reacted 👍"), or nothing but
+ * emoji. A person does not answer a thumbs-up.
+ */
+const REACTION = /^\s*(?:[^\s]+(?:\s+[^\s]+){0,3}\s+reacted\b.*|reacted\b.*|liked (?:your|a) message.*|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\s]+)$/iu;
+
+/**
+ * A message that only acknowledges: thanks, sounds good, talk soon. It ends an
+ * exchange, and answering it starts another ("Thank you" / "You're welcome" /
+ * "Likewise" / "Take care" went four rounds with one prospect).
+ */
+const ACK_ONLY =
+  /^\s*(?:(?:ok(?:ay)?|k|great|perfect|awesome|amazing|wonderful|cool|nice|got it|noted|sounds good|sounds great|will do|all good|no worries|no problem|thanks?(?: you)?(?: so much| again| a lot)?|thx|ty|cheers|appreciate (?:it|that|you)|much appreciated|likewise|same to you|you too|talk soon|speak soon|take care|have a (?:great|good|nice) (?:day|week|weekend)|see you(?: then| soon)?)(?:[\s,]+[a-z]+)?[\s,.!)]*){1,3}$/i;
+
+/** Whether a message is only a reaction or an acknowledgement. Pure. */
+export function isQuietAck(message: string): boolean {
+  const text = message.trim();
+  return !text || REACTION.test(text) || (text.length <= 60 && ACK_ONLY.test(text));
+}
+
+/**
+ * They want to move or cancel a meeting. The meeting is in the rep's
+ * calendar, not Nora's: "Sorry, I booked the wrong day. I'll correct the
+ * calendar invite" went out under the rep's name and nothing corrected it.
+ */
+const CHANGE_MEETING =
+  /\b(?:reschedul\w*|re-?book\w*|move (?:the|our|it|that) (?:call|meeting|session|chat)|push (?:the|our|it) (?:call|meeting)|cancel(?:led)? (?:the |our |my )?(?:call|meeting|session)|(?:doesn'?t|does not|won'?t|will not) work for me|can'?t make (?:it|the call|the meeting)|booked (?:it )?for \w+day,? which (?:doesn'?t|does not) work)\b/i;
+
+/** They have booked, or are booking, the meeting themselves. */
+const THEY_BOOKED =
+  /\b(?:i(?:'ve| have)? (?:just )?(?:booked|scheduled|grabbed|picked)|i(?:'ll| will) (?:book|schedule|grab)|(?:booked|scheduled) (?:us|a time|a slot|a call|a session|for)|see you (?:on|then|monday|tuesday|wednesday|thursday|friday)|getting on the call|logging on|on the call)\b/i;
+
 const MOVE_OFF_LINKEDIN = /\b(signal|whats\s?app|telegram|wechat|viber|text me|my (cell|mobile|phone) (number|is))\b/i;
 
 /**
@@ -221,6 +259,33 @@ export function replyMove(
   // (New York Life, 29 Nov 2026).
   if (classified === "spam" || classified === "out_of_office") {
     return { reply: false, pitch: false, link: false, slots: false, guidance: "Do not reply." };
+  }
+  // A thumbs-up, or a "thanks" that closes an exchange, gets nothing back.
+  if (isQuietAck(message)) {
+    return { reply: false, pitch: false, link: false, slots: false, guidance: "Do not reply.", quiet: true };
+  }
+  // Moving or cancelling a meeting is the rep's diary, never Nora's promise.
+  if (CHANGE_MEETING.test(message)) {
+    return {
+      reply: true,
+      pitch: false,
+      link: false,
+      slots: false,
+      guidance:
+        "They want to change or cancel a meeting. Thank them briefly and say the rep will sort the time. Never say you booked, moved, corrected or sent anything.",
+      holdReason: "They want to change or cancel a meeting, which only you can do in your calendar, so Nora drafted a reply for you to check.",
+    };
+  }
+  // Booked, or about to be: confirm like a person. The offer was made already.
+  if (THEY_BOOKED.test(message)) {
+    return {
+      reply: true,
+      pitch: false,
+      link: false,
+      slots: false,
+      guidance:
+        "They have booked or are joining the meeting. One short, warm line. Nothing about the offer, no question, nothing promised about the call.",
+    };
   }
   // Moving off LinkedIn is the rep's call before anything else it asks.
   if (MOVE_OFF_LINKEDIN.test(message)) {

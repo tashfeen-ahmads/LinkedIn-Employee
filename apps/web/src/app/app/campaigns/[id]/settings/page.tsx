@@ -21,7 +21,7 @@ export default async function CampaignSettingsPage({
   const notice = await searchParams;
   const { id } = await params;
   const { campaign, running, blockers, counts } = await loadCampaign(id);
-  const deletable = campaign.status === "draft" && !campaign.launched_at && counts.invited === 0;
+  const deletable = !campaign.launched_at && counts.invited === 0;
 
   return (
     <>
@@ -101,18 +101,16 @@ export default async function CampaignSettingsPage({
         title="Delete this campaign"
         description={
           deletable
-            ? "Nobody on it has been invited, so nothing is lost but the draft. The people on it stay in your prospect list and can go on another campaign."
-            : "Once anybody on a campaign has been invited, it is kept: its list is the record of who was contacted and with which words. Pause it instead, from the top of this page."
+            ? "Nobody on it has been invited, so nothing is lost but the campaign. The people on it stay in your prospect list and can go on another campaign."
+            : "It leaves your campaign list and nothing more is sent from it: no invitations, no follow-ups. The people it already contacted are kept on record, so nobody is contacted twice. To stop it for now instead, pause it from the top of this page."
         }
       >
-        {deletable ? (
-          <form action={deleteCampaign}>
-            <input type="hidden" name="campaignId" value={campaign.id} />
-            <ConfirmButton confirmLabel="Delete for good" pendingLabel="Deleting…">
-              Delete draft
-            </ConfirmButton>
-          </form>
-        ) : null}
+        <form action={deleteCampaign}>
+          <input type="hidden" name="campaignId" value={campaign.id} />
+          <ConfirmButton confirmLabel="Delete for good" pendingLabel="Deleting…">
+            Delete campaign
+          </ConfirmButton>
+        </form>
       </Section>
     </>
   );

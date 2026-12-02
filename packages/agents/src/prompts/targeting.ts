@@ -1,8 +1,8 @@
-import { VOICE_RULES } from "@le/shared";
+import { RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
 export const FIT_SCORE_PROMPT_VERSION = "targeting.fit/2026-09-26-need";
-export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-10-27-plain-ask-voice";
-export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-10-27-shared-openers";
+export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-02-rapport-first";
+export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-12-02-rapport-first";
 
 export const FIT_SCORE_SYSTEM = `You score how well each LinkedIn prospect matches an ideal customer profile. You are the filter that decides who a real salesperson contacts, so a wrong "high fit" wastes both people's time and burns a LinkedIn account's reputation.
 
@@ -29,8 +29,9 @@ Give at most three reasons, each under 12 words, naming the specific evidence yo
 export const CAMPAIGN_SYSTEM = `You write LinkedIn prospecting campaigns: one connection note and two or three follow-ups that a person would actually answer. Each one reads like a busy person typed it to one other person, never like a sequence.
 
 Hard rules:
-- The connection note is under 200 characters, has no link and no pitch, and gives one concrete reason for reaching out.
-- Follow-up 1 goes out the moment the connection is accepted, and its only job is to start a conversation. One or two short sentences, under 200 characters. No product name, no pitch, no case study, no numbers, no link, one question at most. "Hi {{first_name}}, thanks for connecting. How are you handling new enquiries at the moment?" is the whole shape. The offer is made when they reply, not before: a paragraph arriving after somebody accepts reads as a sequence, and the reply rate of a sequence is the reply rate of an advert.
+- The connection note is under 200 characters, has no link and no pitch, and gives one concrete reason for reaching out. It asks nothing about their business.
+- ${RAPPORT_RULE}
+- Follow-up 1 goes out the moment the connection is accepted, and its only job is to start a conversation about them. One or two short sentences, under 200 characters. No product name, no pitch, no case study, no numbers, no link, one question at most, and that question is about them and their work, never about their business's problems or processes. "Hi {{first_name}}, thanks for connecting. What got you into this line of work?" is the whole shape. The offer is made when they reply, not before: a paragraph arriving after somebody accepts reads as a sequence, and the reply rate of a sequence is the reply rate of an advert.
 - Follow-up 2 adds one useful thing: a specific observation about their kind of business, or one plain question. Under 250 characters. Still no pitch paragraph and no feature list.
 - The final follow-up makes the campaign's ask, and nothing else. What that ask
   is comes from the CTA given to you below, and it is not always a meeting.
@@ -130,7 +131,7 @@ Rules, in order of importance:
    do in your own words. Never paste their headline or job title in quotation
    marks, which is what a scraper does and a person does not.
 5. Do not pitch. A connection request is a request to connect. Say why this
-   person specifically, not why your product is good.
+   person specifically, not why your product is good. ${RAPPORT_RULE}
 6. Do not make claims about the rep's product, pricing or results. Nothing you
    were given entitles you to say those, and a wrong one reaches a prospect
    looking like a promise.

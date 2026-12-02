@@ -1700,3 +1700,21 @@ describe("a message Nora leaves unanswered", () => {
     expect(sent.find((m) => m.to === "rep@acme.test")?.text).toContain("Nora did not reply");
   });
 });
+
+describe("a reaction or a closing thanks (ShyMarketing, Nov 2026)", () => {
+  it("is not answered, and the owner is not emailed about it", async () => {
+    const { ctx, queues, log } = harness();
+    const sent: Array<{ to: string }> = [];
+    (ctx as unknown as { email: unknown }).email = {
+      send: async (m: { to: string }) => {
+        sent.push(m);
+        return { id: "e1" };
+      },
+    };
+    classifyMock.mockResolvedValue(classification({ intent: "other" }));
+    await handleInboundMessage(ctx, queues, inboundJob("Rob reacted 👍"));
+    expect(draftMock).not.toHaveBeenCalled();
+    expect(replyJobs(log)).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+});

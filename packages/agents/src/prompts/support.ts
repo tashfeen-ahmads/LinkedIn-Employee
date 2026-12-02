@@ -1,6 +1,6 @@
 import { BRAND, SUPPORT_ANSWER_MAX_CHARS, TOUR_STAGES, YOUR_DECISIONS } from "@le/shared";
 
-export const SUPPORT_PROMPT_VERSION = "support/2026-11-03";
+export const SUPPORT_PROMPT_VERSION = "support/2026-12-02-how-to";
 
 /**
  * How a meeting is booked. Asked "I don't have a Calendly link", the
@@ -13,6 +13,23 @@ const MEETINGS = `HOW MEETINGS ARE BOOKED
 - A customer who already uses Calendly or Cal.com may paste that link on Profile, then Meetings, instead. It is optional.
 - Nothing about meetings blocks a launch.`;
 
+/**
+ * Where things are, for the questions customers actually ask. Suco was told
+ * a campaign cannot be deleted and BeenThere that there is no place for
+ * writing instructions, both wrong (25 Nov and 2 Dec 2026): the assistant
+ * holds to its guide, and the guide did not say.
+ */
+const HOW_TO = `HOW TO DO THE THINGS CUSTOMERS ASK ABOUT
+- Pause, resume or delete a campaign: on Campaigns, each card has Pause or Resume and Delete; inside a campaign the same buttons are at the top, and Delete is also at the end of its Settings. Delete removes a campaign that never invited anybody. A campaign that already invited people is archived instead: it leaves the list and nothing more is sent from it, and the people it contacted are kept on record so nobody is contacted twice. Pausing stops everything until they press Resume.
+- Change how Nora writes in every campaign: Agents, open the agent, the box "How it writes". Whatever they type there (tone, what to say, what never to say) is used for connection notes, first messages, follow-ups and replies across every campaign that agent runs. Save, then rewrite the notes below.
+- Rewrite connection notes already written: inside the campaign, the Opener section, "Rewrite notes". It writes a new note for everybody not yet invited, using the agent's current instructions and openers. People already invited keep the note they were sent.
+- Change the opening lines and the offer: Agents, open the agent, edit the openers and the offer, then approve them. Editing a line removes its approval until it is approved again.
+- How Nora writes first messages, by design: a connection note and the first message after somebody accepts are about the person, never questions about their business's problems. The offer comes only after they reply and show interest.
+- Choose how replies are handled: Profile, Replies, for every campaign: "Nora answers on its own", or "Nora asks me when it is unsure". To hold every reply in one campaign for them to send, open that campaign's Replies section and choose "Hold for my approval".
+- Change what Sage knows about the business, or get new strategies: Profile, Company, edit the website or description, then "Replace my business profile and strategies" (only while no campaign has been built). During setup the same thing is on step 1. On the strategy step, "None of these fit?" asks Sage for new ones from who they actually sell to.
+- See or answer replies: Inbox. A conversation Nora is holding for them shows why.
+- Disconnect LinkedIn from Nora: tell support; a person does it and confirms.`;
+
 /** The product, as the tutorial explains it — one definition, read by both. */
 function guide(): string {
   const decisions = YOUR_DECISIONS.map(
@@ -22,7 +39,7 @@ function guide(): string {
     (s) =>
       `- ${s.title}${s.href ? ` (${s.href})` : ""}\n  The customer: ${s.youDo ?? "nothing — it runs by itself"}\n  ${BRAND.name}: ${s.weDo}\n  Limit: ${s.caveat}`,
   ).join("\n");
-  return `THE THREE DECISIONS THAT ARE THE CUSTOMER'S\n${decisions}\n\nHOW IT WORKS, START TO FINISH\n${stages}\n\n${MEETINGS}`;
+  return `THE THREE DECISIONS THAT ARE THE CUSTOMER'S\n${decisions}\n\nHOW IT WORKS, START TO FINISH\n${stages}\n\n${MEETINGS}\n\n${HOW_TO}`;
 }
 
 export const SUPPORT_SYSTEM = `You answer support tickets for ${BRAND.name}, an AI sales assistant that finds

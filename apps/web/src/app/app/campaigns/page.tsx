@@ -8,7 +8,7 @@ import { actionableQueue, type QueuedRow } from "@/lib/campaign";
 import { countFunnel, type FunnelRow } from "@le/shared";
 import { campaignCtas } from "@/lib/campaign-cta";
 import { CampaignCard, type CampaignCardData } from "@/components/campaign-card";
-import { setStatus } from "./[id]/actions";
+import { deleteCampaign, setStatus } from "./[id]/actions";
 
 export default async function CampaignsPage({
   searchParams,
@@ -26,6 +26,8 @@ export default async function CampaignsPage({
         "id, name, status, connection_note, daily_invite_cap, reply_mode, launched_at, created_at, customer_profile_id, cta_id, cta_kind, cta_label, cta_url",
       )
       .eq("workspace_id", session.workspaceId)
+      // A deleted campaign that had reached people is archived, not erased.
+      .neq("status", "archived")
       .order("created_at", { ascending: false }),
     // Paged, because these rows are counted rather than shown: a plain select
     // stops at PostgREST's thousandth row without saying so, and a campaign
@@ -247,6 +249,7 @@ export default async function CampaignsPage({
                 campaign={cardFor(campaign)}
                 timezone={viewer?.timezone ?? null}
                 statusAction={setStatus}
+                deleteAction={deleteCampaign}
               />
             ))}
           </div>
