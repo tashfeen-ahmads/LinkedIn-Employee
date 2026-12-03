@@ -168,6 +168,7 @@ describe("releaseSignedOutAccounts", () => {
 
   it("releases an account left signed out for three days, and keeps its campaigns and people", async () => {
     const { db, linkedin, ctx } = setup({ status: "reauth_required", paused_at: THREE_DAYS_AGO });
+    linkedin.health = "reauth_required";
     db.seed("campaigns", [{ id: "c1", linkedin_account_id: "a1", status: "running" }]);
     db.seed("campaign_prospects", [{ id: "cp1", campaign_id: "c1", status: "queued" }]);
 
@@ -189,14 +190,35 @@ describe("releaseSignedOutAccounts", () => {
       { status: "active", paused_at: THREE_DAYS_AGO },
     ]) {
       const { db, linkedin, ctx } = setup(account);
+      // Signed out at the provider too, so only the wait and the reconnect can spare them.
+      linkedin.health = "reauth_required";
       expect((await releaseSignedOutAccounts(ctx, NOW)).released).toBe(0);
       expect(linkedin.deletedAccounts).toEqual([]);
       expect(db.find("linkedin_accounts", { id: "a1" })?.provider_account_id).toBe("acct-1");
     }
   });
 
+  it("asks first: a healthy account is restored, never deleted (Freelancer, 2 Dec 2026)", async () => {
+    const { db, linkedin, ctx } = setup({ status: "reauth_required", paused_at: THREE_DAYS_AGO });
+    linkedin.health = "ok";
+    expect((await releaseSignedOutAccounts(ctx, NOW)).released).toBe(0);
+    expect(linkedin.deletedAccounts).toEqual([]);
+    expect(db.find("linkedin_accounts", { id: "a1" })).toMatchObject({ status: "active", paused_at: null, provider_account_id: "acct-1" });
+  });
+
+  it("deletes nothing when the provider cannot be asked or its answer is unclear", async () => {
+    const { db, linkedin, ctx } = setup({ status: "reauth_required", paused_at: THREE_DAYS_AGO });
+    linkedin.health = "unknown";
+    expect((await releaseSignedOutAccounts(ctx, NOW)).released).toBe(0);
+    linkedin.healthError = new Error("504 Request Timeout");
+    await expect(releaseSignedOutAccounts(ctx, NOW)).rejects.toThrow(/could not ask/);
+    expect(linkedin.deletedAccounts).toEqual([]);
+    expect(db.find("linkedin_accounts", { id: "a1" })).toMatchObject({ status: "reauth_required", provider_account_id: "acct-1" });
+  });
+
   it("leaves the row as it was when the provider refuses", async () => {
     const { db, linkedin, ctx } = setup({ status: "reauth_required", paused_at: THREE_DAYS_AGO });
+    linkedin.health = "reauth_required";
     linkedin.deleteAccount = async () => ({ ok: false, error: "500" });
     await expect(releaseSignedOutAccounts(ctx, NOW)).rejects.toThrow(/refused/);
     expect(db.find("linkedin_accounts", { id: "a1" })).toMatchObject({ status: "reauth_required", provider_account_id: "acct-1" });

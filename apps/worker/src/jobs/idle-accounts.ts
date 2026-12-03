@@ -1,6 +1,7 @@
 import { IDLE_RELEASE_DAYS, IDLE_RELEASE_DETAIL, SIGNED_OUT_RELEASE_DAYS, SIGNED_OUT_RELEASE_DETAIL, isIdleForRelease } from "@le/shared";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
+import { applyHealth } from "../accounts.js";
 
 export interface IdleReleaseRun {
   /** Accounts that were connected and checked. */
@@ -171,6 +172,23 @@ export async function releaseSignedOutAccounts(ctx: WorkerContext, now: Date = n
   const refused: IdleReleaseRun["refused"] = [];
   for (const row of due) {
     const providerAccountId = row.provider_account_id as string;
+    // Asked before anything is deleted. The row says signed out because one
+    // send was refused, and a healthy account wrongly marked that way was
+    // deleted at the provider on the third night. Only the provider saying it
+    // is signed out releases it; healthy restores it, and a lookup that could
+    // not look, or an answer it cannot read, leaves it alone (rule 17).
+    let health: string;
+    try {
+      health = await ctx.linkedin.getAccountHealth(providerAccountId);
+    } catch (err) {
+      refused.push({ accountId: row.id, error: `could not ask the provider: ${err instanceof Error ? err.message : String(err)}` });
+      continue;
+    }
+    if (health === "ok") {
+      await applyHealth(db, { id: row.id, workspace_id: row.workspace_id, status: "reauth_required" }, "ok");
+      continue;
+    }
+    if (health !== "reauth_required") continue;
     const result = await ctx.linkedin.deleteAccount(providerAccountId);
     if (!result.ok) {
       refused.push({ accountId: row.id, error: result.error ?? "refused" });

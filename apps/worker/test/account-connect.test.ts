@@ -219,6 +219,20 @@ describe("recheckPausedAccounts (Monic, 18 Nov 2026)", () => {
     expect(db.rows("events").some((e) => e.name === "linkedin.account.recovered")).toBe(true);
   });
 
+  it("restores an account one refusal marked signed out, once the provider says it is healthy (Freelancer, 2 Dec 2026)", async () => {
+    const db = new FakeDb();
+    db.seed("linkedin_accounts", [
+      { id: "r1", workspace_id: "w1", user_id: "u1", status: "reauth_required", status_detail: "provider reported reauth_required", provider_account_id: "p1", paused_at: "2026-12-02T16:14:58Z" },
+    ]);
+    const provider = new MockLinkedInProvider();
+    provider.health = "reauth_required";
+    expect((await recheckPausedAccounts(db.asDb(), provider)).recovered).toBe(0);
+    expect(db.find("linkedin_accounts", { id: "r1" })!.status).toBe("reauth_required");
+    provider.health = "ok";
+    expect((await recheckPausedAccounts(db.asDb(), provider)).recovered).toBe(1);
+    expect(db.find("linkedin_accounts", { id: "r1" })).toMatchObject({ status: "active", paused_at: null });
+  });
+
   it("leaves one still restricted, or one it could not ask about, exactly as it was", async () => {
     const db = new FakeDb();
     db.seed("linkedin_accounts", [

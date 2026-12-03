@@ -242,7 +242,7 @@ export async function reconcileAccount(
       if (held.status === "ok" && ["connecting", "reauth_required", "disconnected"].includes(String(row.status))) {
         await db
           .from("linkedin_accounts")
-          .update({ status: "active", status_detail: null })
+          .update({ status: "active", status_detail: null, paused_at: null })
           .eq("id", row.id);
       }
       return { unlabelled: true };
@@ -637,7 +637,13 @@ export async function recheckPausedAccounts(
   const { data: rows } = await db
     .from("linkedin_accounts")
     .select("id, workspace_id, status, provider_account_id")
-    .in("status", ["restricted", "warning"]);
+    // `reauth_required` too. One refusal on the send path marks an account
+    // signed out (`accountDisconnected`, rule 8), and the provider can say it
+    // in the middle of a bad minute. Nothing asked again: the nightly poll
+    // skips signed-out rows and recovery skips an account nobody labelled, so
+    // Freelancer's account sat paused from 16:14 on 2 Dec until somebody
+    // opened a page, while the provider's own dashboard showed it healthy.
+    .in("status", ["restricted", "warning", "reauth_required"]);
   let recovered = 0;
   for (const row of rows ?? []) {
     if (!row.provider_account_id) continue;

@@ -120,6 +120,13 @@ tests that were verified by deliberately breaking the code.
    account" pauses the account at once (`accountDisconnected`) and leaves the
    person exactly where they were: read as a refusal of the person, twenty-four
    people on one account were marked failed for good in an evening.
+
+   One refusal can be the provider's bad minute, so a signed-out account is
+   asked again every hour (`recheckPausedAccounts`) and restored the moment
+   the provider says it is healthy. It was asked only about restricted and
+   warning accounts: Freelancer's sat "needs reconnecting" from 16:14 on 2 Dec
+   until somebody opened a page, while the provider showed it connected. The
+   three-day release (rule 63) asks the provider before it deletes anything.
 9. **Targeting refuses a customer profile nobody has approved**
    (`approved_at` in `apps/worker/src/jobs/targeting.ts`). The Strategy Agent
    writes profiles; it does not approve them. A person approves them, on
@@ -1687,7 +1694,9 @@ tests that were verified by deliberately breaking the code.
     `SIGNED_OUT_RELEASE_DAYS` (3) sends nothing and is billed all the same.
     Its campaigns and the people queued on them stay as they are and carry on
     after Connect; never one part-way through reconnecting
-    (`pending_provider_account_id`). `SIGNED_OUT_RELEASE_DETAIL` is written for
+    (`pending_provider_account_id`), and never one the provider does not
+    confirm signed out when asked that night: healthy is restored, a lookup
+    that fails or an unclear answer deletes nothing. `SIGNED_OUT_RELEASE_DETAIL` is written for
     the rep, who sees it on their own screens; a signed-out or released account
     is the customer's to-do and never an operator Issues row (`isReleasedByUs`).
 
