@@ -40,6 +40,8 @@ export interface Issue {
   workspace?: string | null;
   person?: string | null;
   since?: string | null;
+  /** A console control that deals with this row, offered beside it. */
+  action?: { op: string; label: string; fields: Record<string, string> };
 }
 
 const HOUR = 60 * 60_000;
@@ -367,6 +369,10 @@ export async function collectIssues(
       detail: explainSearchStop(payload, lastNotes.get(workspaceId) ?? []),
       ...at(workspaceId),
       since: event.created_at,
+      // Its next refill is up to a day away; this runs it now.
+      ...(typeof payload.campaignId === "string"
+        ? { action: { op: "campaign-search", label: "Search again", fields: { campaignId: payload.campaignId } } }
+        : {}),
     });
   }
   // A note that fell back to the campaign's own is the designed fallback

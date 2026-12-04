@@ -133,7 +133,7 @@ function fakeQueues() {
     getJobCounts: async () => ({ waiting: 0, delayed: added.length }),
   };
   return {
-    queues: { linkedinAction: queue, campaignTick: queue } as unknown as Queues,
+    queues: { linkedinAction: queue, campaignTick: queue, targeting: queue } as unknown as Queues,
     added,
   };
 }
@@ -248,6 +248,53 @@ describe("console controls", () => {
 
     expect(result.ok).toBe(true);
     expect(promoted).toEqual([CP]);
+  });
+});
+
+describe("searching a campaign again from Issues (4 Dec 2026)", () => {
+  const PROFILE = "88888888-8888-4888-8888-888888888888";
+  function searchable(paused = false) {
+    const h = harness(paused);
+    h.db.find("campaigns", { id: CAMPAIGN })!.customer_profile_id = PROFILE;
+    h.db.seed("customer_profiles", [
+      { id: PROFILE, workspace_id: WORKSPACE, approved_at: "2026-09-01T00:00:00Z", do_not_pursue: false },
+    ]);
+    return h;
+  }
+
+  it("queues the refill's own search now, and says so on Issues", async () => {
+    const { ctx, db } = searchable();
+    const { queues, added } = fakeQueues();
+    const result = await runAdminControl(ctx, queues, ADMIN, { op: "campaign-search", campaignId: CAMPAIGN });
+    expect(result.ok).toBe(true);
+    expect(added).toEqual([
+      {
+        name: "targeting",
+        data: { workspaceId: WORKSPACE, userId: USER, customerProfileId: PROFILE, linkedinAccountId: ACCOUNT, limit: 50, campaignId: CAMPAIGN },
+      },
+    ]);
+    // The stop on Issues clears on this event, as it does for a refill.
+    expect(db.rows("events").some((e) => e.name === "targeting.queued")).toBe(true);
+  });
+
+  it("searches nothing that could not lead to an invitation", async () => {
+    const cases: Array<(db: FakeDb) => void> = [
+      (db) => (db.find("customer_profiles", { id: PROFILE })!.approved_at = null),
+      (db) => (db.find("linkedin_accounts", { id: ACCOUNT })!.status = "reauth_required"),
+      (db) => (db.find("campaigns", { id: CAMPAIGN })!.search_exhausted = true),
+      (db) => (db.find("campaigns", { id: CAMPAIGN })!.launched_at = null),
+    ];
+    for (const breakIt of cases) {
+      const { ctx, db } = searchable();
+      breakIt(db);
+      const { queues, added } = fakeQueues();
+      expect((await runAdminControl(ctx, queues, ADMIN, { op: "campaign-search", campaignId: CAMPAIGN })).ok).toBe(false);
+      expect(added).toEqual([]);
+    }
+    const { ctx } = searchable(true);
+    const { queues, added } = fakeQueues();
+    expect((await runAdminControl(ctx, queues, ADMIN, { op: "campaign-search", campaignId: CAMPAIGN })).ok).toBe(false);
+    expect(added).toEqual([]);
   });
 });
 

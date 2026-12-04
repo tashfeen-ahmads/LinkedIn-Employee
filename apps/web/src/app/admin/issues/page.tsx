@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requirePlatformAdmin } from "@/lib/admin";
 import { ISSUES_TIMEOUT_MS, callWorker } from "@/lib/worker";
 import { PageHeader, Section, Empty } from "@/components/page";
+import { ControlButton } from "@/components/admin-control";
+import { PageNotice } from "@/components/page-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,7 @@ type Issue = {
   workspace?: string | null;
   person?: string | null;
   since?: string | null;
+  action?: { op: string; label: string; fields: Record<string, string> };
 };
 
 const SEVERITY: Record<Issue["severity"], { label: string; tone: string }> = {
@@ -42,7 +45,7 @@ function when(at: string | null | undefined): string | null {
 export default async function IssuesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ area?: string }>;
+  searchParams: Promise<{ area?: string; error?: string; notice?: string }>;
 }) {
   const admin = await requirePlatformAdmin();
   const params = await searchParams;
@@ -63,6 +66,8 @@ export default async function IssuesPage({
         title="Issues"
         lede="System faults only — the worker, the sending loop, reply delivery, the LinkedIn provider, failed background jobs, AI calls and email. Not what a customer has yet to do. Read live from the worker each time this page opens."
       />
+
+      <PageNotice error={params.error} notice={params.notice} />
 
       {!result.ok ? (
         <div className="notice danger">
@@ -134,6 +139,16 @@ export default async function IssuesPage({
                         <strong>{issue.title}</strong>
                       </p>
                       <p className="small muted">{issue.detail}</p>
+                      {issue.action ? (
+                        <ControlButton
+                          op={issue.action.op}
+                          fields={issue.action.fields}
+                          back="/admin/issues"
+                          label={issue.action.label}
+                          tone="ghost"
+                          pendingLabel="Starting…"
+                        />
+                      ) : null}
                     </td>
                     <td data-label="Who" className="small">
                       {issue.workspaceId ? (

@@ -255,4 +255,15 @@ describe("why a search stopped (30 Nov 2026)", () => {
     const row = issues.find((i) => i.id.startsWith("campaigns:targeting:"));
     expect(row?.detail).toContain("Searched without Garden City, NY");
   });
+
+  it("offers to search the stopped campaign again now (4 Dec 2026)", async () => {
+    const CAMPAIGN = "44444444-4444-4444-8444-444444444444";
+    const issues = await harness((db) =>
+      db.seed("events", [
+        { workspace_id: WS, name: "targeting.stopped", subject_id: "cp1", payload: { reason: "Nobody scored above the minimum fit of 60.", campaignId: CAMPAIGN }, created_at: "2026-10-05T10:00:00Z" },
+      ]),
+    );
+    const row = issues.find((i) => i.id.startsWith("campaigns:targeting:"));
+    expect(row?.action).toEqual({ op: "campaign-search", label: "Search again", fields: { campaignId: CAMPAIGN } });
+  });
 });

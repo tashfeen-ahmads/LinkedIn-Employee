@@ -9,6 +9,10 @@ import { unstickProspects } from "./unstick.js";
 import { sendRecovery } from "./account-recovery.js";
 import { jobDueAt } from "./campaign-tick.js";
 import { REQUESTED_RELEASE_DETAIL } from "@le/shared";
+import { enqueueOnce } from "../queues.js";
+import { workspaceEntitlement } from "../billing.js";
+import { outreachPause } from "../platform.js";
+import { REFILL_SIZE } from "./refill.js";
 
 /**
  * What an operator can do from the console without opening a SQL editor.
@@ -32,6 +36,8 @@ export const AdminControlSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("support-sweep") }),
   z.object({ op: z.literal("campaign-pause"), campaignId: z.string().uuid() }),
   z.object({ op: z.literal("campaign-resume"), campaignId: z.string().uuid() }),
+  /** Runs a launched campaign's next search now, as the hourly refill would. */
+  z.object({ op: z.literal("campaign-search"), campaignId: z.string().uuid() }),
   z.object({ op: z.literal("workspace-pause"), workspaceId: z.string().uuid() }),
   /** `on` hides the workspace from every console list; false shows it again. */
   z.object({ op: z.literal("workspace-console-hidden"), workspaceId: z.string().uuid(), on: z.boolean() }),
@@ -149,6 +155,64 @@ export async function runAdminControl(
         payload: { by: "operator" },
       }).catch(() => undefined);
       return { ok: true, detail: `"${campaign.name}" ${control.op === "campaign-pause" ? "paused" : "resumed"}.` };
+    }
+    case "campaign-search": {
+      /*
+       * The refill's own search, now instead of within the day. A stop on the
+       * Issues list stays until the campaign's next refill, which comes at most
+       * once a day, so a fault fixed in the morning read as unfixed until the
+       * evening. Every gate the refill keeps is kept here: a search spends a
+       * page of the rep's seat and writes rows that take those people out of
+       * every future search (rule 27), so one that cannot lead to an
+       * invitation is never run. Same job id as Find more and the refill, so a
+       * press never queues a second search beside one already running.
+       */
+      const { data: campaign } = await db
+        .from("campaigns")
+        .select("id, workspace_id, name, status, launched_at, owner_user_id, customer_profile_id, linkedin_account_id, search_exhausted")
+        .eq("id", control.campaignId)
+        .maybeSingle();
+      if (!campaign) return { ok: false, error: "No such campaign." };
+      if (!campaign.launched_at || !["running", "paused"].includes(String(campaign.status))) {
+        return { ok: false, error: `"${campaign.name}" is ${campaign.status}; only a launched campaign is searched from here.` };
+      }
+      if (campaign.search_exhausted) return { ok: false, error: `LinkedIn has nobody left for "${campaign.name}"'s search.` };
+      if (!campaign.customer_profile_id) return { ok: false, error: `"${campaign.name}" has no strategy to search with.` };
+      if (await outreachPause(db)) return { ok: false, error: "Outreach is paused for every account, so nothing is searched." };
+      const [{ data: profile }, { data: account }] = await Promise.all([
+        db.from("customer_profiles").select("id, approved_at, do_not_pursue").eq("id", campaign.customer_profile_id).eq("workspace_id", campaign.workspace_id).maybeSingle(),
+        campaign.linkedin_account_id
+          ? db.from("linkedin_accounts").select("id, status, provider_account_id").eq("id", campaign.linkedin_account_id).eq("workspace_id", campaign.workspace_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      if (!profile?.approved_at || profile.do_not_pursue) return { ok: false, error: "Its strategy is not approved, so it is not searched (rule 9)." };
+      if (!account || account.status !== "active" || !account.provider_account_id) {
+        return { ok: false, error: "Its LinkedIn account cannot send right now, so a search would find people nobody can invite." };
+      }
+      if (!(await workspaceEntitlement(db, campaign.workspace_id))?.canSend) {
+        return { ok: false, error: "This workspace's plan does not send right now, so nothing is searched." };
+      }
+      const data = {
+        workspaceId: campaign.workspace_id,
+        userId: campaign.owner_user_id,
+        customerProfileId: campaign.customer_profile_id,
+        linkedinAccountId: account.id,
+        limit: REFILL_SIZE,
+        campaignId: campaign.id,
+      };
+      const outcome = await enqueueOnce(queues.targeting, "targeting", data, {
+        jobId: jobId("targeting", data.customerProfileId, campaign.id),
+      });
+      if (outcome === "already_pending") return { ok: true, detail: `A search for "${campaign.name}" is already running.` };
+      await recordEvent(db, {
+        workspaceId: campaign.workspace_id,
+        name: "targeting.queued",
+        actorUserId: userId,
+        subjectType: "customer_profile",
+        subjectId: data.customerProfileId,
+        payload: { limit: REFILL_SIZE, campaignId: campaign.id, trigger: "operator" },
+      }).catch(() => undefined);
+      return { ok: true, detail: `Searching for "${campaign.name}" now. The result lands on Issues within a couple of minutes.` };
     }
     case "workspace-pause": {
       const { data: paused, error } = await db

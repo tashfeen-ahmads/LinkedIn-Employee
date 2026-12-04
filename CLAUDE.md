@@ -1557,6 +1557,13 @@ tests that were verified by deliberately breaking the code.
     **granting admin** through a control (rule 15: that is the Admins page,
     owners only).
 
+    A "Finding prospects stopped" row on Issues carries **Search again**
+    (`campaign-search`): the refill's own search, under the same job id, now
+    rather than at the campaign's next daily refill, with every refill gate
+    kept (launched, approved strategy, working account, a plan that sends, not
+    paused, not exhausted). A fix shipped in the morning otherwise read as
+    unfixed until the evening.
+
     `platform_settings.outreach_paused_at` is the kill switch. It is read on
     the send path itself (rule 1) as well as in the pacing loop, because jobs
     already sitting delayed in the queue were placed before anybody pressed it.
