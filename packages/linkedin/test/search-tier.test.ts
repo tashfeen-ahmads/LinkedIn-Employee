@@ -9,6 +9,7 @@ import {
   salesNavigatorHeadcounts,
   salesNavigatorSeniorities,
 } from "../src/unipile.js";
+import { classicTerms } from "../src/unipile.js";
 import { SEARCH_FILTERS, type SearchQuery } from "../src/provider.js";
 import { isPublicProfileUrl } from "@le/shared";
 
@@ -496,6 +497,18 @@ describe("searchProspects tier", () => {
     // profiles come back as "LinkedIn Member" with no name and no address, so
     // nobody can check who they are before a request goes out.
     expect(bodies[0]?.network_distance).toEqual([2]);
+  });
+
+  it("always asks the business keywords, however many titles come first (3 Dec 2026)", async () => {
+    // Six titles used to take all six places, so "roofing" was never asked.
+    const terms = classicTerms({
+      titles: ["Owner", "Founder", "President", "General Manager", "CEO", "Partner"],
+      keywords: ["roofing", "roofing contractor", "storm damage"],
+    });
+    expect(terms).toHaveLength(6);
+    expect(terms).toContain("roofing");
+    expect(terms).toContain("roofing contractor");
+    expect(terms.slice(0, 4)).toEqual(["Owner", "Founder", "President", "General Manager"]);
   });
 
   it("never builds a boolean string for the one keyword box", async () => {

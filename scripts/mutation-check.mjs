@@ -2226,7 +2226,7 @@ const MUTATIONS = [
     id: "search/industry-pass-is-not-the-end",
     rule: "Running out inside the industry filter is not running out of people",
     file: "packages/linkedin/src/unipile.ts",
-    from: "  if (withIndustry) return { round: round + 1, terms: Object.fromEntries(terms.map((t) => [t, \"\"])) };",
+    from: "  if (withIndustry) return { round: round + 1, terms: Object.fromEntries(terms.map((t) => [t, \"\"])), asked: terms };",
     to: "  /* mutated */",
     pkg: "@le/linkedin",
   },
@@ -3625,7 +3625,7 @@ const MUTATIONS = [
     id: "search/terms-are-alternatives",
     rule: "Several titles or keywords are searched one at a time; joined into one box they are an AND that matches nobody",
     file: "packages/linkedin/src/unipile.ts",
-    from: '  return unique.length > 0 ? unique.slice(0, 6) : [""];',
+    from: '  return unique.length > 0 ? unique : [""];',
     to: '  return unique.length > 0 ? [unique.join(" ")] : [""];',
     pkg: "@le/linkedin",
   },
@@ -6472,6 +6472,9 @@ const MUTATIONS = [
   { id: "accounts/signed-out-is-rechecked", rule: "Rule 8: an account one refusal marked signed out is asked again hourly", file: "apps/worker/src/accounts.ts", from: '.in("status", ["restricted", "warning", "reauth_required"]);', to: '.in("status", ["restricted", "warning"]);', pkg: "@le/worker" },
   { id: "accounts/signed-out-release-asks-first", rule: "Rule 63: a signed-out account is deleted only when the provider confirms it", file: "apps/worker/src/jobs/idle-accounts.ts", from: '    if (health !== "reauth_required") continue;', to: "", pkg: "@le/worker" },
   { id: "accounts/signed-out-release-restores-healthy", rule: "Rule 63: a healthy account is restored, never deleted", file: "apps/worker/src/jobs/idle-accounts.ts", from: '    if (health === "ok") {\n      await applyHealth(db, { id: row.id, workspace_id: row.workspace_id, status: "reauth_required" }, "ok");\n      continue;\n    }', to: "", pkg: "@le/worker" },
+  { id: "search/each-term-gets-a-share", rule: "Rule 12: the first, generic title never fills the whole page", file: "packages/linkedin/src/unipile.ts", from: "const want = Math.min(share, limit - merged.size);", to: "const want = limit - merged.size;", pkg: "@le/linkedin" },
+  { id: "search/business-keywords-kept", rule: "Rule 12: the business keywords are always asked", file: "packages/linkedin/src/unipile.ts", from: "  const reserved = keywords.slice(0, 2);", to: "  const reserved: string[] = [];", pkg: "@le/linkedin" },
+  { id: "search/new-terms-start", rule: "Rule 20: a term added after the search started is asked from the beginning", file: "packages/linkedin/src/unipile.ts", from: '    else if (!resume.asked?.includes(term)) out[term] = "";', to: "", pkg: "@le/linkedin" },
   { id: "withdraw/truncated-count-kept", rule: "Rule 70: a list cut short never understates the owner's pile", file: "apps/worker/src/jobs/withdraw.ts", from: "    if (!truncated) {\n      await ctx.db\n        .from(\"linkedin_accounts\")", to: "    if (true) {\n      await ctx.db\n        .from(\"linkedin_accounts\")", pkg: "@le/worker" },
 ];
 

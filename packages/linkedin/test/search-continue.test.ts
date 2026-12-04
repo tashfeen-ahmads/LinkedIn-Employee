@@ -59,6 +59,14 @@ function scriptedProvider(script: Record<string, { items: unknown[]; cursor: str
   };
 }
 
+/** Where each term stands, without the list of terms asked (checked on its own below). */
+function placeOf(cursor: string | null | undefined) {
+  const position = decodeClassicCursor(cursor);
+  if (!position) return position;
+  const { asked: _asked, ...rest } = position;
+  return rest;
+}
+
 const person = (id: string) => ({ provider_id: id, public_identifier: id, first_name: "A", last_name: id });
 
 describe("continuing a classic search", () => {
@@ -73,7 +81,7 @@ describe("continuing a classic search", () => {
     expect(page.items.map((p) => p.providerId)).toEqual(["a", "b"]);
     // Not null. Null here is what capped every campaign at one page.
     expect(page.cursor).not.toBeNull();
-    expect(decodeClassicCursor(page.cursor)).toEqual({
+    expect(placeOf(page.cursor)).toEqual({
       round: 0,
       terms: { "Head of Operations": "ops-2", COO: "coo-2" },
     });
@@ -97,7 +105,7 @@ describe("continuing a classic search", () => {
     // A term the provider gave no cursor for is finished, and leaves the
     // position. Asked again from the start it would return its first page for
     // as long as the campaign runs.
-    expect(decodeClassicCursor(page.cursor)).toEqual({ round: 0, terms: { "Head of Operations": "ops-3" } });
+    expect(placeOf(page.cursor)).toEqual({ round: 0, terms: { "Head of Operations": "ops-3" } });
   });
 
   it("moves to the pass without the industry filter when every term runs out", async () => {
@@ -111,7 +119,7 @@ describe("continuing a classic search", () => {
 
     // Not the end of the search: dropping the industry filter is a different
     // query over people the filtered pass could never have returned.
-    expect(decodeClassicCursor(page.cursor)).toEqual({
+    expect(placeOf(page.cursor)).toEqual({
       round: 1,
       terms: { "Head of Operations": "", COO: "" },
     });
@@ -139,7 +147,7 @@ describe("continuing a classic search", () => {
     expect(asked.map((a) => a.keywords)).toEqual(["Head of Operations"]);
     // COO was never asked, so it still starts at the beginning. Dropping it
     // because this run had no room would step over it for good.
-    expect(decodeClassicCursor(page.cursor)).toEqual({
+    expect(placeOf(page.cursor)).toEqual({
       round: 0,
       terms: { "Head of Operations": "ops-2", COO: "" },
     });
@@ -153,10 +161,26 @@ describe("continuing a classic search", () => {
 
     const page = await provider.searchProspects({ accountId: "a1", query: QUERY, limit: 5 });
 
-    expect(asked.map((a) => a.limit)).toEqual(["5", "3"]);
+    // Each term its share (3 of 5), the second capped at what is still missing.
+    expect(asked.map((a) => a.limit)).toEqual(["3", "3"]);
     // Nobody is trimmed off the end. A trimmed person is one whose page has
     // been read and paid for and who the cursor has already moved past.
     expect(page.items).toHaveLength(5);
+  });
+
+  it("never lets the first, most generic term fill the whole page (3 Dec 2026)", async () => {
+    // "Owner" asked for fifty returned fifty owners of anything, the business
+    // keyword behind it was never asked, and every refill scored nobody.
+    // A real page holds what was asked for, so the script answers 25.
+    const many = Array.from({ length: 25 }, (_, i) => person(`o${i}`));
+    const { provider, asked } = scriptedProvider({
+      "Head of Operations@": { items: many, cursor: "ops-2" },
+      "COO@": { items: [person("c1"), person("c2")], cursor: "coo-2" },
+    });
+
+    await provider.searchProspects({ accountId: "a1", query: QUERY, limit: 50 });
+
+    expect(asked.map((a) => a.limit)).toEqual(["25", "25"]);
   });
 
   it("does not retire a search over a page that came back empty with more to give", async () => {
@@ -172,7 +196,7 @@ describe("continuing a classic search", () => {
     // An empty page is usually the end. A cursor with it is the provider
     // saying otherwise, and calling that the end retires a search that still
     // had people in it — with the campaign screen then hiding the button.
-    expect(decodeClassicCursor(page.cursor)).toEqual({
+    expect(placeOf(page.cursor)).toEqual({
       round: 0,
       terms: { "Head of Operations": "ops-3", COO: "coo-3" },
     });
@@ -234,5 +258,30 @@ describe("cursorForAccount", () => {
     const { cursorForAccount } = await import("../src/unipile.js");
     expect(cursorForAccount("not-base64-json", "acct_new")).toBe("not-base64-json");
     expect(cursorForAccount(undefined, "acct_new")).toBeUndefined();
+  });
+});
+
+describe("terms added to a search after it started (3 Dec 2026)", () => {
+  it("asks a term the stored position never asked, and never a finished one again", async () => {
+    const { provider, asked } = scriptedProvider({
+      "COO@coo-2": { items: [person("c")], cursor: "coo-3" },
+      "Head of Operations@": { items: [person("h")], cursor: "ops-2" },
+    });
+    // Written by this build: COO has pages left, Head of Operations was asked
+    // and finished.
+    const finished = encodeClassicCursor({ round: 0, terms: { COO: "coo-2" }, asked: ["Head of Operations", "COO"] })!;
+    await provider.searchProspects({ accountId: "a1", query: QUERY, limit: 10, cursor: finished });
+    expect(asked.map((a) => a.keywords)).toEqual(["COO"]);
+
+    // Written before the list existed, by a search that never had Head of
+    // Operations: it is new, so it starts at the beginning.
+    asked.length = 0;
+    const older = encodeClassicCursor({ round: 0, terms: { COO: "coo-2" } })!;
+    const page = await provider.searchProspects({ accountId: "a1", query: QUERY, limit: 10, cursor: older });
+    expect(asked.map((a) => [a.keywords, a.cursor])).toEqual([
+      ["Head of Operations", null],
+      ["COO", "coo-2"],
+    ]);
+    expect(decodeClassicCursor(page.cursor)?.asked).toEqual(["Head of Operations", "COO"]);
   });
 });

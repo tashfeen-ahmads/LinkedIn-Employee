@@ -32,6 +32,16 @@ export interface ClassicPosition {
    * absent, and when every term is absent the pass is over.
    */
   terms: Record<string, string>;
+  /**
+   * Every term this position was computed for, finished ones included. A term
+   * the profile asks for now and this list does not name is new and starts at
+   * the beginning; without it a keyword added to the search (the business
+   * keywords the term cap used to cut off, 3 Dec 2026) was indistinguishable
+   * from one already finished, and was never asked. Absent on cursors written
+   * before it existed, where every missing term is read as new: at worst one
+   * finished term is asked again once, and the page is deduplicated.
+   */
+  asked?: string[];
 }
 
 /**
@@ -76,7 +86,9 @@ export function decodeClassicCursor(cursor: string | null | undefined): ClassicP
       if (typeof at !== "string") return null;
       clean[term] = at;
     }
-    return { round, terms: clean };
+    const asked = (raw as { asked?: unknown }).asked;
+    const list = Array.isArray(asked) && asked.every((t) => typeof t === "string") ? (asked as string[]) : undefined;
+    return list ? { round, terms: clean, asked: list } : { round, terms: clean };
   } catch {
     return null;
   }

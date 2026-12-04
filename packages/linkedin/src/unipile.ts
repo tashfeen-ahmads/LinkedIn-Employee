@@ -356,7 +356,7 @@ export class UnipileProvider implements LinkedInProvider {
       // the first page of every term.
       const start =
         resume && round === resume.round
-          ? { ...resume.terms }
+          ? resumeTerms(resume, terms)
           : Object.fromEntries(terms.map((t) => [t, ""]));
 
       // Advanced as each term answers, and carried into the cursor below. A
@@ -364,14 +364,19 @@ export class UnipileProvider implements LinkedInProvider {
       // than being skipped, or the next run would step over it entirely.
       const next: Record<string, string> = { ...start };
       const merged = new Map<string, UnipileRawProfile>();
+      const share = classicShare(limit, Object.keys(start).length);
 
       for (const [term, at] of Object.entries(start)) {
-        // Each term asks for what is still missing rather than a full page, so
-        // the merged list stops at the limit instead of overshooting it. The
-        // overshoot used to be trimmed off the end -- which was fine while
-        // every run started from the first page, and throws away people whose
-        // page has now been read and paid for.
-        const want = limit - merged.size;
+        // Each term gets its share of the page, never the whole of it. The
+        // first term is the most generic title ("Owner"), and asked for the
+        // full fifty it filled every page with owners of anything: the
+        // business keyword after it ("car dealership", "roofing") was never
+        // reached on any run, and every refill across five workspaces on
+        // 3 Dec scored nobody above 60. Capped at what is still missing, so
+        // the merged list stops at the limit instead of overshooting it: the
+        // overshoot would be trimmed off, and those people were read and paid
+        // for.
+        const want = Math.min(share, limit - merged.size);
         if (want <= 0) break;
 
         const params = new URLSearchParams({ account_id: input.accountId, limit: String(want) });
@@ -1830,9 +1835,24 @@ function nextPosition(
   terms: string[],
   withIndustry: boolean,
 ): ClassicPosition | null {
-  if (Object.keys(next).length > 0) return { round, terms: next };
-  if (withIndustry) return { round: round + 1, terms: Object.fromEntries(terms.map((t) => [t, ""])) };
+  if (Object.keys(next).length > 0) return { round, terms: next, asked: terms };
+  if (withIndustry) return { round: round + 1, terms: Object.fromEntries(terms.map((t) => [t, ""])), asked: terms };
   return null;
+}
+
+/**
+ * Where each term resumes: its stored place, the beginning for a term the
+ * stored position never asked, and nothing for one it finished.
+ */
+export function resumeTerms(resume: ClassicPosition, terms: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const term of terms) {
+    if (term in resume.terms) out[term] = resume.terms[term]!;
+    else if (!resume.asked?.includes(term)) out[term] = "";
+  }
+  // A term the profile no longer names keeps its place, as before.
+  for (const [term, at] of Object.entries(resume.terms)) if (!(term in out)) out[term] = at;
+  return out;
 }
 
 /**
@@ -1858,14 +1878,27 @@ function hasAny(list: string[] | undefined): boolean {
 }
 
 export function classicTerms(query: SearchQuery): string[] {
-  const unique = [
-    ...new Set(
-      [...(query.titles ?? []), ...(query.keywords ?? [])].map((t) => t.trim()).filter(Boolean),
-    ),
-  ];
+  const clean = (list: string[] | undefined) => [...new Set((list ?? []).map((t) => t.trim()).filter(Boolean))];
+  const keywords = clean(query.keywords);
+  // The first two keywords always get a place. They name the kind of business
+  // ("roofing", "car dealership"), which is the only part of a profile a
+  // generic title cannot say; with six titles ahead of them they were cut off
+  // by the cap and the search asked only "Owner", "Founder", "President".
+  const reserved = keywords.slice(0, 2);
+  const titles = clean(query.titles).filter((t) => !reserved.includes(t));
+  const head = titles.slice(0, MAX_CLASSIC_TERMS - reserved.length);
+  const rest = keywords.slice(2).filter((t) => !head.includes(t));
+  const unique = [...head, ...reserved, ...rest].slice(0, MAX_CLASSIC_TERMS);
   // Nothing to search for is still a search: an empty keyword with a location
   // returns that location's people rather than nobody at all.
-  return unique.length > 0 ? unique.slice(0, 6) : [""];
+  return unique.length > 0 ? unique : [""];
+}
+
+const MAX_CLASSIC_TERMS = 6;
+
+/** How many people each term may ask for, so every term is asked every run. */
+export function classicShare(limit: number, terms: number): number {
+  return Math.max(1, Math.ceil(limit / Math.max(1, terms)));
 }
 
 function toProspectCandidate(raw: UnipileRawProfile): ProspectCandidate {

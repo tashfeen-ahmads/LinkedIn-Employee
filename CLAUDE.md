@@ -188,6 +188,15 @@ tests that were verified by deliberately breaking the code.
     matched strictly against the term as written. When every named place
     still fails, the search is not run (`refused` on the page): the position
     stays where it was and the stop says which places to rewrite.
+
+    **Every term is asked every run** (`classicShare`, `classicTerms`). The
+    first term is the most generic title, and it asked for the whole page:
+    "Owner" returned fifty owners of anything, "car dealership" behind it was
+    never reached, and on 3 Dec every refill in five workspaces scored nobody
+    above 60. Each term now gets its share of the page, the first two
+    keywords always get a place however many titles come first, and the
+    cursor carries the terms it was computed for (`asked`) so a term added
+    later starts at the beginning instead of being taken for finished.
 13. **Nobody enters a campaign whose profile cannot be opened and checked**
     (`verifyProfiles` in `apps/worker/src/jobs/targeting.ts`). LinkedIn hides a
     profile's public address from anyone outside the viewer's network, so a
