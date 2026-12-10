@@ -112,16 +112,18 @@ export function BusinessEdit({
   source,
   canEdit,
   hasCampaign,
+  hasDraft = false,
 }: {
   source: OnboardingStash["source"];
   canEdit: boolean;
   hasCampaign: boolean;
+  hasDraft?: boolean;
 }) {
   if (!canEdit) {
     return (
       <p className="small muted">
         {hasCampaign
-          ? "A campaign was already built from these strategies, so the business they came from is not changed here. Use None of these fit on the strategy step to get different ones."
+          ? "A campaign from these strategies has already been launched, so the business they came from is not changed here. Use None of these fit on the strategy step to get different ones."
           : "Only an owner or admin of this workspace can change what Sage reads about the business."}
       </p>
     );
@@ -171,8 +173,8 @@ export function BusinessEdit({
             placeholder="Who you sell to, what you charge, what makes you different."
           />
           <span className="hint">
-            Saving asks Sage to read this again and write new strategies in place of the ones it wrote before. Nothing
-            has been searched for or sent yet.
+            Saving asks Sage to read this again and write new strategies in place of the ones it wrote before.
+            {hasDraft ? " The draft campaign built from the old ones is removed with them. Nobody on it was contacted." : " Nothing has been searched for or sent yet."}
           </span>
         </label>
         <PostButton className="btn" pendingLabel="Asking Sage…">

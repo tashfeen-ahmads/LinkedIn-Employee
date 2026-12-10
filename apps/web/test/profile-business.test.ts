@@ -76,9 +76,14 @@ describe("the profile edits every onboarding answer", () => {
     expect(profile).toMatch(/spec: \{ \.\.\.spec, companyName: business\.companyName \}/);
   });
 
-  it("never rewrites strategies a campaign was built from", () => {
+  it("never rewrites strategies a campaign that reached anybody was built from", () => {
     const rebuild = readFileSync(join(__dirname, "..", "src", "lib", "rebuild-business.ts"), "utf8");
-    expect(rebuild).toMatch(/if \(campaigns\) return \{ ok: false, reason: "campaigns" \}/);
+    // Launched, running or paused: refused.
+    expect(rebuild).toMatch(/c\.launched_at \|\| c\.status === "running" \|\| c\.status === "paused"\)\) \{\s*return \{ ok: false, reason: "campaigns" \}/);
+    // A draft somebody on was invited from: refused.
+    expect(rebuild).toMatch(/if \(reached\) return \{ ok: false, reason: "campaigns" \}/);
+    // Only never-launched drafts are removed, re-checked in the delete itself.
+    expect(rebuild).toMatch(/\.is\("launched_at", null\)\s*\.eq\("status", "draft"\)/);
     expect(profile).toContain("rebuildBusiness as rebuild");
   });
 

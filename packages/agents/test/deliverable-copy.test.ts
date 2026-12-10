@@ -97,7 +97,9 @@ function plan(step2: string, step3: string, name = "Staffing owners"): CampaignP
 }
 
 const CLEAN_STEP2 = "Most owners I talk to still sell every new client themselves. Is that you too?";
-const CLEAN_ASK = "If it's worth a look, happy to grab 20 minutes? {{cta_link}}";
+// A follow-up goes to somebody who has not replied: it asks whether the
+// offer is relevant, and the call or link waits for their yes (`earlyAsk`).
+const CLEAN_ASK = "Would a look at how that works be useful for you?";
 
 describe("the campaign writer and its call to action", () => {
   const input = {
@@ -153,7 +155,7 @@ describe("the campaign writer and offers it cannot keep", () => {
   };
 
   it("sends an offer of an example nobody has back to be rewritten", async () => {
-    const { ctx, users, systems } = scriptedCtx([plan(offer, "Worth a short call?"), plan(CLEAN_STEP2, "Worth a short call?")]);
+    const { ctx, users, systems } = scriptedCtx([plan(offer, "Would that be useful for you?"), plan(CLEAN_STEP2, "Would that be useful for you?")]);
     const out = await buildCampaign(ctx, base);
     expect(systems[0]).toMatch(/What exists to send: nothing/);
     expect(users).toHaveLength(2);
@@ -162,7 +164,7 @@ describe("the campaign writer and offers it cannot keep", () => {
   });
 
   it("lets the offer stand when the knowledge base has it", async () => {
-    const { ctx, users, systems } = scriptedCtx([plan(offer, "Worth a short call?")]);
+    const { ctx, users, systems } = scriptedCtx([plan(offer, "Would that be useful for you?")]);
     const out = await buildCampaign(ctx, { ...base, assets: ["Two sentence outbound examples"] });
     expect(systems[0]).toMatch(/Two sentence outbound examples/);
     expect(users).toHaveLength(1);

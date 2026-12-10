@@ -218,7 +218,11 @@ export default async function CompanyPage({ searchParams }: { searchParams: Noti
       .eq("id", session.workspaceId)
       .maybeSingle(),
     supabase.from("business_profiles").select("id, spec").eq("workspace_id", session.workspaceId),
-    supabase.from("campaigns").select("id", { count: "exact", head: true }).eq("workspace_id", session.workspaceId),
+    supabase
+      .from("campaigns")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", session.workspaceId)
+      .or("launched_at.not.is.null,status.neq.draft"),
     supabase
       .from("agents")
       .select("id, name, brand_name")
@@ -231,7 +235,8 @@ export default async function CompanyPage({ searchParams }: { searchParams: Noti
   const companyName = ws?.name ?? session.workspaceName;
   const source = readOnboardingStash(ws?.onboarding).source;
   // Rebuilding replaces the strategies, so it is offered only before any
-  // campaign was built from them.
+  // campaign built from them was launched; unlaunched drafts go with them
+  // (`rebuildBusiness`).
   const canRebuild = canEdit && !campaignCount && hasStrategySource(source);
   const spec = (businesses?.length ? businesses[0]!.spec : null) as BusinessSpec | null;
   const branded = (brands ?? []).filter((agent) => (agent.brand_name ?? "").trim());

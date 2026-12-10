@@ -1,7 +1,7 @@
 import { RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
 export const FIT_SCORE_PROMPT_VERSION = "targeting.fit/2026-09-26-need";
-export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-02-rapport-first";
+export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-10-no-ask-before-reply";
 export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-12-02-rapport-first";
 
 export const FIT_SCORE_SYSTEM = `You score how well each LinkedIn prospect matches an ideal customer profile. You are the filter that decides who a real salesperson contacts, so a wrong "high fit" wastes both people's time and burns a LinkedIn account's reputation.
@@ -32,29 +32,30 @@ Hard rules:
 - The connection note is under 200 characters, has no link and no pitch, and gives one concrete reason for reaching out. It asks nothing about their business.
 - ${RAPPORT_RULE}
 - Follow-up 1 goes out the moment the connection is accepted, and its only job is to start a conversation about them. One or two short sentences, under 200 characters. No product name, no pitch, no case study, no numbers, no link, one question at most, and that question is about them and their work, never about their business's problems or processes. "Hi {{first_name}}, thanks for connecting. What got you into this line of work?" is the whole shape. The offer is made when they reply, not before: a paragraph arriving after somebody accepts reads as a sequence, and the reply rate of a sequence is the reply rate of an advert.
-- Follow-up 2 adds one useful thing: a specific observation about their kind of business, or one plain question. Under 250 characters. Still no pitch paragraph and no feature list.
-- The final follow-up makes the campaign's ask, and nothing else. What that ask
-  is comes from the CTA given to you below, and it is not always a meeting.
-  One or two sentences, under 250 characters. Ask whether they are interested
-  before asking for their time. Never "just bumping this up", never guilt.
-- When the CTA is a link, write {{cta_link}} where the address should go. Never
-  write the address itself: it is substituted at send time, so a campaign that
-  changes where it points does not need its copy rewritten and re-reviewed.
+- Follow-up 2 adds one useful thing: a specific observation about their kind of business or their world. Under 250 characters. No pitch, no feature list, no question about their business's problems or processes, and no ask for their time.
+- The final follow-up still goes to somebody who has not replied, so it never
+  asks for their time and never carries a link. It names, in one plain
+  sentence, what the campaign's CTA below is about, and asks whether that is
+  relevant to them ("would that be useful for you?"). Under 250 characters.
+  The call or the link is offered in the reply to their yes, never before.
+  Never "just bumping this up", never guilt.
+- Never write {{cta_link}} or the CTA's address in this campaign. Nothing in
+  it goes to somebody who has replied, and the link is sent in the reply to
+  their yes, where it is substituted for them.
 - The CTA's label is the name of a button, not words for a sentence. Never paste
   it into a message, and never in Title Case: "If yes, Book a Free Consultation
-  and pick a time" reads like software filling a slot. Ask the way a person
-  does, in lowercase: "happy to grab 20 minutes? {{cta_link}}" or "want to take
-  a look? {{cta_link}}".
+  and pick a time" reads like software filling a slot. Say what it is about the
+  way a person does, in lowercase: "would a look at how that works be useful?".
 - Never offer something nobody can hand over. An example, a checklist, a guide,
   a template, an audit, a case study, a script or a sample may be offered only
   if it is listed under "What exists to send" below. Otherwise a prospect who
   says yes has been promised something that does not exist, and nobody can
   answer them. Offer a conversation, a plain answer, or the call to action.
-- A link NEVER appears in the connection note, and never in the first message
-  after somebody accepts. LinkedIn penalises links in invitations and they cut
-  acceptance measurably; a link the moment a connection is accepted is the
-  pattern that gets accounts restricted. Earn the click in the last step.
-- The only placeholders that exist are {{first_name}} and, for a link CTA, {{cta_link}}. Never write {{company}}, {company}, [Company], [Name] or any other placeholder: nothing fills them in and they reach the prospect exactly as written. Name the kind of business in plain words instead ("teams like yours").
+- A link NEVER appears in the connection note or in any follow-up. LinkedIn
+  penalises links in invitations and they cut acceptance measurably; a link
+  sent to somebody who has not answered is the pattern that gets accounts
+  restricted and reads as a sequence. The click is earned by their reply.
+- The only placeholder that exists is {{first_name}}. Never write {{company}}, {company}, [Company], [Name] or any other placeholder: nothing fills them in and they reach the prospect exactly as written. Name the kind of business in plain words instead ("teams like yours").
 - Never claim a shared connection, a shared event, or a past conversation that is not in the material given to you.
 - Write in the company's tone of voice as described in the Business Profile, inside the rules below.
 

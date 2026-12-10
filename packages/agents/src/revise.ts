@@ -9,11 +9,13 @@ import {
 } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 
-export const REVISE_PROMPT_VERSION = "revise/2026-10-27-deliverable";
+export const REVISE_PROMPT_VERSION = "revise/2026-12-10-no-ask-before-reply";
 
 const REVISE_SYSTEM = `You rewrite one LinkedIn message that a salesperson already wrote, so that it reads like a busy person typed it to one other person.
 
 Keep what it is for: the same reason for writing and the same ask. Make it shorter and plainer. Write in the same language as the original.
+
+A follow-up goes to somebody who has not replied. If one asks for their time, a call or a click, or carries {{cta_link}}, replace that ask with one plain question about whether the offer is relevant to them, and drop {{cta_link}}. The call or link is offered once they answer.
 
 - Keep {{first_name}}, {{cta_link}} and {{pitch}} exactly as written wherever the original has them. Never add any other placeholder, and replace any other placeholder ({{company}}, [Name] and the like) with plain words.
 - Never add a fact, a number, a claim or a link that is not in the original.
@@ -26,8 +28,11 @@ ${VOICE_RULES}`;
 const ReviseSchema = z.object({ message: z.string().max(600) });
 
 /** What a revision must keep from the original, or it has changed what the message is. */
-function keeps(original: string, revised: string): boolean {
-  for (const placeholder of ["{{cta_link}}", "{{pitch}}"]) {
+function keeps(original: string, revised: string, kind: MessageKind): boolean {
+  // A follow-up is required to lose its link (`earlyAsk`), so dropping
+  // {{cta_link}} there is the repair, not a change to what it is for.
+  const required = kind === "follow_up" ? ["{{pitch}}"] : ["{{cta_link}}", "{{pitch}}"];
+  for (const placeholder of required) {
     if (original.includes(placeholder) && !revised.includes(placeholder)) return false;
   }
   const allowed = new Set(extractLinks(original));
@@ -77,7 +82,7 @@ export async function reviseForVoice(
     const revised = tidyVoice(out.message ?? "");
     if (!revised) return null;
     problems = voiceProblems(revised, input.kind, options);
-    if (!problems.length && keeps(input.text, revised)) return revised;
+    if (!problems.length && keeps(input.text, revised, input.kind)) return revised;
     last = revised;
   }
   return null;

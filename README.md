@@ -11,7 +11,7 @@ built to be safer for the rep's LinkedIn account and more transparent about why 
 ```
 apps/web           Next.js 15: marketing site, auth, onboarding, dashboard, approval inbox, billing
 apps/worker        BullMQ worker: agent jobs, campaign pacing, LinkedIn executor, webhooks, OAuth
-packages/agents    The three agents on Claude, with prompts, schemas and evals versioned together
+packages/agents    The agents, with prompts, schemas and evals versioned together (OpenAI or Anthropic)
 packages/linkedin  Provider interface, Unipile adapter, mock, and the rate limiter
 packages/calendar  Calendar interface, Google and Microsoft adapters, the slot finder
 packages/crm       CRM interface, HubSpot and Salesforce adapters, signed webhooks
@@ -27,7 +27,7 @@ docs/              Plan and research
 1. **Strategy Agent** reads the company's own pages and writes a Business Profile plus three to
    five Customer Profiles, each carrying the Sales Navigator filters to execute it.
 2. **Targeting Agent** searches, dedupes against every prospect the workspace has already touched,
-   scores fit with Claude and intent deterministically, and drafts a campaign.
+   scores fit with the model and intent deterministically, and drafts a campaign.
 3. **Campaign tick** paces the sending. It asks the rate limiter what today's remaining budget is
    and enqueues at most that much work, with randomized gaps inside the rep's working hours.
 4. **Reply Agent** classifies each inbound message, applies the campaign's rules of engagement, and
@@ -41,7 +41,7 @@ sending, honours provider health signals, and writes an audit record.
 
 | Area | State |
 |---|---|
-| Strategy, Targeting and Reply agents | Built, on Claude with structured outputs |
+| Strategy, Targeting and Reply agents | Built, with structured outputs. Production runs on OpenAI (GPT-5.6 Luna); an Anthropic key selects Claude (`createLlmClient`) |
 | Campaign pacing and the LinkedIn rate limiter | Built and unit-tested against the researched caps |
 | Approval inbox and the send/hold gate | Built, gate is a pure tested function |
 | Calendar availability and meeting booking | Built (Google and Microsoft 365) |
@@ -77,7 +77,7 @@ account. Opt-out phrases stop a sequence immediately, whatever the model conclud
 
 ```bash
 pnpm install
-cp .env.example .env            # fill in Supabase, Anthropic, Unipile, Redis
+cp .env.example .env            # fill in Supabase, OpenAI or Anthropic, Unipile, Redis
 pnpm build && pnpm test
 
 pnpm --filter @le/web dev       # http://localhost:3000

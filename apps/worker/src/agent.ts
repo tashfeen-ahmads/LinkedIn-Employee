@@ -147,11 +147,14 @@ export async function openersFor(
  */
 export function voiceOf(agent: CampaignAgent | null): string | undefined {
   const written = agent?.systemPrompt?.trim();
-  if (!written) return undefined;
   const objective = agent?.playbook.objective?.trim();
   const avoid = agent?.playbook.avoid?.trim();
+  // The objective and "Never" stand on their own (audit 10 Dec 2026): a rep
+  // who filled in only "Never mention pricing" had it dropped, because it was
+  // read only beside a written voice.
+  if (!written && !objective && !avoid) return undefined;
   return [
-    `How this workspace wants you to write:\n${written}`,
+    written ? `How this workspace wants you to write:\n${written}` : "",
     objective ? `\nWhat this campaign is for: ${objective}` : "",
     avoid ? `\nNever: ${avoid}` : "",
   ]

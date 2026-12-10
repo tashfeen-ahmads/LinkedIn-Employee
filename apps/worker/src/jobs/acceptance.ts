@@ -116,7 +116,7 @@ async function detectForAccount(
     // left configurable it was written as three days into every campaign this
     // deployment built.
     const delayDays = FIRST_STEP_DELAY_DAYS;
-    await db
+    const { data: moved } = await db
       .from("campaign_prospects")
       .update({
         status: "accepted",
@@ -128,7 +128,13 @@ async function detectForAccount(
         // prospect sits in `accepted` and is still never messaged.
         next_action_at: followUpDueAt(now, delayDays).toISOString(),
       })
-      .eq("id", row.id);
+      .eq("id", row.id)
+      // Only if nothing moved it since the read (audit 10 Dec 2026). A reply
+      // landing in between set `replied`; overwritten with `accepted` and a
+      // due follow-up, somebody who had already answered got the sequence.
+      .eq("status", row.status)
+      .select("id");
+    if (!moved?.length) continue;
 
     await recordEvent(db, {
       workspaceId: account.workspace_id,

@@ -71,6 +71,15 @@ const OWN_AGENDA_MOVES: Partial<Record<TheirAgenda, string>> = {
 const ASKS_FOR_NEXT_STEP = /\b(link|book|booking|calendar|schedule|slot|time works|times|available|availability|demo|call|meet|zoom|send (it|me|over))\b/i;
 
 /**
+ * Our own question asking whether the offer is relevant to them. A follow-up
+ * no longer asks for a call or a click before they reply (audit 10 Dec 2026):
+ * the last one asks "would a look at how that works be useful?", and a bare
+ * "Yes" to that is a yes to the offer. Read only against the rep's message.
+ */
+const ASKS_RELEVANCE =
+  /\b(useful|helpful|relevant|worth (a|it|exploring|looking)|of interest|interested|want to see|like to see|open to|make sense for you|fit for you)\b[^?]{0,80}\?/i;
+
+/**
  * They are not ready yet: somebody else has to agree, or it is for later.
  * "When I can convince the owner we can start looking at systems" was read by
  * the classifier as interested, at 0.86, and answered with a feature list and
@@ -218,6 +227,45 @@ const CHANGE_MEETING =
 const THEY_BOOKED =
   /\b(?:i(?:'ve| have)? (?:just )?(?:booked|scheduled|grabbed|picked)|i(?:'ll| will) (?:book|schedule|grab)|(?:booked|scheduled) (?:us|a time|a slot|a call|a session|for)|see you (?:on|then|monday|tuesday|wednesday|thursday|friday)|getting on the call|logging on|on the call)\b/i;
 
+/**
+ * They say the meeting is already in the diary, booked on the rep's own link.
+ *
+ * Narrower than `THEY_BOOKED`, which also shapes a reply to somebody about to
+ * book: this one is counted as a meeting, so it takes a finished booking in
+ * plain words and nothing that is only a plan ("I'll book next week"), a
+ * negation ("haven't booked yet") or a change to a meeting (`CHANGE_MEETING`).
+ * A booking made on Calendly or Cal.com reports nothing back (rule 31), and
+ * the audit of 10 Dec 2026 found a dozen prospects saying "I booked a time on
+ * your calendar" while every funnel read zero meetings.
+ */
+const BOOKED_DONE = new RegExp(
+  [
+    // "I booked", "I've just scheduled", "I have booked"
+    String.raw`\bi(?:'ve| have)? (?:just |already |now )?(?:booked|scheduled)\b`,
+    // "just booked us in", "booked a time", "scheduled a session"
+    String.raw`\b(?:booked|scheduled) (?:us|a time|a slot|a call|a session|a meeting|it|in|myself)\b`,
+    // "booked on your calendar for Tuesday"
+    String.raw`\b(?:booked|scheduled) (?:on|in|into) (?:your|the) (?:calendar|diary|schedule)\b`,
+    // "went ahead and grabbed a time on your calendar", "put a time in your calendar"
+    String.raw`\b(?:grabbed|picked|took|put|got) (?:us |myself )?(?:a time|a slot|some time|time|us|myself|it) (?:on|in|into) (?:your|the) (?:calendar|diary|schedule)\b`,
+    // "I've got a time booked", "I have our meeting scheduled for Monday"
+    String.raw`\b(?:have|got) (?:a time|a slot|our meeting|our call|the meeting|the call|a meeting|a call|it) (?:booked|scheduled)\b`,
+    // "Booked! Tuesday 15 Dec"
+    String.raw`^\s*booked\b`,
+    String.raw`\bbooked!`,
+  ].join("|"),
+  "i",
+);
+const NOT_BOOKED =
+  /\b(?:haven'?t|have not|hasn'?t|didn'?t|did not|not yet|couldn'?t|could not|can'?t|cannot|unable to|tried to|trying to|meant to|going to|will|i'?ll|before i)\b[^.!?]{0,20}\b(?:book|schedul)/i;
+
+/** Whether the words say a meeting has already been booked, by them. */
+export function prospectSaysBooked(message: string): boolean {
+  if (!BOOKED_DONE.test(message)) return false;
+  if (NOT_BOOKED.test(message)) return false;
+  return !CHANGE_MEETING.test(message);
+}
+
 const MOVE_OFF_LINKEDIN = /\b(signal|whats\s?app|telegram|wechat|viber|text me|my (cell|mobile|phone) (number|is))\b/i;
 
 /**
@@ -232,7 +280,9 @@ export function effectiveIntent(intent: ReplyIntent, message: string, facts: Con
     return "interested";
   }
   if (BARE_ANSWER.test(message) && intent === "interested") {
-    const offeredNextStep = Boolean(facts.lastRepMessage && ASKS_FOR_NEXT_STEP.test(facts.lastRepMessage));
+    const offeredNextStep = Boolean(
+      facts.lastRepMessage && (ASKS_FOR_NEXT_STEP.test(facts.lastRepMessage) || ASKS_RELEVANCE.test(facts.lastRepMessage)),
+    );
     if (!offeredNextStep) return facts.alreadySolved ? "objection" : "other";
   }
   if ((ASKS_FOR_NEXT_STEP.test(message) || facts.askedForNextStep) && !NOT_READY.test(message)) return intent;

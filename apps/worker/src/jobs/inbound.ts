@@ -17,6 +17,7 @@ import {
   effectiveIntent,
   hasOwnBookingLink,
   matchExclusion,
+  prospectSaysBooked,
   replyMove,
   type CampaignProspectStatus,
   type ReplyClassification,
@@ -247,7 +248,7 @@ export async function handleInboundMessage(
     ? await db
         .from("campaigns")
         .select(
-          "id, customer_profile_id, rules, reply_mode, owner_user_id, cta_id, cta_kind, cta_url, cta_label",
+          "id, status, launched_at, customer_profile_id, rules, reply_mode, owner_user_id, cta_id, cta_kind, cta_url, cta_label",
         )
         .eq("id", campaignId)
         .single()
@@ -264,6 +265,12 @@ export async function handleInboundMessage(
       // the way the workspace said replies are handled, not held for a person
       // by the schema's default while they wait (`workspaceReplyRules`).
       ...(campaign ? {} : await workspaceReplyRules(ctx, job.workspaceId)),
+      // A campaign nobody launched has not let Nora loose on anybody, whatever
+      // its own reply mode says. Somebody already on file who is queued on a
+      // draft resolves to that draft here, and the launch check above only
+      // ran for strangers, so four draft campaigns on autopilot could answer
+      // 122 queued people in the rep's name (audit, 10 Dec 2026).
+      ...(campaign && neverLaunched(campaign) ? { mode: "approval", autonomy: "supervised" } : {}),
     }),
     features,
   );
@@ -731,6 +738,38 @@ export async function handleInboundMessage(
   }
 
   /*
+   * A meeting they booked on the rep's own link is a meeting.
+   *
+   * Calendly and Cal.com report nothing back (rule 31), so the only sign is
+   * the prospect telling us. A dozen did ("I booked a time on your calendar
+   * for January 7") while every funnel read zero meetings, because only the
+   * built-in calendar ever wrote `meeting_booked` (audit, 10 Dec 2026).
+   * Counted exactly as the inbox's "I have booked it" counts one
+   * (`recordManualBooking`): the status moves out of `replied` or `positive`
+   * only, the event is written only when it moved, and no `meetings` row is
+   * written, because no time we could trust was given and an invented one
+   * would block a real slot on the rep's own calendar (rule 18).
+   */
+  if (campaignProspect && campaignId && prospectSaysBooked(job.text)) {
+    const { data: booked } = await db
+      .from("campaign_prospects")
+      .update({ status: "meeting_booked", closed_at: new Date().toISOString(), next_action_at: null })
+      .eq("id", campaignProspect.id)
+      .in("status", ["replied", "positive"])
+      .select("id");
+    if (booked?.length) {
+      await db.from("events").insert({
+        workspace_id: job.workspaceId,
+        name: "meeting.booked",
+        actor_user_id: null,
+        subject_type: "conversation",
+        subject_id: conversation.id,
+        payload: { external: true, source: "prospect_said_booked" } as never,
+      });
+    }
+  }
+
+  /*
    * Everything below reads the final gate, never the classifier's decision.
    *
    * The draft above is saved from `gate`, and a link check or a failed booking
@@ -797,6 +836,17 @@ export async function workspaceReplyRules(
   if (error || !data) return {};
   const answers = (data.onboarding ?? {}) as { autonomy?: unknown };
   return answers.autonomy === "autonomous" ? { mode: "autopilot", autonomy: "autonomous" } : {};
+}
+
+/**
+ * A campaign that was never launched: no launch on record and not sending.
+ * `launched_at` is stamped before the status moves (CLAUDE.md conventions),
+ * so a running or paused campaign always has one; the status check only
+ * keeps a row from before that convention answering as it always did.
+ */
+export function neverLaunched(campaign: { status?: string | null; launched_at?: string | null }): boolean {
+  if (campaign.launched_at) return false;
+  return campaign.status !== "running" && campaign.status !== "paused";
 }
 
 /** Whether the workspace has ever launched a campaign. Unreadable counts as no. */

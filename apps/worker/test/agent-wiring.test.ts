@@ -193,6 +193,15 @@ describe("the voice handed to a writer", () => {
     // An empty block in the prompt is a sentence the model still reads.
     expect(voiceOf(null)).toBeUndefined();
   });
+
+  it("keeps what to avoid when the rep wrote no voice of their own (audit 10 Dec 2026)", async () => {
+    const db = harness({ withAgent: true });
+    const agent = await agentForCampaign(db.asDb(), CAMPAIGN);
+    const voice = voiceOf({ ...agent!, systemPrompt: "" });
+    expect(voice).toContain("Buzzwords");
+    expect(voice).toContain("Get a reply");
+    expect(voice).not.toContain("How this workspace wants you to write");
+  });
 });
 
 describe("which model actually runs", () => {

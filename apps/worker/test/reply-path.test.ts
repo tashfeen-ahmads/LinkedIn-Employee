@@ -268,6 +268,58 @@ describe("a draft the gate held", () => {
   });
 });
 
+describe("a reply on a campaign nobody launched (audit, 10 Dec 2026)", () => {
+  it("is held for the rep, though the draft campaign says autopilot", async () => {
+    const { db, ctx, queues, log } = harness();
+    const c = db.rows("campaigns")[0]!;
+    c.status = "draft";
+    c.launched_at = null;
+    db.rows("campaign_prospects")[0]!.status = "queued";
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    expect(db.rows("reply_drafts")[0]?.status).toBe("pending");
+    expect(replyJobs(log)).toHaveLength(0);
+  });
+
+  it("still answers on autopilot once the campaign is paused after a launch", async () => {
+    const { db, ctx, queues, log } = harness();
+    const c = db.rows("campaigns")[0]!;
+    c.status = "paused";
+    c.launched_at = NOW.toISOString();
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    expect(db.rows("reply_drafts")[0]?.status).toBe("approved");
+    expect(replyJobs(log)).toHaveLength(1);
+  });
+});
+
+describe("a prospect who says they booked on the rep's own link (audit, 10 Dec 2026)", () => {
+  it("is counted as a meeting once, with no invented time on the calendar", async () => {
+    const { db, ctx, queues } = harness();
+
+    await handleInboundMessage(ctx, queues, inboundJob("I booked a time on your calendar for January 7"));
+
+    expect(db.find("campaign_prospects", { id: CP })?.status).toBe("meeting_booked");
+    expect(db.rows("events").filter((e) => e.name === "meeting.booked")).toHaveLength(1);
+    expect(db.rows("meetings")).toHaveLength(0);
+
+    // Saying so again counts nothing more.
+    await handleInboundMessage(ctx, queues, inboundJob("Booked! See you then", "msg_2"));
+    expect(db.rows("events").filter((e) => e.name === "meeting.booked")).toHaveLength(1);
+  });
+
+  it("is not counted for a plan to book", async () => {
+    const { db, ctx, queues } = harness();
+
+    await handleInboundMessage(ctx, queues, inboundJob("I'll book a time next week"));
+
+    expect(db.find("campaign_prospects", { id: CP })?.status).not.toBe("meeting_booked");
+    expect(db.rows("events").some((e) => e.name === "meeting.booked")).toBe(false);
+  });
+});
+
 describe("the knowledge a reply is written from", () => {
   it("is read in the knowledge page's order, so the same documents fit every time", async () => {
     /*

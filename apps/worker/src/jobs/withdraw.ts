@@ -63,7 +63,13 @@ const MAX_EXTRA_ATTEMPTS = 2;
  * runs one job at a time, so a call that hangs would stop acceptances, replies
  * and repairs behind it, silently (the pending-list endpoint has hung before).
  */
-const LIST_DEADLINE_MS = 30_000;
+const LIST_DEADLINE_MS = 60_000;
+/**
+ * How much of LinkedIn's pending list a run reads. The list is newest first,
+ * and at five hundred an account carrying more never showed its oldest, the
+ * only ones old enough to withdraw (audit 10 Dec 2026: two accounts over 500).
+ */
+export const WITHDRAW_LIST_LIMIT = 2_000;
 const WITHDRAW_DEADLINE_MS = 15_000;
 /** A failure that is the provider's or the network's, not about the invitation. */
 const TRANSIENT = /\b5\d\d\b|timed? ?out|did not answer|fetch failed|network|ECONN|socket|ETIMEDOUT|EAI_AGAIN/i;
@@ -197,7 +203,7 @@ async function withdrawForAccount(
 
   // LinkedIn's own answer to "what is still pending". Never acted on blind.
   const { invitations, truncated } = await withDeadline(
-    ctx.linkedin.listPendingInvitations({ accountId: account.provider_account_id!, limit: 500 }),
+    ctx.linkedin.listPendingInvitations({ accountId: account.provider_account_id!, limit: WITHDRAW_LIST_LIMIT }),
     LIST_DEADLINE_MS,
   );
 

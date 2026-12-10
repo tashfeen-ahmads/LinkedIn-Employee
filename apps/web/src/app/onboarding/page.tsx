@@ -428,8 +428,9 @@ async function stepBody(
         {strategy.phase === "ready" ? (
           <BusinessEdit
             source={wizard.stash.source}
-            canEdit={(wizard.role === "owner" || wizard.role === "admin") && !wizard.facts.hasCampaign}
-            hasCampaign={wizard.facts.hasCampaign}
+            canEdit={(wizard.role === "owner" || wizard.role === "admin") && !wizard.facts.hasLaunchedCampaign}
+            hasCampaign={wizard.facts.hasLaunchedCampaign}
+            hasDraft={wizard.facts.hasCampaign && !wizard.facts.hasLaunchedCampaign}
           />
         ) : null}
         <ContinueLink />

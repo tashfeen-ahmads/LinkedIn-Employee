@@ -600,3 +600,52 @@ export function newMessageEmail(input: NewMessageInput): EmailMessage {
     text: [...lines, "", `${input.appUrl}/app/inbox`].join("\n"),
   };
 }
+
+export interface WaitingRepliesInput {
+  to: string;
+  appUrl: string;
+  /** Replies drafted for the owner and still not sent or dismissed. */
+  waiting: number;
+  /** How many of those wait for an interested prospect or a question. */
+  warm: number;
+  /** Whole days the oldest one has waited. */
+  oldestDays: number;
+}
+
+/**
+ * Replies Nora drafted that nobody has looked at for two days or more.
+ *
+ * One email when something was held is easy to miss, and a held reply is a
+ * full stop: on 10 Dec 2026 130 drafts were waiting, a hundred of them over
+ * three days, among them people who had written "Sure!" and "when could we
+ * chat?". The older the wait, the plainer the email says what it is costing.
+ */
+export function waitingRepliesEmail(input: WaitingRepliesInput): EmailMessage {
+  const plural = input.waiting === 1 ? "reply is" : "replies are";
+  const days = input.oldestDays === 1 ? "1 day" : `${input.oldestDays} days`;
+  const urgent = input.oldestDays >= 7;
+  const lines = [
+    `${input.waiting} ${plural} waiting for you in Nora, and the oldest has waited ${days}.`,
+    input.warm > 0
+      ? `${input.warm} of them answer somebody who said they were interested or asked a question. Those go cold quickly.`
+      : "Nothing is sent until you approve it or dismiss it.",
+    urgent
+      ? "After a week most people have moved on. Send what still fits, and dismiss the rest so the inbox shows only what is current."
+      : "Each one is a draft you can send as it is, edit, or dismiss.",
+  ];
+  return {
+    to: input.to,
+    subject: urgent
+      ? `${input.waiting} LinkedIn ${input.waiting === 1 ? "reply has" : "replies have"} waited over a week`
+      : `${input.waiting} LinkedIn ${plural} waiting for your approval`,
+    html: layout({
+      title: "Replies waiting for you",
+      preheader: lines[0]!,
+      appUrl: input.appUrl,
+      body: lines.map(paragraph).join(""),
+      cta: { label: "Open the inbox", url: `${input.appUrl}/app/inbox` },
+      after: signoff(),
+    }),
+    text: [...lines, "", `${input.appUrl}/app/inbox`].join("\n"),
+  };
+}

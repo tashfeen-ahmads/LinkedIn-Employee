@@ -548,8 +548,10 @@ describe("G: a campaign writer that pastes the CTA label anyway, with the copy r
     expect(f.w.llm.by("revise").length).toBeGreaterThan(0);
     const { first } = await walkSequence(f);
     const text = sentTo(f.w, first)[2]!;
-    expect(text).toContain(DEFAULT_ANSWERS.cta.bookingUrl);
     expect(text).not.toContain(DEFAULT_ANSWERS.cta.label!);
+    // Nor the booking link: a follow-up goes to somebody who has not replied,
+    // and the link waits for their yes (audit, 10 Dec 2026).
+    expect(text).not.toContain(DEFAULT_ANSWERS.cta.bookingUrl);
   });
 });
 

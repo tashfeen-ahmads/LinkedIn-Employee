@@ -34,6 +34,7 @@ import { seedMissingAgents } from "./jobs/seed-agent.js";
 import { runDailyDigest } from "./jobs/digest.js";
 import { runWeeklyReport } from "./jobs/weekly-report.js";
 import { runLifecycleEmails } from "./jobs/lifecycle.js";
+import { remindWaitingReplies } from "./jobs/waiting-replies.js";
 import { deliverAnnouncement } from "./jobs/announcements.js";
 import { sweepSupportTickets } from "./jobs/support.js";
 import { createServer } from "./server.js";
@@ -357,7 +358,13 @@ const workers = [
     QUEUE_NAMES.digest,
     async (job) => {
       if (job.name === "weekly-report") return runWeeklyReport(ctx);
-      if (job.name === "lifecycle") return void (await runLifecycleEmails(ctx));
+      if (job.name === "lifecycle") {
+        await runLifecycleEmails(ctx);
+        // On the same hourly beat: replies held for an owner and still unsent
+        // after two days are chased, so a warm lead is not left for weeks.
+        await remindWaitingReplies(ctx).catch((err) => console.error("waiting-reply reminders failed", err));
+        return;
+      }
       if (job.name === "announcement") {
         // Never without an id: a nameless "announcement" job must not become
         // the daily digest by falling through to the default below.

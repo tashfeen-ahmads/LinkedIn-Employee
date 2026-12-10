@@ -63,6 +63,8 @@ const ROUTES = {
 const PAGE_MAX = 100;
 /** How many pages of pending invitations are worth reading before the answer stops changing. */
 const MAX_PAGES = 5;
+/** How deep a caller may ask the pending-invitation list: two thousand. */
+const MAX_PAGES_DEEP = 20;
 
 export interface UnipileConfig {
   /** e.g. https://api1.unipile.com:13111 */
@@ -672,13 +674,17 @@ export class UnipileProvider implements LinkedInProvider {
      * five hundred invitations, which is far past the point where the answer
      * stops being interesting and the recommendation stops changing.
      */
-    const wanted = Math.min(Math.max(input.limit ?? PAGE_MAX, 1), PAGE_MAX * MAX_PAGES);
+    // Withdrawal asks deeper (audit 10 Dec 2026): the list is newest first, so
+    // on an account carrying more than five hundred the oldest invitations,
+    // the only ones worth withdrawing, were never read. Bounded all the same.
+    const wanted = Math.min(Math.max(input.limit ?? PAGE_MAX, 1), PAGE_MAX * MAX_PAGES_DEEP);
+    const pages = Math.ceil(wanted / PAGE_MAX);
     const rows: unknown[] = [];
     let cursor: string | null = null;
     let raw: unknown = null;
     let truncated = false;
 
-    for (let page = 0; page < MAX_PAGES && rows.length < wanted; page += 1) {
+    for (let page = 0; page < pages && rows.length < wanted; page += 1) {
       const params = new URLSearchParams({ account_id: input.accountId });
       params.set("limit", String(Math.min(PAGE_MAX, wanted - rows.length)));
       if (cursor) params.set("cursor", cursor);
@@ -696,7 +702,7 @@ export class UnipileProvider implements LinkedInProvider {
       // More to read than we were willing to ask for. Said out loud rather
       // than rounded down: "500" and "at least 500" are different answers to
       // "is this account crowded".
-      if (page === MAX_PAGES - 1) truncated = true;
+      if (page === pages - 1 || rows.length >= wanted) truncated = true;
     }
 
     const invitations = rows.map((row) => {
@@ -1000,7 +1006,13 @@ export class UnipileProvider implements LinkedInProvider {
     this.verifyDelivery(input);
     const parsed = JSON.parse(input.body) as RawUnipileMessage | { items?: RawUnipileMessage[] };
     const items = "items" in parsed && Array.isArray(parsed.items) ? parsed.items : [parsed as RawUnipileMessage];
-    return items.filter((m) => !m.is_sender).map((m) => toInboundMessage(m, m.account_id ?? ""));
+    // Only a message somebody wrote. The messaging webhook also delivers
+    // reactions, read receipts, edits and deletions, carrying the original
+    // message's text; read as new messages they would be answered again
+    // (audit 10 Dec 2026). A delivery naming no event is a message, as before.
+    return items
+      .filter((m) => !m.is_sender && (!m.event || m.event === "message_received"))
+      .map((m) => toInboundMessage(m, m.account_id ?? ""));
   }
 
   parseAccountWebhook(input: { body: string; signature?: string; authHeader?: string }): ConnectedAccount[] {
@@ -1251,6 +1263,8 @@ interface RawUnipileMessage {
   message?: string;
   timestamp?: string;
   is_sender?: boolean | number;
+  /** The webhook's event name: `message_received`, `message_reaction`, `message_read`, … */
+  event?: string;
 }
 
 function toInboundMessage(m: RawUnipileMessage, fallbackAccountId: string): InboundMessage {

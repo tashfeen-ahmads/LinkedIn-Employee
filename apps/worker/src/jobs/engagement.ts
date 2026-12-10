@@ -148,6 +148,11 @@ async function planForWorkspace(
     let commentsLeft = switches.comments
       ? Math.min(COMMENTS_PER_RUN, dailyCommentCap(usage.firstActionAt, now) - usage.commentsToday - queuedComments)
       : 0;
+    // A comment LinkedIn refused in the last day rests comments on this
+    // account for a day (audit 10 Dec 2026): planning more the next hour met
+    // the same refusal, twenty-two times, which is the pattern LinkedIn's 2026
+    // policy on automated comments watches for. Likes carry on.
+    if (commentsLeft > 0 && (await commentsResting(db, accountId, since))) commentsLeft = 0;
     if (likesLeft <= 0 && commentsLeft <= 0) continue;
 
     const people = await candidates(ctx, workspaceId, campaignIds, now);
@@ -375,4 +380,19 @@ async function sweepStale(ctx: WorkerContext, workspaceId: string, now: Date): P
     .eq("workspace_id", workspaceId)
     .eq("status", "sending")
     .lt("scheduled_for", cutoff);
+}
+
+/**
+ * Whether comments rest on this account: one refused since `since`. A count
+ * that could not be read is not "none" (rule 17), so it rests too.
+ */
+export async function commentsResting(db: WorkerContext["db"], accountId: string, since: string): Promise<boolean> {
+  const { count, error } = await db
+    .from("engagement_actions")
+    .select("id", { count: "exact", head: true })
+    .eq("linkedin_account_id", accountId)
+    .eq("kind", "comment")
+    .eq("status", "failed")
+    .gte("created_at", since);
+  return Boolean(error) || count === null || count > 0;
 }

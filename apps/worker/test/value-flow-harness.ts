@@ -383,6 +383,9 @@ export class RecordingLlm implements LlmClient {
         let message = between(user, 'The message:\n"""\n', '\n"""') ?? between(user, '"""\n', '\n"""') ?? "";
         const pasted = /It pastes "([^"]+)" into a sentence in title case/.exec(user)?.[1];
         if (pasted) message = message.split(pasted).join(pasted[0] + pasted.slice(1).toLowerCase());
+        // A follow-up asking a silent prospect for time or a click (`earlyAsk`)
+        // becomes the question the instruction asks for.
+        if (/before they have replied/.test(user)) message = "Would a look at how that works be useful for you?";
         return { message };
       }
       case "classify":

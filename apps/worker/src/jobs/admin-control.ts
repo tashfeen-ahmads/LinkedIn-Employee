@@ -8,7 +8,7 @@ import { startPendingSearches } from "./pending-searches.js";
 import { unstickProspects } from "./unstick.js";
 import { sendRecovery } from "./account-recovery.js";
 import { jobDueAt } from "./campaign-tick.js";
-import { REQUESTED_RELEASE_DETAIL } from "@le/shared";
+import { disconnectAccount } from "./disconnect.js";
 import { enqueueOnce } from "../queues.js";
 import { workspaceEntitlement } from "../billing.js";
 import { outreachPause } from "../platform.js";
@@ -292,41 +292,11 @@ export async function runAdminControl(
        * paused rather than left "running" on an account that cannot send.
        * Marked only while the row still holds the id that was released.
        */
-      const { data: account } = await db
-        .from("linkedin_accounts")
-        .select("id, workspace_id, provider_account_id")
-        .eq("id", control.accountId)
-        .maybeSingle();
-      if (!account) return { ok: false, error: "No such account." };
-      const held = account.provider_account_id as string | null;
-      if (held) {
-        const result = await ctx.linkedin.deleteAccount(held);
-        if (!result.ok) return { ok: false, error: `The provider refused the disconnect: ${result.error ?? "no reason given"}` };
-      }
-      let marking = db
-        .from("linkedin_accounts")
-        .update({ status: "disconnected", status_detail: REQUESTED_RELEASE_DETAIL, provider_account_id: null })
-        .eq("id", account.id);
-      marking = held ? marking.eq("provider_account_id", held) : marking.is("provider_account_id", null);
-      const { error: markError } = await marking;
-      if (markError) return { ok: false, error: `Disconnected at the provider, but the account row was not marked: ${markError.message}` };
-      const { data: paused } = await db
-        .from("campaigns")
-        .update({ status: "paused" })
-        .eq("linkedin_account_id", account.id)
-        .eq("status", "running")
-        .select("id");
-      await recordEvent(db, {
-        workspaceId: account.workspace_id,
-        name: "linkedin.account.disconnected_on_request",
-        actorUserId: userId,
-        subjectType: "linkedin_account",
-        subjectId: account.id,
-        payload: { by: "operator", providerAccountId: held, campaignsPaused: paused?.length ?? 0 },
-      }).catch(() => undefined);
+      const out = await disconnectAccount(ctx, control.accountId, { userId, who: "operator" });
+      if (!out.ok) return out;
       return {
         ok: true,
-        detail: `LinkedIn disconnected${held ? " at the provider" : ""}${paused?.length ? `, and ${paused.length} running campaign(s) paused` : ""}. Nothing will be read or sent on it.`,
+        detail: `LinkedIn disconnected${out.releasedAtProvider ? " at the provider" : ""}${out.campaignsPaused ? `, and ${out.campaignsPaused} running campaign(s) paused` : ""}. Nothing will be read or sent on it.`,
       };
     }
     case "user-password-reset": {

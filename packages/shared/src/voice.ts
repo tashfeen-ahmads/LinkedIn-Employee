@@ -331,6 +331,34 @@ export function discoveryQuestion(text: string): string | null {
 }
 
 /*
+ * Asking a silent prospect for their time.
+ *
+ * Every follow-up goes to somebody who has not answered: a reply stops the
+ * sequence. On 10 Dec 2026 a third of second follow-ups and four in five
+ * third ones asked for a call or carried the booking link ("Open to a
+ * 12-minute call? Book here: ..."), the customers' own word for it was
+ * "pitchy", and no meeting came of any. Asking whether it is relevant earns
+ * the reply; the call and the link go in the answer to it (`replyMove`).
+ */
+const EARLY_ASK = new RegExp(
+  [
+    String.raw`\{\{\s*cta_link\s*\}\}`,
+    String.raw`https?://\S+|\bwww\.\S+`,
+    String.raw`\b(?:\d+|few|quick|short|brief)[- ]?min(?:ute)?s?\b`,
+    String.raw`\b(?:open to|up for|free for|worth|fancy|happy to|want to|keen to|can we|could we|shall we|let'?s)\b[^.?!]{0,30}\b(?:call|chat|zoom|meeting|demo|meet up|catch up)\b`,
+    String.raw`\b(?:book|grab|pick|find|set up|schedule) (?:a |some |)(?:time|slot|call|meeting|demo|chat)\b`,
+    String.raw`\b(?:hop|jump) on (?:a |)(?:call|zoom|chat)\b`,
+    String.raw`\b(?:my|our) calendar\b`,
+  ].join("|"),
+  "i",
+);
+
+/** The words in a follow-up that ask for their time or a click, if any. */
+export function earlyAsk(text: string): string | null {
+  return text.match(EARLY_ASK)?.[0] ?? null;
+}
+
+/*
  * Saying the rep did, or will do, what only the rep can.
  *
  * "Sorry about that, Rob. I booked the wrong day. I'll correct the calendar
@@ -585,6 +613,14 @@ export function voiceProblems(text: string, kind: MessageKind, options: VoiceOpt
     if (probe) {
       problems.push(
         `It asks about their business before they know you ("${probe}"). Say why you want to connect, or ask about them and their work, never their leads, clients, problems or processes.`,
+      );
+    }
+  }
+  if (kind === "follow_up") {
+    const ask = earlyAsk(body);
+    if (ask) {
+      problems.push(
+        `It asks for their time or a click ("${ask}") before they have replied. Ask whether this is relevant to them instead, with no link. The call or link is offered once they answer.`,
       );
     }
   }

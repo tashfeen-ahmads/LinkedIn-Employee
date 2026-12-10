@@ -2,6 +2,7 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { Empty, PageHeader } from "@/components/page";
 import { requireSession } from "@/lib/workspace";
+import { waitingFor } from "@/lib/waiting";
 import { createClient } from "@/lib/supabase-server";
 import { callWorker, errorQuery, noticeQuery } from "@/lib/worker";
 import { redirect } from "next/navigation";
@@ -465,6 +466,8 @@ export default async function InboxPage({
           // approved. Nothing to write here: the act that releases it is
           // approving a line on the Agents screen, so that is what it asks for.
           const copy = hold?.needs_human_kind === "copy";
+          // The draft's age, or the last message's when there is no draft.
+          const waited = waitingFor(draft?.created_at ?? hold?.last_message_at);
 
           return (
             <article key={conversationId} className="card">
@@ -480,6 +483,7 @@ export default async function InboxPage({
                   </p>
                 </div>
                 <div className="cluster top">
+                  {waited ? <span className={`pill ${waited.tone}`}>{waited.label}</span> : null}
                   {hold?.needs_human_reason ? (
                     <span className={`pill ${booking ? "danger" : "warning"}`}>{hold.needs_human_reason}</span>
                   ) : null}

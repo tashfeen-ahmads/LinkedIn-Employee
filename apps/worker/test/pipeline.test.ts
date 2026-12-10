@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { sweepStuckSendingDrafts } from "../src/jobs/maintenance.js";
 import { MockLinkedInProvider } from "@le/linkedin";
 import { LINKEDIN_LIMITS, PACING_DETAIL, PACING_LAST_ACTION, PACING_LOOP, normalizeExclusionValue } from "@le/shared";
 import { FakeDb } from "./fake-db.js";
@@ -1516,6 +1517,70 @@ describe("regressions found in review", () => {
 
     expect(linkedin.sentMessages).toHaveLength(1);
     expect(db.find("linkedin_accounts", { id: ACCOUNT })?.messages_today).toBe(1);
+  });
+
+  it("sends an approved reply once, however many jobs run for it (audit 10 Dec 2026)", async () => {
+    const { db, ctx, linkedin } = harness();
+    db.seed("conversations", [
+      { id: "conv1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT },
+    ]);
+    db.seed("reply_drafts", [
+      { id: "draft1", workspace_id: WORKSPACE, conversation_id: "conv1", body: "Approved by a human", status: "approved", prompt_version: "v1", resolved_by: "user-1" },
+    ]);
+    const job = { kind: "reply" as const, workspaceId: WORKSPACE, conversationId: "conv1", draftId: "draft1" };
+    await Promise.all([runLinkedInAction(ctx, job), runLinkedInAction(ctx, job)]);
+    expect(linkedin.sentMessages).toHaveLength(1);
+    expect(db.find("reply_drafts", { id: "draft1" })!.status).toBe("sent");
+    // Who approved it is on the record of what went out.
+    expect(db.rows("messages").find((m) => m.direction === "outbound")!.approved_by).toBe("user-1");
+  });
+
+  it("a reply the provider says to try later goes back to approved, never stuck sending", async () => {
+    const { db, ctx, linkedin } = harness();
+    db.seed("conversations", [
+      { id: "conv1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT },
+    ]);
+    db.seed("reply_drafts", [
+      { id: "draft1", workspace_id: WORKSPACE, conversation_id: "conv1", body: "Approved", status: "approved", prompt_version: "v1" },
+    ]);
+    linkedin.sendMessage = async () => ({ ok: false, error: "503 Service Unavailable" });
+    await expect(
+      runLinkedInAction(ctx, { kind: "reply", workspaceId: WORKSPACE, conversationId: "conv1", draftId: "draft1" }),
+    ).rejects.toThrow();
+    expect(db.find("reply_drafts", { id: "draft1" })!.status).toBe("approved");
+  });
+
+  it("a reply on an account that cannot send waits for it, rather than finishing silently", async () => {
+    const { db, ctx, linkedin } = harness();
+    db.find("linkedin_accounts", { id: ACCOUNT })!.status = "reauth_required";
+    db.seed("conversations", [
+      { id: "conv1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT },
+    ]);
+    db.seed("reply_drafts", [
+      { id: "draft1", workspace_id: WORKSPACE, conversation_id: "conv1", body: "Approved", status: "approved", prompt_version: "v1" },
+    ]);
+    await expect(
+      runLinkedInAction(ctx, { kind: "reply", workspaceId: WORKSPACE, conversationId: "conv1", draftId: "draft1" }),
+    ).rejects.toThrow(/account_not_active/);
+    expect(linkedin.sentMessages).toHaveLength(0);
+    expect(db.find("reply_drafts", { id: "draft1" })!.status).toBe("approved");
+  });
+
+  it("a reply left mid-send by a stopped worker is handed to the rep, never sent again", async () => {
+    const { db, ctx, linkedin } = harness();
+    db.seed("conversations", [
+      { id: "conv1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT },
+    ]);
+    const hourAgo = new Date(Date.now() - 60 * 60_000).toISOString();
+    db.seed("reply_drafts", [
+      { id: "draft1", workspace_id: WORKSPACE, conversation_id: "conv1", body: "Approved", status: "sending", sending_at: hourAgo, prompt_version: "v1" },
+      { id: "draft2", workspace_id: WORKSPACE, conversation_id: "conv1", body: "Just claimed", status: "sending", sending_at: new Date().toISOString(), prompt_version: "v1" },
+    ]);
+    expect(await sweepStuckSendingDrafts(ctx, new Date())).toBe(1);
+    expect(db.find("reply_drafts", { id: "draft1" })!.status).toBe("failed");
+    expect(db.find("reply_drafts", { id: "draft2" })!.status).toBe("sending");
+    expect(db.find("conversations", { id: "conv1" })!.needs_human).toBe(true);
+    expect(linkedin.sentMessages).toHaveLength(0);
   });
 
   it("sends a reply on a Sunday night, outside the account's sending hours", async () => {

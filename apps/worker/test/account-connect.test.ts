@@ -1641,3 +1641,39 @@ describe("a sign-in that came back before the provider listed it", () => {
     expect(linkedin.deletedAccounts).not.toContain("acct_late");
   });
 });
+
+describe("a rep disconnects their own LinkedIn (audit 10 Dec 2026)", () => {
+  function disconnect(app: ReturnType<typeof createServer>, body: unknown) {
+    return app.request("/jobs/linkedin-disconnect", {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { "content-type": "application/json", authorization: `Bearer ${INTERNAL_SECRET}` },
+    });
+  }
+
+  it("releases their own account and pauses its running campaigns", async () => {
+    const { db, app, linkedin } = harness({ status: "active", provider_account_id: "acct-1" });
+    db.seed("campaigns", [{ id: "c1", workspace_id: WORKSPACE, linkedin_account_id: ACCOUNT, status: "running" }]);
+    const res = await disconnect(app, { workspaceId: WORKSPACE, userId: USER });
+    expect(res.status).toBe(200);
+    expect(linkedin.deletedAccounts).toEqual(["acct-1"]);
+    expect(db.find("linkedin_accounts", { id: ACCOUNT })).toMatchObject({ status: "disconnected", provider_account_id: null });
+    expect(db.find("campaigns", { id: "c1" })!.status).toBe("paused");
+  });
+
+  it("never touches somebody else's account", async () => {
+    const { db, app, linkedin } = harness({ status: "active", provider_account_id: "acct-1" });
+    const stranger = "44444444-4444-4444-8444-444444444444";
+    db.seed("memberships", [{ id: "m-2", workspace_id: WORKSPACE, user_id: stranger, role: "owner" }]);
+    const res = await disconnect(app, { workspaceId: WORKSPACE, userId: stranger });
+    expect(res.status).toBe(404);
+    expect(linkedin.deletedAccounts ?? []).toEqual([]);
+    expect(db.find("linkedin_accounts", { id: ACCOUNT })!.status).toBe("active");
+  });
+
+  it("refuses a non-member", async () => {
+    const { app } = harness({ status: "active", provider_account_id: "acct-1" });
+    const res = await disconnect(app, { workspaceId: WORKSPACE, userId: "55555555-5555-4555-8555-555555555555" });
+    expect(res.status).toBe(403);
+  });
+});

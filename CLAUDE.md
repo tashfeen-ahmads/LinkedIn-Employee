@@ -2292,6 +2292,73 @@ tests that were verified by deliberately breaking the code.
     signal counts only conversations a campaign owns, or every account that
     receives messages is kept, and billed, for ever.
 
+72. **What the 10 Dec 2026 audit found, and the four lines it drew.** Read
+    against production (18 workspaces, 3,604 invitations, 711 accepted, 127
+    replies, zero meetings counted); the full report is
+    `docs/audit-2026-12-10.md`.
+
+    *A campaign nobody launched answers nobody on its own* (`neverLaunched`,
+    `apps/worker/src/jobs/inbound.ts`). Rule 71's launch check ran only for
+    strangers. Somebody already queued on a **draft** resolves to that draft
+    through `stopSequence`, and the draft's `reply_mode` applied, so four
+    autopilot drafts could answer 122 people in the rep's name. Under a
+    campaign with no `launched_at` that is neither running nor paused, every
+    reply is drafted for a person.
+
+    *A meeting booked on the rep's own link is counted* (`prospectSaysBooked`,
+    `packages/shared/src/reply-playbook.ts`). Rule 31 is still true: Calendly
+    reports nothing. But a dozen prospects wrote "I booked a time on your
+    calendar for January 7" and every funnel read zero. A finished booking in
+    their own words moves the row to `meeting_booked` and writes one
+    `meeting.booked` event (`external: true`), exactly as the inbox's "I have
+    booked it" does. No `meetings` row: no time was given that we could
+    trust, and an invented one blocks a real slot (rule 18). A plan, a
+    negation or a change to a meeting is not a booking.
+
+    *A reply waiting for a person gets louder with age*
+    (`remindWaitingReplies`, `apps/worker/src/jobs/waiting-replies.ts`,
+    hourly in the lifecycle job; `waitingFor` on the inbox card). One email
+    per hold reason was the only signal, and 130 drafts sat unanswered, a
+    hundred over three days, among them "Sure!". After 48 hours the owner is
+    told everything still waiting and how many answer an interested prospect
+    or a question, every two days, plainer after a week. Transactional, and
+    claimed through `sendOnce` like every other email (rule 55).
+
+    *Nobody is asked for their time before they have answered* (`earlyAsk`,
+    `packages/shared/src/voice.ts`). Every follow-up goes to somebody silent,
+    because a reply stops the sequence. A third of second follow-ups and four
+    in five final ones asked for a call or carried the booking link, the
+    customers called it pitchy, and none booked. The final step now asks
+    whether the offer is relevant; the call, the times or the link go in the
+    reply to their yes (`replyMove` already allows them there). The writer's
+    prompt says so, `ctaBrief` no longer asks for `{{cta_link}}`, the voice
+    check flags a follow-up that asks, and the nightly repair (rule 66)
+    rewrites stored steps, the one place a revision may drop `{{cta_link}}`
+    (`keeps` in `revise.ts`). A bare "Yes" to that question is a yes
+    (`ASKS_RELEVANCE` in `effectiveIntent`): read only against a question of
+    ours, so "Yes" to "are you in London?" stays an answer.
+
+    *A reply is claimed before it is sent* (`approved -> sending`,
+    `sending_at`, migration 0064), as an invitation is (rule 61): two jobs for
+    one draft both sent it. Only the claim's winner calls the provider; "try
+    later" and a throw give it back as `approved`; a draft still `sending`
+    after half an hour is handed to the rep to check on LinkedIn
+    (`sweepStuckSendingDrafts`), never sent again by a machine. An account
+    that cannot send makes the reply wait, not finish silently. What went out
+    records who approved it (`messages.approved_by`; null is autopilot).
+
+    *Leaving is self-serve* (`disconnectAccount`,
+    `apps/worker/src/jobs/disconnect.ts`): Profile, LinkedIn, Disconnect,
+    for the rep's own row only, through the same release the console's
+    `account-disconnect` uses. *Setup's business edit locks on a campaign
+    that reached somebody*, not on a draft: `rebuildBusiness` removes
+    never-launched, never-invited drafts with the strategies they came from.
+    *The agent's "Never" and objective stand without a written voice*
+    (`voiceOf`). *Only `message_received` is a message* (`parseWebhook`):
+    reactions, reads and edits carry the original text. *Withdrawal reads up
+    to 2,000 pending invitations* (`WITHDRAW_LIST_LIMIT`), because the list is
+    newest first and the oldest were the ones never seen.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

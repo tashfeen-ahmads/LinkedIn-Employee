@@ -350,19 +350,26 @@ export function planVoiceProblems(plan: CampaignPlan, options: Omit<VoiceOptions
  */
 function ctaBrief(cta: { kind: CtaKind; label: string | null; url: string | null }): string {
   const definition = CTA_DEFINITIONS[cta.kind];
-  const lines = [`The call to action for this campaign is: ${definition.label}.`, `Ask for ${definition.asks}.`];
+  // Every step goes to somebody who has not replied, so the sequence asks
+  // whether the offer is relevant and the reply to their yes asks for
+  // ${definition.asks} (audit, 10 Dec 2026: four in five final follow-ups
+  // asked for a call, the customers called it pitchy, and none booked).
+  const lines = [
+    `The call to action for this campaign is: ${definition.label}.`,
+    `The final follow-up asks whether that would be useful to them. It never asks for ${definition.asks} itself: that is offered in the reply once they say yes.`,
+  ];
 
   // The label is what the business calls the button. Told to "name it as" the
   // label, the writer pasted it in title case into the last step and the
   // campaign's name: "If yes, Book a Free Consultation and pick a time".
   if (cta.label) {
     lines.push(
-      `The business calls it "${cta.label}". That is a button's name, not a phrase for a sentence: say what they get in plain lowercase words, the way a person texting would ("happy to grab 20 minutes?"), and never put it in the campaign name.`,
+      `The business calls it "${cta.label}". That is a button's name, not a phrase for a sentence: say what it is about in plain lowercase words, the way a person texting would ("would a look at how that works be useful?"), and never put it in the campaign name.`,
     );
   }
   if (cta.kind === "link") {
     lines.push(
-      "Write {{cta_link}} where the address goes — never the address itself, and never before the final step.",
+      "Never write {{cta_link}} or the address in any step: the link is sent in the reply to their yes.",
     );
   }
   if (cta.kind === "meeting") {

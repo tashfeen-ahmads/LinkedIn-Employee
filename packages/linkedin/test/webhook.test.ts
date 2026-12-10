@@ -272,3 +272,17 @@ describe("the message_received webhook's own shape", () => {
     expect(provider().parseWebhook({ body, signature: sign(body) })[0]?.fromProviderId).toBe("flat_id");
   });
 });
+
+describe("which webhook deliveries are messages (audit 10 Dec 2026)", () => {
+  const as = (event: string) => JSON.stringify({ ...JSON.parse(payload), event });
+  it("takes a received message", () => {
+    const body = as("message_received");
+    expect(provider().parseWebhook({ body, signature: sign(body) })).toHaveLength(1);
+  });
+  it("never takes a reaction, a read receipt or an edit as a new message", () => {
+    for (const event of ["message_reaction", "message_read", "message_edited", "message_deleted", "message_delivered"]) {
+      const body = as(event);
+      expect(provider().parseWebhook({ body, signature: sign(body) })).toEqual([]);
+    }
+  });
+});

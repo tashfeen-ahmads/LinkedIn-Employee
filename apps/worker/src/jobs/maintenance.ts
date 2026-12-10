@@ -18,6 +18,7 @@ import { releaseDuplicateAccounts } from "./duplicate-accounts.js";
 import { enqueueOnce, jobId } from "../queues.js";
 import type { Queues } from "../queues.js";
 import { recordBeat } from "../heartbeat.js";
+import { flagForHuman } from "../holds.js";
 import { campaignSteps, ownSequence } from "../sequence.js";
 
 /**
@@ -117,6 +118,7 @@ export async function runMaintenance(
   // A workspace that onboarded before agents existed still gets one.
   await step("seed-agents", () => seedMissingAgents(ctx.db));
   await step("approved-drafts", () => sweepApprovedDrafts(ctx, queues, now));
+  await step("stuck-sending-drafts", () => sweepStuckSendingDrafts(ctx, now));
   await step("acceptance-rates", () => flagPoorAcceptanceRates(ctx));
   // Invitations are withdrawn hourly inside each owner's working hours
   // (`withdrawStaleInvites`), not here at three in the morning.
@@ -225,6 +227,40 @@ async function closeExhaustedSequences(ctx: WorkerContext, now: Date): Promise<v
  *
  * A short grace period avoids racing the enqueue that just happened.
  */
+/**
+ * A reply claimed for sending that never finished: the worker stopped between
+ * the claim and the provider's answer. Whether it reached LinkedIn is unknown,
+ * so it is never sent again by a machine; the rep is asked to look, which
+ * costs a glance, where guessing wrong costs the same message twice.
+ */
+export async function sweepStuckSendingDrafts(ctx: WorkerContext, now: Date): Promise<number> {
+  const cutoff = new Date(now.getTime() - 30 * 60_000).toISOString();
+  const { data: stuck } = await ctx.db
+    .from("reply_drafts")
+    .select("id, conversation_id, workspace_id")
+    .eq("status", "sending")
+    .lt("sending_at", cutoff)
+    .limit(100);
+  let held = 0;
+  for (const draft of stuck ?? []) {
+    const { data: moved } = await ctx.db
+      .from("reply_drafts")
+      .update({ status: "failed" })
+      .eq("id", draft.id)
+      .eq("status", "sending")
+      .select("id");
+    if (!moved?.length) continue;
+    held += 1;
+    await flagForHuman(
+      ctx.db,
+      draft.conversation_id,
+      "A reply was being sent when the system restarted, and it may or may not have reached them. Check the conversation on LinkedIn before replying again.",
+      "reply",
+    );
+  }
+  return held;
+}
+
 async function sweepApprovedDrafts(ctx: WorkerContext, queues: Queues, now: Date): Promise<void> {
   const cutoff = new Date(now.getTime() - 10 * 60_000).toISOString();
   const { data: stranded } = await ctx.db

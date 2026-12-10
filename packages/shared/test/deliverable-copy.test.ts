@@ -35,7 +35,7 @@ describe("an offer of something that does not exist", () => {
     expect(offeredAsset("Want a two sentence example?", ["https://cal.example.com/consult"])).toBe("example");
     expect(offeredAsset("Want the checklist? {{cta_link}}", ["https://acme.test/checklist"])).toBeNull();
     expect(
-      voiceProblems("Want a two sentence example? {{cta_link}}", "follow_up", {
+      voiceProblems("Want a two sentence example?", "follow_up", {
         template: true,
         assets: ["Outbound opener examples"],
       }),

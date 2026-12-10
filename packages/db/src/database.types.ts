@@ -581,6 +581,8 @@ export type ReplyDraftRow = {
   status: string;
   resolved_by: string | null;
   resolved_at: string | null;
+  /** When a worker claimed it for sending (migration 0064). */
+  sending_at: string | null;
   created_at: string;
 };
 

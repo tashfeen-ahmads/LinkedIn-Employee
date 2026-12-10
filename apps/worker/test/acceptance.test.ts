@@ -53,6 +53,26 @@ describe("detectAcceptedInvitations", () => {
     expect(cp.accepted_at).toBe(NOW.toISOString());
   });
 
+  it("never moves back a prospect who replied while the poll was reading (audit 10 Dec 2026)", async () => {
+    const { db, ctx, linkedin } = harness();
+    linkedin.relations = [{ providerId: "prov_jane", connectedAt: NOW.toISOString() }];
+    const list = linkedin.listRelations.bind(linkedin);
+    // Their reply lands between the poll's read and its write.
+    linkedin.listRelations = async (input) => {
+      // A new row object, as a real write is: the poll's own copy still reads `invited`.
+      const rows = db.rows("campaign_prospects");
+      const i = rows.findIndex((r) => r.id === CP);
+      rows[i] = { ...rows[i]!, status: "replied" };
+      return list(input);
+    };
+
+    expect(await detectAcceptedInvitations(ctx, NOW)).toBe(0);
+    const cp = db.find("campaign_prospects", { id: CP })!;
+    expect(cp.status).toBe("replied");
+    expect(cp.next_action_at).toBeNull();
+    expect((db.rows("events") ?? []).filter((e) => e.name === "invite.accepted")).toHaveLength(0);
+  });
+
   it("sees a yes from a Sales Navigator search, whose ids never match the connections list (ShyMarketing)", async () => {
     const { db, ctx, linkedin } = harness();
     const jane = db.find("prospects", { id: PROSPECT })!;

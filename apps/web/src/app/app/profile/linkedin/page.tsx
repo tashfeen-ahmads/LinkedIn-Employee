@@ -17,6 +17,7 @@ import { linkedInState } from "../linkedin-state";
 import { SalesNavigatorSection } from "../sales-navigator-section";
 import { CheckLinkedInButton, ConnectLinkedInButton } from "../linkedin-connect";
 import { PROFILE_SECTIONS } from "../sections";
+import { SubmitButton } from "@/components/submit-button";
 
 const HERE = PROFILE_SECTIONS.linkedin;
 
@@ -59,6 +60,34 @@ async function setLinkedInPlan(formData: FormData) {
   }
   revalidatePath("/app", "layout");
   redirect(noticeQuery(HERE, "Saved. New searches and invitations follow this plan."));
+}
+
+/**
+ * The rep hands their LinkedIn back themselves (audit 10 Dec 2026). Two
+ * customers had to write to support to leave. Released at the provider and
+ * every running campaign on it paused, by the worker, for this person's own
+ * account only. A tick box rather than a browser dialog, so it works the same
+ * everywhere and cannot be pressed by accident.
+ */
+async function disconnectLinkedIn(formData: FormData) {
+  "use server";
+  const session = await requireSession();
+  if (formData.get("confirm") !== "yes") {
+    redirect(errorQuery(HERE, "Tick the box to confirm, then press Disconnect."));
+  }
+  const result = await callWorker<{ campaignsPaused?: number }>("/jobs/linkedin-disconnect", {
+    workspaceId: session.workspaceId,
+    userId: session.userId,
+  });
+  if (!result.ok) redirect(errorQuery(HERE, "LinkedIn could not be disconnected just now. Nothing changed. Try again in a minute."));
+  revalidatePath("/app", "layout");
+  const paused = (result.data as { campaignsPaused?: number } | undefined)?.campaignsPaused ?? 0;
+  redirect(
+    noticeQuery(
+      HERE,
+      `Disconnected. Nora no longer reads or sends anything on your LinkedIn${paused ? `, and ${paused} running campaign${paused === 1 ? " is" : "s are"} paused` : ""}. Connect again whenever you like.`,
+    ),
+  );
 }
 
 export default async function LinkedInSectionPage({
@@ -234,6 +263,24 @@ export default async function LinkedInSectionPage({
                   {needsReconnect ? "Connect LinkedIn again" : "Reconnect LinkedIn"}
                 </ConnectLinkedInButton>
               </div>
+
+              <details className="profile-disconnect">
+                <summary className="small muted">Disconnect LinkedIn</summary>
+                <form action={disconnectLinkedIn} className="stack-3">
+                  <p className="small">
+                    Nora stops reading and sending on your account at once, and every running campaign on it is
+                    paused. Nobody already contacted is contacted again. You can connect again at any time.
+                  </p>
+                  <label className="check">
+                    <input type="checkbox" name="confirm" value="yes" required /> Yes, disconnect my LinkedIn
+                  </label>
+                  <div>
+                    <SubmitButton className="btn danger" pendingLabel="Disconnecting…">
+                      Disconnect
+                    </SubmitButton>
+                  </div>
+                </form>
+              </details>
             </>
           ) : (
             <>

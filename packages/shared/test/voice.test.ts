@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimsFileSent, claimsRepAction, discoveryQuestion, offeredAsset, salesQuestion, tidyVoice, voiceProblems } from "../src/voice";
+import { claimsFileSent, claimsRepAction, discoveryQuestion, earlyAsk, offeredAsset, salesQuestion, tidyVoice, voiceProblems } from "../src/voice";
 
 /*
  * Calibrated on what this deployment actually sent to real prospects in
@@ -56,7 +56,7 @@ describe("what a person would send", () => {
       ["No worries, appreciate you saying so. Good luck with the season.", "reply"],
       ["Thanks for connecting, Keon. How long have you been running the shop?", "first_message"],
       ["Hi Sefina, which part of the work do you enjoy most these days?", "first_message"],
-      ["Worth a look? {{cta_link}}", "follow_up"],
+      ["Would that be useful for you?", "follow_up"],
     ] as const;
     for (const [text, kind] of good) expect(voiceProblems(text, kind), text).toEqual([]);
   });
@@ -217,5 +217,33 @@ describe("a reply that sells or promises what only the rep can do (ShyMarketing,
     expect(claimsRepAction("I’ll keep your CV in mind and pass it along if something comes up.")).toBeTruthy();
     expect(claimsRepAction("See you then, Rob.")).toBeNull();
     expect(voiceProblems("I’ll correct the calendar invite to match.", "reply").join(" ")).toMatch(/only the rep can do/);
+  });
+});
+
+describe("a follow-up that asks a silent prospect for their time (audit, 10 Dec 2026)", () => {
+  it("is flagged when it asks for a call, a time or a click", () => {
+    for (const text of [
+      "Open to a 12-minute call next week? {{cta_link}}",
+      "Happy to grab 20 minutes if useful.",
+      "Worth a quick chat this week?",
+      "You can book a time here: {{cta_link}}",
+      "Would it help to hop on a call?",
+    ]) {
+      expect(earlyAsk(text), text).not.toBeNull();
+      expect(voiceProblems(text, "follow_up", { template: true }).join(" "), text).toContain("before they have replied");
+    }
+  });
+
+  it("lets a follow-up ask whether it is relevant", () => {
+    for (const text of [
+      "Teams like yours often lose weekend inquiries. Would that be useful to look at?",
+      "Saw your post on hiring in Austin. Curious how that is going.",
+    ]) {
+      expect(earlyAsk(text), text).toBeNull();
+    }
+  });
+
+  it("still lets a reply offer a call, once they have answered", () => {
+    expect(voiceProblems("Happy to grab 20 minutes. Does Tuesday work?", "reply").join(" ")).not.toContain("before they have replied");
   });
 });

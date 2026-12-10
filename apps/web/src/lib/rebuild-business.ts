@@ -19,7 +19,7 @@ export type RebuildOutcome =
  * only reach the first step, saw it read-only, and was told to connect
  * LinkedIn before anything could be corrected (BeenThere, 23 Nov 2026).
  *
- * Only an owner or admin, and only while no campaign exists: a campaign was
+ * Only an owner or admin, and only while no campaign has reached anybody: a campaign was
  * built from these strategies and from copy a person read, and replacing them
  * under it leaves a list nobody's strategy explains. A count that could not be
  * read is never "no campaigns" (rule 17), because deleting the business
@@ -36,12 +36,32 @@ export async function rebuildBusiness(
 ): Promise<RebuildOutcome> {
   if (!["owner", "admin"].includes(who.role ?? "")) return { ok: false, reason: "role" };
 
-  const [{ count: campaigns, error: countError }, { data: ws, error: wsError }] = await Promise.all([
-    supabase.from("campaigns").select("id", { count: "exact", head: true }).eq("workspace_id", who.workspaceId),
+  /*
+   * Only a campaign that reached somebody locks the business: launched, or
+   * anybody on it invited. A draft list nobody was written to is not a
+   * commitment, and locking on it left owners who built a draft from wrong
+   * strategies with no way to correct them (audit 10 Dec 2026). Those drafts
+   * are removed with the strategies they came from, exactly as Delete removes
+   * a campaign that never reached anyone.
+   */
+  const [{ data: campaigns, error: campaignsError }, { data: ws, error: wsError }] = await Promise.all([
+    supabase.from("campaigns").select("id, launched_at, status").eq("workspace_id", who.workspaceId),
     supabase.from("workspaces").select("onboarding").eq("id", who.workspaceId).maybeSingle(),
   ]);
-  if (countError || campaigns === null || wsError) return { ok: false, reason: "unreadable" };
-  if (campaigns) return { ok: false, reason: "campaigns" };
+  if (campaignsError || !campaigns || wsError) return { ok: false, reason: "unreadable" };
+  if (campaigns.some((c) => c.launched_at || c.status === "running" || c.status === "paused")) {
+    return { ok: false, reason: "campaigns" };
+  }
+  const draftIds = campaigns.map((c) => c.id);
+  if (draftIds.length) {
+    const { count: reached, error: reachedError } = await supabase
+      .from("campaign_prospects")
+      .select("id", { count: "exact", head: true })
+      .in("campaign_id", draftIds)
+      .not("invited_at", "is", null);
+    if (reachedError || reached === null) return { ok: false, reason: "unreadable" };
+    if (reached) return { ok: false, reason: "campaigns" };
+  }
 
   const source = typed && hasStrategySource(typed) ? typed : readOnboardingStash(ws?.onboarding).source;
   if (!hasStrategySource(source)) return { ok: false, reason: "no-source" };
@@ -53,6 +73,19 @@ export async function rebuildBusiness(
       .eq("id", who.workspaceId)
       .select("id");
     if (!saved?.length) return { ok: false, reason: "save-failed" };
+  }
+
+  if (draftIds.length) {
+    // The same conditions again in the delete itself: a launch pressed in
+    // another tab between the read and this line must not be erased by it.
+    const { error: draftError } = await supabase
+      .from("campaigns")
+      .delete()
+      .eq("workspace_id", who.workspaceId)
+      .in("id", draftIds)
+      .is("launched_at", null)
+      .eq("status", "draft");
+    if (draftError) return { ok: false, reason: "clear-failed" };
   }
 
   // Strategies hang off the business profile and go with it.

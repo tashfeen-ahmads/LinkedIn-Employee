@@ -252,8 +252,10 @@ describe("what the review found", () => {
     linkedin.listPendingInvitations = () => new Promise(() => undefined);
     const run = withdrawStaleInvites(ctx, SATURDAY_2PM);
     // Two accounts, each given its own deadline in turn.
-    await vi.advanceTimersByTimeAsync(31_000);
-    await vi.advanceTimersByTimeAsync(31_000);
+    // The deadline is a minute: up to twenty pages are read on a crowded
+    // account (WITHDRAW_LIST_LIMIT).
+    await vi.advanceTimersByTimeAsync(61_000);
+    await vi.advanceTimersByTimeAsync(61_000);
     await expect(run).resolves.toMatchObject({ withdrawn: 0 });
   });
 

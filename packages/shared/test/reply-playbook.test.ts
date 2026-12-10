@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asksRepTerms, effectiveIntent, replyMove, requestedFile } from "../src/reply-playbook.js";
+import { asksRepTerms, effectiveIntent, prospectSaysBooked, replyMove, requestedFile } from "../src/reply-playbook.js";
 
 describe("replyMove", () => {
   it("lets somebody interested hear the offer and get the next step", () => {
@@ -31,6 +31,22 @@ describe("replyMove", () => {
 
   it("never pitches into an objection", () => {
     expect(replyMove("objection", "too expensive for us")).toMatchObject({ pitch: false, link: false });
+  });
+});
+
+describe("a yes to our relevance question is a yes (audit 10 Dec 2026)", () => {
+  // The last follow-up no longer asks for a call; it asks whether a look would
+  // be useful. A bare "Yes" to that has to earn the offer and the link.
+  const asked = "Would a look at how that works be useful for you?";
+  it("counts a bare yes to it as interest", () => {
+    expect(effectiveIntent("interested", "Yes", { lastRepMessage: asked })).toBe("interested");
+    expect(effectiveIntent("interested", "Sure!", { lastRepMessage: "Would that be relevant for your team?" })).toBe("interested");
+  });
+  it("still reads a bare yes to some other question as an answer, not interest", () => {
+    expect(effectiveIntent("interested", "Yes", { lastRepMessage: "Are you based in London?" })).toBe("other");
+  });
+  it("a relevance word that asks nothing is not an offer", () => {
+    expect(effectiveIntent("interested", "Yes", { lastRepMessage: "Thought it might be useful. Have a good week." })).toBe("other");
   });
 });
 
@@ -265,5 +281,51 @@ describe("what a person does not answer, and what is the rep's (ShyMarketing, No
     const move = replyMove("interested", "Sounds good. I just scheduled a session 12/11. Thanks!", { fromCampaign: true });
     expect(move).toMatchObject({ reply: true, pitch: false, link: false, slots: false });
     expect(move.holdReason).toBeUndefined();
+  });
+});
+
+describe("prospectSaysBooked (audit, 10 Dec 2026)", () => {
+  it("counts a booking they say is done, in the words prospects actually used", () => {
+    for (const said of [
+      "I booked a time on your calendar for January 7",
+      "I just scheduled a session 12/11",
+      "Booked! Tuesday 15 Dec",
+      "Great, just booked us in for Monday",
+      "I've booked a slot for Thursday at 2pm",
+      "Put a time in your calendar for next week",
+      "Hi! I went ahead and grabbed a time on your calendar. Looking forward to meeting you",
+      "Hi, I've got a time booked. Looking forward to our conversation.",
+      "Hi, booked on your calendar for Tuesday, December 8 at 15:00 Paris time",
+      "Thank you! I have our meeting scheduled for Monday and am looking forward to it",
+      "I just booked a time, I'm looking forward to it!",
+    ]) {
+      expect(prospectSaysBooked(said), said).toBe(true);
+    }
+  });
+
+  it("does not count a plan, a negation, a change or a question", () => {
+    for (const said of [
+      "I'll book a time next week",
+      "I haven't booked yet",
+      "I tried to book but the page would not load",
+      "I booked for Tuesday, which doesn't work for me now, can we move it?",
+      "I need to reschedule the call I booked",
+      "Can I book a time?",
+      "Sounds interesting, send me the link",
+      "We booked record revenue last year",
+      "I'll get something booked for us in your calendar. Thanks!",
+      "I'm pretty booked through the remainder of the year",
+      "I can book you in directly for tomorrow at 3pm",
+      "I'll take a look at your calendar and get something scheduled for next week",
+      "We'll schedule a date and time on your calendar shortly.",
+      "Sounds good. Tied up ATM but will use your link to rebook",
+      "Before I book, is there any cost on my side?",
+      // The booking words are there; the negation is what stops them.
+      "I still haven't booked a slot, sorry",
+      "I have not booked a time yet",
+      "Not yet booked a call, will do tomorrow",
+    ]) {
+      expect(prospectSaysBooked(said), said).toBe(false);
+    }
   });
 });

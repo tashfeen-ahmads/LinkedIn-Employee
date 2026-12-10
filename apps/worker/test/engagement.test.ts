@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MockLinkedInProvider, type ProviderPost } from "@le/linkedin";
 import { FakeDb } from "./fake-db.js";
-import { planEngagement } from "../src/jobs/engagement.js";
+import { commentsResting, planEngagement } from "../src/jobs/engagement.js";
 import { runLinkedInAction } from "../src/jobs/linkedin-action.js";
 import type { WorkerContext } from "../src/context.js";
 import type { Queues } from "../src/queues.js";
@@ -348,5 +348,23 @@ describe("sending", () => {
 
     expect(linkedin.reactions).toHaveLength(0);
     expect(db.find("engagement_actions", { id })?.status).toBe("skipped");
+  });
+});
+
+describe("comments rest after a refusal (audit 10 Dec 2026)", () => {
+  it("rests comments for a day once LinkedIn refused one, and only on that account", async () => {
+    const { db } = harness();
+    const since = new Date(NOW.getTime() - 24 * 60 * 60_000).toISOString();
+    expect(await commentsResting(db.asDb(), ACCOUNT, since)).toBe(false);
+    db.seed("engagement_actions", [
+      { id: "old", linkedin_account_id: ACCOUNT, kind: "comment", status: "failed", created_at: "2026-09-01T10:00:00Z" },
+      { id: "like", linkedin_account_id: ACCOUNT, kind: "reaction", status: "failed", created_at: NOW.toISOString() },
+      { id: "other", linkedin_account_id: "elsewhere", kind: "comment", status: "failed", created_at: NOW.toISOString() },
+    ]);
+    expect(await commentsResting(db.asDb(), ACCOUNT, since)).toBe(false);
+    db.seed("engagement_actions", [
+      { id: "now", linkedin_account_id: ACCOUNT, kind: "comment", status: "failed", created_at: NOW.toISOString() },
+    ]);
+    expect(await commentsResting(db.asDb(), ACCOUNT, since)).toBe(true);
   });
 });

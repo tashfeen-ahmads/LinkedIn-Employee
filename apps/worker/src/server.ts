@@ -56,6 +56,7 @@ import { answerSupportTicket } from "./jobs/support.js";
 import { emailForLogin, sendRecovery } from "./jobs/account-recovery.js";
 import { collectIssues, recentFailures, type QueueCounts } from "./jobs/issues.js";
 import { recordEvent } from "./context.js";
+import { disconnectAccount } from "./jobs/disconnect.js";
 
 const AgentTestRequestSchema = z.object({
   workspaceId: z.string().uuid(),
@@ -1457,6 +1458,33 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     if (!account || account.status !== "active") return c.json({ plan: null });
     const plan = await refreshAccountPlan(ctx.db, ctx.linkedin, account);
     return c.json({ plan });
+  });
+
+  /**
+   * The rep hands their own LinkedIn back (audit 10 Dec 2026).
+   *
+   * Only the row this person owns in this workspace: an owner disconnecting a
+   * teammate's account is the teammate's decision, and goes through support.
+   */
+  app.post("/jobs/linkedin-disconnect", async (c) => {
+    const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "invalid request" }, 400);
+    if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+      return c.json({ error: "not a member of that workspace" }, 403);
+    }
+    const { data: row } = await ctx.db
+      .from("linkedin_accounts")
+      .select("id")
+      .eq("workspace_id", parsed.data.workspaceId)
+      .eq("user_id", parsed.data.userId)
+      .maybeSingle();
+    if (!row) return c.json({ error: "no LinkedIn account is connected for you here" }, 404);
+    const out = await disconnectAccount(ctx, row.id, { userId: parsed.data.userId, who: "rep" });
+    if (!out.ok) {
+      console.error("rep disconnect failed", out.error);
+      return c.json({ error: "LinkedIn could not be disconnected just now. Nothing changed. Try again in a minute." }, 502);
+    }
+    return c.json({ ok: true, campaignsPaused: out.campaignsPaused });
   });
 
   app.post("/jobs/linkedin-refresh", async (c) => {

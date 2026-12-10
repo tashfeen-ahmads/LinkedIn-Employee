@@ -1021,6 +1021,9 @@ export async function newerInboundExists(ctx: WorkerContext, conversationId: str
   return Boolean(data?.length);
 }
 
+/** How long a reply waits on an account that cannot send before it asks again. */
+const ACCOUNT_DOWN_RETRY_MS = 60 * 60_000;
+
 /** Sends a draft a human approved in the inbox. */
 async function sendApprovedReply(
   ctx: WorkerContext,
@@ -1069,7 +1072,14 @@ async function sendApprovedReply(
     .select(ACCOUNT_USAGE_COLUMNS)
     .eq("id", conversation.linkedin_account_id)
     .single();
-  if (!account?.provider_account_id || account.status !== "active") return;
+  if (!account) return;
+  if (!account.provider_account_id || account.status !== "active") {
+    // Waiting, never vanishing (audit 10 Dec 2026). This returned, the job
+    // completed, and the sweep re-queued the approved draft every ten minutes
+    // for ever with nothing said. Held delayed, it goes once the account is
+    // back, and the sweep leaves a delayed job alone.
+    throw new RescheduleError("account_not_active", jitteredRetryMs(ACCOUNT_DOWN_RETRY_MS, "account_not_active"));
+  }
 
   /*
    * The operator's kill switch holds machine-written replies (rule 59).
@@ -1116,12 +1126,34 @@ async function sendApprovedReply(
     .single();
   if (!prospect || prospect.do_not_contact) return;
 
-  const result = await ctx.linkedin.sendMessage({
-    accountId: account.provider_account_id,
-    chatId: conversation.provider_chat_id ?? undefined,
-    providerId: prospect.provider_id ?? undefined,
-    text: draft.body,
-  });
+  /*
+   * Claimed before the provider call (audit 10 Dec 2026), as an invitation is
+   * (rule 61). Two jobs for one draft, a retry racing the sweep or a second
+   * press, both read `approved` and both sent: the prospect got the same reply
+   * twice. Only the job that moves it to `sending` sends.
+   */
+  const { data: claimed } = await db
+    .from("reply_drafts")
+    .update({ status: "sending", sending_at: new Date().toISOString() })
+    .eq("id", draft.id)
+    .eq("status", "approved")
+    .select("id");
+  if (!claimed?.length) return;
+
+  let result: Awaited<ReturnType<typeof ctx.linkedin.sendMessage>>;
+  try {
+    result = await ctx.linkedin.sendMessage({
+      accountId: account.provider_account_id,
+      chatId: conversation.provider_chat_id ?? undefined,
+      providerId: prospect.provider_id ?? undefined,
+      text: draft.body,
+    });
+  } catch (err) {
+    // A throw is not a refusal and not a send we know of: given back for the
+    // retry, exactly as before the claim.
+    await db.from("reply_drafts").update({ status: "approved" }).eq("id", draft.id).eq("status", "sending");
+    throw err;
+  }
   if (result.health) await applyHealth(db, account, result.health, { email: ctx.email, appUrl: ctx.env.APP_URL });
   if (!result.ok) {
     /*
@@ -1139,6 +1171,7 @@ async function sendApprovedReply(
      */
     const refusal = classifyProviderError(result.error);
     if (refusal.kind === "retry_later") {
+      await db.from("reply_drafts").update({ status: "approved" }).eq("id", draft.id).eq("status", "sending");
       throw new RescheduleError(refusal.summary, jitteredRetryMs(refusal.cooldownMs, "reply_retry_later"));
     }
     const words = (result.error ?? "the provider refused the message").slice(0, 300);
@@ -1146,7 +1179,7 @@ async function sendApprovedReply(
       .from("reply_drafts")
       .update({ status: "failed", resolved_at: new Date().toISOString() })
       .eq("id", draft.id)
-      .eq("status", "approved");
+      .eq("status", "sending");
     await flagForHuman(db, conversation.id, `The reply could not be sent: ${words}`, "reply");
     await recordEvent(db, {
       workspaceId: draft.workspace_id,
@@ -1171,6 +1204,10 @@ async function sendApprovedReply(
     body: draft.body,
     provider_message_id: result.providerId ?? null,
     prompt_version: draft.prompt_version,
+    // Who said yes to it: a person, or nobody (autopilot). All 2,060 replies
+    // sent before 10 Dec 2026 carried null, so the record could not tell them
+    // apart.
+    approved_by: draft.resolved_by ?? null,
     sent_at: new Date().toISOString(),
   });
   await recordAction(db, account.id, "message");
