@@ -174,7 +174,8 @@ describe("A: a meeting campaign, the rep's own scheduling link, Nora answers", (
   it("the approved strategy's own openers and pains reach its invite-note prompt", () => {
     const prompt = f.w.llm.last("invite-note")!.system;
     for (const hook of STRATEGIES[0]!.hooks) expect(prompt).toContain(hook);
-    expect(prompt).toContain(STRATEGIES[0]!.pains[0]);
+    // Never the pains (audit 10 Dec 2026): a writer handed them asks about them.
+    expect(prompt).not.toContain(STRATEGIES[0]!.pains[0]);
   });
 
   it("approval searches the approved strategy's own filters, on the tier the plan answer gives", () => {
@@ -483,8 +484,8 @@ describe("D: a second strategy approved after the first launched", () => {
     expect(f.w.db.find("campaigns", { id: second! })!.cta_id).toBe(f.ctaId);
   });
 
-  it("the second strategy's own pains reach its invite-note prompt", () => {
-    expect(f.w.llm.last("invite-note")!.system).toContain(STRATEGIES[1]!.pains[0]);
+  it("the second strategy's pains never reach its invite-note prompt (audit 10 Dec 2026)", () => {
+    expect(f.w.llm.last("invite-note")!.system).not.toContain(STRATEGIES[1]!.pains[0]);
   });
 
   it("the second strategy's own openers reach its invite-note prompt", () => {

@@ -2359,6 +2359,35 @@ tests that were verified by deliberately breaking the code.
     to 2,000 pending invitations* (`WITHDRAW_LIST_LIMIT`), because the list is
     newest first and the oldest were the ones never seen.
 
+    **The four agents, read against their own results** (same day, second
+    pass). *Scout:* a fit score of 90+ was the worst band, because industry
+    and size are never known from a search result and 85% of people have no
+    about text; a score resting on the title alone is capped at 75
+    (`capUnevidencedFit`, `packages/shared/src/fit-score.ts`), and the
+    scorer is told the same. Refill no longer grows a list LinkedIn keeps
+    refusing: under 12% acceptance after 150 invitations a week old, the
+    campaign is held (`acceptanceAllowsRefill`, `campaign.refill_held_low_acceptance`
+    once a day), and campaigns sharing an account are refilled best
+    acceptance first. *Quinn:* notes asking about the business were accepted
+    at 8.7% against 15.1%, and the word list missed most of them, so
+    `discoveryQuestion` also reads the shape (`PROBE_SHAPE`: a yes/no or how
+    question about what they keep, track, lose, run or manage; questions
+    about them as a person pass). `earlyAsk` now covers notes and first
+    messages too, and "talk"; the second step may not probe (`noProbe`);
+    the note writer is never handed the pains, and approved openers that
+    probe stay approved but are not offered as shapes (`rapportOnly`). A
+    note grounded only in the title or company is thin (`titleOnly`). The
+    first message is written from the invite note only when that note was
+    sent (`invite_note_sent`). "Caught my eye" is banned. *Reese:* a spam
+    message or a thumbs-up delivered twice no longer raises "read but never
+    answered" (`repairUnanswered` asks `replyMove`), which with
+    `STANDING_HOLD` had held 67 later messages. Interested is earned by the
+    words (`SAYS_INTERESTED`, a next-step ask, or a short yes to our own
+    offer of one); otherwise it is a question or conversation. A time given
+    as ISO traces to the calendar's list and a link among the times is
+    dropped (`slotsInDraft`). *Sage:* the same business added twice (same
+    site host or company name) is one business profile (`sameBusiness`).
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

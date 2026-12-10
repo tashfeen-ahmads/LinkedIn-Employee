@@ -92,6 +92,7 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
   if (blank) throw new Error(blank);
 
   let businessProfileId: string;
+  let reused = false;
 
   if (existing) {
     businessProfileId = existing.id;
@@ -107,6 +108,14 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
         .eq("workspace_id", job.workspaceId);
     }
   } else {
+    // The same business added twice is one business (audit 10 Dec 2026).
+    // "Add business" with the same site or the same company inserted a second
+    // profile each time, and the workspace's strategies split across copies.
+    const same = await sameBusiness(ctx, job.workspaceId, job.websiteUrl, output.businessProfile);
+    if (same) {
+      businessProfileId = same;
+      reused = true;
+    } else {
     const { data: created, error } = await ctx.db
       .from("business_profiles")
       .insert({
@@ -120,6 +129,7 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
       .single();
     if (error || !created) throw new Error(`could not store business profile: ${error?.message}`);
     businessProfileId = created.id;
+    }
   }
 
   // The company's colours, for the graphics published with its posts, read
@@ -140,7 +150,16 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
   // four will sometimes write one of them twice with different capitals or a
   // trailing space, and two rows called "Chamber leaders" are the same two
   // lists over the same people as a repeat of an existing name.
-  const taken = new Set((existing?.profiles ?? []).map((p) => p.name.trim().toLowerCase()));
+  // A business found again (`sameBusiness`) brings its own names, or the same
+  // segment is stored twice under the one profile.
+  const { data: siblings } = !reused
+    ? { data: [] as Array<{ name: string | null }> }
+    : await ctx.db.from("customer_profiles").select("name").eq("business_profile_id", businessProfileId);
+  const taken = new Set(
+    [...(existing?.profiles ?? []), ...((siblings ?? []) as Array<{ name: string | null }>)]
+      .map((p) => (p.name ?? "").trim().toLowerCase())
+      .filter(Boolean),
+  );
   const fresh = output.customerProfiles.filter((p) => claimName(taken, p.name));
 
   if (fresh.length) {
@@ -448,4 +467,34 @@ export function pagesToRead(input: string): string[] {
     out.push(candidate);
   }
   return out;
+}
+
+/** The workspace's business profile for the same site or the same company name, if any. */
+async function sameBusiness(
+  ctx: WorkerContext,
+  workspaceId: string,
+  websiteUrl: string | undefined | null,
+  business: { companyName?: string | null },
+): Promise<string | null> {
+  const { data, error } = await ctx.db
+    .from("business_profiles")
+    .select("id, website_url, spec")
+    .eq("workspace_id", workspaceId);
+  if (error || !data?.length) return null;
+  const host = (url: string | null | undefined) => {
+    if (!url) return "";
+    try {
+      return new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.replace(/^www\./, "").toLowerCase();
+    } catch {
+      return "";
+    }
+  };
+  const name = (v: string | null | undefined) => (v ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const wantHost = host(websiteUrl);
+  const wantName = name(business.companyName);
+  const match = data.find((row) => {
+    const spec = (row.spec ?? {}) as { companyName?: string };
+    return (wantHost && host(row.website_url as string | null) === wantHost) || (wantName && name(spec.companyName) === wantName);
+  });
+  return match ? (match.id as string) : null;
 }

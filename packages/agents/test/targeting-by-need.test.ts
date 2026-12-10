@@ -198,3 +198,39 @@ describe("what the fit scorer is told to do with a competitor", () => {
     expect(FIT_SCORE_SYSTEM).toMatch(/An empty list with reasons is a fixable strategy/);
   });
 });
+
+describe("a title alone never earns a top score (audit 10 Dec 2026)", () => {
+  function scoring(fitScore: number) {
+    const ctx = {
+      workspaceId: "w",
+      client: {
+        models: { writer: "w", classifier: "c" },
+        complete: async () => ({
+          usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0 },
+          refusal: null,
+          incomplete: null,
+          parsed: { scores: [{ providerId: "p1", fitScore, reasons: ["Title matches"], disqualified: false, disqualifyReason: null }] },
+        }),
+      },
+      recordCall: async () => {},
+    } as unknown as AgentContext;
+    return ctx;
+  }
+
+  it("caps a 92 at 75 when nothing but the title is known", async () => {
+    const [ranked] = await scoreProspects(scoring(92), { profile, candidates });
+    expect(ranked!.fitScore).toBe(75);
+  });
+
+  it("lets a 92 stand when the company or the person is described", async () => {
+    const described = [
+      { ...candidates[0]!, about: "I run a two-agent residential brokerage in Austin; almost all our listings come from past clients." },
+    ] as ProspectCandidate[];
+    const [ranked] = await scoreProspects(scoring(92), { profile, candidates: described });
+    expect(ranked!.fitScore).toBe(92);
+  });
+
+  it("tells the scorer the same rule", () => {
+    expect(FIT_SCORE_SYSTEM).toMatch(/at most 75/);
+  });
+});

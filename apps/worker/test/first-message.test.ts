@@ -91,6 +91,15 @@ describe("the first message is written for the person who accepted", () => {
     expect(db.find("campaign_prospects", { id: CP })?.first_message).toMatch(/Lee RV/);
   });
 
+  it("never writes from a note the person never saw (audit 10 Dec 2026)", async () => {
+    const { db, ctx } = harness();
+    db.find("campaign_prospects", { id: CP })!.invite_note_sent = false;
+    writeMock.mockResolvedValue("Hi Jane, thanks for connecting.");
+    await detectAcceptedInvitations(ctx, NOW);
+    const input = writeMock.mock.calls[0]?.[1] as { inviteNote: string | null };
+    expect(input.inviteNote).toBeNull();
+  });
+
   it("records the acceptance even when the writer fails", async () => {
     const { db, ctx } = harness();
     // The model is unreachable: building its client throws.

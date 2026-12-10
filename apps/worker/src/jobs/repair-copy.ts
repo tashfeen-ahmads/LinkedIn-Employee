@@ -200,7 +200,7 @@ export async function repairCopy(ctx: WorkerContext): Promise<RepairCopyResult> 
       text: (s.message as string | null) ?? "",
       kind: (s.step_number === 1 ? "first_message" : "follow_up") as MessageKind,
       template: true,
-      checks: checksFor(s.campaign_id as string),
+      checks: { ...checksFor(s.campaign_id as string), noProbe: s.step_number === 2 },
     })),
     ...(notes.data ?? []).map((n) => ({
       workspaceId: n.workspace_id as string,

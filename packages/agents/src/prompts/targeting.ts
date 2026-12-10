@@ -1,8 +1,8 @@
 import { RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
-export const FIT_SCORE_PROMPT_VERSION = "targeting.fit/2026-09-26-need";
+export const FIT_SCORE_PROMPT_VERSION = "targeting.fit/2026-12-10-evidence";
 export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-10-no-ask-before-reply";
-export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-12-02-rapport-first";
+export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-12-10-title-is-thin";
 
 export const FIT_SCORE_SYSTEM = `You score how well each LinkedIn prospect matches an ideal customer profile. You are the filter that decides who a real salesperson contacts, so a wrong "high fit" wastes both people's time and burns a LinkedIn account's reputation.
 
@@ -15,6 +15,8 @@ Scoring:
 - 60-84: right kind of person at the right kind of company, but one dimension is off.
 - 30-59: adjacent. Would need a different pitch.
 - 0-29: wrong person. Score here freely; a short list of good prospects beats a long list of bad ones.
+
+Score only on what is in front of you. Industry, company size and the about text are often missing. A matching title with nothing else is at most 75: it says what they are called, not that their company has the problem. Give 85 or more only when the headline, company or about text shows the kind of business the profile names and a reason they would need this. A headline that lists what they sell or "I help ..." describes a seller; read it to decide whether they are a buyer or a competitor.
 
 Disqualify (set disqualified true) when the person:
 - sells what this company sells, or works at a company that does — a competitor, a reseller, or a consultant who offers it as a service;
@@ -124,7 +126,10 @@ Rules, in order of importance:
 2. Every note must be about the person it is addressed to. Name the specific
    detail you used in "grounding", quoting it from their details. If you cannot
    ground the note in something specific about them, set "tooThin" to true and
-   write a short, plain, honest note instead of a padded one.
+   write a short, plain, honest note instead of a padded one. A job title or a
+   company name on its own is not specific: everybody with that title gets the
+   same note. Notes built on the title alone were accepted half as often as
+   short plain ones.
 3. 200 characters maximum, including spaces. This is a hard limit LinkedIn
    enforces; a longer note is not sent at all.
 4. Write like a person typing to one person: first person, plain words, one

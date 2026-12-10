@@ -661,6 +661,25 @@ describe("a reply the model could not read", () => {
     expect(db.find("conversations", { id: "conv-1" })?.needs_human).toBe(true);
   });
 
+  it("raises nothing when spam it rightly left unanswered arrives a second time (audit 10 Dec 2026)", async () => {
+    const { db, ctx, queues } = harness();
+    db.seed("conversations", [
+      { id: "conv-1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT, needs_human: false },
+    ]);
+    db.seed("messages", [
+      {
+        workspace_id: WORKSPACE,
+        conversation_id: "conv-1",
+        direction: "inbound",
+        body: "We build apps for agencies, 40% off this month",
+        provider_message_id: "msg_1",
+        classification: { intent: "spam", confidence: 0.95, optOut: false },
+      },
+    ]);
+    await handleInboundMessage(ctx, queues, inboundJob("We build apps for agencies, 40% off this month"));
+    expect(db.find("conversations", { id: "conv-1" })?.needs_human).toBe(false);
+  });
+
   it("does not raise again a hold somebody already dismissed", async () => {
     const { db, ctx, queues } = harness();
     classifyMock.mockRejectedValue(new Error("model unavailable"));

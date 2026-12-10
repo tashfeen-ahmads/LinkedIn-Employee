@@ -97,6 +97,9 @@ const BANNED = [
   "best regards",
   "kind regards",
   "no assumptions",
+  // The rapport-first notes' own template: 174 of 621 queued said it (audit 10 Dec 2026).
+  "caught my eye",
+  "caught my attention",
 ];
 
 /** Placeholders a campaign step may carry: filled for everybody at send time. */
@@ -169,6 +172,11 @@ export interface VoiceOptions {
   theirMessage?: string;
   /** This reply may not sell: a qualifying question about the offer fails (`salesQuestion`). */
   noPitch?: boolean;
+  /**
+   * A follow-up before any reply that still may not probe their business: the
+   * second step adds one useful thing and asks nothing about how they run it.
+   */
+  noProbe?: boolean;
   /** Everything we have already said in this conversation: a question in it is never asked again. */
   ourEarlierMessages?: readonly string[];
   /**
@@ -317,6 +325,21 @@ const BUSINESS_PROBE =
  * Pure. Applied to connection notes and first messages only: once somebody
  * has replied, asking about their business is the conversation.
  */
+/*
+ * A question about how they run things, in any words (audit 10 Dec 2026).
+ *
+ * The word list above missed "do you keep payroll covered", "do they see
+ * your firm", "do you track whether AI assistants mention you" and "do you
+ * lose candidates", and notes that asked about the business were accepted at
+ * 8.7% against 15.1%. So the shape is checked too: a yes/no or how-question
+ * at them or their company about something they do at work. Questions about
+ * them as a person (how they got into it, how long, what they enjoy) pass.
+ */
+const PROBE_SHAPE =
+  /\b(?:do|does|did|are|is|have|has|how do|how does|how are|how is|what do|what does)\b[^?]{0,60}?\b(?:you|your|they|y'all)\b[^?]{0,60}?\b(?:keep\w*|track\w*|lose|losing|lost|see|seeing|use|using|run|running|manage\w*|handl\w*|cover\w*|measur\w*|hir\w*|recruit\w*|staff\w*|payroll|mention\w*|rank\w*|pric\w*|charg\w*|bill\w*|schedul\w*|clos\w*|win|winning|generat\w*|attract\w*|captur\w*|nurtur\w*|qualif\w*|automat\w*|outsourc\w*|stay(?:s|ing)? on top|keep up)\b[^?]*\?/i;
+const PERSONAL_QUESTION =
+  /\b(?:get|got|getting) (?:into|started)|how long have you|what (?:drew|brought|led|got) you|enjoy|love about|favou?rite|proudest|looking forward/i;
+
 export function discoveryQuestion(text: string): string | null {
   const body = text.replace(/\{\{[^}]+\}\}/g, "");
   const sentences = body.split(/(?<=[.?!])\s+/);
@@ -326,6 +349,7 @@ export function discoveryQuestion(text: string): string | null {
     const sentence = own.split(/\s+/).length <= 4 && i > 0 ? `${sentences[i - 1]} ${own}` : own;
     if (/\b(?:connect|connecting|network)\b/i.test(sentence) && !BUSINESS_PROBE.test(sentence.replace(/\bconnect\w*/gi, ""))) continue;
     if (BUSINESS_PROBE.test(sentence)) return sentence.trim();
+    if (PROBE_SHAPE.test(sentence) && !PERSONAL_QUESTION.test(sentence)) return sentence.trim();
   }
   return null;
 }
@@ -345,7 +369,7 @@ const EARLY_ASK = new RegExp(
     String.raw`\{\{\s*cta_link\s*\}\}`,
     String.raw`https?://\S+|\bwww\.\S+`,
     String.raw`\b(?:\d+|few|quick|short|brief)[- ]?min(?:ute)?s?\b`,
-    String.raw`\b(?:open to|up for|free for|worth|fancy|happy to|want to|keen to|can we|could we|shall we|let'?s)\b[^.?!]{0,30}\b(?:call|chat|zoom|meeting|demo|meet up|catch up)\b`,
+    String.raw`\b(?:open to|up for|free for|worth|fancy|happy to|want to|keen to|interested in|can we|could we|shall we|let'?s)\b[^.?!]{0,30}\b(?:call|chat|talk|zoom|meeting|demo|meet up|catch up)\b`,
     String.raw`\b(?:book|grab|pick|find|set up|schedule) (?:a |some |)(?:time|slot|call|meeting|demo|chat)\b`,
     String.raw`\b(?:hop|jump) on (?:a |)(?:call|zoom|chat)\b`,
     String.raw`\b(?:my|our) calendar\b`,
@@ -608,7 +632,7 @@ export function voiceProblems(text: string, kind: MessageKind, options: VoiceOpt
       );
     }
   }
-  if (kind === "invite_note" || kind === "first_message") {
+  if (kind === "invite_note" || kind === "first_message" || (kind === "follow_up" && options.noProbe)) {
     const probe = discoveryQuestion(body);
     if (probe) {
       problems.push(
@@ -616,7 +640,9 @@ export function voiceProblems(text: string, kind: MessageKind, options: VoiceOpt
       );
     }
   }
-  if (kind === "follow_up") {
+  // Nobody who has not answered is asked for their time: not in a follow-up,
+  // and not in the connection note or the first message either.
+  if (kind === "follow_up" || kind === "invite_note" || kind === "first_message") {
     const ask = earlyAsk(body);
     if (ask) {
       problems.push(

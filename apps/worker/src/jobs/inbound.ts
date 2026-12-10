@@ -1172,8 +1172,16 @@ export function slotsInDraft(
 
   const iso: string[] = [];
   const unmapped: string[] = [];
+  // The prompt asks for ISO datetimes and the schema for the readable text,
+  // and 5 of 9 drafts naming times were held as "not on your calendar's list"
+  // for giving the ISO (audit 10 Dec 2026). Both trace; so does the same
+  // instant written another way. A link in the list is not a time at all
+  // (the rep's booking page was put there twice) and is dropped.
+  const isoByInstant = new Map(slots.iso.map((iso) => [Date.parse(iso), iso]));
   for (const slot of named) {
-    const match = isoFor.get(key(slot));
+    if (/https?:\/\/|\bwww\./i.test(slot)) continue;
+    const instant = /^\d{4}-\d{2}-\d{2}T/.test(slot.trim()) ? Date.parse(slot.trim()) : NaN;
+    const match = isoFor.get(key(slot)) ?? (Number.isNaN(instant) ? undefined : isoByInstant.get(instant));
     if (!match) unmapped.push(slot);
     else if (!iso.includes(match)) iso.push(match);
   }
@@ -1270,6 +1278,11 @@ async function repairUnanswered(
 
   // "Not interested" ends the sequence without a draft, which is the answer.
   if (input.classification?.intent === "not_interested") return;
+  // Spam, an auto-reply and a thumbs-up are left unanswered on purpose, so a
+  // second delivery of one is not "read but never answered" (audit 10 Dec
+  // 2026): 121 such flags, and each made every later message in its
+  // conversation wait for a person too (STANDING_HOLD).
+  if (input.classification && !replyMove(input.classification.intent, job.text).reply) return;
 
   const { data: held } = await db
     .from("events")

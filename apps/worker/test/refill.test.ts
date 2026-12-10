@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeDb } from "./fake-db.js";
-import { REFILL_EVENT, refillCampaigns } from "../src/jobs/refill.js";
+import { REFILL_EVENT, refillCampaigns, REFILL_HELD_EVENT, acceptanceAllowsRefill } from "../src/jobs/refill.js";
 import type { WorkerContext } from "../src/context.js";
 import type { Queues } from "../src/queues.js";
 
@@ -206,5 +206,38 @@ describe("refillCampaigns", () => {
       db.find("campaigns", { id: "c1" })!.launched_at = new Date(NOW.getTime() - 30 * 3_600_000).toISOString();
     });
     expect(await older.run()).toBe(1);
+  });
+});
+
+describe("a list LinkedIn keeps refusing is not grown (audit 10 Dec 2026)", () => {
+  const old = new Date(NOW.getTime() - 20 * 86_400_000).toISOString();
+  const invited = (n: number, accepted: number, campaign = "c1") =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `inv-${campaign}-${i}`,
+      workspace_id: WS,
+      campaign_id: campaign,
+      status: i < accepted ? "accepted" : "invited",
+      invited_at: old,
+      accepted_at: i < accepted ? old : null,
+    }));
+
+  it("holds the refill of a campaign under 12% acceptance after 150 invitations, once a day", async () => {
+    const { db, added, run } = harness(5, (db) => db.rows("campaign_prospects").push(...invited(200, 16)));
+    expect(await run()).toBe(0);
+    expect(added).toHaveLength(0);
+    expect(db.rows("events").filter((e) => e.name === REFILL_HELD_EVENT)).toHaveLength(1);
+    await run();
+    expect(db.rows("events").filter((e) => e.name === REFILL_HELD_EVENT)).toHaveLength(1);
+  });
+
+  it("still refills one that is accepted, and a young one with no verdict yet", async () => {
+    expect(await harness(5, (db) => db.rows("campaign_prospects").push(...invited(200, 50))).run()).toBe(1);
+    expect(await harness(5, (db) => db.rows("campaign_prospects").push(...invited(60, 2))).run()).toBe(1);
+  });
+
+  it("grows the campaign whose people accept before a shorter one whose people do not", () => {
+    expect(acceptanceAllowsRefill({ invited: 300, accepted: 30 })).toBe(false);
+    expect(acceptanceAllowsRefill({ invited: 300, accepted: 60 })).toBe(true);
+    expect(acceptanceAllowsRefill(null)).toBe(true);
   });
 });

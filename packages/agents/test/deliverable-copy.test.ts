@@ -96,7 +96,7 @@ function plan(step2: string, step3: string, name = "Staffing owners"): CampaignP
   };
 }
 
-const CLEAN_STEP2 = "Most owners I talk to still sell every new client themselves. Is that you too?";
+const CLEAN_STEP2 = "Most owners I talk to still sell every new client themselves, which eats the week. Would a way round that be useful?";
 // A follow-up goes to somebody who has not replied: it asks whether the
 // offer is relevant, and the call or link waits for their yes (`earlyAsk`).
 const CLEAN_ASK = "Would a look at how that works be useful for you?";

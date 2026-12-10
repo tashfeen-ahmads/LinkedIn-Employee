@@ -329,3 +329,33 @@ describe("prospectSaysBooked (audit, 10 Dec 2026)", () => {
     }
   });
 });
+
+describe("interested is earned by the words (audit 10 Dec 2026)", () => {
+  const asked = "Would a look at how that works be useful?";
+  for (const m of ["London", "Both.", "Me", "Да", "No I don't", "Thanks, see you then", "We mostly hire through agencies these days"]) {
+    it(`"${m}" is not a yes to the offer`, () => {
+      expect(effectiveIntent("interested", m, {})).not.toBe("interested");
+    });
+  }
+  it("a question back is a question", () => {
+    expect(effectiveIntent("interested", "Sure, what would you like to discuss?", {})).toBe("question");
+  });
+  for (const m of ["I'm interested in learning more", "Sounds good, tell me more", "Send me the link", "how much is it?"]) {
+    it(`"${m}" stays interested`, () => {
+      expect(effectiveIntent("interested", m, {})).toBe("interested");
+    });
+  }
+  it("a short yes to our offer of a next step is a yes", () => {
+    expect(effectiveIntent("interested", "For sure!", { lastRepMessage: asked })).toBe("interested");
+    expect(effectiveIntent("interested", "For sure!", {})).toBe("other");
+  });
+  it("the conversation read can still say they asked, in any language", () => {
+    expect(effectiveIntent("interested", "Да, давайте", { askedForNextStep: true })).toBe("interested");
+  });
+});
+
+describe("asking what the offer is counts as interest", () => {
+  it("'sure, what is it?' stays interested", () => {
+    expect(effectiveIntent("interested", "sure, what is it?", {})).toBe("interested");
+  });
+});

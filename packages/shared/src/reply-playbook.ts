@@ -103,6 +103,10 @@ const ALREADY_HAVE =
  */
 const BARE_ANSWER = /^\s*(yes|yeah|yep|yup|ya|yes sir|correct|right|exactly|true|no|nope|nah|not really|sure|ok|okay|k)\s*[.!]*\s*$/i;
 
+/** Wanting to hear more, in their own words. */
+const SAYS_INTERESTED =
+  /\b(interested|tell me more|learn more|hear more|know more|more (info|information|details)|sounds (good|great|interesting)|love to|keen|let'?s (do|talk|chat)|count me in|i'?m in|go ahead|please send|share (it|more|the|details)|how (does it|do you|much)|what does it cost|pricing|price|what is it|what'?s (it|this|that) (about|for)|what'?s it|what do you (offer|do|sell)|what is (this|the offer))\b/i;
+
 /** What the prospect has told us that changes what may be said, from reading the conversation. */
 export interface ConversationFacts {
   /** The problem the offer solves is already handled for them, by their own account. */
@@ -286,6 +290,22 @@ export function effectiveIntent(intent: ReplyIntent, message: string, facts: Con
     if (!offeredNextStep) return facts.alreadySolved ? "objection" : "other";
   }
   if ((ASKS_FOR_NEXT_STEP.test(message) || facts.askedForNextStep) && !NOT_READY.test(message)) return intent;
+  /*
+   * "Interested" is earned by the words, not the warmth (audit 10 Dec 2026).
+   * Of 49 campaign messages labelled interested, 24 were: "London", "Both.",
+   * "Me", "Да", a fourteen-message chat with no ask in it, a confirmation, a
+   * recruiter. Each was sent the offer and the link. Interested now needs
+   * them to ask for the next step, say they want to hear more, or give a
+   * short yes to our own offer of one; anything else is a question if it
+   * asks one, and otherwise just conversation.
+   */
+  if (intent === "interested" && !NOT_READY.test(message) && !ALREADY_HAVE.test(message) && !facts.alreadySolved) {
+    const offered = Boolean(
+      facts.lastRepMessage && (ASKS_FOR_NEXT_STEP.test(facts.lastRepMessage) || ASKS_RELEVANCE.test(facts.lastRepMessage)),
+    );
+    const shortYesToOffer = offered && message.trim().split(/\s+/).length <= 4 && !/^\s*(no|nope|nah|not)\b/i.test(message);
+    if (!SAYS_INTERESTED.test(message) && !shortYesToOffer) return message.includes("?") ? "question" : "other";
+  }
   const softened = intent === "interested" || intent === "question" || intent === "other";
   if (!softened) return intent;
   if (NOT_READY.test(message)) return "not_now";

@@ -21,6 +21,54 @@ export const REFILL_LAUNCH_GRACE_MS = 24 * 60 * 60_000;
 export const REFILL_EVENT = "campaign.refill_queued";
 
 /**
+ * A list LinkedIn keeps refusing is not grown (audit 10 Dec 2026).
+ *
+ * Refill chose the campaign with the shortest queue and never asked how its
+ * people answered, so the strategies converting worst (8%, 10% and 13%
+ * acceptance, the last with no interest at all in 374 invitations) were
+ * topped up every day while 219 low-acceptance warnings changed nothing.
+ * Every refill writes rows that take people out of every future search
+ * (rule 27), so growing a list nobody accepts spends them for nothing.
+ *
+ * Counted over invitations old enough to have been answered: a week.
+ */
+export const REFILL_MIN_ACCEPT_RATE = 0.12;
+export const REFILL_JUDGE_AFTER_INVITES = 150;
+const ACCEPT_LAG_MS = 7 * 24 * 60 * 60_000;
+export const REFILL_HELD_EVENT = "campaign.refill_held_low_acceptance";
+
+/** Invitations old enough to have been answered, and how many were accepted. Null when unreadable. */
+export async function campaignAcceptance(
+  db: WorkerContext["db"],
+  campaignId: string,
+  now: Date,
+): Promise<{ invited: number; accepted: number } | null> {
+  const before = new Date(now.getTime() - ACCEPT_LAG_MS).toISOString();
+  const [invited, accepted] = await Promise.all([
+    db
+      .from("campaign_prospects")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", campaignId)
+      .lt("invited_at", before),
+    db
+      .from("campaign_prospects")
+      .select("id", { count: "exact", head: true })
+      .eq("campaign_id", campaignId)
+      .lt("invited_at", before)
+      .not("accepted_at", "is", null),
+  ]);
+  if (invited.error || accepted.error || invited.count === null || accepted.count === null) return null;
+  return { invited: invited.count, accepted: accepted.count };
+}
+
+/** Whether a campaign's acceptance has earned it more people. */
+export function acceptanceAllowsRefill(stats: { invited: number; accepted: number } | null): boolean {
+  // Unreadable is not evidence against a campaign: it keeps the old behaviour.
+  if (!stats || stats.invited < REFILL_JUDGE_AFTER_INVITES) return true;
+  return stats.accepted / stats.invited >= REFILL_MIN_ACCEPT_RATE;
+}
+
+/**
  * Keeps a running campaign supplied with people to invite.
  *
  * A list grew only when somebody pressed Find more, and nobody did. By late
@@ -114,7 +162,7 @@ export async function refillCampaigns(
           .select("id, status, provider_account_id, first_action_at")
           .in("id", accountIds)
       : Promise.resolve({ data: [], error: null }),
-    db.from("events").select("subject_id").eq("name", REFILL_EVENT).in("subject_id", ids).gte("created_at", since),
+    db.from("events").select("subject_id, name").in("name", [REFILL_EVENT, REFILL_HELD_EVENT]).in("subject_id", ids).gte("created_at", since),
   ]);
   // A count that could not be read is not an empty list: refilling on it would
   // spend a page on a campaign that may have hundreds queued.
@@ -131,9 +179,19 @@ export async function refillCampaigns(
   // search adds up to a page, and two found short in the same hour would both
   // be filled before either had been counted.
   const refilledAccounts = new Set<string>();
-  campaigns.sort((a, b) => (waiting.get(a.id) ?? 0) - (waiting.get(b.id) ?? 0));
+  const acceptance = new Map<string, { invited: number; accepted: number } | null>();
+  for (const c of campaigns) acceptance.set(c.id, await campaignAcceptance(db, c.id, now));
+  // Among campaigns sharing an account, the one whose people accept goes
+  // first; the queue length only breaks a tie. A young campaign (no verdict
+  // yet) is ranked at the floor rate, so it is neither starved nor favoured.
+  const rate = (id: string) => {
+    const s = acceptance.get(id);
+    return s && s.invited >= REFILL_JUDGE_AFTER_INVITES ? s.accepted / s.invited : REFILL_MIN_ACCEPT_RATE;
+  };
+  campaigns.sort((a, b) => rate(b.id) - rate(a.id) || (waiting.get(a.id) ?? 0) - (waiting.get(b.id) ?? 0));
   const accountById = new Map((accounts.data ?? []).map((a) => [a.id, a]));
-  const refilledToday = new Set((recent.data ?? []).map((e) => e.subject_id));
+  const refilledToday = new Set((recent.data ?? []).filter((e) => e.name === REFILL_EVENT).map((e) => e.subject_id));
+  const heldToday = new Set((recent.data ?? []).filter((e) => e.name === REFILL_HELD_EVENT).map((e) => e.subject_id));
   // Targeting refuses a strategy nobody approved (rule 9); asking anyway would
   // write a fresh "stopped" banner on a running campaign every day.
   const searchable = new Set(
@@ -145,6 +203,17 @@ export async function refillCampaigns(
   for (const campaign of campaigns) {
     if (refilledToday.has(campaign.id)) continue;
     if (!searchable.has(campaign.customer_profile_id as string)) continue;
+    if (!acceptanceAllowsRefill(acceptance.get(campaign.id) ?? null)) {
+      const stats = acceptance.get(campaign.id)!;
+      if (!heldToday.has(campaign.id)) await recordEvent(db, {
+        workspaceId: campaign.workspace_id,
+        name: REFILL_HELD_EVENT,
+        subjectType: "campaign",
+        subjectId: campaign.id,
+        payload: { invited: stats.invited, accepted: stats.accepted, floor: REFILL_MIN_ACCEPT_RATE },
+      }).catch(() => undefined);
+      continue;
+    }
     if (!canSend.has(campaign.workspace_id)) {
       canSend.set(campaign.workspace_id, Boolean((await workspaceEntitlement(db, campaign.workspace_id, now))?.canSend));
     }

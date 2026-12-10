@@ -247,3 +247,44 @@ describe("a follow-up that asks a silent prospect for their time (audit, 10 Dec 
     expect(voiceProblems("Happy to grab 20 minutes. Does Tuesday work?", "reply").join(" ")).not.toContain("before they have replied");
   });
 });
+
+describe("a first touch never probes their business, in any words (audit 10 Dec 2026)", () => {
+  // Shapes the word list missed, from notes that went out.
+  for (const note of [
+    "Hi Sam, saw your practice grow fast. Do you keep payroll covered when a client pays late?",
+    "Hi Sam, curious about local search. Do they see your firm when someone asks an AI assistant?",
+    "Hi Sam, do you track whether AI assistants mention your brand?",
+    "Hi Sam, how is the agency side going, do you lose candidates to faster recruiters?",
+  ]) {
+    it(`flags: ${note.slice(0, 48)}`, () => {
+      expect(voiceProblems(note, "invite_note").join(" ")).toMatch(/business before they know you/);
+    });
+  }
+  for (const note of [
+    "Hi Sam, your talk on rural healthcare was sharp. How did you get into hospital admin?",
+    "Hi Sam, fellow Austin founder here. How long have you been running the studio?",
+    "Hi Sam, would be good to connect with another coach in Denver.",
+  ]) {
+    it(`allows: ${note.slice(0, 48)}`, () => {
+      expect(voiceProblems(note, "invite_note").join(" ")).not.toMatch(/business before they know you/);
+    });
+  }
+
+  it("a connection note never asks for a chat or a talk either", () => {
+    expect(voiceProblems("Hi Sam, fellow founder here. Interested in a brief talk on hiring?", "invite_note").join(" ")).toMatch(
+      /asks for their time/,
+    );
+  });
+
+  it("the second step probes nothing; a later one may", () => {
+    const step = "Teams like yours often split new and repeat buyers. Do you run a separate follow-up for paid leads?";
+    expect(voiceProblems(step, "follow_up", { template: true, noProbe: true }).join(" ")).toMatch(/business before they know you/);
+    expect(voiceProblems(step, "follow_up", { template: true }).join(" ")).not.toMatch(/business before they know you/);
+  });
+});
+
+describe("the rapport note's own template (audit 10 Dec 2026)", () => {
+  it("flags 'caught my eye'", () => {
+    expect(voiceProblems("Hi Sam, your post on clinic hiring caught my eye. Would be good to connect.", "invite_note").length).toBeGreaterThan(0);
+  });
+});

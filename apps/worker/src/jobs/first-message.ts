@@ -20,7 +20,7 @@ export async function writeFirstMessages(ctx: WorkerContext, workspaceId: string
   const { db } = ctx;
   const { data: rows } = await db
     .from("campaign_prospects")
-    .select("id, campaign_id, prospect_id, variant_id, invite_note, status, last_step_sent")
+    .select("id, campaign_id, prospect_id, variant_id, invite_note, invite_note_sent, status, last_step_sent")
     .eq("workspace_id", workspaceId)
     .in("id", campaignProspectIds);
 
@@ -59,7 +59,11 @@ export async function writeFirstMessages(ctx: WorkerContext, workspaceId: string
         angle:
           (variant as { angle?: string } | null)?.angle ??
           ((campaign.rules as { angle?: string } | null)?.angle?.trim() || campaign.name),
-        inviteNote: row.invite_note,
+        // Only a note that went with the invitation (audit 10 Dec 2026). A
+        // free account's month of notes runs out and the invitation goes
+        // without one, and 475 first messages were written as a follow-on to
+        // a note the person never saw, 84 of them reusing its words.
+        inviteNote: row.invite_note_sent === false ? null : row.invite_note,
         voice: voiceOf(agent),
         model: modelFor(agents.client, agent).model,
         prospect: {

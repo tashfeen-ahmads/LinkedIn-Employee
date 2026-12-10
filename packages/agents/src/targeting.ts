@@ -12,6 +12,8 @@ import {
   type ProspectCandidate,
   INVITE_NOTE_MAX_CHARS,
   campaignNameWithoutCta,
+  capUnevidencedFit,
+  discoveryQuestion,
   clampFitScore,
   rewriteInstruction,
   tidyVoice,
@@ -157,7 +159,9 @@ export async function scoreProspects(
       // here: an integer 0..100, and a score that is not a number at all is
       // nobody's score (0, disqualified) rather than a guess.
       const clamped = fit ? clampFitScore(fit.fitScore) : { score: 0, usable: false };
-      const fitScore = clamped.score;
+      // A title is not evidence of a buyer: no higher than the cap without
+      // something about the company or the person (TITLE_ONLY_FIT_CAP).
+      const fitScore = capUnevidencedFit(clamped.score, candidate);
       return {
         candidate,
         fitScore,
@@ -327,15 +331,16 @@ function tidyPlan(plan: CampaignPlan, ctaLabel: string | null): CampaignPlan {
  */
 export function planVoiceProblems(plan: CampaignPlan, options: Omit<VoiceOptions, "template"> = {}): string[] {
   const out: string[] = [];
-  const check = (where: string, text: string, kind: MessageKind) => {
-    // Templates: {{first_name}} is filled per person at send time.
-    for (const problem of voiceProblems(text, kind, { ...options, template: true })) out.push(`${where}: ${problem}`);
+  const check = (where: string, text: string, kind: MessageKind, step?: number) => {
+    // Templates: {{first_name}} is filled per person at send time. The second
+    // step adds something useful and probes nothing (audit 10 Dec 2026).
+    for (const problem of voiceProblems(text, kind, { ...options, template: true, noProbe: step === 1 })) out.push(`${where}: ${problem}`);
   };
   check("Connection note", plan.connectionNote, "invite_note");
-  plan.steps.forEach((step, i) => check(`Follow-up ${i + 1}`, step.message, stepKind(i)));
+  plan.steps.forEach((step, i) => check(`Follow-up ${i + 1}`, step.message, stepKind(i), i));
   for (const variant of plan.variants) {
     check(`Angle "${variant.name}" connection note`, variant.connectionNote, "invite_note");
-    variant.steps.forEach((step, i) => check(`Angle "${variant.name}" follow-up ${i + 1}`, step.message, stepKind(i)));
+    variant.steps.forEach((step, i) => check(`Angle "${variant.name}" follow-up ${i + 1}`, step.message, stepKind(i), i));
   }
   return out;
 }
@@ -485,13 +490,19 @@ export async function personalizeInvites(
       // note sounds. Offering and proof points deliberately stay out: a
       // connection request that pitches is the thing the prompt forbids.
       toneOfVoice: input.business.toneOfVoice,
-      pursuing: { name: input.profile.name, summary: input.profile.summary, pains: input.profile.pains },
+      // Never the pains (audit 10 Dec 2026): a writer handed them asks about
+      // them, and notes asking about the business were accepted at half the rate.
+      pursuing: { name: input.profile.name, summary: input.profile.summary },
       angle: input.campaignAngle,
       // Named `openingAngles` rather than `hooks` because the model is being
       // told what they are for: shapes the note may take, not lines to paste.
-      openingAngles: input.hooks?.length ? input.hooks : undefined,
-      otherApprovedOpeners: foreignOpeners.length ? foreignOpeners : undefined,
-      sharedOpeners: sharedOpeners.length ? sharedOpeners : undefined,
+      // Only openers that do not probe the business: ten of the twenty-three
+      // approved before 2 Dec were such questions, and the writer was told to
+      // take their shape (audit 10 Dec 2026). They stay approved; they are not
+      // offered as shapes.
+      openingAngles: rapportOnly(input.hooks),
+      otherApprovedOpeners: rapportOnly(foreignOpeners),
+      sharedOpeners: rapportOnly(sharedOpeners),
     },
     null,
     2,
@@ -531,6 +542,7 @@ export async function personalizeInvites(
     });
 
   const results = await Promise.all(batches.map((batch) => write(batch)));
+  const byProvider = new Map(input.prospects.map((p) => [p.providerId, p]));
 
   // What is wrong with a note, or why it cannot be sent at all. Empty is a
   // note that may go. LinkedIn refuses the whole invitation over its ceiling,
@@ -547,7 +559,7 @@ export async function personalizeInvites(
   const failed = new Map<string, string[]>();
   for (const batch of results) {
     for (const raw of batch.notes) {
-      const note = { ...raw, note: tidyVoice(raw.note) };
+      const note = { ...raw, note: tidyVoice(raw.note), tooThin: raw.tooThin || titleOnly(raw.grounding, byProvider.get(raw.providerId)) };
       const problems = problemsOf(note.note);
       if (problems.length) failed.set(note.providerId, problems);
       else byId.set(note.providerId, { ...note, promptVersion: INVITE_NOTE_PROMPT_VERSION });
@@ -575,11 +587,31 @@ export async function personalizeInvites(
       }
       for (const raw of again.notes) {
         if (!failed.has(raw.providerId) || byId.has(raw.providerId)) continue;
-        const note = { ...raw, note: tidyVoice(raw.note) };
+        const note = { ...raw, note: tidyVoice(raw.note), tooThin: raw.tooThin || titleOnly(raw.grounding, byProvider.get(raw.providerId)) };
         if (problemsOf(note.note).length) continue;
         byId.set(note.providerId, { ...note, promptVersion: INVITE_NOTE_PROMPT_VERSION });
       }
     }
   }
   return byId;
+}
+
+/** Openers safe to offer a writer as shapes: none that asks about their business. */
+function rapportOnly(lines: readonly string[] | undefined): string[] | undefined {
+  const kept = (lines ?? []).filter((line) => !discoveryQuestion(line));
+  return kept.length ? kept : undefined;
+}
+
+/**
+ * Whether a note's grounding is nothing but the person's title or company:
+ * the note everybody with that title gets. Counted as thin (audit 10 Dec 2026).
+ */
+export function titleOnly(grounding: readonly string[] | undefined, person: ProspectCandidate | undefined): boolean {
+  if (!person || !grounding?.length) return false;
+  const norm = (v: string | undefined | null) => (v ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const thin = [norm(person.title), norm(person.company)].filter(Boolean);
+  return grounding.every((g) => {
+    const n = norm(g);
+    return Boolean(n) && thin.some((t) => t === n || t.includes(n) || n.includes(t));
+  });
 }

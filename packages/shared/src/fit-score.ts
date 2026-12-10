@@ -30,6 +30,34 @@ export function clampFitScore(value: unknown): { score: number; usable: boolean 
   return { score: Math.min(FIT_SCORE_MAX, Math.max(0, Math.round(n))), usable: true };
 }
 
+/**
+ * The highest score a match on title alone can earn (audit 10 Dec 2026).
+ *
+ * The rubric gives 85+ for title, seniority, industry and company size all
+ * matching, but search results carry no industry and no size and only one
+ * prospect in seven has an about text. The model could check one thing of
+ * four, so it scored the title: 73% of 90+ reasons cited it, and the 90+ band
+ * replied at 8.8% of accepted against 21.1% for 60 to 69, with one strategy of
+ * car dealers averaging 88 and producing no interest at all.
+ *
+ * So a score above this needs evidence beyond the title line: an industry or a
+ * company size, or an about text long enough to say what they do.
+ */
+export const TITLE_ONLY_FIT_CAP = 75;
+
+const ABOUT_EVIDENCE_CHARS = 80;
+
+export function capUnevidencedFit(
+  score: number,
+  evidence: { industry?: string | null; companySize?: string | null; about?: string | null },
+): number {
+  const known =
+    Boolean(evidence.industry?.trim()) ||
+    Boolean(evidence.companySize?.trim()) ||
+    (evidence.about?.trim().length ?? 0) >= ABOUT_EVIDENCE_CHARS;
+  return known ? score : Math.min(score, TITLE_ONLY_FIT_CAP);
+}
+
 /** The cut-off said in words, for the screens that explain the list. */
 export function fitCutoffSentence(): string {
   return `Only people scoring ${MIN_FIT_TO_QUEUE} or more out of ${FIT_SCORE_MAX} against the strategy are added.`;

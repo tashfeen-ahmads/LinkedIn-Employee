@@ -186,9 +186,9 @@ export const STRATEGIES = [
       excludeTitles: [],
     },
     hooks: [
-      "Do new client intros still wait on the founder to reply?",
-      "Is anyone on the team owning referral replies yet?",
-      "How quickly does a warm intro get an answer at the agency?",
+      "Always good to know more people building agencies past the founder stage.",
+      "Your agency's growth this year stood out among Austin shops.",
+      "How did you get into running an agency?",
     ],
     connectionNote: "Hi {{first_name}}, I work with agency owners on referral follow-up.",
     followUps: [
@@ -220,9 +220,9 @@ export const STRATEGIES = [
       excludeTitles: [],
     },
     hooks: [
-      "Do client referrals reach the right partner during tax season?",
-      "Is busy season the time referrals quietly go missing?",
-      "Who answers a referral when every partner is in returns?",
+      "Good to connect with partners at growing local firms.",
+      "How long have you been with the firm?",
+      "Always glad to meet people who run practices through tax season.",
     ],
     connectionNote: "Hi {{first_name}}, I work with accounting partners on referrals.",
     followUps: [

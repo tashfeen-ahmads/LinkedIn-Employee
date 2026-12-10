@@ -105,6 +105,17 @@ describe("runStrategyJob", () => {
     expect(db.rows("customer_profiles")).toHaveLength(3);
   });
 
+  it("adds the same business twice as one business, with no repeated strategy (audit 10 Dec 2026)", async () => {
+    const { db, ctx } = harness();
+    const { runStrategyJob } = await import("../src/jobs/strategy.js");
+
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, websiteUrl: "https://acme.test" });
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, websiteUrl: "https://www.acme.test/about" });
+
+    expect(db.rows("business_profiles")).toHaveLength(1);
+    expect(db.rows("customer_profiles")).toHaveLength(3);
+  });
+
   it("leaves everything unapproved for a human to confirm", async () => {
     const { db, ctx } = harness();
     const { runStrategyJob } = await import("../src/jobs/strategy.js");
