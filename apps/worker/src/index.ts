@@ -17,6 +17,7 @@ import { runStrategyJob } from "./jobs/strategy.js";
 import { runTargetingJob } from "./jobs/targeting.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
 import { pollInbound } from "./jobs/inbound-poll.js";
+import { sendDueDrafts } from "./jobs/auto-send.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
 import { refillCampaigns } from "./jobs/refill.js";
 import { planEngagement } from "./jobs/engagement.js";
@@ -335,7 +336,12 @@ const workers = [
       }
       if (job.name === "inbound-poll") {
         // Replies the webhook did not deliver, found by asking.
-        return pollInbound(ctx, queues).then(() => undefined);
+        return pollInbound(ctx, queues)
+          // Replies an owner asked to go out after a wait (migration 0065),
+          // checked every quarter of an hour. Caught: a failure here must not
+          // look like a failed poll.
+          .then(() => sendDueDrafts(ctx, queues).catch((err) => console.error("could not send due drafts", err)))
+          .then(() => undefined);
       }
       if (job.name === "posts") {
         // Every quarter of an hour, because a post's time is one a person

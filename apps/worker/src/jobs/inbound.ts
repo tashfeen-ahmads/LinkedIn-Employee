@@ -29,6 +29,7 @@ import { knowledgeFor } from "../knowledge.js";
 import { businessFor } from "../brand.js";
 import { recordEvent } from "../context.js";
 import { flagForHuman } from "../holds.js";
+import { autoSendAt } from "./auto-send.js";
 import { enqueueOnce, jobId } from "../queues.js";
 import type { InboundMessageJob, Queues } from "../queues.js";
 import { ensureConversation, newerInboundExists } from "./linkedin-action.js";
@@ -673,6 +674,24 @@ export async function handleInboundMessage(
    * pending draft per conversation is allowed, so without this the new draft
    * could not be stored at all.
    */
+  // Held only for approval, on a workspace that asked for a held reply to go
+  // out after a wait (`autoSendAt`, migration 0065). Read only when it could
+  // apply, and an unreadable setting is off.
+  const mayWait = gate.action === "hold_for_human" && gate.reason === decision.reason && Boolean(campaign);
+  const { data: waitSetting } = mayWait
+    ? await db.from("workspaces").select("auto_send_after_hours").eq("id", job.workspaceId).maybeSingle()
+    : { data: null };
+  const sendAt = autoSendAt({
+    afterHours: (waitSetting as { auto_send_after_hours?: number | null } | null)?.auto_send_after_hours,
+    autopilotReplies: features.autopilotReplies,
+    fromLaunchedCampaign: Boolean(campaign) && !neverLaunched(campaign!),
+    gateReason: gate.reason,
+    decisionReason: decision.action === "send" ? undefined : decision.reason,
+    intent,
+    buyer: !facts.agenda || facts.agenda === "evaluating_our_offer" || facts.agenda === "unclear",
+    now: new Date(),
+  });
+
   await db
     .from("reply_drafts")
     .update({ status: "superseded", resolved_at: new Date().toISOString() })
@@ -700,6 +719,7 @@ export async function handleInboundMessage(
       // approved draft whose job never sent it. A null here was invisible to
       // that sweep, which only ever looked at drafts a person had approved.
       resolved_at: gate.action === "send" ? new Date().toISOString() : null,
+      auto_send_at: sendAt ? sendAt.toISOString() : null,
     })
     .select("id")
     .single();
@@ -788,7 +808,9 @@ export async function handleInboundMessage(
       conversationId: conversation.id,
       fromName,
       text: job.text,
-      whatNoraDid: `Nora has not replied. ${gate.reason ?? "This one needs you."} A draft is waiting in your inbox, and nothing has been sent.`,
+      whatNoraDid: sendAt
+        ? `A draft is waiting in your inbox. You asked Nora to send a waiting reply on its own, so it goes out in ${Math.round((sendAt.getTime() - Date.now()) / 3_600_000)} hours unless you send, edit or dismiss it first.`
+        : `Nora has not replied. ${gate.reason ?? "This one needs you."} A draft is waiting in your inbox, and nothing has been sent.`,
       at: new Date(job.receivedAt),
       held: gate.reason ?? "held for review",
     });

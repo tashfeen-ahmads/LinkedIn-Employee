@@ -7,6 +7,9 @@ import {
   CTA_DEFINITIONS,
   competitorTargeting,
   describeCompetitorTargeting,
+  describePaidOffer,
+  monetizationOf,
+  paidOfferOnFreeProduct,
   parseCustomerProfile,
 } from "@le/shared";
 import { createClient } from "@/lib/supabase-server";
@@ -730,6 +733,7 @@ async function strategyCards(workspaceId: string): Promise<StrategyCard[]> {
       .order("priority"),
   ]);
   const businessById = new Map((businesses ?? []).map((b) => [b.id, BusinessProfileSchema.safeParse(b.spec)]));
+  const moneyById = new Map((businesses ?? []).map((b) => [b.id, monetizationOf(b.spec)]));
   const cards: StrategyCard[] = [];
   for (const row of rows ?? []) {
     if (row.do_not_pursue) continue;
@@ -744,6 +748,9 @@ async function strategyCards(workspaceId: string): Promise<StrategyCard[]> {
       insteadOfToday: spec.data.insteadOfToday ?? null,
       pains: spec.data.pains ?? [],
       rivals: business?.success ? describeCompetitorTargeting(competitorTargeting(spec.data, business.data)) : null,
+      paidOffer: describePaidOffer(
+        paidOfferOnFreeProduct(spec.data, row.business_profile_id ? (moneyById.get(row.business_profile_id) ?? "unknown") : "unknown"),
+      ),
       approved: Boolean(row.approved_at),
     });
   }

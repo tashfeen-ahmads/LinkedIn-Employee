@@ -250,6 +250,7 @@ export class UnipileProvider implements LinkedInProvider {
     cursor?: string;
     limit?: number;
     tier?: SearchTier;
+    keepIndustry?: boolean;
   }): Promise<ProspectPage> {
     const tier = input.tier ?? "classic";
     const limit = input.limit ?? 50;
@@ -337,6 +338,19 @@ export class UnipileProvider implements LinkedInProvider {
     // LinkedIn can actually answer.
     const terms = classicTerms(input.query);
     const resume = decodeClassicCursor(input.cursor);
+    // A campaign being grown stays inside its industries (audit 10 Dec 2026).
+    // Its first list may widen past them once, said on the screen; a refill
+    // that has run out inside them is finished, not a licence to search
+    // everybody with the title "Owner".
+    const keepIndustry = input.keepIndustry === true && resolved.industries.length > 0;
+    if (keepIndustry && resume && resume.round > 0) {
+      return {
+        items: [],
+        cursor: null,
+        droppedFilters,
+        filterNotes: [...notes, KEPT_INDUSTRY_NOTE],
+      };
+    }
 
     // Where the last pass attempted got to, for the case where it answered with
     // nobody at all. An empty page is usually the end, but a provider that
@@ -419,7 +433,7 @@ export class UnipileProvider implements LinkedInProvider {
         else delete next[term];
       }
 
-      position = nextPosition(round, next, terms, withIndustry);
+      position = nextPosition(round, next, terms, withIndustry && !keepIndustry);
 
       if (merged.size > 0) {
         if (terms.length > 1) {
@@ -446,7 +460,7 @@ export class UnipileProvider implements LinkedInProvider {
         };
       }
 
-      if (!withIndustry) break;
+      if (!withIndustry || keepIndustry) break;
     }
 
     return { items: [], cursor: encodeClassicCursor(position), droppedFilters, filterNotes: notes };
@@ -1894,12 +1908,20 @@ function hasAny(list: string[] | undefined): boolean {
 export function classicTerms(query: SearchQuery): string[] {
   const clean = (list: string[] | undefined) => [...new Set((list ?? []).map((t) => t.trim()).filter(Boolean))];
   const keywords = clean(query.keywords);
+  // A title that names no kind of business ("Owner", "Founder") is asked with
+  // the first business keyword beside it (audit 10 Dec 2026): asked alone it
+  // returned owners of anything, across every industry, and the fit scorer
+  // turned them down night after night. Two words in classic search's one box
+  // are both required, which is exactly the question: an owner, of a roofing
+  // company.
+  const pairWith = keywords[0];
+  const sharpen = (title: string) => (pairWith && GENERIC_TITLE.test(title) ? `${title} ${pairWith}` : title);
   // The first two keywords always get a place. They name the kind of business
   // ("roofing", "car dealership"), which is the only part of a profile a
   // generic title cannot say; with six titles ahead of them they were cut off
   // by the cap and the search asked only "Owner", "Founder", "President".
   const reserved = keywords.slice(0, 2);
-  const titles = clean(query.titles).filter((t) => !reserved.includes(t));
+  const titles = [...new Set(clean(query.titles).filter((t) => !reserved.includes(t)).map(sharpen))];
   const head = titles.slice(0, MAX_CLASSIC_TERMS - reserved.length);
   const rest = keywords.slice(2).filter((t) => !head.includes(t));
   const unique = [...head, ...reserved, ...rest].slice(0, MAX_CLASSIC_TERMS);
@@ -1909,6 +1931,30 @@ export function classicTerms(query: SearchQuery): string[] {
 }
 
 const MAX_CLASSIC_TERMS = 6;
+
+/** Titles that say a role and nothing about the business. */
+const GENERIC_TITLE =
+  /^(?:owner|co-?owner|business owner|founder|co-?founder|ceo|chief executive officer|president|principal|partner|managing partner|managing director|director|general manager|manager|proprietor|entrepreneur)$/i;
+
+export const KEPT_INDUSTRY_NOTE =
+  "Everybody LinkedIn has inside this strategy's industries has been searched, so the list stops here rather than widening to every industry.";
+
+/**
+ * People whose title or headline names a title the strategy excludes. Classic
+ * search cannot exclude a title (rule 12), so they are dropped here, before
+ * anybody spends a score or an invitation on them. Whole words, either case.
+ */
+export function excludedByTitle<T extends { title?: string | null; headline?: string | null }>(
+  people: readonly T[],
+  excludeTitles: readonly string[] | undefined,
+): { kept: T[]; dropped: number } {
+  const words = (excludeTitles ?? []).map((t) => t.trim()).filter(Boolean);
+  if (!words.length) return { kept: [...people], dropped: 0 };
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`\\b(?:${words.map(escape).join("|")})\\b`, "i");
+  const kept = people.filter((p) => !pattern.test(`${p.title ?? ""} ${p.headline ?? ""}`));
+  return { kept, dropped: people.length - kept.length };
+}
 
 /** How many people each term may ask for, so every term is asked every run. */
 export function classicShare(limit: number, terms: number): number {

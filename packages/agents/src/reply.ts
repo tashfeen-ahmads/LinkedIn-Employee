@@ -97,6 +97,9 @@ export interface GateDecision {
  * unit-tested. Autopilot changes what happens to a clean message, never what
  * counts as clean.
  */
+/** The one hold that is a workspace's choice rather than a fault: every other check passed. */
+export const APPROVAL_MODE_HOLD = "campaign is in approval mode";
+
 export function applyRules(classification: ReplyClassification, rules: RulesOfEngagement): GateDecision {
   if (classification.optOut) {
     return { action: "stop_sequence", reason: "prospect opted out" };
@@ -156,7 +159,7 @@ export function applyRules(classification: ReplyClassification, rules: RulesOfEn
     return { action: "stop_sequence", reason: "prospect is not interested" };
   }
   if (rules.mode === "approval") {
-    return { action: "hold_for_human", reason: "campaign is in approval mode" };
+    return { action: "hold_for_human", reason: APPROVAL_MODE_HOLD };
   }
   return { action: "send" };
 }

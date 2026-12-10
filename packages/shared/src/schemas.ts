@@ -136,7 +136,13 @@ export function parseCustomerProfile(
 }
 
 export const StrategyOutputSchema = z.object({
-  businessProfile: BusinessProfileSchema,
+  // Asked of Sage, stored on the spec, read through `monetizationOf`: specs
+  // from before it have none and read as unknown (audit 10 Dec 2026).
+  businessProfile: BusinessProfileSchema.extend({
+    monetization: z
+      .enum(["free", "freemium", "paid", "unknown"])
+      .describe("Whether the product costs money: free, freemium (free with paid tiers), paid, or unknown when the material does not say."),
+  }),
   customerProfiles: z
     .array(
       CustomerProfileSchema.extend({

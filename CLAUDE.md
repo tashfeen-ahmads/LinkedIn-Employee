@@ -2388,6 +2388,24 @@ tests that were verified by deliberately breaking the code.
     dropped (`slotsInDraft`). *Sage:* the same business added twice (same
     site host or company name) is one business profile (`sameBusiness`).
 
+    **Three owner decisions, 11 Dec.** *A reply waiting for approval can go
+    on its own after four hours* (`auto_send_after_hours`, migration 0065,
+    Profile, Replies; owners and admins). Opt-in, and only a draft whose one
+    hold was approval mode (`APPROVAL_MODE_HOLD`: every other check passed),
+    to a buyer who is interested or asking, from a launched campaign, on a
+    plan with autopilot replies (`autoSendAt`). `sendDueDrafts` runs with the
+    quarter-hourly poll, asks the setting, the plan and the conversation's
+    hold again, and approves only a draft still pending, so the rep's Send,
+    edit or Dismiss always wins; the inbox card says when it goes. *A free
+    product is never sold:* Sage records `monetization` on the business
+    spec (`monetizationOf`; older specs read `unknown`), and a strategy for a
+    free product whose outward lines talk about prices is named on both
+    approval screens (`paidOfferOnFreeProduct`), never refused. *Classic
+    search:* a generic title ("Owner") is asked with the first business
+    keyword beside it, excluded titles are dropped in code before scoring
+    (`excludedByTitle`), and growing an existing campaign never drops the
+    industry filter (`keepIndustry`).
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

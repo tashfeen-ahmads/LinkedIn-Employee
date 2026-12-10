@@ -13,7 +13,7 @@ import {
   normalizeLinkedInUrl,
   parseHeadline,
 } from "@le/shared";
-import { describeRefusal, isAccountGone, isSalesNavigatorFallbackNote } from "@le/linkedin";
+import { describeRefusal, excludedByTitle, isAccountGone, isSalesNavigatorFallbackNote } from "@le/linkedin";
 import { markAccountGone } from "../accounts.js";
 import { agentById, agentForCampaign, modelFor, openersFor, voiceOf } from "../agent.js";
 import { brandOf, withBrand } from "../brand.js";
@@ -242,6 +242,8 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
       limit: job.limit,
       tier: searchTier,
       ...(startCursor ? { cursor: startCursor } : {}),
+      // Growing a campaign stays inside its industries (audit 10 Dec 2026).
+      keepIndustry: Boolean(continuing),
     });
   } catch (err) {
     // A throw here is retried by the queue and then given up on, all of it out
@@ -422,9 +424,22 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
     });
   }
 
+  // Classic search cannot exclude a title (rule 12), so the strategy's
+  // excluded titles are dropped here, before a score or a prospect row is
+  // spent on them (audit 10 Dec 2026). Never written, so never excluded from
+  // a later search either.
+  const { kept: wanted, dropped: excludedTitles } = excludedByTitle(verified, profile.salesNavFilters.excludeTitles);
+  if (wanted.length === 0) {
+    return giveUp(ctx, job, "Everybody found holds a title this strategy excludes.", {
+      searchTier,
+      returnedByProvider: page.items.length,
+      excludedTitles,
+    });
+  }
+
   const ranked = await scoreProspects(ctx.agentsFor(job.workspaceId), {
     profile,
-    candidates: verified,
+    candidates: wanted,
     // So "disqualify a competitor" is a rule the scorer can actually apply.
     business: { oneLiner: business.oneLiner, competitors: business.competitors },
   });

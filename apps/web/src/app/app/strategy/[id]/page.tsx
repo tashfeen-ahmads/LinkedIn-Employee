@@ -7,6 +7,9 @@ import {
   MAX_STRATEGY_PRIORITY,
   competitorTargeting,
   describeCompetitorTargeting,
+  describePaidOffer,
+  monetizationOf,
+  paidOfferOnFreeProduct,
   parseCustomerProfile,
 } from "@le/shared";
 import { PageNotice } from "@/components/page-notice";
@@ -118,6 +121,11 @@ export default async function StrategyDetailPage({
       ? describeCompetitorTargeting(competitorTargeting(spec.data, business.data))
       : null;
 
+  // A free product's strategy that talks about prices (audit 10 Dec 2026).
+  const paidOffer = spec.success
+    ? describePaidOffer(paidOfferOnFreeProduct(spec.data, monetizationOf(businessRow?.spec)))
+    : null;
+
   // What LinkedIn actually matched, across every list this strategy built.
   const filterNotes = [...new Set(campaigns.flatMap((c) => ruleStrings(c.rules, "filterNotes")))];
   const dropped = [...new Set(campaigns.flatMap((c) => ruleStrings(c.rules, "droppedFilters")))];
@@ -216,6 +224,13 @@ export default async function StrategyDetailPage({
           <div className="notice warning">
             <p>
               <strong>Check this is who you meant.</strong> {rivals}
+            </p>
+          </div>
+        ) : null}
+        {paidOffer ? (
+          <div className="notice warning">
+            <p>
+              <strong>Check the offer.</strong> {paidOffer}
             </p>
           </div>
         ) : null}

@@ -339,12 +339,12 @@ export default async function InboxPage({
   const { data: drafts } = conversationIds.length
     ? await supabase
         .from("reply_drafts")
-        .select("id, conversation_id, body, proposes_meeting, unanswered_questions, created_at")
+        .select("id, conversation_id, body, proposes_meeting, unanswered_questions, created_at, auto_send_at")
         .eq("workspace_id", session.workspaceId)
         .eq("status", "pending")
         .in("conversation_id", conversationIds)
         .order("created_at", { ascending: true })
-    : { data: [] as Array<{ id: string; conversation_id: string; body: string; proposes_meeting: boolean; unanswered_questions: unknown; created_at: string }> };
+    : { data: [] as Array<{ id: string; conversation_id: string; body: string; proposes_meeting: boolean; unanswered_questions: unknown; created_at: string; auto_send_at: string | null }> };
   // The newest pending draft per conversation, since they are read oldest first.
   const draftByConversation = new Map((drafts ?? []).map((d) => [d.conversation_id, d]));
 
@@ -488,6 +488,10 @@ export default async function InboxPage({
                     <span className={`pill ${booking ? "danger" : "warning"}`}>{hold.needs_human_reason}</span>
                   ) : null}
                   {draft?.proposes_meeting ? <span className="pill accent">Proposes a meeting</span> : null}
+                  {/* The owner asked for a waiting reply to go on its own (Profile, Replies). */}
+                  {draft?.auto_send_at ? (
+                    <span className="pill accent">{autoSendLabel(draft.auto_send_at as string)}</span>
+                  ) : null}
                 </div>
               </header>
 
@@ -674,4 +678,14 @@ export default async function InboxPage({
       )}
     </>
   );
+}
+
+/** When a waiting reply goes out on its own, said plainly. */
+function autoSendLabel(at: string): string {
+  const ms = Date.parse(at) - Date.now();
+  if (!Number.isFinite(ms) || ms <= 0) return "Sending on its own now";
+  const minutes = Math.round(ms / 60_000);
+  return minutes < 60
+    ? `Sends on its own in ${minutes} min`
+    : `Sends on its own in ${Math.round(minutes / 60)} h`;
 }

@@ -1,7 +1,7 @@
 import { cleanWebsiteText, runStrategyAgent, writeHooks, writePitch } from "@le/agents";
 import { detectBrandColors } from "./brand-colors.js";
 import { loadBusinessProfile } from "@le/db";
-import { MAX_STRATEGY_PRIORITY } from "@le/shared";
+import { MAX_STRATEGY_PRIORITY, monetizationOf } from "@le/shared";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
 import { seedWorkspaceAgent } from "./seed-agent.js";
@@ -104,6 +104,16 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
       await ctx.db
         .from("business_profiles")
         .update({ spec: output.businessProfile as never })
+        .eq("id", existing.id)
+        .eq("workspace_id", job.workspaceId);
+    }
+    // Whether the product costs money is a fact, not somebody's wording, so a
+    // spec from before the field (audit 10 Dec 2026) takes it from this run;
+    // a value already there is never overwritten.
+    else if (monetizationOf(existing.spec) === "unknown" && output.businessProfile.monetization !== "unknown") {
+      await ctx.db
+        .from("business_profiles")
+        .update({ spec: { ...(existing.spec as object), monetization: output.businessProfile.monetization } as never })
         .eq("id", existing.id)
         .eq("workspace_id", job.workspaceId);
     }

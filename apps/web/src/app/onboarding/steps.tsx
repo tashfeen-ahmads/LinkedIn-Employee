@@ -517,6 +517,8 @@ export interface StrategyCard {
   pains: readonly string[];
   /** The competitor warning (rule 49), when this segment names the company's own competitors. */
   rivals: string | null;
+  /** A free product's strategy that talks about prices (audit 10 Dec 2026). */
+  paidOffer?: string | null;
   approved: boolean;
 }
 
@@ -534,6 +536,13 @@ export function StrategyCards({ cards }: { cards: StrategyCard[] }) {
             <div className="notice warning">
               <p className="small">
                 <strong>Check this is who you meant.</strong> {card.rivals}
+              </p>
+            </div>
+          ) : null}
+          {card.paidOffer ? (
+            <div className="notice warning">
+              <p className="small">
+                <strong>Check the offer.</strong> {card.paidOffer}
               </p>
             </div>
           ) : null}

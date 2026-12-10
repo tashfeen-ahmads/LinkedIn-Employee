@@ -90,6 +90,7 @@ export type WorkspaceRow = {
   brand_primary: string | null;
   brand_accent: string | null;
   console_hidden: boolean;
+  auto_send_after_hours: number | null;
   /** Withdraw invitations over three weeks old sent outside Nora (migration 0063). */
   withdraw_old_invites: boolean;
   created_at: string;
@@ -583,6 +584,7 @@ export type ReplyDraftRow = {
   resolved_at: string | null;
   /** When a worker claimed it for sending (migration 0064). */
   sending_at: string | null;
+  auto_send_at: string | null;
   created_at: string;
 };
 

@@ -9,7 +9,7 @@ import {
   salesNavigatorHeadcounts,
   salesNavigatorSeniorities,
 } from "../src/unipile.js";
-import { classicTerms } from "../src/unipile.js";
+import { classicTerms, excludedByTitle } from "../src/unipile.js";
 import { SEARCH_FILTERS, type SearchQuery } from "../src/provider.js";
 import { isPublicProfileUrl } from "@le/shared";
 
@@ -508,7 +508,25 @@ describe("searchProspects tier", () => {
     expect(terms).toHaveLength(6);
     expect(terms).toContain("roofing");
     expect(terms).toContain("roofing contractor");
-    expect(terms.slice(0, 4)).toEqual(["Owner", "Founder", "President", "General Manager"]);
+    // A generic title is asked with the business beside it (audit 10 Dec 2026).
+    expect(terms.slice(0, 4)).toEqual(["Owner roofing", "Founder roofing", "President roofing", "General Manager roofing"]);
+  });
+
+  it("asks a generic title alone only when the strategy names no business", () => {
+    expect(classicTerms({ titles: ["Owner", "Dental Hygienist"] })).toEqual(["Owner", "Dental Hygienist"]);
+    expect(classicTerms({ titles: ["Owner", "Dental Hygienist"], keywords: ["dental"] })).toEqual(["Owner dental", "Dental Hygienist", "dental"]);
+  });
+
+  it("drops people whose title the strategy excludes, since classic search cannot", () => {
+    const people = [
+      { title: "Owner", headline: "Owner at Lee Roofing" },
+      { title: "Sales Representative", headline: "Sales at Lee Roofing" },
+      { title: "Intern", headline: null },
+      { title: "Internal Auditor", headline: null },
+    ];
+    const { kept, dropped } = excludedByTitle(people, ["Sales Representative", "Intern"]);
+    expect(dropped).toBe(2);
+    expect(kept.map((p) => p.title)).toEqual(["Owner", "Internal Auditor"]);
   });
 
   it("never builds a boolean string for the one keyword box", async () => {
@@ -614,6 +632,21 @@ describe("a classic search that finds nobody", () => {
     expect(bodies.slice(0, 2).every((b) => b.industry)).toBe(true);
     expect(bodies[2]?.industry).toBeUndefined();
     expect(page.filterNotes?.some((n) => /industry filter was dropped/i.test(n))).toBe(true);
+  });
+
+  it("never drops the industry filter while growing a campaign (audit 10 Dec 2026)", async () => {
+    const { provider, bodies } = providerWithResults([[], [], [person]]);
+
+    const page = await provider.searchProspects({
+      accountId: "a1",
+      query: { titles: ["A", "B"], industries: ["Software"], geographies: ["United Kingdom"] },
+      tier: "classic",
+      keepIndustry: true,
+    });
+
+    expect(page.items).toHaveLength(0);
+    expect(page.cursor).toBeNull();
+    expect(bodies.every((b) => b.industry)).toBe(true);
   });
 
   it("never gives up the location, at any stage", async () => {

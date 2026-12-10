@@ -258,6 +258,8 @@ export interface LinkedInProvider {
      * subscription.
      */
     tier?: SearchTier;
+    /** Growing an existing campaign: never widen past its industries (audit 10 Dec 2026). */
+    keepIndustry?: boolean;
   }): Promise<ProspectPage>;
   getProfile(input: { accountId: string; providerId: string }): Promise<ProviderProfile>;
   /**

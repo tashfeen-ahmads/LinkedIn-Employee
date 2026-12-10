@@ -188,6 +188,26 @@ describe("runTargetingJob", () => {
     expect(db.rows("campaign_prospects")[0]?.status).toBe("queued");
   });
 
+  it("drops people holding a title the strategy excludes before anybody scores them (audit 10 Dec 2026)", async () => {
+    const { db, ctx, linkedin } = harness();
+    const { runTargetingJob } = await import("../src/jobs/targeting.js");
+    const spec = db.find("customer_profiles", { id: PROFILE })!.spec as { salesNavFilters: { excludeTitles: string[] } };
+    spec.salesNavFilters.excludeTitles = ["Intern"];
+    linkedin.candidates = {
+      items: [
+        candidate("p1", "https://www.linkedin.com/in/jane-one"),
+        { ...candidate("p2", "https://www.linkedin.com/in/jane-two"), title: "Operations Intern", headline: "Intern at Northwind" },
+      ],
+      cursor: null,
+    };
+    scoreMock.mockResolvedValue([ranked("https://www.linkedin.com/in/jane-one", "p1", 90)]);
+
+    await runTargetingJob(ctx, job);
+
+    const scored = scoreMock.mock.calls[0]?.[1] as { candidates: Array<{ providerId: string }> };
+    expect(scored.candidates.map((c) => c.providerId)).toEqual(["p1"]);
+  });
+
   it("excludes anyone the workspace has already touched, whichever rep owns them", async () => {
     const { db, ctx, linkedin } = harness();
     const { runTargetingJob } = await import("../src/jobs/targeting.js");

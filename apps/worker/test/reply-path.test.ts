@@ -1010,6 +1010,32 @@ describe("a second message before the first held draft is answered", () => {
   });
 });
 
+describe("a reply held only for approval, on a workspace that asked for it to go out after a wait (audit 10 Dec 2026)", () => {
+  it("is put on the clock, and the owner is told when it goes", async () => {
+    const { db, ctx, queues, log } = harness();
+    db.find("campaigns", { id: CAMPAIGN })!.reply_mode = "approval";
+    db.find("workspaces", { id: WORKSPACE })!.auto_send_after_hours = 4;
+    draftMock.mockResolvedValue(draft("Happy to. It finds the people who would buy and writes each one a note."));
+
+    await handleInboundMessage(ctx, queues, inboundJob("I'm interested in learning more"));
+
+    const saved = db.rows("reply_drafts")[0]!;
+    expect(saved.status).toBe("pending");
+    expect(saved.auto_send_at).toBeTruthy();
+    expect(replyJobs(log)).toHaveLength(0);
+  });
+
+  it("is never put on the clock when the owner did not ask for it", async () => {
+    const { db, ctx, queues } = harness();
+    db.find("campaigns", { id: CAMPAIGN })!.reply_mode = "approval";
+    draftMock.mockResolvedValue(draft("Happy to. It finds the people who would buy and writes each one a note."));
+
+    await handleInboundMessage(ctx, queues, inboundJob("I'm interested in learning more"));
+
+    expect(db.rows("reply_drafts")[0]!.auto_send_at ?? null).toBeNull();
+  });
+});
+
 describe("a reply that names a time the calendar did not produce", () => {
   it("is held for a person and stores no offer to book against", async () => {
     // Rule 6: the model picks from the list, it never writes its own time.

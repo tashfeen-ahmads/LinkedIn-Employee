@@ -6,6 +6,7 @@ export * from "./engagement.js";
 export * from "./opt-out.js";
 export * from "./agent.js";
 export * from "./audience.js";
+export * from "./monetization.js";
 export * from "./cta.js";
 export * from "./events.js";
 export * from "./exclusions.js";
