@@ -11,7 +11,7 @@ import { requestAccountEmails } from "@/lib/account-emails";
 import { SITE } from "@/lib/site";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: { absolute: "Create your account: Nora" } };
+export const metadata: Metadata = { title: { absolute: "Create your account: Nora" }, robots: { index: false, follow: false } };
 
 /*
  * What `?error=` may say. The action below redirects with a short code, and

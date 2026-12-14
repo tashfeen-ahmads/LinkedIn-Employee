@@ -55,10 +55,11 @@
 # file exists at that path, which for this app is always, so the rule would
 # never fire.
 #
-# The marketing pages are not redirected off the app host. Somebody landing on
-# app.norasdr.com/pricing should read the pricing page, not be bounced; only
-# the bare root is sent to the product, because that is the one path where
-# "app.norasdr.com" means "take me to my dashboard".
+# The marketing pages are redirected off the app host, permanently (below).
+# They used to answer 200 there too, held together only by canonicals: one
+# site served from two hosts, which is the duplicate the split exists to stop.
+# Only the bare root of the app host goes to the product, because that is the
+# one path where "app.norasdr.com" means "take me to my dashboard".
 
 # Everything that holds a session belongs on the app host.
 [[redirects]]
@@ -115,6 +116,126 @@
   from = "https://app.norasdr.com/"
   to = "https://app.norasdr.com/app"
   status = 302
+  force = true
+
+# Marketing pages on the app host: one 301 each to the same page on the
+# marketing host (audit 14 Dec 2026). Nothing on these paths holds a session,
+# so no cookie is lost on the hop (rule 57), and every link from the app to
+# them is already absolute. Product paths (/app, /login, /signup, /auth,
+# /invite, /book, /unsubscribe, /forgot, /reset-password, /onboarding, /admin)
+# are untouched and stay on the app host.
+[[redirects]]
+  from = "https://app.norasdr.com/pricing"
+  to = "https://norasdr.com/pricing"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/how-it-works"
+  to = "https://norasdr.com/how-it-works"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/linkedin-automation-limits"
+  to = "https://norasdr.com/linkedin-automation-limits"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/security"
+  to = "https://norasdr.com/security"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/about"
+  to = "https://norasdr.com/about"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/privacy"
+  to = "https://norasdr.com/privacy"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/terms"
+  to = "https://norasdr.com/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/free-linkedin-automation-tool"
+  to = "https://norasdr.com/free-linkedin-automation-tool"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/guides"
+  to = "https://norasdr.com/guides"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/guides/*"
+  to = "https://norasdr.com/guides/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/alternatives"
+  to = "https://norasdr.com/alternatives"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/alternatives/*"
+  to = "https://norasdr.com/alternatives/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/tools"
+  to = "https://norasdr.com/tools"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/tools/*"
+  to = "https://norasdr.com/tools/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/for"
+  to = "https://norasdr.com/for"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/for/*"
+  to = "https://norasdr.com/for/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/sitemap.xml"
+  to = "https://norasdr.com/sitemap.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/feed.xml"
+  to = "https://norasdr.com/feed.xml"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://app.norasdr.com/llms.txt"
+  to = "https://norasdr.com/llms.txt"
+  status = 301
   force = true
 
 # One canonical host for the marketing site. www and the apex serving the same

@@ -31,6 +31,12 @@ export const SITE = {
   locale: "en_US",
 } as const;
 
+/**
+ * The marketing site's GA4 measurement id (NEXT_PUBLIC_GA4_ID). Unset, no
+ * analytics script and no cookie settings button are rendered anywhere.
+ */
+export const GA4_ID: string | null = process.env.NEXT_PUBLIC_GA4_ID?.trim() || null;
+
 export function canonical(path: string): string {
   return `${SITE.url}${path === "/" ? "" : path}`;
 }
@@ -56,7 +62,11 @@ export function pageMeta(input: {
     title: { absolute: input.title },
     description: input.description,
     alternates: { canonical: url },
-    robots: input.noIndex ? { index: false, follow: true } : undefined,
+    // Explicit on every page: a page's own metadata replaces the root layout's
+    // robots object rather than merging into it.
+    robots: input.noIndex
+      ? { index: false, follow: true }
+      : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     openGraph: {
       type: "website",
       url,
@@ -84,14 +94,14 @@ export function pageMeta(input: {
  * to ignore the field altogether.
  */
 export const PAGES = [
-  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: "2026-10-12" },
-  { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-10-12" },
-  { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-10-12" },
+  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: "2026-12-14" },
+  { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-14" },
+  { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-14" },
   // Kept, and kept indexed: it answers "what does it cost" with "nothing, for now".
-  { path: "/pricing", changeFrequency: "monthly", priority: 0.5, updated: "2026-10-12" },
-  { path: "/security", changeFrequency: "monthly", priority: 0.6, updated: "2026-10-12" },
-  { path: "/about", changeFrequency: "yearly", priority: 0.4, updated: "2026-10-12" },
-  { path: "/privacy", changeFrequency: "yearly", priority: 0.3, updated: "2026-10-13" },
+  { path: "/pricing", changeFrequency: "monthly", priority: 0.5, updated: "2026-12-14" },
+  { path: "/security", changeFrequency: "monthly", priority: 0.6, updated: "2026-12-14" },
+  { path: "/about", changeFrequency: "yearly", priority: 0.4, updated: "2026-12-14" },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3, updated: "2026-12-14" },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3, updated: "2026-10-13" },
 ] as const;
 

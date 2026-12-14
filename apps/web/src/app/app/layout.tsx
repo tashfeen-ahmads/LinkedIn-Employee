@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlanBanner } from "@/components/plan-banner";
 import { Suspense } from "react";
@@ -19,6 +20,9 @@ import { isPlatformAdmin } from "@/lib/admin";
 import { linkedInState, type LinkedInState } from "./profile/linkedin-state";
 import { label } from "@/lib/labels";
 import { ClearKept } from "@/components/form-keeper";
+
+/** Behind a sign-in: nothing here belongs in a search index (robots.txt disallows it too). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Twelve links in one flat list is a list you read rather than a nav you use.

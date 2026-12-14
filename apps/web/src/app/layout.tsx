@@ -26,6 +26,16 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+/*
+ * Search console ownership tokens, from the deployment's environment so they
+ * are never committed. Unset, no tag is rendered. The older variable names
+ * are still read so a deployment that set them keeps its verification.
+ */
+const GSC_VERIFICATION =
+  process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim() || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
+const BING_VERIFICATION =
+  process.env.NEXT_PUBLIC_BING_VERIFICATION?.trim() || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() || undefined;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   // Every page supplies its own title; this is the frame around it, so no page
@@ -56,10 +66,8 @@ export const metadata: Metadata = {
    * token is never committed. Unset, nothing is rendered.
    */
   verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
-    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
-      : undefined,
+    google: GSC_VERIFICATION,
+    other: BING_VERIFICATION ? { "msvalidate.01": BING_VERIFICATION } : undefined,
   },
 };
 

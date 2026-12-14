@@ -48,7 +48,8 @@ export function OrganizationSchema() {
         alternateName: ["Nora SDR", "Nora AI SDR", "norasdr"],
         url: SITE.url,
         description: SITE.description,
-        logo: `${SITE.url}/og`,
+        // Square, 512px (app/logo.png): a logo, not the 1200x630 social card.
+        logo: { "@type": "ImageObject", url: `${SITE.url}/logo.png`, width: 512, height: 512 },
         parentOrganization: { "@type": "Organization", name: BRAND.maker },
       }}
       />
