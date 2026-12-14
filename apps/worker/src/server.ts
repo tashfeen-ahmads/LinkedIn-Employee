@@ -28,6 +28,7 @@ import { writeWorkspaceHooks } from "./jobs/write-hooks.js";
 import { writeWorkspacePosts } from "./jobs/write-posts.js";
 import { detectBrandColors, workspaceWebsite } from "./jobs/brand-colors.js";
 import { publishApprovedPosts } from "./jobs/publish-posts.js";
+import { openSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./jobs/site-research.js";
 import { rewriteCampaignNotes } from "./jobs/rewrite-notes.js";
 import { releaseDuplicateAccounts } from "./jobs/duplicate-accounts.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
@@ -82,6 +83,14 @@ const AgentTestRequestSchema = z.object({
 const MembershipRequest = z.object({
   workspaceId: z.string().uuid(),
   userId: z.string().uuid(),
+});
+
+/** "Scrape my website": the address typed, or the business profile's own. */
+const SiteResearchRequest = z.object({
+  workspaceId: z.string().uuid(),
+  userId: z.string().uuid(),
+  url: z.string().max(500).nullish(),
+  businessProfileId: z.string().uuid().nullish(),
 });
 
 const WritePostsRequest = z.object({
@@ -859,6 +868,40 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     const website = await workspaceWebsite(ctx, parsed.data.workspaceId);
     if (!website) return c.json({ colors: null, saved: false, reason: "no_website" });
     return c.json(await detectBrandColors(ctx, { workspaceId: parsed.data.workspaceId, websiteUrl: website, replace: true }));
+  });
+
+  /*
+   * "Scrape my website" (rule 73). Opens the run the screen polls and queues
+   * the read. One run per workspace at a time: a second press while one is
+   * reading answers with the run already going, never a second crawl of the
+   * same site. Carried on the strategy queue under its own job name.
+   */
+  app.post("/jobs/site-research", async (c) => {
+    const parsed = SiteResearchRequest.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "invalid request" }, 400);
+    if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+      return c.json({ error: "not a member of that workspace" }, 403);
+    }
+    const since = new Date(Date.now() - 15 * 60_000).toISOString();
+    const { data: running } = await ctx.db
+      .from("website_research")
+      .select("id")
+      .eq("workspace_id", parsed.data.workspaceId)
+      .in("status", ["queued", "reading", "extracting"])
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (running?.[0]) return c.json({ queued: true, alreadyRunning: true, researchId: running[0].id });
+
+    const opened = await openSiteResearch(ctx, parsed.data);
+    if ("error" in opened) return c.json({ queued: false, error: opened.error }, 400);
+    const data: SiteResearchJob = { workspaceId: parsed.data.workspaceId, userId: parsed.data.userId, researchId: opened.id };
+    await enqueueOnce(queues.strategy as never, SITE_RESEARCH_JOB, data as never, {
+      jobId: jobId(SITE_RESEARCH_JOB, opened.id),
+      // A failed read is reported on the row, never retried behind the screen's back.
+      attempts: 1,
+    });
+    return c.json({ queued: true, researchId: opened.id });
   });
 
   // The openers. Same shape as /jobs/write-pitch, and same reason for being
@@ -2763,6 +2806,7 @@ export function strategyJobKey(input: {
 /** The `/jobs/*` routes that put work on a queue, and so need one to answer. */
 export const QUEUEING_ROUTES = new Set([
   "/jobs/strategy",
+  "/jobs/site-research",
   "/jobs/targeting",
   "/jobs/campaign-tick",
   "/jobs/send-reply",

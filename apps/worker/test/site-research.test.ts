@@ -1,0 +1,247 @@
+import { describe, expect, it } from "vitest";
+import { MockLinkedInProvider } from "@le/linkedin";
+import { checkSiteFacts, EMPTY_SITE_FACTS, sellerBrief, type SiteFacts } from "@le/shared";
+import { FakeDb } from "./fake-db.js";
+import type { WorkerContext } from "../src/context.js";
+import {
+  crawlSite,
+  extractLinks,
+  navLabels,
+  pageText,
+  parseRobots,
+  rankPage,
+  robotsAllows,
+  type PageFetcher,
+} from "../src/site-crawl.js";
+import { openSiteResearch, runSiteResearch, SITE_UNREADABLE } from "../src/jobs/site-research.js";
+
+/*
+ * Rule 73: "Scrape my website" reads the site properly — the page given, the
+ * site's own links and sitemap, robots.txt obeyed, the nav and footer kept —
+ * and every fact it writes down carries a page that was actually read.
+ */
+
+const WORKSPACE = "11111111-1111-4111-8111-111111111111";
+const USER = "77777777-7777-4777-8777-777777777777";
+
+const HOME = `<html><head><title>Lee Plumbing</title></head><body>
+<nav><a href="/services/drain-cleaning">Drain cleaning</a><a href="/services/water-heaters">Water heaters</a><a href="/pricing">Pricing</a><a href="/private/x">Staff</a></nav>
+<main><h1>Plumbing for Charlotte homes</h1><p>Same-day repairs for homeowners and property managers across Charlotte.</p>
+<a href="https://other.example.com/">Partner</a><a href="/blog/post-1">Post 1</a><a href="/blog/post-2">Post 2</a><a href="/blog/post-3">Post 3</a><a href="/blog/post-4">Post 4</a>
+<a href="/logo.png">logo</a><a href="/login">Log in</a><a href="#top">Top</a></main>
+<footer><a href="/case-studies">Case studies</a><a href="/about">About us</a></footer>
+<script>var junk = "never read";</script></body></html>`;
+
+function page(title: string, body: string): string {
+  return `<html><head><title>${title}</title></head><body><nav><a href="/">Home</a></nav><main>${body}</main></body></html>`;
+}
+
+function site(overrides: Record<string, string | null> = {}): { fetcher: PageFetcher; asked: string[] } {
+  const pages: Record<string, string | null> = {
+    "https://leeplumbing.com/robots.txt": "User-agent: *\nDisallow: /private/\nSitemap: https://leeplumbing.com/sitemap.xml",
+    "https://leeplumbing.com/sitemap.xml": `<urlset><url><loc>https://leeplumbing.com/faq</loc></url><url><loc>https://elsewhere.com/x</loc></url></urlset>`,
+    "https://leeplumbing.com/": HOME,
+    "https://leeplumbing.com/services/drain-cleaning": page("Drain cleaning", "<p>Drain cleaning from $149. Hydro jetting for main lines.</p>"),
+    "https://leeplumbing.com/services/water-heaters": page("Water heaters", "<p>Tank and tankless water heater installs.</p>"),
+    "https://leeplumbing.com/pricing": page("Pricing", "<p>Service call $89. Drain cleaning from $149.</p>"),
+    "https://leeplumbing.com/case-studies": page("Case studies", "<p>Oak Street Apartments: 40 units re-piped in two weeks.</p>"),
+    "https://leeplumbing.com/about": page("About", "<p>Family owned since 1998.</p>"),
+    "https://leeplumbing.com/faq": page("FAQ", "<p>Do you work weekends? Yes.</p>"),
+    "https://leeplumbing.com/blog/post-1": page("Post 1", "<p>Winter pipes.</p>"),
+    "https://leeplumbing.com/blog/post-2": page("Post 2", "<p>Water pressure.</p>"),
+    "https://leeplumbing.com/blog/post-3": page("Post 3", "<p>Leaks.</p>"),
+    "https://leeplumbing.com/blog/post-4": page("Post 4", "<p>Toilets.</p>"),
+    ...overrides,
+  };
+  const asked: string[] = [];
+  const fetcher: PageFetcher = async (url) => {
+    asked.push(url);
+    const body = pages[url];
+    if (body === undefined || body === null) return { ok: false, reason: "the site answered 404" };
+    const contentType = url.endsWith(".txt") ? "text/plain" : url.endsWith(".xml") ? "application/xml" : "text/html; charset=utf-8";
+    return { ok: true, url, contentType, body };
+  };
+  return { fetcher, asked };
+}
+
+describe("reading a website", () => {
+  it("keeps the nav and footer, where a small business lists its services", () => {
+    expect(navLabels(HOME)).toEqual(expect.arrayContaining(["Drain cleaning", "Water heaters", "Case studies"]));
+    const text = pageText(HOME);
+    expect(text).toContain("Drain cleaning");
+    expect(text).toContain("Case studies");
+    expect(text).not.toContain("never read");
+  });
+
+  it("follows only the same site's pages, never files, fragments or another host", () => {
+    const links = extractLinks(HOME, "https://leeplumbing.com/");
+    expect(links).toContain("https://leeplumbing.com/pricing");
+    expect(links.some((l) => l.includes("other.example.com"))).toBe(false);
+    expect(links.some((l) => l.endsWith(".png"))).toBe(false);
+    expect(links.some((l) => l.includes("#"))).toBe(false);
+  });
+
+  it("obeys robots.txt: the longest rule wins and Allow wins a tie", () => {
+    const rules = parseRobots("User-agent: *\nDisallow: /private/\nAllow: /private/ok\nDisallow: /*.php$");
+    expect(robotsAllows(rules, "/private/x")).toBe(false);
+    expect(robotsAllows(rules, "/private/ok/page")).toBe(true);
+    expect(robotsAllows(rules, "/index.php")).toBe(false);
+    expect(robotsAllows(rules, "/services")).toBe(true);
+    expect(robotsAllows(parseRobots(""), "/anything")).toBe(true);
+  });
+
+  it("ranks the pages that say what is sold above the blog, and never reads a login", () => {
+    expect(rankPage("https://a.com/services/x")).toBeGreaterThan(rankPage("https://a.com/blog/x"));
+    expect(rankPage("https://a.com/pricing")).toBeGreaterThan(rankPage("https://a.com/contact"));
+    expect(rankPage("https://a.com/login")).toBe(0);
+  });
+
+  it("walks the site: services, pricing, proof and the sitemap, robots obeyed, blog capped", async () => {
+    const { fetcher, asked } = site();
+    const result = await crawlSite("leeplumbing.com", fetcher);
+    const urls = result.pages.map((p) => p.url);
+    expect(urls[0]).toBe("https://leeplumbing.com/");
+    expect(urls).toEqual(
+      expect.arrayContaining([
+        "https://leeplumbing.com/services/drain-cleaning",
+        "https://leeplumbing.com/pricing",
+        "https://leeplumbing.com/case-studies",
+        "https://leeplumbing.com/faq",
+      ]),
+    );
+    // Robots said no, and it was not read.
+    expect(asked).not.toContain("https://leeplumbing.com/private/x");
+    expect(result.blockedByRobots).toContain("https://leeplumbing.com/private/x");
+    // At most three blog posts.
+    expect(urls.filter((u) => u.includes("/blog/")).length).toBeLessThanOrEqual(3);
+    // Never another host, from the links or the sitemap.
+    expect(asked.some((u) => u.includes("elsewhere.com") || u.includes("other.example.com"))).toBe(false);
+  });
+
+  it("stops at the page cap", async () => {
+    const { fetcher } = site();
+    const result = await crawlSite("https://leeplumbing.com", fetcher, { maxPages: 3 });
+    expect(result.pages).toHaveLength(3);
+  });
+
+  it("reports a page that failed instead of throwing", async () => {
+    const { fetcher } = site({ "https://leeplumbing.com/pricing": null });
+    const result = await crawlSite("https://leeplumbing.com", fetcher);
+    expect(result.failed).toContainEqual({ url: "https://leeplumbing.com/pricing", reason: "the site answered 404" });
+  });
+});
+
+describe("site facts carry a page that was read", () => {
+  const read = ["https://leeplumbing.com/", "https://leeplumbing.com/pricing"];
+  const facts: SiteFacts = {
+    services: [
+      { name: "Drain cleaning", description: "Clears blocked drains.", price: "from $149", sourceUrl: "https://www.leeplumbing.com/pricing/" },
+      { name: "Gas fitting", description: "Invented.", price: null, sourceUrl: "https://leeplumbing.com/gas" },
+    ],
+    pricing: { published: true, summary: "Service call $89", sourceUrl: "https://leeplumbing.com/made-up" },
+    whoTheyServe: [{ text: "Homeowners in Charlotte", sourceUrl: "https://leeplumbing.com/" }],
+    proof: [{ kind: "case_study", text: "40 units re-piped", client: "Oak Street", sourceUrl: "https://leeplumbing.com/case-studies" }],
+    differentiators: [],
+    tone: { summary: "Plain.", samples: ["a", "b", "c", "d"] },
+  };
+
+  it("drops a fact whose source was never read, and stores the read page's own address", () => {
+    const checked = checkSiteFacts(facts, read);
+    expect(checked.services.map((s) => s.name)).toEqual(["Drain cleaning"]);
+    expect(checked.services[0]!.sourceUrl).toBe("https://leeplumbing.com/pricing");
+    expect(checked.proof).toHaveLength(0);
+    expect(checked.tone.samples).toHaveLength(3);
+  });
+
+  it("never claims a published price without a page that was read", () => {
+    expect(checkSiteFacts(facts, read).pricing).toEqual({ published: false, summary: "Not published", sourceUrl: null });
+  });
+
+  it("hands writers only confirmed facts", () => {
+    const spec = { companyName: "Lee", oneLiner: "Plumbing.", offering: "Repairs.", proofPoints: ["p"], differentiators: [], pricingModel: "unknown", siteFacts: checkSiteFacts(facts, read) };
+    expect(sellerBrief(spec, { confirmed: true })!.services[0]).toMatch(/Drain cleaning/);
+    const unconfirmed = sellerBrief(spec, { confirmed: false })!;
+    expect(unconfirmed.services).toEqual(["Repairs."]);
+    expect(unconfirmed.confirmed).toBe(false);
+  });
+});
+
+function ctxWith(db: FakeDb, facts: SiteFacts | Error = EMPTY_SITE_FACTS) {
+  const calls: Array<{ user: string }> = [];
+  return {
+    calls,
+    ctx: {
+      db: db.asDb(),
+      linkedin: new MockLinkedInProvider(),
+      agentsFor: () => ({
+        client: {
+          models: { writer: "w", classifier: "c" },
+          complete: async (request: { user: string }) => {
+            calls.push(request);
+            if (facts instanceof Error) throw facts;
+            return { usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0 }, refusal: null, incomplete: null, parsed: facts };
+          },
+        },
+      }),
+    } as unknown as WorkerContext,
+  };
+}
+
+describe("the research run", () => {
+  function seeded() {
+    const db = new FakeDb();
+    db.seed("business_profiles", [{ id: "bp", workspace_id: WORKSPACE, website_url: "https://leeplumbing.com", spec: {}, approved_at: null, created_at: "2026-12-01T00:00:00Z" }]);
+    db.seed("events", []);
+    db.seed("website_research", []);
+    return db;
+  }
+
+  it("stores the pages and the checked facts as a draft, and approves nothing", async () => {
+    const db = seeded();
+    const { ctx, calls } = ctxWith(db, {
+      ...EMPTY_SITE_FACTS,
+      services: [{ name: "Drain cleaning", description: "Clears drains.", price: "from $149", sourceUrl: "https://leeplumbing.com/pricing" }],
+    });
+    const opened = await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER });
+    expect("id" in opened).toBe(true);
+    const id = (opened as { id: string }).id;
+    const { fetcher } = site();
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, fetcher);
+    expect(out.status).toBe("done");
+    const row = db.find("website_research", { id })!;
+    expect(row.status).toBe("done");
+    expect((row.pages as unknown[]).length).toBeGreaterThan(4);
+    expect((row.facts as SiteFacts).services[0]!.name).toBe("Drain cleaning");
+    expect(row.business_profile_id).toBe("bp");
+    // The extractor was handed the menu, not only the body copy.
+    expect(calls[0]!.user).toContain("Site menu and footer links");
+    // A draft: nobody confirmed it, so the business profile is not approved.
+    expect(db.find("business_profiles", { id: "bp" })!.approved_at).toBeNull();
+    expect(row.confirmed_at ?? null).toBeNull();
+  });
+
+  it("fails in words when no page could be read", async () => {
+    const db = seeded();
+    const { ctx } = ctxWith(db);
+    const id = ((await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string }).id;
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, async () => ({ ok: false, reason: "no response" }));
+    expect(out.status).toBe("failed");
+    expect(db.find("website_research", { id })!.error).toBe(SITE_UNREADABLE);
+  });
+
+  it("never runs another workspace's research row", async () => {
+    const db = seeded();
+    db.seed("website_research", [{ id: "other", workspace_id: "99999999-9999-4999-8999-999999999999", url: "https://x.com", status: "queued" }]);
+    const { ctx } = ctxWith(db);
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: "other" }, site().fetcher);
+    expect(out.status).toBe("failed");
+    expect(db.find("website_research", { id: "other" })!.status).toBe("queued");
+  });
+
+  it("asks for an address before reading anything", async () => {
+    const db = new FakeDb();
+    db.seed("business_profiles", []);
+    const { ctx } = ctxWith(db);
+    expect(await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })).toEqual({ error: "Add your website address first." });
+  });
+});

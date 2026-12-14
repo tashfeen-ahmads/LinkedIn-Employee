@@ -13,6 +13,7 @@ import type { CampaignTickJob, DigestJob, InboundMessageJob, LinkedInActionJob, 
 import { rescheduleJob, runCampaignTick } from "./jobs/campaign-tick.js";
 import { runLinkedInAction, RescheduleError } from "./jobs/linkedin-action.js";
 import { handleInboundMessage } from "./jobs/inbound.js";
+import { runSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./jobs/site-research.js";
 import { runStrategyJob } from "./jobs/strategy.js";
 import { runTargetingJob } from "./jobs/targeting.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
@@ -222,7 +223,11 @@ if (!queueOk) {
 await scheduleRepeatables(queues);
 
 const workers = [
-  new Worker<StrategyJob>(QUEUE_NAMES.strategy, (job) => runStrategyJob(ctx, job.data), {
+  // "Scrape my website" rides the strategy queue under its own name (rule 73).
+  new Worker<StrategyJob>(QUEUE_NAMES.strategy, (job) =>
+    job.name === SITE_RESEARCH_JOB
+      ? runSiteResearch(ctx, job.data as unknown as SiteResearchJob)
+      : runStrategyJob(ctx, job.data), {
     connection,
     concurrency: 4,
   }),
