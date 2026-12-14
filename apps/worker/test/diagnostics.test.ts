@@ -627,3 +627,25 @@ describe("whether the provider holds this rep's account", () => {
     expect(check(await run(ctx), "account-replacement").state).toBe("blocked");
   });
 });
+
+describe("the calendar row reads a connected calendar (rule 73)", () => {
+  it("names the connected calendar when it works", async () => {
+    const { db, ctx } = harness({ env: { CALENDAR_PROVIDER: "own" } });
+    db.seed("integrations", [{ id: "g", workspace_id: WORKSPACE, user_id: USER, kind: "google_calendar", status: "active" }]);
+    const row = check(await run(ctx), "calendar") as { state: string; detail: string };
+    expect(row.state).toBe("ok");
+    expect(row.detail).toMatch(/your Google calendar/);
+  });
+
+  it("is blocked, with the fix and the operator's half, when it stopped working", async () => {
+    const { db, ctx } = harness({ env: { CALENDAR_PROVIDER: "own" } });
+    db.seed("integrations", [
+      { id: "m", workspace_id: WORKSPACE, user_id: USER, kind: "microsoft_calendar", status: "reauth_required" },
+    ]);
+    const row = check(await run(ctx), "calendar") as { state: string; detail: string; href?: string; operator?: string };
+    expect(row.state).toBe("blocked");
+    expect(row.detail).toMatch(/Outlook calendar stopped/);
+    expect(row.href).toBe("/app/profile/integrations");
+    expect(row.operator).toBeTruthy();
+  });
+});

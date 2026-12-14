@@ -7,6 +7,7 @@ import {
   integrationsConfigured,
   readIntegration,
 } from "../src/integrations.js";
+import { isBookedElsewhere } from "../src/booking-link.js";
 
 const KEY = "f".repeat(64);
 const hubspot = integrationInfo("hubspot")!;
@@ -54,7 +55,10 @@ describe("configuredFromBeat", () => {
 describe("readIntegration", () => {
   it("calls a provider this deployment cannot finish coming soon, never a button", () => {
     expect(readIntegration(hubspot, null, false).state).toBe("unavailable");
+    expect(readIntegration(hubspot, null, false).connectable).toBe(false);
     expect(readIntegration(hubspot, null, true).state).toBe("not_connected");
+    expect(readIntegration(hubspot, null, true).connectable).toBe(true);
+    expect(readIntegration(hubspot, { kind: "hubspot", status: "active" }, false).connectable).toBe(false);
   });
 
   it("is failing while the row needs reconnecting", () => {
@@ -87,5 +91,18 @@ describe("integrationCallbackError", () => {
     expect(integrationCallbackError("expired")).toMatch(/longer than an hour/);
     expect(integrationCallbackError("<script>")).toBeUndefined();
     expect(integrationCallbackError(undefined)).toBeUndefined();
+  });
+});
+
+describe("isBookedElsewhere", () => {
+  it("is a booking with no time we could trust: the prospect's own words, or a hold with no time", () => {
+    expect(isBookedElsewhere({ external: true, source: "prospect_said_booked" })).toBe(true);
+    expect(isBookedElsewhere({ manual: true })).toBe(true);
+  });
+
+  it("is never a booking that has a meetings row with its time", () => {
+    expect(isBookedElsewhere({ manual: true, startsAt: "2026-12-20T10:00:00Z" })).toBe(false);
+    expect(isBookedElsewhere({ startsAt: "2026-12-20T10:00:00Z", via: "link" })).toBe(false);
+    expect(isBookedElsewhere(null)).toBe(false);
   });
 });

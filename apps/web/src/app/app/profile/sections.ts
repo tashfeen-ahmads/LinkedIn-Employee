@@ -22,6 +22,7 @@ export const PROFILE_SECTIONS = {
   hours: "/app/profile/hours",
   replies: "/app/profile/replies",
   meetings: "/app/profile/meetings",
+  integrations: "/app/profile/integrations",
   activity: "/app/profile/activity",
   team: "/app/profile/team",
   billing: "/app/profile/billing",
@@ -50,6 +51,7 @@ export const LEGACY_ANCHORS: Record<string, ProfileSection> = {
   "data-heading": "billing",
   engagement: "activity",
   posts: "activity",
+  integrations: "integrations",
 };
 
 /**

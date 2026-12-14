@@ -108,6 +108,8 @@ export interface IntegrationReading {
   state: IntegrationState;
   /** One plain sentence: what this means for the person reading it. */
   words: string;
+  /** Whether pressing Connect could fix or start it. Never for "coming soon" or a fault that is ours. */
+  connectable: boolean;
 }
 
 /**
@@ -124,10 +126,15 @@ export function readIntegration(
 ): IntegrationReading {
   if (!row) {
     if (!configured) {
-      return { state: "unavailable", words: `${info.label} is not available on Nora yet. It is coming soon.` };
+      return {
+        state: "unavailable",
+        words: `${info.label} is not available on Nora yet. It is coming soon.`,
+        connectable: false,
+      };
     }
     return {
       state: "not_connected",
+      connectable: true,
       words:
         info.category === "calendar"
           ? `Not connected. Connect it and Nora never offers a time you are already busy in ${info.label}.`
@@ -140,11 +147,13 @@ export function readIntegration(
     return {
       state: "failing",
       words: `Nora cannot reach ${info.label} right now. This one is on our side; nothing for you to do.`,
+      connectable: false,
     };
   }
   if (row.status !== "active") {
     return {
       state: "failing",
+      connectable: true,
       words:
         info.category === "calendar"
           ? `${info.label} stopped letting Nora read your calendar, so no times are offered until you connect it again.`
@@ -156,11 +165,13 @@ export function readIntegration(
   if (Number.isFinite(failedAt) && !(syncedAt > failedAt)) {
     return {
       state: "failing",
+      connectable: true,
       words: `The last update to ${info.label} did not go through${row.last_error ? `: ${row.last_error}` : "."} Nora tries again with the next message.`,
     };
   }
   return {
     state: "connected",
+    connectable: false,
     words:
       info.category === "calendar"
         ? `Connected. Nora reads when you are busy in ${info.label} and puts the meetings it books there.`

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { availabilityProblem, saveAvailability as writeAvailability } from "@/lib/availability";
 import { redirect } from "next/navigation";
@@ -413,6 +414,10 @@ export async function Availability() {
             Read-only, and no sign-in. Google Calendar and Outlook both publish a secret address for
             your calendar — paste it here and nothing will be offered on top of anything already in
             your diary. We only ever read it; we never write to it and never show the address again.
+          </p>
+          <p className="small">
+            Or sign in to Google Calendar or Outlook on{" "}
+            <Link href="/app/profile/integrations">Integrations</Link>, where you can also connect your CRM.
           </p>
         </div>
 

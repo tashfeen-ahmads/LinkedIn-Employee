@@ -23,6 +23,85 @@ import { join } from "node:path";
  * sentence about the product rather than a diff.
  */
 const MUTATIONS = [
+  /*
+   * Integrations (rule 73): the screen and the worker agree about what is
+   * connected, a broken calendar offers nothing, and a booking link is one
+   * live credential per person.
+   */
+  {
+    id: "integrations/broken-calendar-offers-nothing",
+    rule: "A connected calendar that needs reconnecting offers no times, never the own calendar's free week",
+    file: "apps/worker/src/calendar.ts",
+    from: `if (integration.status !== "active" || !integration.credentials_encrypted || !env.CREDENTIALS_KEY) return null;`,
+    to: `if (!integration.credentials_encrypted || !env.CREDENTIALS_KEY) return null;`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/connected-calendar-is-read",
+    rule: "A calendar connected on the Integrations page is what times are checked against, on an own-calendar deployment too",
+    file: "apps/worker/src/calendar.ts",
+    from: `    provider: new BusyUnionProvider(connected, own.provider),`,
+    to: `    provider: own.provider,`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/union-keeps-connected-busy",
+    rule: "Busy is the union of the connected calendar and ours; dropping either offers a time somebody is taken",
+    file: "apps/worker/src/calendar.ts",
+    from: `    return [...theirs, ...ours];`,
+    to: `    return ours;`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/consent-needs-the-secret",
+    rule: "Consent is not started for a provider the worker cannot finish, or the person says yes and the callback fails",
+    file: "apps/worker/src/server.ts",
+    from: `    if (!integrationsConfigured(ctx.env as unknown as Record<string, string | undefined>)[integration.name as IntegrationProvider]) {`,
+    to: `    if (false) {`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/crm-reconnect-one-row",
+    rule: "Reconnecting a CRM replaces its row, or the resolver reads whichever duplicate comes back first",
+    file: "apps/worker/src/server.ts",
+    from: `  const [keep, ...spare] = rows ?? [];`,
+    to: `  const [keep, ...spare] = [] as { id: string }[];`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/crm-error-in-words",
+    rule: "A CRM refusal is said in words and marks the connection for reconnecting on 401, or a broken CRM reads as connected",
+    file: "apps/worker/src/crm.ts",
+    from: `    const unauthorised = status === 401 || status === 403;`,
+    to: `    const unauthorised = false;`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "integrations/coming-soon-not-a-button",
+    rule: "A provider this deployment cannot finish is coming soon, never a Connect button that fails",
+    file: "packages/shared/src/integrations.ts",
+    from: `        words: \`\${info.label} is not available on Nora yet. It is coming soon.\`,
+        connectable: false,`,
+    to: `        words: \`\${info.label} is not available on Nora yet. It is coming soon.\`,
+        connectable: true,`,
+    pkg: "@le/shared",
+  },
+  {
+    id: "booking/one-live-link-per-person",
+    rule: "A live booking link is reused, or every attempt at a message mints another bearer credential",
+    file: "apps/worker/src/jobs/book.ts",
+    from: `    return \`\${bookingPagePrefix(ctx.env.APP_URL)}\${live.token}\`;`,
+    to: `    void live;`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "booking/page-offered-in-replies",
+    rule: "A meeting campaign with no own link offers the booking page in the reply, or the page is reachable from nothing",
+    file: "apps/worker/src/jobs/inbound.ts",
+    from: `  if (!sendableLink && move.link && ownPage && !pageAlreadySent && !bookedMeeting) {`,
+    to: `  if (false) {`,
+    pkg: "@le/worker",
+  },
   {
     id: "reply/matched-by-our-own-chat",
     rule: "A reply in a chat this account opened is that prospect's, even when the sender id does not match, or it is dropped without a trace",

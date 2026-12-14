@@ -122,7 +122,12 @@ two variables is what opens the app; nothing else changes.
 
 ## 4. OAuth applications
 
-Each callback is `$WORKER_URL/auth/<provider>/callback`.
+Optional: each one lights up its card on Integrations (rule 73) once the
+worker has its client id **and** secret and `CREDENTIALS_KEY`; until then the
+card says "Coming soon". The worker reports which in its boot heartbeat, so
+nothing here goes on the web host. Each callback is
+`$WORKER_URL/auth/<provider>/callback`, and each sends the person back to
+`$APP_URL/app/profile/integrations`.
 
 | Provider | Where | Scopes |
 |---|---|---|
