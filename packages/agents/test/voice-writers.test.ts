@@ -283,6 +283,55 @@ describe("invite notes that read like a template", () => {
   });
 });
 
+describe("a note with research in hand must use it (rule 73)", () => {
+  const prospect = {
+    providerId: "p1",
+    firstName: "Amy",
+    lastName: "Lee",
+    headline: "Owner at Lee Plumbing",
+    title: "Owner",
+    company: "Lee Plumbing",
+  };
+  const research = new Map([
+    [
+      "p1",
+      {
+        status: "done" as const,
+        profile: { headline: "Owner at Lee Plumbing", about: "Third generation plumber. We just hired our first female apprentice.", experience: [] },
+        posts: [{ summary: "A post about training apprentices.", hook: "first female apprentice", url: null, postedAt: null }],
+        company: null,
+        companySite: null,
+        hooks: [{ text: "They hired their first female apprentice", source: "about" as const, quote: "first female apprentice" }],
+      },
+    ],
+  ]);
+  const input = { business, profile, repName: "Rep", campaignAngle: "missed calls", prospects: [prospect] as never, research };
+  const note = (text: string) => ({ notes: [{ providerId: "p1", note: text, grounding: ["about"], tooThin: false }] });
+  const headlineOnly = note("Hi Amy, good to see another plumbing owner here. Would be glad to connect.");
+
+  it("sends the person's research to the writer", async () => {
+    const { ctx, users } = scriptedCtx([note("Hi Amy, congrats on hiring your first female apprentice. Would be glad to connect.")]);
+    const out = await personalizeInvites(ctx, input);
+    expect(users[0]).toContain("first female apprentice");
+    expect(out.get("p1")?.note).toMatch(/apprentice/);
+  });
+
+  it("rewrites a headline-only note once, told why, and leaves it out if it fails again", async () => {
+    const { ctx, users } = scriptedCtx([headlineOnly, headlineOnly]);
+    const out = await personalizeInvites(ctx, input);
+    expect(users).toHaveLength(2);
+    expect(users[1]).toMatch(/headline, title, company or location/);
+    expect(out.has("p1")).toBe(false);
+  });
+
+  it("does not ask the impossible when there is no research", async () => {
+    const { ctx, users } = scriptedCtx([headlineOnly]);
+    const out = await personalizeInvites(ctx, { ...input, research: new Map() });
+    expect(users).toHaveLength(1);
+    expect(out.has("p1")).toBe(true);
+  });
+});
+
 describe("reviseForVoice", () => {
   const msg = (message: string) => ({ message });
 

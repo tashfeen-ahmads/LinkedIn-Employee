@@ -58,6 +58,45 @@ export function capUnevidencedFit(
   return known ? score : Math.min(score, TITLE_ONLY_FIT_CAP);
 }
 
+/**
+ * The scorer's evidence that really is on the person's profile (rule 73). Pure.
+ *
+ * The scorer is asked to copy the words it scored on, and `callStructured`
+ * casts, so a quote is kept only when the candidate's own fields contain it.
+ */
+export function verifiedEvidence(
+  evidence: unknown,
+  candidate: {
+    headline?: string | null;
+    title?: string | null;
+    company?: string | null;
+    industry?: string | null;
+    companySize?: string | null;
+    location?: string | null;
+    about?: string | null;
+  },
+): string[] {
+  if (!Array.isArray(evidence)) return [];
+  const norm = (v: string | null | undefined) => (v ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const seen = norm(
+    [candidate.headline, candidate.title, candidate.company, candidate.industry, candidate.companySize, candidate.location, candidate.about].join(" | "),
+  );
+  return evidence.filter((e): e is string => typeof e === "string" && norm(e).length >= 3 && seen.includes(norm(e))).slice(0, 3);
+}
+
+/**
+ * A score above the title-only cap needs both the facts (`capUnevidencedFit`)
+ * and a quote from the profile the scorer actually used. Pure (rule 73).
+ */
+export function capUncitedFit(
+  score: number,
+  evidence: unknown,
+  candidate: Parameters<typeof verifiedEvidence>[1],
+): number {
+  const capped = capUnevidencedFit(score, candidate);
+  return verifiedEvidence(evidence, candidate).length ? capped : Math.min(capped, TITLE_ONLY_FIT_CAP);
+}
+
 /** The cut-off said in words, for the screens that explain the list. */
 export function fitCutoffSentence(): string {
   return `Only people scoring ${MIN_FIT_TO_QUEUE} or more out of ${FIT_SCORE_MAX} against the strategy are added.`;

@@ -41,6 +41,8 @@ export class FakeDb {
     email_sends: ["user_id", "step"],
     // Migration 0044: one held draft per ticket.
     support_ticket_drafts: ["ticket_id"],
+    // Migration 0066: one research file per prospect.
+    prospect_research: ["prospect_id"],
   };
 
   seed(table: string, rows: Row[]): void {

@@ -323,6 +323,12 @@ export const FitScoreSchema = z.object({
   providerId: z.string(),
   fitScore: z.number().int().min(0).max(100),
   reasons: z.array(z.string()).max(3),
+  /**
+   * Words copied exactly from the person's profile that the score rests on
+   * (rule 73). A score above the title-only cap with none that can be found
+   * on the profile is capped in code (`capUncitedFit`).
+   */
+  evidence: z.array(z.string()).max(3).nullable(),
   disqualified: z.boolean(),
   disqualifyReason: z.string().nullable(),
 });

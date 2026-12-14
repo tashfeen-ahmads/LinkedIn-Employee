@@ -13,6 +13,7 @@ import {
   INVITE_NOTE_MAX_CHARS,
   campaignNameWithoutCta,
   capUnevidencedFit,
+  capUncitedFit,
   discoveryQuestion,
   clampFitScore,
   rewriteInstruction,
@@ -20,6 +21,14 @@ import {
   voiceProblems,
   type MessageKind,
   type VoiceOptions,
+  CITE_RESEARCH_PROBLEM,
+  citesResearch,
+  groundedOnHeadlineOnly,
+  hasSpecifics,
+  renderResearch,
+  renderSellerBrief,
+  type ProspectResearch,
+  type SellerBrief,
 } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 import {
@@ -67,6 +76,12 @@ export async function scoreProspects(
      * that refused to run without it would stop prospecting to gain a hint.
      */
     business?: { oneLiner: string; competitors: string[] } | null;
+    /**
+     * Everything the seller does, from the facts the owner confirmed (rule 73):
+     * services, who they serve, proof. Scored against so a fit is a reason to
+     * buy this, not a resemblance to the profile.
+     */
+    seller?: SellerBrief | null;
   },
 ): Promise<RankedProspect[]> {
   const candidates = dedupeCandidates(input.candidates);
@@ -98,8 +113,10 @@ export async function scoreProspects(
         { sells: input.business.oneLiner, competesWith: input.business.competitors },
         null,
         2,
-      )
-    : null;
+      ) + (input.seller ? `\n\nWhat they sell in full:\n${renderSellerBrief(input.seller)}` : "")
+    : input.seller
+      ? renderSellerBrief(input.seller)
+      : null;
 
   const batches: ProspectCandidate[][] = [];
   for (let i = 0; i < candidates.length; i += FIT_BATCH_SIZE) {
@@ -123,7 +140,7 @@ export async function scoreProspects(
             : []),
           { text: `Ideal customer profile:\n${profileText}`, cached: true },
         ],
-        userContent: `Score every prospect below. Return one entry per providerId, no more, no fewer.\n\n${JSON.stringify(
+        userContent: `Score every prospect below. Return one entry per providerId, no more, no fewer. For each, put in evidence up to three short phrases copied exactly from that person's details that your score rests on; a score above 75 with no such phrase is capped.\n\n${JSON.stringify(
           batch.map(toScoringView),
           null,
           2,
@@ -161,7 +178,8 @@ export async function scoreProspects(
       const clamped = fit ? clampFitScore(fit.fitScore) : { score: 0, usable: false };
       // A title is not evidence of a buyer: no higher than the cap without
       // something about the company or the person (TITLE_ONLY_FIT_CAP).
-      const fitScore = capUnevidencedFit(clamped.score, candidate);
+      // And a quote from the profile it was scored on (rule 73).
+      const fitScore = capUncitedFit(capUnevidencedFit(clamped.score, candidate), fit?.evidence, candidate);
       return {
         candidate,
         fitScore,
@@ -469,6 +487,16 @@ export async function personalizeInvites(
      */
     model?: string;
     prospects: ProspectCandidate[];
+    /**
+     * What the seller sells, from the facts the owner confirmed (rule 73).
+     * The note still never pitches: these decide which of the person's
+     * details is worth mentioning, never what the note offers.
+     */
+    seller?: SellerBrief | null;
+    /** Each person's research file, by provider id (rule 73). */
+    research?: Map<string, ProspectResearch>;
+    /** The rep's own LinkedIn headline, about and posts, so the note sounds like them. */
+    repProfile?: string;
   },
 ): Promise<Map<string, PersonalizedInvite>> {
   const byId = new Map<string, PersonalizedInvite>();
@@ -503,10 +531,19 @@ export async function personalizeInvites(
       openingAngles: rapportOnly(input.hooks),
       otherApprovedOpeners: rapportOnly(foreignOpeners),
       sharedOpeners: rapportOnly(sharedOpeners),
+      // Rule 73: what the sender's company does, so the writer can tell which
+      // of a person's details matters to them. Never pitched in the note.
+      ...(input.seller ? { whatTheSenderDoes_neverPitchIt: renderSellerBrief(input.seller) } : {}),
+      ...(input.repProfile ? { senderOwnLinkedIn: input.repProfile } : {}),
     },
     null,
     2,
   );
+  const researchOf = (p: ProspectCandidate) => input.research?.get(p.providerId);
+  const view = (p: ProspectCandidate) => {
+    const research = renderResearch(researchOf(p));
+    return research ? { ...toScoringView(p), research } : toScoringView(p);
+  };
 
   const batches: ProspectCandidate[][] = [];
   for (let i = 0; i < input.prospects.length; i += NOTE_BATCH_SIZE) {
@@ -529,8 +566,8 @@ export async function personalizeInvites(
         ...(input.voice ? [{ text: input.voice, cached: true }] : []),
         { text: `Who is sending, and why:\n${context}`, cached: true },
       ],
-      userContent: `Write one note per person below. Return one entry per providerId, no more, no fewer.${extra ? `\n\n${extra}` : ""}\n\n${JSON.stringify(
-        batch.map(toScoringView),
+      userContent: `Write one note per person below. Return one entry per providerId, no more, no fewer. Where a person has research, the note mentions one specific thing from it (a post, their about text, their experience, their company) in your own words, never only their headline or title.${extra ? `\n\n${extra}` : ""}\n\n${JSON.stringify(
+        batch.map(view),
         null,
         2,
       )}`,
@@ -551,16 +588,23 @@ export async function personalizeInvites(
   //
   // Nothing exists to send from a connection request (no assets), and the
   // openers are checked so an approved line is a shape and never the text.
-  const problemsOf = (text: string) =>
-    text.length > INVITE_NOTE_MAX_CHARS
-      ? [`It is ${text.length} characters. Keep it under ${INVITE_NOTE_MAX_CHARS}.`]
-      : voiceProblems(text, "invite_note", { openers: { own: [...ownOpeners, ...sharedOpeners], foreign: foreignOpeners } });
+  const problemsOf = (text: string, person?: ProspectCandidate) => {
+    if (text.length > INVITE_NOTE_MAX_CHARS) return [`It is ${text.length} characters. Keep it under ${INVITE_NOTE_MAX_CHARS}.`];
+    const problems = voiceProblems(text, "invite_note", { openers: { own: [...ownOpeners, ...sharedOpeners], foreign: foreignOpeners } });
+    // Rule 73: with research in hand, a note that uses only the headline is
+    // the note everybody with that headline gets.
+    const research = person ? researchOf(person) : undefined;
+    if (person && hasSpecifics(research) && !citesResearch(text, { research, seller: input.seller, generic: genericOf(person) })) {
+      problems.push(CITE_RESEARCH_PROBLEM);
+    }
+    return problems;
+  };
 
   const failed = new Map<string, string[]>();
   for (const batch of results) {
     for (const raw of batch.notes) {
       const note = { ...raw, note: tidyVoice(raw.note), tooThin: raw.tooThin || titleOnly(raw.grounding, byProvider.get(raw.providerId)) };
-      const problems = problemsOf(note.note);
+      const problems = problemsOf(note.note, byProvider.get(raw.providerId));
       if (problems.length) failed.set(note.providerId, problems);
       else byId.set(note.providerId, { ...note, promptVersion: INVITE_NOTE_PROMPT_VERSION });
     }
@@ -588,7 +632,7 @@ export async function personalizeInvites(
       for (const raw of again.notes) {
         if (!failed.has(raw.providerId) || byId.has(raw.providerId)) continue;
         const note = { ...raw, note: tidyVoice(raw.note), tooThin: raw.tooThin || titleOnly(raw.grounding, byProvider.get(raw.providerId)) };
-        if (problemsOf(note.note).length) continue;
+        if (problemsOf(note.note, byProvider.get(raw.providerId)).length) continue;
         byId.set(note.providerId, { ...note, promptVersion: INVITE_NOTE_PROMPT_VERSION });
       }
     }
@@ -607,11 +651,14 @@ function rapportOnly(lines: readonly string[] | undefined): string[] | undefined
  * the note everybody with that title gets. Counted as thin (audit 10 Dec 2026).
  */
 export function titleOnly(grounding: readonly string[] | undefined, person: ProspectCandidate | undefined): boolean {
-  if (!person || !grounding?.length) return false;
-  const norm = (v: string | undefined | null) => (v ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const thin = [norm(person.title), norm(person.company)].filter(Boolean);
-  return grounding.every((g) => {
-    const n = norm(g);
-    return Boolean(n) && thin.some((t) => t === n || t.includes(n) || n.includes(t));
-  });
+  // The headline counts as a title (audit 14 Dec 2026): grounding quoted from
+  // it was missed, and 8 notes were flagged against 749 that were thin.
+  return groundedOnHeadlineOnly(grounding, person);
+}
+
+/** The details everybody with this person's headline shares, which are no evidence of research. */
+function genericOf(person: ProspectCandidate): string[] {
+  return [person.headline, person.title, person.company, person.location, person.firstName, person.lastName].filter(
+    (v): v is string => Boolean(v),
+  );
 }
