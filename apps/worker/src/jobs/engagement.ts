@@ -17,7 +17,7 @@ import { loadExclusions } from "../exclusions.js";
 import { outreachPause } from "../platform.js";
 import { ENGAGE_LATE_MS } from "./linkedin-action.js";
 import { agentForCampaign, modelFor, voiceOf } from "../agent.js";
-import { businessFor } from "../brand.js";
+import { businessForCampaign } from "../brand.js";
 import { workspaceEntitlement } from "../billing.js";
 import { enqueueOnce, jobId, type Queues } from "../queues.js";
 
@@ -301,7 +301,7 @@ async function commentFor(
 ) {
   try {
     const agent = await agentForCampaign(ctx.db, campaignId);
-    const business = await businessFor(ctx.db, workspaceId, agent?.id ?? null);
+    const business = await businessForCampaign(ctx.db, workspaceId, agent?.id ?? null, campaignId);
     if (!business) return null;
     const agents = ctx.agentsFor(workspaceId);
     return await writeComment(agents, {

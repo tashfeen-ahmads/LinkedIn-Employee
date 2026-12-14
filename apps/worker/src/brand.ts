@@ -1,5 +1,5 @@
 import { loadBusinessProfile, type Db } from "@le/db";
-import { BusinessProfileSchema, type BusinessProfile } from "@le/shared";
+import { BusinessProfileSchema, sellerBrief, type BusinessProfile, type SellerBrief } from "@le/shared";
 
 /**
  * Who a writer is writing for, when an agent speaks for its own brand.
@@ -89,4 +89,66 @@ export async function businessFor(
   ]);
   const parsed = BusinessProfileSchema.safeParse(row?.spec);
   return withBrand(parsed.success ? parsed.data : null, brand);
+}
+
+/**
+ * The business profile a campaign belongs to: its strategy's (rule 73).
+ *
+ * A workspace may keep several business profiles, and `loadBusinessProfile`
+ * with no id falls back to the oldest. Every campaign writer called it with
+ * no id, so a second business's campaign was written about the first
+ * business's product. Null when the campaign has no strategy or the lookup
+ * failed, which keeps the old fallback.
+ */
+export async function businessProfileIdForCampaign(
+  db: Db,
+  workspaceId: string,
+  campaignId: string | null | undefined,
+): Promise<string | null> {
+  if (!campaignId) return null;
+  const { data: campaign } = await db
+    .from("campaigns")
+    .select("customer_profile_id")
+    .eq("id", campaignId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  const strategyId = (campaign as { customer_profile_id?: string | null } | null)?.customer_profile_id;
+  if (!strategyId) return null;
+  const { data: strategy } = await db
+    .from("customer_profiles")
+    .select("business_profile_id")
+    .eq("id", strategyId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  return (strategy as { business_profile_id?: string | null } | null)?.business_profile_id ?? null;
+}
+
+/** `businessFor` for a campaign: only the business its strategy belongs to. */
+export async function businessForCampaign(
+  db: Db,
+  workspaceId: string,
+  agentId: string | null,
+  campaignId: string | null | undefined,
+): Promise<BusinessProfile | null> {
+  return businessFor(db, workspaceId, agentId, await businessProfileIdForCampaign(db, workspaceId, campaignId));
+}
+
+/**
+ * What the seller does, for the writers (rule 73): the facts the owner
+ * confirmed from their website when there are some, else the profile's own
+ * offer. An agent speaking for another brand gets none of the workspace's
+ * facts (rule 37's overlay), as it gets none of its proof points.
+ */
+export async function sellerFor(
+  db: Db,
+  workspaceId: string,
+  agentId: string | null,
+  campaignId: string | null | undefined,
+): Promise<SellerBrief | null> {
+  const [row, brand] = await Promise.all([
+    loadBusinessProfile(db, workspaceId, await businessProfileIdForCampaign(db, workspaceId, campaignId)),
+    brandOf(db, workspaceId, agentId),
+  ]);
+  if (brand?.description?.trim()) return null;
+  return sellerBrief(row?.spec, { confirmed: Boolean(row?.approved_at) });
 }

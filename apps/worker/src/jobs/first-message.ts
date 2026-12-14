@@ -1,8 +1,10 @@
-import { writeFirstMessage, FIRST_MESSAGE_PROMPT_VERSION } from "@le/agents";
+import { writeFirstMessage, writeFollowUps, FIRST_MESSAGE_PROMPT_VERSION, FOLLOW_UPS_PROMPT_VERSION } from "@le/agents";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
 import { agentForCampaign, modelFor, voiceOf } from "../agent.js";
-import { businessFor } from "../brand.js";
+import { businessForCampaign, sellerFor } from "../brand.js";
+import { loadResearch, researchProspects } from "../research.js";
+import { campaignSteps, ownSequence } from "../sequence.js";
 
 /**
  * Writes the first message for each person who has just accepted (rule 66).
@@ -31,13 +33,13 @@ export async function writeFirstMessages(ctx: WorkerContext, workspaceId: string
       const [{ data: prospect }, { data: campaign }, { data: variant }] = await Promise.all([
         db
           .from("prospects")
-          .select("first_name, headline, title, company, location")
+          .select("first_name, last_name, headline, title, company, location, provider_id")
           .eq("id", row.prospect_id)
           .eq("workspace_id", workspaceId)
           .maybeSingle(),
         db
           .from("campaigns")
-          .select("name, owner_user_id, agent_id, rules")
+          .select("name, owner_user_id, agent_id, rules, linkedin_account_id")
           .eq("id", row.campaign_id)
           .eq("workspace_id", workspaceId)
           .maybeSingle(),
@@ -48,8 +50,25 @@ export async function writeFirstMessages(ctx: WorkerContext, workspaceId: string
       if (!prospect?.first_name || !campaign) continue;
 
       const agent = await agentForCampaign(db, row.campaign_id);
-      const business = await businessFor(db, workspaceId, agent?.id ?? null);
+      // Only the business this campaign's strategy belongs to (rule 73).
+      const business = await businessForCampaign(db, workspaceId, agent?.id ?? null, row.campaign_id);
       if (!business) continue;
+      const seller = await sellerFor(db, workspaceId, agent?.id ?? null, row.campaign_id);
+      // Their research file, read now if the build could not afford it,
+      // on the campaign's seat and counted (rule 73).
+      let research = (await loadResearch(ctx, workspaceId, [row.prospect_id])).get(row.prospect_id) ?? null;
+      const accountId = (campaign as { linkedin_account_id?: string | null }).linkedin_account_id;
+      const providerId = (prospect as { provider_id?: string | null }).provider_id;
+      if (!research && accountId && providerId) {
+        research =
+          (
+            await researchProspects(ctx, {
+              workspaceId,
+              linkedinAccountId: accountId,
+              targets: [{ prospectId: row.prospect_id, providerId, name: prospect.first_name }],
+            }).catch(() => new Map())
+          ).get(row.prospect_id) ?? null;
+      }
       const { data: rep } = await db.from("profiles").select("full_name").eq("id", campaign.owner_user_id).maybeSingle();
       const agents = ctx.agentsFor(workspaceId);
 
@@ -73,7 +92,34 @@ export async function writeFirstMessages(ctx: WorkerContext, workspaceId: string
           company: prospect.company,
           location: prospect.location,
         },
+        research,
+        seller,
       });
+
+      // The later follow-ups, adapted for this person from the same file.
+      // Best effort: any that fail leave the campaign's approved step.
+      let followUps: Record<string, string> = {};
+      if (research) {
+        const steps = ownSequence(await campaignSteps(db, row.campaign_id), row.variant_id ?? null)
+          .filter((s) => s.step_number >= 2)
+          .map((s) => ({ step: s.step_number, message: s.message }));
+        followUps = await writeFollowUps(agents, {
+          steps,
+          firstName: prospect.first_name,
+          research,
+          seller,
+          repName: agent?.fromName?.trim() || rep?.full_name || business.companyName,
+          voice: voiceOf(agent),
+          model: modelFor(agents.client, agent).model,
+        }).catch(() => ({}));
+      }
+      if (Object.keys(followUps).length) {
+        await db
+          .from("campaign_prospects")
+          .update({ follow_ups: followUps as never, follow_ups_prompt_version: FOLLOW_UPS_PROMPT_VERSION })
+          .eq("id", row.id)
+          .eq("workspace_id", workspaceId);
+      }
       if (!message) continue;
 
       const { error } = await db

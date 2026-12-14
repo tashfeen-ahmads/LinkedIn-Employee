@@ -92,7 +92,7 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
   const { data: cp } = await db
     .from("campaign_prospects")
     .select(
-      "id, workspace_id, campaign_id, prospect_id, status, last_step_sent, invitation_id, invite_note, variant_id, warmed_at, next_action_at, invite_refusals, first_message, first_message_prompt_version",
+      "id, workspace_id, campaign_id, prospect_id, status, last_step_sent, invitation_id, invite_note, variant_id, warmed_at, next_action_at, invite_refusals, first_message, first_message_prompt_version, follow_ups, follow_ups_prompt_version",
     )
     .eq("id", job.campaignProspectId)
     .single();
@@ -670,7 +670,15 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
   // Step 1 is the message written for this person when they accepted, when
   // there is one (rule 66). Every later step, and anybody without one, gets
   // the campaign's own copy.
-  const personal = job.stepNumber === 1 ? (cp as { first_message?: string | null }).first_message?.trim() : null;
+  // Later steps adapted for this person from their research (rule 73), when
+  // the writer produced one that passed; otherwise the campaign's own.
+  const followUps = (cp as { follow_ups?: Record<string, string> | null }).follow_ups;
+  const personal =
+    job.stepNumber === 1
+      ? (cp as { first_message?: string | null }).first_message?.trim()
+      : typeof followUps?.[String(job.stepNumber)] === "string"
+        ? followUps[String(job.stepNumber)]!.trim()
+        : null;
   const step = personal ? { ...stepRow, message: personal } : stepRow;
   /*
    * Which prompt wrote the words that go out, so a regression traces back to
@@ -684,7 +692,9 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
    * touched those words.
    */
   const promptVersion = personal
-    ? ((cp as { first_message_prompt_version?: string | null }).first_message_prompt_version ?? FIRST_MESSAGE_PROMPT_VERSION)
+    ? job.stepNumber === 1
+      ? ((cp as { first_message_prompt_version?: string | null }).first_message_prompt_version ?? FIRST_MESSAGE_PROMPT_VERSION)
+      : ((cp as { follow_ups_prompt_version?: string | null }).follow_ups_prompt_version ?? null)
     : ((step as { prompt_version?: string | null }).prompt_version ?? null);
 
   // The destination goes in here rather than being written into the copy, so
