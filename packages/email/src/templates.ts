@@ -363,6 +363,52 @@ export function trialEndingEmail(input: TrialEndingInput): EmailMessage {
   };
 }
 
+export interface TrialEndedInput {
+  to: string;
+  repName: string | null;
+  appUrl: string;
+  /** People still queued, who go out where they stopped once a plan is chosen. */
+  queued: number;
+  invited: number;
+  accepted: number;
+}
+
+/**
+ * Sent on the day sending stops because the trial ended.
+ *
+ * The day-twelve reminder was the only trial email, so a trial that ended
+ * was said by nothing but a banner nobody was signed in to read: Expressions
+ * In launched four campaigns after it, and each read "running" (audit 14 Dec
+ * 2026). Transactional, like the reminder: a marketing opt-out does not hide
+ * the day sending stops (rule 55).
+ */
+export function trialEndedEmail(input: TrialEndedInput): EmailMessage {
+  const first = firstName(input.repName);
+  const lines = [
+    `${first ? `${first}, y` : "Y"}our free trial of Nora has ended, so sending has paused today.`,
+    input.invited > 0
+      ? `In the trial: ${input.invited} invitations out and ${input.accepted} accepted.`
+      : "Nothing was sent during the trial, so this is a good moment to choose and start.",
+    input.queued > 0
+      ? `${input.queued} ${input.queued === 1 ? "person is" : "people are"} still queued. Choose a plan and they go out where they stopped.`
+      : "Choose a plan and your campaigns start sending again where they stopped.",
+    "Your prospects, conversations and settings are all kept. Nothing has been deleted.",
+  ];
+  const billing = `${input.appUrl.replace(/\/$/, "")}/app/profile/billing`;
+  return {
+    to: input.to,
+    subject: "Your trial has ended, and sending has paused",
+    html: layout({
+      title: "Your trial has ended",
+      appUrl: input.appUrl,
+      body: lines.map(paragraph).join(""),
+      cta: { label: "Choose a plan", url: billing },
+      after: note("Choosing a plan starts sending again straight away."),
+    }),
+    text: [...lines, "", billing].join("\n"),
+  };
+}
+
 /** "a, b and c" — an Oxford-comma-free list, because this is prose not data. */
 export function listInWords(items: string[]): string {
   if (items.length <= 1) return items[0] ?? "";

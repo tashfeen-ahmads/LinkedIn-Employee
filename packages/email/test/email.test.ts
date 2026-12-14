@@ -9,6 +9,7 @@ import {
   firstMeetingEmail,
   inviteEmail,
   trialEndingEmail,
+  trialEndedEmail,
   welcomeEmail,
 } from "../src/templates.js";
 import { escapeHtml } from "../src/render.js";
@@ -201,6 +202,26 @@ describe("trialEndingEmail", () => {
     // The choice is between two plans, and both are named.
     expect(message.text).toContain("Autopilot");
     expect(message.text).toContain("Pro");
+  });
+});
+
+describe("trialEndedEmail", () => {
+  const base = { to: "sam@acme.test", repName: "Sam Patel", appUrl: "https://app.test/", queued: 47, invited: 0, accepted: 0 };
+
+  it("says sending has paused today, that nothing is deleted, and links to billing", () => {
+    const message = trialEndedEmail(base);
+    expect(message.subject).toBe("Your trial has ended, and sending has paused");
+    expect(message.text).toContain("Sam, your free trial of Nora has ended");
+    expect(message.text).toContain("47 people are still queued");
+    expect(message.text).toContain("Nothing has been deleted");
+    expect(message.text).toContain("https://app.test/app/profile/billing");
+    expect(message.html).toContain("https://app.test/app/profile/billing");
+  });
+
+  it("names the trial's numbers when something was sent", () => {
+    const message = trialEndedEmail({ ...base, invited: 30, accepted: 9, queued: 0 });
+    expect(message.text).toContain("30 invitations out and 9 accepted");
+    expect(message.text).not.toContain("still queued");
   });
 });
 

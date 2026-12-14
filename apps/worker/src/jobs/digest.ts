@@ -1,12 +1,17 @@
 import { digestEmail } from "@le/email";
 import type { WorkerContext } from "../context.js";
-import { trySend } from "../email.js";
+import { sendOnce } from "../email.js";
 
 /**
  * The daily digest. One email per rep, covering what their agent did while they
  * were not looking, and leading with the number that actually needs them: the
  * replies waiting for approval.
  */
+/** One digest per person per day: the step `email_sends` records it under. */
+export function digestStep(now: Date): string {
+  return `digest:${now.toISOString().slice(0, 10)}`;
+}
+
 export async function runDailyDigest(ctx: WorkerContext, now: Date = new Date()): Promise<number> {
   const { db } = ctx;
   if (!ctx.email) return 0;
@@ -55,11 +60,16 @@ export async function runDailyDigest(ctx: WorkerContext, now: Date = new Date())
         continue;
       }
 
-      const ok = await trySend(
-        ctx.email,
-        digestEmail({ to: profile.email, repName: profile.full_name, appUrl: ctx.env.APP_URL, ...summary }),
-      );
-      if (ok) sent++;
+      // Through `sendOnce` (rule 55), so every digest has a row in
+      // `email_sends` that proves it went (it was unrecorded, audit 14 Dec
+      // 2026), and a rerun of the same day's job sends nobody a second copy.
+      const outcome = await sendOnce(db, ctx.email, {
+        userId,
+        step: digestStep(now),
+        kind: "transactional",
+        message: digestEmail({ to: profile.email, repName: profile.full_name, appUrl: ctx.env.APP_URL, ...summary }),
+      });
+      if (outcome === "sent") sent++;
     }
   }
 

@@ -9,6 +9,7 @@ import {
   launchCampaignEmail,
   tipsEmail,
   trialEndingEmail,
+  trialEndedEmail,
   welcomeEmail,
   type AdminEvent,
   type EmailMessage,
@@ -490,6 +491,7 @@ export async function runLifecycleEmails(ctx: WorkerContext, now: Date = new Dat
     ["admin-milestones", () => notifyAdminsOfMilestones(ctx, now)],
     ["announcements", () => resumeAnnouncements(ctx, now)],
     ["trial-warnings", () => runTrialWarnings(ctx, now)],
+    ["trial-ended", () => runTrialEnded(ctx, now)],
   ];
   for (const [name, run] of parts) {
     try {
@@ -535,6 +537,78 @@ async function runTrialWarnings(ctx: WorkerContext, now: Date): Promise<number> 
     }
   }
   return sent;
+}
+
+/* ---------------------------------------------------------- trial ended */
+
+/**
+ * How long after the trial's end the "sending has paused" email may still go.
+ * The day sending stops, never weeks late (rule 55's stale step): a deploy
+ * must not mail a workspace whose trial ended a month ago, and that workspace
+ * has had the banner and Launch's refusal since.
+ */
+export const TRIAL_ENDED_EMAIL_WINDOW_MS = 36 * 60 * 60_000;
+
+async function runTrialEnded(ctx: WorkerContext, now: Date): Promise<number> {
+  // Only where the end is enforced: an email saying sending paused over
+  // campaigns that keep sending is the false alarm the reminder avoids too.
+  if (!trialEnforced(process.env)) return 0;
+  const { data: workspaces } = await ctx.db
+    .from("workspaces")
+    .select("id, name, plan, trial_ends_at, subscription_status, created_at")
+    .eq("plan", "trial");
+  let sent = 0;
+  for (const workspace of workspaces ?? []) {
+    try {
+      sent += await maybeTrialEnded(ctx, workspace as WorkspaceRow, now);
+    } catch (error) {
+      console.error("trial ended email failed", workspace.id, error);
+    }
+  }
+  return sent;
+}
+
+async function maybeTrialEnded(ctx: WorkerContext, workspace: WorkspaceRow, now: Date): Promise<number> {
+  if (workspace.plan !== "trial" || workspace.subscription_status || !workspace.trial_ends_at) return 0;
+  const endedAt = Date.parse(workspace.trial_ends_at);
+  if (!Number.isFinite(endedAt) || endedAt > now.getTime()) return 0;
+  if (now.getTime() - endedAt > TRIAL_ENDED_EMAIL_WINDOW_MS) return 0;
+
+  const { data: owner } = await ctx.db
+    .from("memberships")
+    .select("user_id")
+    .eq("workspace_id", workspace.id)
+    .eq("role", "owner")
+    .limit(1)
+    .maybeSingle();
+  if (!owner) return 0;
+  const { data: profile } = await ctx.db.from("profiles").select("email, full_name").eq("id", owner.user_id).maybeSingle();
+  if (!profile?.email) return 0;
+
+  const { data: rows } = await ctx.db
+    .from("campaign_prospects")
+    .select("status, invited_at, accepted_at, replied_at")
+    .eq("workspace_id", workspace.id);
+  const counts = countFunnel(rows ?? []);
+  const queued = (rows ?? []).filter((r) => r.status === "queued").length;
+
+  // Transactional (rule 55): the day sending stops is not marketing.
+  const outcome = await sendOnce(ctx.db, ctx.email, {
+    userId: owner.user_id,
+    step: `trial.ended:${workspace.id}`,
+    kind: "transactional",
+    message: trialEndedEmail({
+      to: profile.email,
+      repName: profile.full_name,
+      appUrl: ctx.env.APP_URL,
+      queued,
+      invited: counts.invited,
+      accepted: counts.accepted,
+    }),
+  });
+  if (outcome !== "sent") return 0;
+  await recordEvent(ctx.db, { workspaceId: workspace.id, name: "trial.ended", subjectType: "workspace", subjectId: workspace.id });
+  return 1;
 }
 
 async function maybeTrialWarning(ctx: WorkerContext, workspace: WorkspaceRow, now: Date): Promise<number> {

@@ -5,6 +5,7 @@ import {
   type ProspectCandidate,
 } from "@le/shared";
 import type { WorkerContext } from "../context.js";
+import { sendingWorkspaces } from "../billing.js";
 import { recordEvent } from "../context.js";
 import { agentForCampaign, modelFor, openersFor, voiceOf } from "../agent.js";
 import { businessFor } from "../brand.js";
@@ -386,12 +387,17 @@ export async function fillMissingNotes(ctx: WorkerContext, now: Date = new Date(
   const campaignIds = [...new Set((gaps ?? []).map((row) => row.campaign_id))];
   if (!campaignIds.length) return 0;
 
-  const { data: campaigns } = await ctx.db
+  const { data: found } = await ctx.db
     .from("campaigns")
     .select("id, workspace_id, owner_user_id")
     .in("id", campaignIds)
     .in("status", ["draft", "running", "paused"]);
-  if (!campaigns?.length) return 0;
+  // Not for a workspace whose plan does not send (rule 67): its notes cannot
+  // go out, and writing them every six hours was most of an expired trial's
+  // model bill. They are written within the hour of a plan being chosen.
+  const sending = await sendingWorkspaces(ctx.db, (found ?? []).map((c) => c.workspace_id), now);
+  const campaigns = (found ?? []).filter((c) => sending.has(c.workspace_id));
+  if (!campaigns.length) return 0;
 
   // Campaigns written for in the last few hours, by this job or by a person
   // pressing Rewrite. An unreadable history skips nobody: a fill is a no-op

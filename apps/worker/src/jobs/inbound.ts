@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   applyRules,
   classifyReply,
@@ -85,20 +86,40 @@ export async function handleInboundMessage(
    * still only counted. The count only, never the words or who sent them
    * (rule 15).
    */
+  /*
+   * A chat already turned down for good is not asked about again.
+   *
+   * The poll hands the same chats back every quarter of an hour, and each
+   * pass read the chat's history from the provider and wrote another
+   * `inbound.unmatched` row: 1,195 in a week from seven chats, 37% of the
+   * events table (audit 14 Dec 2026). A chat the rep has written in, a group,
+   * a long thread or one older than the account's connection stays that way,
+   * so once recorded it is skipped without a provider call. Any other reason
+   * (nothing launched yet, a lookup that failed) is asked again, and recorded
+   * again only when the answer changes. The key is a hash, never the chat or
+   * a name (rule 15).
+   */
+  const chatKey = !known && job.providerChatId ? unmatchedChatKey(account.id, job.providerChatId) : null;
+  const prior = chatKey ? await priorUnmatched(ctx, account.id, chatKey) : null;
+  if (!known && prior && SETTLED_UNMATCHED.has(prior)) return;
   const adoption = known ? null : await adoptNewConversation(ctx, job, account);
   const prospect = known ?? (adoption && "prospect" in adoption ? adoption.prospect : null);
   if (!prospect) {
-    await recordEvent(db, {
-      workspaceId: job.workspaceId,
-      name: "inbound.unmatched",
-      subjectType: "linkedin_account",
-      subjectId: account.id,
-      payload: {
-        hasSender: Boolean(job.fromProviderId),
-        hasChat: Boolean(job.providerChatId),
-        why: adoption && "skipped" in adoption ? adoption.skipped : "no sender or chat",
-      },
-    }).catch(() => undefined);
+    const why = adoption && "skipped" in adoption ? adoption.skipped : "no sender or chat";
+    if (!chatKey || prior !== why) {
+      await recordEvent(db, {
+        workspaceId: job.workspaceId,
+        name: "inbound.unmatched",
+        subjectType: "linkedin_account",
+        subjectId: account.id,
+        payload: {
+          hasSender: Boolean(job.fromProviderId),
+          hasChat: Boolean(job.providerChatId),
+          why,
+          ...(chatKey ? { chat: chatKey } : {}),
+        },
+      }).catch(() => undefined);
+    }
     return;
   }
 
@@ -933,6 +954,40 @@ export async function notifyOwnerOfMessage(
 }
 
 /** A short stable key for a hold's reason, so one email goes per reason. */
+/** Reasons a chat is not taken on that never change for that chat. */
+export const SETTLED_UNMATCHED: ReadonlySet<string> = new Set([
+  "the rep has written in it",
+  "a group conversation",
+  "a long thread",
+  "older than this account's connection",
+]);
+
+/** An opaque key for one chat on one account: never the provider's id itself. */
+export function unmatchedChatKey(accountId: string, chatId: string): string {
+  return createHash("sha256").update(`${accountId}:${chatId}`).digest("hex").slice(0, 16);
+}
+
+/**
+ * Why this chat was last turned down, or null. Read by account and name (an
+ * index, migration 0070) and matched in memory, newest first.
+ */
+async function priorUnmatched(ctx: WorkerContext, accountId: string, chatKey: string): Promise<string | null> {
+  const { data, error } = await ctx.db
+    .from("events")
+    .select("payload, created_at")
+    .eq("subject_id", accountId)
+    .eq("name", "inbound.unmatched")
+    .order("created_at", { ascending: false })
+    .limit(500);
+  // A read that failed is "never recorded": ask again rather than drop it.
+  if (error) return null;
+  for (const row of data ?? []) {
+    const payload = (row.payload ?? {}) as { chat?: unknown; why?: unknown };
+    if (payload.chat === chatKey) return typeof payload.why === "string" ? payload.why : null;
+  }
+  return null;
+}
+
 function shortHash(text: string): string {
   let hash = 5381;
   for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MockEmailProvider } from "@le/email";
 import { FakeDb } from "./fake-db.js";
-import { runDailyDigest } from "../src/jobs/digest.js";
+import { digestStep, runDailyDigest } from "../src/jobs/digest.js";
+import { runWeeklyReport, weeklyReportStep } from "../src/jobs/weekly-report.js";
 import type { WorkerContext } from "../src/context.js";
 
 const WORKSPACE = "11111111-1111-4111-8111-111111111111";
@@ -50,6 +51,20 @@ describe("runDailyDigest", () => {
     expect(await runDailyDigest(ctx, NOW)).toBe(1);
     expect(email.sent[0]?.to).toBe("rep@acme.test");
     expect(email.sent[0]?.text).toContain("2 invitations sent");
+  });
+
+  it("records each digest in email_sends, and a rerun the same day sends nothing twice", async () => {
+    // Audit 14 Dec 2026: digests went through trySend and left no record, so
+    // nothing could show they ran at all.
+    const { db, ctx, email } = harness();
+    activity(db, ["invite.sent"]);
+    expect(await runDailyDigest(ctx, NOW)).toBe(1);
+    expect(await runDailyDigest(ctx, NOW)).toBe(0);
+    expect(email.sent).toHaveLength(1);
+    const row = db.find("email_sends", { user_id: USER, step: digestStep(NOW) });
+    expect(row?.status).toBe("sent");
+    expect(row?.kind).toBe("transactional");
+    expect(digestStep(NOW)).toBe("digest:2026-09-09");
   });
 
   it("stays silent on a day with nothing to report", async () => {
@@ -178,5 +193,18 @@ describe("runDailyDigest", () => {
     const withoutEmail = { ...ctx, email: null } as WorkerContext;
 
     expect(await runDailyDigest(withoutEmail, NOW)).toBe(0);
+  });
+});
+
+describe("runWeeklyReport", () => {
+  it("records each weekly report in email_sends, once per run day", async () => {
+    const { db, ctx, email } = harness();
+    activity(db, ["invite.sent", "invite.accepted"]);
+    db.seed("knowledge_documents", []);
+    db.seed("worker_heartbeats", [{ name: "campaign-tick", beat_at: NOW.toISOString(), detail: {} }]);
+    expect(await runWeeklyReport(ctx, NOW)).toBe(1);
+    expect(await runWeeklyReport(ctx, NOW)).toBe(0);
+    expect(email.sent).toHaveLength(1);
+    expect(db.find("email_sends", { user_id: USER, step: weeklyReportStep(NOW) })?.status).toBe("sent");
   });
 });

@@ -282,6 +282,37 @@ describe("sendOnce", () => {
     expect(db.find("email_sends", { step: "x.step" })?.status).toBe("sent");
   });
 
+  it("claims with ON CONFLICT DO NOTHING, so a repeat is an answer and not a database error", async () => {
+    // Audit 14 Dec 2026: 148 unique violations a day on email_sends, each a
+    // 409 and an error in the database log for what is the normal answer
+    // "this person already has it". The existing claim is never overwritten.
+    const { db, ctx } = harness();
+    db.seed("email_sends", [{ user_id: USER, step: "z.step", kind: "lifecycle", status: "sent", recipient: "sam@acme.test" }]);
+    const calls: Array<{ method: string; options?: unknown }> = [];
+    const real = db.asDb();
+    const spy = new Proxy(real, {
+      get(target, prop) {
+        if (prop !== "from") return Reflect.get(target, prop);
+        return (table: string) => {
+          const builder = (target as unknown as { from: (t: string) => Record<string, (...a: unknown[]) => unknown> }).from(table);
+          return new Proxy(builder, {
+            get(b, method) {
+              const fn = Reflect.get(b, method);
+              if (table !== "email_sends" || (method !== "insert" && method !== "upsert")) return fn;
+              return (...args: unknown[]) => {
+                calls.push({ method: method as string, options: args[1] });
+                return (fn as (...a: unknown[]) => unknown).apply(b, args);
+              };
+            },
+          });
+        };
+      },
+    });
+    expect(await sendOnce(spy as never, ctx.email, { userId: USER, step: "z.step", kind: "lifecycle", message })).toBe("already_sent");
+    expect(calls).toEqual([{ method: "upsert", options: { onConflict: "user_id,step", ignoreDuplicates: true } }]);
+    expect(db.find("email_sends", { step: "z.step" })?.status).toBe("sent");
+  });
+
   it("releases the claim when the provider refuses, so a later run can retry", async () => {
     const { db, ctx, email } = harness();
     email.send = async () => {
@@ -583,6 +614,67 @@ describe("trial warnings", () => {
       const trial = email.sent.find((m) => m.subject.includes("trial"));
       expect(trial?.text).toContain("not yet a fair test");
     });
+  });
+
+  describe("on the day the trial ends (audit 14 Dec 2026)", () => {
+    let restore: () => void = () => {};
+    beforeEach(() => {
+      restore = setBillingEnv({ configured: true, limit: "true" });
+    });
+    afterEach(() => restore());
+
+    const ended = (email: { sent: Array<{ subject: string; text: string }> }) =>
+      email.sent.filter((m) => m.subject.startsWith("Your trial has ended"));
+
+    it("tells the owner sending has paused, once, with the billing link", async () => {
+      const { db, ctx, email } = harness({ trialEndsInDays: -0.25, signedUpAgo: 14 * DAY });
+      db.seed("campaign_prospects", [
+        { workspace_id: WORKSPACE, status: "queued" },
+        { workspace_id: WORKSPACE, status: "queued" },
+      ]);
+      await runLifecycleEmails(ctx, NOW);
+      await runLifecycleEmails(ctx, NOW);
+      const sent = ended(email);
+      expect(sent).toHaveLength(1);
+      expect(sent[0]!.text).toContain("2 people are still queued");
+      expect(sent[0]!.text).toContain("https://app.test/app/profile/billing");
+      expect(db.find("email_sends", { step: `trial.ended:${WORKSPACE}` })?.kind).toBe("transactional");
+      expect(db.find("events", { name: "trial.ended" })).toBeDefined();
+    });
+
+    it("is never sent late to a trial that ended long ago", async () => {
+      // Expressions In's trial ended on 27 Nov: a deploy must not mail it now.
+      const { ctx, email } = harness({ trialEndsInDays: -17, signedUpAgo: 31 * DAY });
+      await runLifecycleEmails(ctx, NOW);
+      expect(ended(email)).toHaveLength(0);
+    });
+
+    it("is not sent before the end, to a free workspace, or to one that chose a plan", async () => {
+      const before = harness({ trialEndsInDays: 0.5, signedUpAgo: 14 * DAY });
+      await runLifecycleEmails(before.ctx, NOW);
+      expect(ended(before.email)).toHaveLength(0);
+
+      const free = harness({ trialEndsInDays: -0.25, signedUpAgo: 14 * DAY });
+      free.db.find("workspaces", { id: WORKSPACE })!.plan = "free";
+      await runLifecycleEmails(free.ctx, NOW);
+      expect(ended(free.email)).toHaveLength(0);
+
+      const paid = harness({ trialEndsInDays: -0.25, signedUpAgo: 14 * DAY });
+      paid.db.find("workspaces", { id: WORKSPACE })!.subscription_status = "active";
+      await runLifecycleEmails(paid.ctx, NOW);
+      expect(ended(paid.email)).toHaveLength(0);
+    });
+  });
+
+  it("sends no trial-ended email while the trial limit is off", async () => {
+    const restore = setBillingEnv({ configured: true, limit: "false" });
+    try {
+      const { ctx, email } = harness({ trialEndsInDays: -0.25, signedUpAgo: 14 * DAY });
+      await runLifecycleEmails(ctx, NOW);
+      expect(email.sent.some((m) => m.subject.startsWith("Your trial has ended"))).toBe(false);
+    } finally {
+      restore();
+    }
   });
 
   it("sends no trial-ending email while the trial limit is off", async () => {

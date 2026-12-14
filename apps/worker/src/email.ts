@@ -110,15 +110,23 @@ export async function sendOnce(
     if (profile.marketing_opt_out_at) return "opted_out";
   }
 
+  // ON CONFLICT DO NOTHING rather than a plain insert: a step already
+  // claimed returns no row and no error, which is the answer "already sent".
+  // The plain insert answered the same thing with a 409 and a unique-violation
+  // in the database log, 148 a day (audit 14 Dec 2026), burying real errors.
+  // The unique index is still the whole guarantee; only the noise is gone.
   const { data: claim, error: claimError } = await db
     .from("email_sends")
-    .insert({
-      user_id: input.userId,
-      step: input.step,
-      kind: input.kind,
-      recipient: input.recipient ?? input.message.to,
-      status: "claimed",
-    })
+    .upsert(
+      {
+        user_id: input.userId,
+        step: input.step,
+        kind: input.kind,
+        recipient: input.recipient ?? input.message.to,
+        status: "claimed",
+      },
+      { onConflict: "user_id,step", ignoreDuplicates: true },
+    )
     .select("id")
     .maybeSingle();
   if (claimError || !claim) return "already_sent";

@@ -78,6 +78,7 @@ const CUSTOMER_PROFILE = {
 
 function harness(options: { invitedToo?: boolean } = {}) {
   const db = new FakeDb();
+  db.seed("workspaces", [{ id: WORKSPACE, plan: "free" }]);
   db.seed("campaigns", [
     {
       id: CAMPAIGN,
@@ -345,6 +346,17 @@ describe("filling the notes the writer missed", () => {
     expect(rows.find((r) => r.id === "cp-queued")?.invite_note).toBe("A note a human already read.");
     // The writer was only asked about the gap, not about everybody.
     expect(notesMock.mock.calls[0]?.[1].prospects.map((p: { providerId: string }) => p.providerId)).toEqual(["pv-gap"]);
+  });
+
+  it("writes nothing for a workspace whose plan does not send", async () => {
+    // Audit 14 Dec 2026: an expired trial cost ~88 model calls a week filling
+    // notes every six hours for a campaign the loop skipped every tick.
+    const { db, ctx } = gapHarness("2026-10-04T00:00:00Z");
+    db.find("campaigns", { id: CAMPAIGN })!.status = "running";
+    db.find("workspaces", { id: WORKSPACE })!.plan = "canceled";
+    expect(await fillMissingNotes(ctx)).toBe(0);
+    expect(notesMock).not.toHaveBeenCalled();
+    expect(db.find("campaign_prospects", { id: "cp-gap" })?.invite_note).toBeNull();
   });
 
   it("fills a running campaign's blank note and never touches a written one", async () => {

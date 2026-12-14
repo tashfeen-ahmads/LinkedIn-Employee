@@ -8,7 +8,7 @@ import {
 } from "@le/shared";
 import { weeklyReportEmail } from "@le/email";
 import type { WorkerContext } from "../context.js";
-import { trySend } from "../email.js";
+import { sendOnce } from "../email.js";
 
 /**
  * The week, in the same words the overview uses.
@@ -25,6 +25,11 @@ import { trySend } from "../email.js";
  * before.
  */
 const WEEK_MS = 7 * 86_400_000;
+
+/** The step a week's report is recorded under, one per person per run day. */
+export function weeklyReportStep(now: Date): string {
+  return `weekly-report:${now.toISOString().slice(0, 10)}`;
+}
 
 /** The events a week's report is assembled from. Same set as the screen's. */
 const COUNTED = [
@@ -96,9 +101,13 @@ export async function runWeeklyReport(ctx: WorkerContext, now: Date = new Date()
       const profile = profileById.get(userId);
       if (!profile?.email) continue;
 
-      const ok = await trySend(
-        ctx.email,
-        weeklyReportEmail({
+      // Recorded in `email_sends` like every other email (rule 55), so a
+      // weekly report can be shown to have gone, and never goes twice a day.
+      const outcome = await sendOnce(ctx.db, ctx.email, {
+        userId,
+        step: weeklyReportStep(now),
+        kind: "transactional",
+        message: weeklyReportEmail({
           to: profile.email,
           repName: profile.full_name,
           appUrl: ctx.env.APP_URL,
@@ -107,8 +116,8 @@ export async function runWeeklyReport(ctx: WorkerContext, now: Date = new Date()
           invited: facts.invited,
           accepted: facts.accepted,
         }),
-      );
-      if (ok) sent++;
+      });
+      if (outcome === "sent") sent++;
     }
   }
 

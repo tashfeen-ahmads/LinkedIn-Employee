@@ -1376,6 +1376,47 @@ describe("somebody who wrote to the rep first (16 Nov 2026)", () => {
     }
   });
 
+  it("records a chat turned down for good once, and stops asking the provider about it (audit 14 Dec 2026)", async () => {
+    // The poll handed the same seven chats back every quarter of an hour: 37%
+    // of all events, and a chat-history call to the provider every time.
+    const { db, ctx, queues, linkedin } = harness();
+    launch(db);
+    linkedin.chatHistory.set("chat_new", [
+      { providerMessageId: "msg_new", fromMe: false, text: "Hi", sentAt: NOW.toISOString() },
+      { providerMessageId: "mine", fromMe: true, text: "Hey!", sentAt: NOW.toISOString() },
+    ]);
+    let historyReads = 0;
+    const read = linkedin.getChatHistory.bind(linkedin);
+    linkedin.getChatHistory = async (input) => {
+      historyReads += 1;
+      return read(input);
+    };
+
+    for (let poll = 0; poll < 4; poll++) await handleInboundMessage(ctx, queues, job("Hi"));
+
+    const rows = db.rows("events").filter((e) => e.name === "inbound.unmatched");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.payload).toMatchObject({ why: "the rep has written in it" });
+    // An opaque key, never the provider's chat id (rule 15).
+    expect(JSON.stringify(rows[0]!.payload)).not.toContain("chat_new");
+    expect(historyReads).toBe(1);
+  });
+
+  it("asks again about a chat turned down for a reason that can change, and records only a change", async () => {
+    const { db, ctx, queues, linkedin } = harness();
+    linkedin.chatHistory.set("chat_new", [{ providerMessageId: "msg_new", fromMe: false, text: "Hi", sentAt: NOW.toISOString() }]);
+    // Never launched: not taken on, and that can change.
+    await handleInboundMessage(ctx, queues, job("Hi"));
+    await handleInboundMessage(ctx, queues, job("Hi"));
+    expect(db.rows("events").filter((e) => e.name === "inbound.unmatched")).toHaveLength(1);
+    // Launched since: the same chat is taken on.
+    launch(db);
+    db.rows("workspaces")[0]!.onboarding = { autonomy: "autonomous" };
+    linkedin.chatOthers.set("chat_new", 1);
+    await handleInboundMessage(ctx, queues, job("Hi"));
+    expect(db.rows("prospects").some((p) => p.provider_id === "prov_new")).toBe(true);
+  });
+
   it("answers a recruiter about the rep with no pitch, and gives the way to book when they asked", async () => {
     const { db, ctx, queues } = harness();
     db.seed("profiles", [{ id: USER, email: "rep@acme.test", full_name: "Rep Person", timezone: "UTC", bio: null, booking_url: "https://cal.com/rep" }]);

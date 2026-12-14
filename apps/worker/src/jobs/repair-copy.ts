@@ -10,6 +10,7 @@ import {
 import { businessFor } from "../brand.js";
 import { offerFrom } from "./seed-agent.js";
 import type { WorkerContext } from "../context.js";
+import { sendingWorkspaces } from "../billing.js";
 import { recordEvent } from "../context.js";
 
 /**
@@ -70,11 +71,15 @@ export interface RepairCopyResult {
 
 export async function repairCopy(ctx: WorkerContext): Promise<RepairCopyResult> {
   const { db } = ctx;
-  const { data: campaigns, error } = await db
+  const { data: read, error } = await db
     .from("campaigns")
     .select("id, workspace_id, name, connection_note, agent_id, customer_profile_id, cta_id, cta_label, cta_url")
     .in("status", [...ACTIVE]);
   if (error) throw new Error(`could not read campaigns: ${error.message}`);
+  // No rewriting for a workspace whose plan does not send: nothing it holds
+  // goes out until a plan is chosen, and the next nightly run repairs it then.
+  const sending = await sendingWorkspaces(db, (read ?? []).map((c) => c.workspace_id as string));
+  const campaigns = (read ?? []).filter((c) => sending.has(c.workspace_id as string));
   const ids = (campaigns ?? []).map((c) => c.id as string);
   const result: RepairCopyResult = { checked: 0, failing: 0, repaired: 0, cleared: 0, unchanged: 0, renamed: 0 };
   if (!ids.length) return result;

@@ -37,6 +37,7 @@ const BAD_NOTE = "Hi Beverly, I'm reaching out because you're “Dentist/Owner a
 
 function harness() {
   const db = new FakeDb();
+  db.seed("workspaces", [{ id: WORKSPACE, plan: "free" }]);
   db.seed("campaigns", [
     { id: CAMPAIGN, workspace_id: WORKSPACE, status: "running", connection_note: "Hi {{first_name}}, would be good to connect." },
     { id: DONE, workspace_id: WORKSPACE, status: "completed", connection_note: "I'm reaching out — hi" },
@@ -70,6 +71,18 @@ describe("repairCopy", () => {
     const texts = reviseMock.mock.calls.map((call) => (call[1] as { text: string }).text);
     expect(texts).toContain(BAD_STEP);
     expect(texts).not.toContain("{{pitch}} Worth a look?");
+  });
+
+  it("rewrites nothing for a workspace whose plan does not send", async () => {
+    // Nothing it holds goes out until a plan is chosen; the next nightly run
+    // repairs it then. Rewriting it now is model calls for nobody.
+    const { db, ctx } = harness();
+    db.find("workspaces", { id: WORKSPACE })!.plan = "canceled";
+    reviseMock.mockResolvedValue(GOOD_STEP);
+    const result = await repairCopy(ctx);
+    expect(reviseMock).not.toHaveBeenCalled();
+    expect(db.find("campaign_steps", { id: "s1" })?.message).toBe(BAD_STEP);
+    expect(result.checked).toBe(0);
   });
 
   it("never touches a note already sent, or a finished campaign", async () => {
@@ -115,6 +128,7 @@ describe("repairCopy and copy that cannot be delivered or reads like a button", 
     // which is what makes it another audience's line.
     const foundersAngle = options.foundersAngle ?? !options.ownHook;
     const db = new FakeDb();
+    db.seed("workspaces", [{ id: WORKSPACE, plan: "free" }]);
     db.seed("campaigns", [
       {
         id: CAMPAIGN,
@@ -256,6 +270,7 @@ describe("repairSeededLines", () => {
 
   function seeded(approved: boolean) {
     const db = new FakeDb();
+    db.seed("workspaces", [{ id: WORKSPACE, plan: "free" }]);
     db.seed("business_profiles", [{ id: "bp", workspace_id: WORKSPACE, spec: business, created_at: "2026-09-01T00:00:00Z" }]);
     db.seed("customer_profiles", [{ id: "cp", workspace_id: WORKSPACE, spec: { name: "Dentists", summary: "Practice owners", pains: ["no-shows"] } }]);
     db.seed("agents", []);
@@ -298,6 +313,7 @@ describe("repairCopy and names a person chose", () => {
   it("never strips a bracket of the person's own that only looks like a call to action", async () => {
     const { FakeDb: Db } = await import("./fake-db.js");
     const db = new Db();
+    db.seed("workspaces", [{ id: WORKSPACE, plan: "free" }]);
     db.seed("campaigns", [
       { id: "c-own", workspace_id: "11111111-1111-4111-8111-111111111111", status: "running", name: "Chamber leaders (Join program)", connection_note: null, agent_id: null, customer_profile_id: null, cta_id: null, cta_label: "Book a call", cta_url: null },
     ]);

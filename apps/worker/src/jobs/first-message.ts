@@ -1,5 +1,6 @@
 import { writeFirstMessage, FIRST_MESSAGE_PROMPT_VERSION } from "@le/agents";
 import type { WorkerContext } from "../context.js";
+import { sendingWorkspaces } from "../billing.js";
 import { recordEvent } from "../context.js";
 import { agentForCampaign, modelFor, voiceOf } from "../agent.js";
 import { businessFor } from "../brand.js";
@@ -113,7 +114,12 @@ export async function fillFirstMessages(ctx: WorkerContext): Promise<number> {
     if (row.last_step_sent) continue;
     byWorkspace.set(row.workspace_id, [...(byWorkspace.get(row.workspace_id) ?? []), row.id]);
   }
+  // Nothing written for a workspace whose plan does not send (rule 67).
+  const sending = await sendingWorkspaces(ctx.db, byWorkspace.keys());
   let written = 0;
-  for (const [workspaceId, ids] of byWorkspace) written += await writeFirstMessages(ctx, workspaceId, ids);
+  for (const [workspaceId, ids] of byWorkspace) {
+    if (!sending.has(workspaceId)) continue;
+    written += await writeFirstMessages(ctx, workspaceId, ids);
+  }
   return written;
 }

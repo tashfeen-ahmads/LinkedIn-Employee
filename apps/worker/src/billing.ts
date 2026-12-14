@@ -54,3 +54,23 @@ export function rulesForPlan<R extends { mode: "approval" | "autopilot"; autonom
     ...(features.pricingAnswers ? {} : { handOffOnPricing: true }),
   };
 }
+
+/**
+ * Of these workspaces, the ones whose plan sends, read once each.
+ *
+ * For background AI work done on a campaign's behalf (copy repair, missing
+ * notes, first messages): a workspace that cannot send gets none of it, as
+ * posts and searches already did (rule 67). The audit of 14 Dec 2026 found an
+ * expired trial still costing about 88 model calls a week writing notes for a
+ * campaign the loop skips every tick. A plan that could not be read counts as
+ * not sending here: skipped work is redone on the next run, and nothing sends
+ * on an unreadable plan anyway.
+ */
+export async function sendingWorkspaces(db: Db, workspaceIds: Iterable<string>, now: Date = new Date()): Promise<Set<string>> {
+  const sending = new Set<string>();
+  for (const id of new Set(workspaceIds)) {
+    const entitlement = await workspaceEntitlement(db, id, now).catch(() => null);
+    if (entitlement?.canSend) sending.add(id);
+  }
+  return sending;
+}

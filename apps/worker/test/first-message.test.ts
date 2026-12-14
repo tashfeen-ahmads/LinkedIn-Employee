@@ -118,3 +118,29 @@ describe("the first message is written for the person who accepted", () => {
     expect(db.find("campaign_prospects", { id: CP })?.first_message ?? null).toBeNull();
   });
 });
+
+describe("fillFirstMessages and the plan", () => {
+  function accepted(plan: string) {
+    const h = harness();
+    h.db.seed("workspaces", [{ id: WORKSPACE, plan }]);
+    Object.assign(h.db.find("campaign_prospects", { id: CP })!, { status: "accepted", accepted_at: NOW.toISOString(), first_message: null, last_step_sent: null });
+    writeMock.mockResolvedValue("Hi Jane, thanks for connecting. Do most of your leads at Lee RV come in after hours?");
+    return h;
+  }
+
+  it("writes the first message on a plan that sends", async () => {
+    const { fillFirstMessages } = await import("../src/jobs/first-message.js");
+    const { ctx } = accepted("free");
+    expect(await fillFirstMessages(ctx)).toBe(1);
+    expect(writeMock).toHaveBeenCalled();
+  });
+
+  it("writes none for a workspace whose plan does not send", async () => {
+    // Nothing goes out from it until a plan is chosen; the backfill writes
+    // these on the first run after that (audit 14 Dec 2026).
+    const { fillFirstMessages } = await import("../src/jobs/first-message.js");
+    const { ctx } = accepted("canceled");
+    expect(await fillFirstMessages(ctx)).toBe(0);
+    expect(writeMock).not.toHaveBeenCalled();
+  });
+});
