@@ -6,6 +6,9 @@ import {
   PACING_LOOP,
   PACING_STALE_MS,
   ctaLinkMissing,
+  campaignRunState,
+  FINISHED_AFTER_DAYS,
+  STARVED_AFTER_DAYS,
   needsYou,
   readWebhookRefusal,
   type NeedsYouFacts,
@@ -214,7 +217,7 @@ export async function loadNeedsYou(
    */
   const { data: runningCampaigns } = await supabase
     .from("campaigns")
-    .select(`id, owner_user_id, ${CAMPAIGN_CTA_COLUMNS}`)
+    .select(`id, owner_user_id, search_exhausted, customer_profile_id, launched_at, linkedin_account_id, ${CAMPAIGN_CTA_COLUMNS}`)
     .eq("workspace_id", workspaceId)
     .eq("status", "running");
   const runningCtas = await campaignCtas(supabase, workspaceId, (runningCampaigns ?? []) as CampaignCtaColumns[]);
@@ -237,6 +240,14 @@ export async function loadNeedsYou(
   }
 
   const inviteBacklog = await readInviteBacklog(supabase, workspaceId, now);
+
+  const quietRunning = await quietRunningCampaigns(
+    supabase,
+    workspaceId,
+    (runningCampaigns ?? []) as unknown as RunningCampaign[],
+    entitlement ? entitlement.canSend : null,
+    now,
+  );
 
   const thinNotes = await thinNoteCampaigns(
     supabase,
@@ -277,9 +288,86 @@ export async function loadNeedsYou(
         }
       : null,
     inviteBacklog,
+    campaignsFinished: quietRunning.finished,
+    campaignsSharing: quietRunning.sharing,
   };
 
   return { items: needsYou(facts), facts };
+}
+
+type RunningCampaign = {
+  id: string;
+  search_exhausted: boolean | null;
+  customer_profile_id: string | null;
+  launched_at: string | null;
+  linkedin_account_id: string | null;
+};
+
+/**
+ * Running campaigns that send nobody: nobody left (`finished`) or starved by
+ * the other campaigns on their account (`sharing_allowance`), read through
+ * `campaignRunState`, the cards' own reading. Queued is the raw status here,
+ * not net of exclusions: the overview reads counts, never the people. A read
+ * that failed raises nothing (rule 17).
+ */
+async function quietRunningCampaigns(
+  supabase: SupabaseClient<Database>,
+  workspaceId: string,
+  running: RunningCampaign[],
+  canSend: boolean | null,
+  now: Date,
+): Promise<{ finished: number; sharing: number }> {
+  if (!running.length || canSend === false) return { finished: 0, sharing: 0 };
+  const ids = running.map((c) => c.id);
+  const windowDays = Math.max(FINISHED_AFTER_DAYS, STARVED_AFTER_DAYS) + 1;
+  const since = new Date(now.getTime() - windowDays * 86_400_000).toISOString();
+  const [{ data: queued, error: queuedError }, { data: invited, error: invitedError }] = await Promise.all([
+    supabase
+      .from("campaign_prospects")
+      .select("campaign_id")
+      .eq("workspace_id", workspaceId)
+      .eq("status", "queued")
+      .in("campaign_id", ids)
+      .limit(5000),
+    // Only inside the window: an invitation older than it is the same answer
+    // as none, and the window keeps this to a handful of rows.
+    supabase
+      .from("campaign_prospects")
+      .select("campaign_id, invited_at")
+      .eq("workspace_id", workspaceId)
+      .in("campaign_id", ids)
+      .gte("invited_at", since)
+      .limit(5000),
+  ]);
+  if (queuedError || invitedError) return { finished: 0, sharing: 0 };
+  const queuedBy = new Map<string, number>();
+  for (const row of queued ?? []) queuedBy.set(row.campaign_id, (queuedBy.get(row.campaign_id) ?? 0) + 1);
+  const lastBy = new Map<string, string>();
+  for (const row of invited ?? []) {
+    const at = row.invited_at as string | null;
+    if (at && (!lastBy.has(row.campaign_id) || at > lastBy.get(row.campaign_id)!)) lastBy.set(row.campaign_id, at);
+  }
+  const onAccount = new Map<string, number>();
+  for (const c of running) if (c.linkedin_account_id) onAccount.set(c.linkedin_account_id, (onAccount.get(c.linkedin_account_id) ?? 0) + 1);
+
+  let finished = 0;
+  let sharing = 0;
+  for (const c of running) {
+    const state = campaignRunState({
+      status: "running",
+      canSend,
+      queued: queuedBy.get(c.id) ?? 0,
+      searchExhausted: Boolean(c.search_exhausted),
+      hasStrategy: Boolean(c.customer_profile_id),
+      lastInvitedAt: lastBy.get(c.id) ?? null,
+      launchedAt: c.launched_at,
+      otherRunningOnAccount: Math.max(0, (onAccount.get(c.linkedin_account_id ?? "") ?? 0) - 1),
+      now,
+    });
+    if (state === "finished") finished += 1;
+    else if (state === "sharing_allowance") sharing += 1;
+  }
+  return { finished, sharing };
 }
 
 /**

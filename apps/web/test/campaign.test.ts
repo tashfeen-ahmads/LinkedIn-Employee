@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { IDLE_RELEASE_TAGLINE, INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS } from "@le/shared";
-import { daysToSendAll, launchBlockers, type LaunchState } from "../src/lib/campaign.js";
+import { daysToSendAll, isPlanBlocker, launchBlockers, planBlocker, type LaunchState } from "../src/lib/campaign.js";
 
 function state(overrides: Partial<LaunchState> = {}): LaunchState {
   return {
@@ -21,6 +21,28 @@ function state(overrides: Partial<LaunchState> = {}): LaunchState {
 describe("launchBlockers", () => {
   it("allows a campaign that is ready", () => {
     expect(launchBlockers(state())).toEqual([]);
+    expect(launchBlockers(state({ plan: { canSend: true, reason: "free_plan" } }))).toEqual([]);
+  });
+
+  it("refuses a workspace whose plan cannot send, first, and says why with the way to billing", () => {
+    // Audit 14 Dec 2026: an expired trial launched four campaigns that every
+    // tick then skipped for the plan, while each read "running".
+    const blockers = launchBlockers(state({ plan: { canSend: false, reason: "trial_expired" } }));
+    expect(blockers[0]).toBe(planBlocker("trial_expired"));
+    expect(blockers[0]).toContain("free trial has ended");
+    expect(isPlanBlocker(blockers[0]!)).toBe(true);
+    expect(planBlocker("subscription_canceled")).toContain("plan has ended");
+  });
+
+  it("refuses a resume too while the plan cannot send", () => {
+    expect(
+      launchBlockers(state({ resuming: true, plan: { canSend: false, reason: "subscription_canceled" } })).some(isPlanBlocker),
+    ).toBe(true);
+  });
+
+  it("says nothing about a plan it could not read", () => {
+    expect(launchBlockers(state({ plan: null }))).toEqual([]);
+    expect(isPlanBlocker("There is nobody on the list yet.")).toBe(false);
   });
 
   it("refuses a campaign with nobody on it", () => {
@@ -185,5 +207,19 @@ describe("the connection note cap", () => {
       .join("\n");
     expect(page.match(/maxLength=\{INVITE_NOTE_MAX_CHARS\}/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
     expect(page.match(/note\.length > INVITE_NOTE_MAX_CHARS/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("launch reads the plan", () => {
+  it("re-checks the worker's own reading of the plan at the moment of the press", () => {
+    // The blocker is only as good as the state it is handed: the launch path
+    // and the campaign page must both pass the entitlement in.
+    const root = join(__dirname, "..", "src");
+    const launch = readFileSync(join(root, "lib", "launch.ts"), "utf8");
+    expect(launch).toContain("readWorkspaceEntitlement(supabase, workspaceId)");
+    expect(launch).toMatch(/plan: entitlement \?/);
+    const page = readFileSync(join(root, "app", "app", "campaigns", "[id]", "data.ts"), "utf8");
+    expect(page).toMatch(/plan: entitlement \?/);
+    expect(page).toContain("planStopped:");
   });
 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LaunchBlocker } from "@/components/launch-blocker";
 import { redirect } from "next/navigation";
 import {
   alwaysHoldsSentence,
@@ -647,7 +648,9 @@ async function Review({
           <strong>Not ready to launch</strong>
           <ul className="bullets">
             {blockers.map((blocker) => (
-              <li key={blocker}>{blocker}</li>
+              <li key={blocker}>
+                <LaunchBlocker text={blocker} />
+              </li>
             ))}
           </ul>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LaunchBlocker } from "@/components/launch-blocker";
 import {
   CTA_DEFINITIONS,
   EXTERNAL_BOOKINGS_UNCOUNTED,
@@ -120,7 +121,9 @@ export default async function CampaignOverviewPage({
           <strong>Not ready to launch</strong>
           <ul className="bullets">
             {blockers.map((blocker) => (
-              <li key={blocker}>{blocker}</li>
+              <li key={blocker}>
+                <LaunchBlocker text={blocker} />
+              </li>
             ))}
           </ul>
         </div>

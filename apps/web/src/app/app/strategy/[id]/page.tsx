@@ -26,6 +26,7 @@ import { SEARCH_EVENTS, describeLastSearch } from "@/lib/last-search";
 import { FILTER_FIELDS, formatList } from "@/lib/profile-form";
 import { formatDate, isoAttr } from "@/lib/format";
 import { label } from "@/lib/labels";
+import { readWorkspaceEntitlement } from "@/lib/entitlement";
 import { approveProfile, dropProfile, growStrategy, saveProfile } from "../actions";
 import { FIND_MORE_BATCH, growableCampaign } from "@/lib/find-more";
 import { businessLabel, loadStrategyMenu, strategyName, strategyState } from "../data";
@@ -58,7 +59,7 @@ export default async function StrategyDetailPage({
   const session = await requireSession();
   const supabase = await createClient();
 
-  const [menu, { data: campaignRows }, { data: lastStop }, { data: account }, { data: me }] = await Promise.all([
+  const [menu, { data: campaignRows }, { data: lastStop }, { data: account }, { data: me }, entitlement] = await Promise.all([
     loadStrategyMenu(supabase, session.workspaceId),
     supabase
       .from("campaigns")
@@ -81,6 +82,8 @@ export default async function StrategyDetailPage({
       .eq("user_id", session.userId)
       .maybeSingle(),
     supabase.from("profiles").select("timezone").eq("id", session.userId).maybeSingle(),
+    // A running campaign on a plan that stops sending is waiting, not running.
+    readWorkspaceEntitlement(supabase, session.workspaceId),
   ]);
 
   // Read through the workspace's own list: an id in a URL is a claim, and one
@@ -481,8 +484,12 @@ export default async function StrategyDetailPage({
                           </Link>
                         </td>
                         <td data-label="Status">
-                          <span className={`pill ${campaign.status === "running" ? "positive" : "plain"}`}>
-                            {label(campaign.status)}
+                          <span
+                            className={`pill ${campaign.status === "running" ? (entitlement && !entitlement.canSend ? "warning" : "positive") : "plain"}`}
+                          >
+                            {campaign.status === "running" && entitlement && !entitlement.canSend
+                              ? "Waiting for a plan"
+                              : label(campaign.status)}
                           </span>
                         </td>
                         <td data-label="Search" className="muted">

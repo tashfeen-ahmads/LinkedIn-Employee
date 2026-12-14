@@ -45,6 +45,15 @@ const live = {
 };
 
 describe("describePacing", () => {
+  it("says a running campaign is waiting for a plan when the plan stops sending", () => {
+    // Audit 14 Dec 2026: an expired trial's campaign read "Sending" while every
+    // tick skipped the workspace for the plan.
+    const state = describePacing({ ...live, planStopped: true });
+    expect(state?.title).toBe("Waiting for a plan.");
+    expect(state?.tone).toBe("danger");
+    expect(state?.body).toContain("billing");
+  });
+
   it("says a campaign is sending, and how slowly", () => {
     const state = describePacing(live);
     expect(state?.tone).toBe("accent");

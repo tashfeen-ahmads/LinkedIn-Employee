@@ -24,6 +24,8 @@ const ICON: Record<NeedsYouKind, string> = {
   posts_unapproved: "posts",
   plan_needed: "billing",
   invite_backlog: "campaigns",
+  campaign_finished: "campaigns",
+  campaign_sharing: "campaigns",
 };
 
 /**

@@ -77,6 +77,12 @@ export function describePacing(input: {
    * nothing, so a fresh beat is not evidence of sending (rule 59).
    */
   outreachPaused?: boolean;
+  /**
+   * The workspace's plan does not send (a trial or a plan that ended). The
+   * loop skips the workspace every tick and keeps beating, so a fresh beat is
+   * not evidence of sending; the campaign waits for a plan.
+   */
+  planStopped?: boolean;
   now?: Date;
 }): PacingState | null {
   const now = input.now ?? new Date();
@@ -96,6 +102,14 @@ export function describePacing(input: {
       tone: "muted",
       title: "Sending is paused for now.",
       body: "Nothing is going out from any campaign at the moment. Everybody queued stays queued, and sending resumes on its own when the pause is lifted.",
+    };
+  }
+
+  if (input.planStopped) {
+    return {
+      tone: "danger",
+      title: "Waiting for a plan.",
+      body: "Nothing goes out from this campaign until a plan is chosen in billing. Everybody queued stays queued, and sending starts again where it stopped.",
     };
   }
 

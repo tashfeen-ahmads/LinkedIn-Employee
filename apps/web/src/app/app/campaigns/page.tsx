@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase-server";
 import { fetchAllRows } from "@/lib/rows";
 import { PageNotice, type NoticeParams } from "@/components/page-notice";
 import { actionableQueue, type QueuedRow } from "@/lib/campaign";
-import { countFunnel, type FunnelRow } from "@le/shared";
+import { campaignRunSentence, campaignRunState, countFunnel, type CampaignRunState, type FunnelRow } from "@le/shared";
+import { readWorkspaceEntitlement } from "@/lib/entitlement";
 import { campaignCtas } from "@/lib/campaign-cta";
 import { CampaignCard, type CampaignCardData } from "@/components/campaign-card";
 import { deleteCampaign, setStatus } from "./[id]/actions";
@@ -19,11 +20,11 @@ export default async function CampaignsPage({
   const session = await requireSession();
   const supabase = await createClient();
 
-  const [{ data: campaigns }, counts, { data: strategies }, { data: businesses }, { data: exclusionRows }, { data: held }, { data: viewer }] = await Promise.all([
+  const [{ data: campaigns }, counts, { data: strategies }, { data: businesses }, { data: exclusionRows }, { data: held }, { data: viewer }, entitlement] = await Promise.all([
     supabase
       .from("campaigns")
       .select(
-        "id, name, status, connection_note, daily_invite_cap, reply_mode, launched_at, created_at, customer_profile_id, cta_id, cta_kind, cta_label, cta_url",
+        "id, name, status, connection_note, daily_invite_cap, reply_mode, launched_at, created_at, customer_profile_id, cta_id, cta_kind, cta_label, cta_url, search_exhausted, linkedin_account_id",
       )
       .eq("workspace_id", session.workspaceId)
       // A deleted campaign that had reached people is archived, not erased.
@@ -74,6 +75,9 @@ export default async function CampaignsPage({
       .eq("workspace_id", session.workspaceId)
       .eq("needs_human", true),
     supabase.from("profiles").select("timezone").eq("id", session.userId).maybeSingle(),
+    // Whether anything can send: a running card over a plan that stops it
+    // says so rather than "Running" (`campaignRunState`).
+    readWorkspaceEntitlement(supabase, session.workspaceId),
   ]);
 
   const exclusions = (exclusionRows ?? []).map((row) => ({
@@ -83,11 +87,12 @@ export default async function CampaignsPage({
     reason: row.reason,
   }));
 
-  const byCampaign = new Map<string, { queued: number; total: number; failed: number; rows: FunnelRow[] }>();
+  const byCampaign = new Map<string, { queued: number; total: number; failed: number; rows: FunnelRow[]; lastInvitedAt: string | null }>();
   for (const row of counts.rows) {
-    const entry = byCampaign.get(row.campaign_id) ?? { queued: 0, total: 0, failed: 0, rows: [] };
+    const entry = byCampaign.get(row.campaign_id) ?? { queued: 0, total: 0, failed: 0, rows: [], lastInvitedAt: null };
     entry.total += 1;
     entry.rows.push(row);
+    if (row.invited_at && (!entry.lastInvitedAt || row.invited_at > entry.lastInvitedAt)) entry.lastInvitedAt = row.invited_at;
     if (row.status === "queued") entry.queued += actionableQueue([row], exclusions).actionable;
     if (row.status === "failed") entry.failed += 1;
     byCampaign.set(row.campaign_id, entry);
@@ -174,8 +179,26 @@ export default async function CampaignsPage({
   // campaign whose pointer now sends a link.
   const goals = await campaignCtas(supabase, session.workspaceId, campaigns);
   const strategyName = new Map(strategyOrder.map((s) => [s.id as string, s.name as string]));
+  // Running campaigns per account: one account's allowance is shared by all of them.
+  const runningOnAccount = new Map<string, number>();
+  for (const c of campaigns) {
+    if (c.status === "running" && c.linkedin_account_id) {
+      runningOnAccount.set(c.linkedin_account_id, (runningOnAccount.get(c.linkedin_account_id) ?? 0) + 1);
+    }
+  }
   const cardFor = (campaign: (typeof campaigns)[number]): CampaignCardData => {
-    const stats = byCampaign.get(campaign.id) ?? { queued: 0, total: 0, failed: 0, rows: [] };
+    const stats = byCampaign.get(campaign.id) ?? { queued: 0, total: 0, failed: 0, rows: [], lastInvitedAt: null };
+    const runFacts = {
+      status: campaign.status,
+      canSend: entitlement ? entitlement.canSend : null,
+      queued: stats.queued,
+      searchExhausted: Boolean(campaign.search_exhausted),
+      hasStrategy: Boolean(campaign.customer_profile_id),
+      lastInvitedAt: stats.lastInvitedAt,
+      launchedAt: campaign.launched_at,
+      otherRunningOnAccount: Math.max(0, (runningOnAccount.get(campaign.linkedin_account_id ?? "") ?? 0) - 1),
+    };
+    const runState = campaignRunState(runFacts);
     return {
       id: campaign.id,
       name: campaign.name,
@@ -186,7 +209,8 @@ export default async function CampaignsPage({
       people: stats.total,
       waiting: stats.queued,
       counts: countFunnel(stats.rows),
-      needs: needsLine(campaign.status, stats, heldBy.get(campaign.id) ?? 0),
+      needs: needsLine(campaign.status, stats, heldBy.get(campaign.id) ?? 0, runState, campaignRunSentence(runState, runFacts)),
+      runState,
     };
   };
 
@@ -271,9 +295,16 @@ function needsLine(
   status: string,
   stats: { queued: number; total: number; failed: number },
   held: number,
+  runState: CampaignRunState = "not_running",
+  runSentence: string | null = null,
 ): CampaignCardData["needs"] {
   if (held > 0) {
     return { tone: "attention", text: `${held} ${held === 1 ? "conversation is" : "conversations are"} waiting for you in the inbox` };
+  }
+  // Ahead of failed sends: a retry on a workspace that cannot send, or on a
+  // list with nobody left, moves nothing.
+  if (runSentence && (runState === "waiting_for_plan" || runState === "finished" || runState === "sharing_allowance")) {
+    return { tone: "attention", text: runSentence };
   }
   if (stats.failed > 0) {
     return { tone: "attention", text: `${stats.failed} ${stats.failed === 1 ? "send" : "sends"} failed and can be retried` };

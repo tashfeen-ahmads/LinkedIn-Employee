@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CTA_DEFINITIONS } from "@le/shared";
+import { CTA_DEFINITIONS, campaignRunLabel } from "@le/shared";
 import { PageHeader } from "@/components/page";
 import { NavIcon } from "@/components/icons";
 import { SectionLayout, SectionNav, type SectionNavItem } from "@/components/section-nav";
@@ -28,7 +28,10 @@ export default async function CampaignLayout({
 }) {
   const { id } = await params;
   const view = await loadCampaign(id);
-  const { campaign, account, strategy, running, blockers, failed, queued } = view;
+  const { campaign, account, strategy, running, blockers, failed, queued, runState, runSentence } = view;
+  // "Running" only while it is: a campaign waiting for a plan, with nobody
+  // left, or starved by its siblings says which (`campaignRunState`).
+  const quiet = runState !== "sending" && runState !== "not_running";
 
   return (
     <>
@@ -36,14 +39,20 @@ export default async function CampaignLayout({
         crumbs={[{ href: "/app/campaigns", label: "Campaigns" }]}
         title={campaign.name}
         status={
-          <span className={`pill ${running ? "positive" : campaign.status === "paused" ? "warning" : ""}`}>
-            {label(campaign.status)}
+          <span className={`pill ${quiet ? "warning" : running ? "positive" : campaign.status === "paused" ? "warning" : ""}`}>
+            {campaignRunLabel(runState, label(campaign.status))}
           </span>
         }
         lede={
           <>
             {strategy?.name ? `From the strategy “${strategy.name}”` : "Built from your prospect list"}
             {account?.display_name ? ` · sending as ${account.display_name}` : ""}
+            {runSentence ? (
+              <>
+                <br />
+                {runSentence}
+              </>
+            ) : null}
           </>
         }
         actions={

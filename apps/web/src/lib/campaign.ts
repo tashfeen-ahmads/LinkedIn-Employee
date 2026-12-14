@@ -36,11 +36,51 @@ export interface LaunchState {
    * and refusing the resume would leave them stranded on a paused campaign.
    */
   resuming?: boolean;
+  /**
+   * Whether the workspace's plan sends (`entitlement.canSend`), and why not.
+   * Absent or null when it could not be read: the worker waits on an
+   * unreadable plan anyway, so the screen says nothing it cannot see (rule 17).
+   */
+  plan?: { canSend: boolean; reason: string } | null;
 }
+
+/**
+ * The sentence Launch gives when the plan stops sending (audit 14 Dec 2026).
+ *
+ * A trial that had ended let its owner press Launch and read "running" while
+ * every tick skipped the workspace for the plan. Each sentence starts with
+ * `PLAN_BLOCKER_LEAD` so the screens can put the billing button beside it
+ * (`isPlanBlocker`) without a second list of blockers.
+ */
+export const PLAN_BLOCKER_LEAD = "Nothing can send on your plan right now:";
+
+export function planBlocker(reason: string): string {
+  const why =
+    reason === "trial_expired"
+      ? "your free trial has ended."
+      : reason === "subscription_canceled"
+        ? "your plan has ended."
+        : reason === "seat_limit_exceeded"
+          ? "your team has more people than the plan covers."
+          : "we could not confirm your plan.";
+  return `${PLAN_BLOCKER_LEAD} ${why} Choose a plan in billing and this campaign can launch.`;
+}
+
+export function isPlanBlocker(blocker: string): boolean {
+  return blocker.startsWith(PLAN_BLOCKER_LEAD);
+}
+
+/** Where a plan blocker sends somebody. */
+export const BILLING_HREF = "/app/profile/billing";
 
 
 export function launchBlockers(state: LaunchState): string[] {
   const blockers: string[] = [];
+
+  // First, because nothing else on the list matters while nothing can send.
+  // A resume is refused too: "running" over a workspace the loop skips is the
+  // screen this exists to stop.
+  if (state.plan && !state.plan.canSend) blockers.push(planBlocker(state.plan.reason));
 
   if (state.prospectCount === 0 && !state.resuming) {
     blockers.push("There is nobody on the list yet.");

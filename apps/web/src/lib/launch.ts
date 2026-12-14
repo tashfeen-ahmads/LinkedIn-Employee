@@ -3,6 +3,7 @@ import { isIdleReleased } from "@le/shared";
 import { createClient } from "@/lib/supabase-server";
 import { callWorker } from "@/lib/worker";
 import { launchBlockers, type LaunchState } from "@/lib/campaign";
+import { readWorkspaceEntitlement } from "@/lib/entitlement";
 
 /**
  * Launching a campaign, in one definition.
@@ -31,7 +32,7 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
     .maybeSingle();
   if (!campaign) return null;
 
-  const [{ data: steps }, { data: queuedNotes, count }, { data: account }] = await Promise.all([
+  const [{ data: steps }, { data: queuedNotes, count }, { data: account }, entitlement] = await Promise.all([
     supabase.from("campaign_steps").select("message, delay_days").eq("campaign_id", campaignId),
     supabase
       .from("campaign_prospects")
@@ -45,6 +46,9 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
       .select("status, status_detail")
       .eq("id", campaign.linkedin_account_id)
       .maybeSingle(),
+    // The worker's own reading of the plan (rule 67): launching a campaign the
+    // loop will skip every tick is a "running" that sends nobody.
+    readWorkspaceEntitlement(supabase, workspaceId),
   ]);
 
   return {
@@ -56,6 +60,7 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
     accountReleasedIdle: isIdleReleased(account),
     inviteNotes: (queuedNotes ?? []).map((row) => row.invite_note),
     resuming: Boolean(campaign.launched_at),
+    plan: entitlement ? { canSend: entitlement.canSend, reason: entitlement.reason } : null,
   };
 }
 

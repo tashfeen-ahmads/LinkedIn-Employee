@@ -12,6 +12,8 @@ import {
   isIdleReleased,
   comparisonReady,
   standings,
+  campaignRunState,
+  campaignRunSentence,
 } from "@le/shared";
 import { ACCOUNT_USAGE_COLUMNS, dailyInviteCap, localDayStart, parseWorkingHours, planOf } from "@le/linkedin";
 import { notesLeftThisMonth } from "@/lib/invite-notes";
@@ -156,7 +158,8 @@ export const loadCampaign = cache(async (id: string) => {
   // Pro holds every reply whatever this campaign says (`rulesForPlan`), so
   // "Send clean replies for me" on Pro is said to do nothing, not left to look
   // like it took.
-  const planNote = replyPlanNote(await readWorkspaceEntitlement(supabase, session.workspaceId));
+  const entitlement = await readWorkspaceEntitlement(supabase, session.workspaceId);
+  const planNote = replyPlanNote(entitlement);
 
   const rows = members ?? [];
   /*
@@ -189,6 +192,7 @@ export const loadCampaign = cache(async (id: string) => {
     accountReleasedIdle: isIdleReleased(account),
     inviteNotes: queued.map((row) => row.invite_note),
     resuming: Boolean(campaign.launched_at),
+    plan: entitlement ? { canSend: entitlement.canSend, reason: entitlement.reason } : null,
   });
   // The rate the loop will actually keep: the campaign's cap, or the account's
   // ramp if that is lower — a new account starts at ten whatever the campaign
@@ -312,11 +316,33 @@ export const loadCampaign = cache(async (id: string) => {
     // The loop says in its own stamp when the operator's kill switch is
     // holding every send; a fresh beat alone would read as "Sending".
     outreachPaused: Boolean((heartbeat?.detail as { paused?: unknown } | null)?.paused),
+    // The loop skips a workspace whose plan does not send, every tick, and
+    // says so only in its own log; "Sending" over that is rule 21's disease.
+    planStopped: entitlement ? !entitlement.canSend : false,
     boot: boot ?? null,
     dailyCap: campaign.daily_invite_cap,
   });
 
   const agent = (agents ?? []).find((a) => a.id === campaign.agent_id) ?? null;
+
+  // What "running" means for this campaign today, read the way the cards
+  // and Needs you read it (`campaignRunState`).
+  const lastInvitedAt = rows.reduce<string | null>(
+    (latest, r) => (r.invited_at && (!latest || r.invited_at > latest) ? r.invited_at : latest),
+    null,
+  );
+  const runFacts = {
+    status: campaign.status,
+    canSend: entitlement ? entitlement.canSend : null,
+    queued: actionable,
+    searchExhausted: Boolean(campaign.search_exhausted),
+    hasStrategy: Boolean(campaign.customer_profile_id),
+    lastInvitedAt,
+    launchedAt: campaign.launched_at,
+    otherRunningOnAccount: sharedWith,
+  };
+  const runState = campaignRunState(runFacts);
+  const runSentence = campaignRunSentence(runState, runFacts);
 
   return {
     session,
@@ -353,6 +379,8 @@ export const loadCampaign = cache(async (id: string) => {
     variantStandings,
     readyToCompare,
     pacing,
+    runState,
+    runSentence,
   };
 });
 

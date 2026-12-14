@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { stagesFor, type CtaKind, type FunnelCounts } from "@le/shared";
+import { campaignRunLabel, stagesFor, type CampaignRunState, type CtaKind, type FunnelCounts } from "@le/shared";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { label } from "@/lib/labels";
@@ -33,6 +33,11 @@ export interface CampaignCardData {
   counts: FunnelCounts;
   /** One line on what this campaign needs from the person, if anything. */
   needs: { text: string; tone: "attention" | "quiet" };
+  /**
+   * What "running" means today (`campaignRunState`). Absent reads as the
+   * stored status. A running campaign that sends nobody never says Running.
+   */
+  runState?: CampaignRunState;
 }
 
 export function CampaignCard({
@@ -53,7 +58,9 @@ export function CampaignCard({
   const share = campaign.people > 0 ? Math.min(1, invited / campaign.people) : 0;
   const booked = stagesFor(campaign.goal).some((stage) => stage.key === "meetings");
   const href = `/app/campaigns/${campaign.id}`;
-  const tone = campaign.status === "running" ? "positive" : campaign.status === "paused" ? "warning" : "";
+  const runState = campaign.runState ?? "not_running";
+  const quiet = runState !== "sending" && runState !== "not_running";
+  const tone = quiet ? "warning" : campaign.status === "running" ? "positive" : campaign.status === "paused" ? "warning" : "";
 
   // Three tiles on every card, so cards side by side line up: the third is
   // Booked for a campaign asking for a meeting and Interested otherwise
@@ -74,7 +81,7 @@ export function CampaignCard({
               {campaign.name}
             </Link>
           </h3>
-          <span className={`pill ${tone}`}>{label(campaign.status)}</span>
+          <span className={`pill ${tone}`}>{campaignRunLabel(runState, label(campaign.status))}</span>
         </div>
         <p className="small muted campaign-card-via" title={campaign.strategy ?? undefined}>
           {campaign.strategy ? `For ${campaign.strategy}` : "From your prospect list"}
@@ -138,9 +145,21 @@ export function CampaignCard({
           </>
         ) : (
           <>
-            <Link className="btn secondary campaign-card-main" href={href}>
-              Open campaign
-            </Link>
+            {/* The one thing that moves a quiet running campaign, in place of
+                "Open": a plan, or more people. */}
+            {runState === "waiting_for_plan" ? (
+              <Link className="btn campaign-card-main" href="/app/profile/billing">
+                Choose a plan
+              </Link>
+            ) : runState === "finished" ? (
+              <Link className="btn secondary campaign-card-main" href={`${href}/people`}>
+                Find more
+              </Link>
+            ) : (
+              <Link className="btn secondary campaign-card-main" href={href}>
+                Open campaign
+              </Link>
+            )}
             {campaign.status === "running" ? (
               <form action={statusAction} className="campaign-card-side">
                 <input type="hidden" name="campaignId" value={campaign.id} />

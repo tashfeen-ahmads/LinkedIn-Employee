@@ -108,7 +108,9 @@ export type NeedsYouKind =
   | "setup_unfinished"
   | "posts_unapproved"
   | "plan_needed"
-  | "invite_backlog";
+  | "invite_backlog"
+  | "campaign_finished"
+  | "campaign_sharing";
 
 export interface NeedsYouItem {
   kind: NeedsYouKind;
@@ -219,6 +221,17 @@ export interface NeedsYouFacts {
    * not be read.
    */
   inviteBacklog?: { pending: number; held: boolean; cleanupOn: boolean } | null;
+  /**
+   * Running campaigns with nobody left to invite and nothing able to find more
+   * on its own (`campaignRunState` = `finished`). They read "running" for
+   * weeks while sending nobody (audit 14 Dec 2026). Optional: absent is none.
+   */
+  campaignsFinished?: number;
+  /**
+   * Running campaigns with people queued that get no turn, because other
+   * campaigns on the same account spend its allowance first.
+   */
+  campaignsSharing?: number;
 }
 
 function plural(n: number, one: string, many = `${one}s`): string {
@@ -539,6 +552,35 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
       action: "Choose a plan",
       tone: "warning",
       count: 1,
+    });
+  }
+
+  /*
+   * Running and sending nobody. Not while the plan stops sending: then every
+   * campaign is waiting for the plan, and the plan row above already says so.
+   */
+  const finished = facts.plan?.stopped ? 0 : (facts.campaignsFinished ?? 0);
+  if (finished > 0) {
+    items.push({
+      kind: "campaign_finished",
+      title: `${plural(finished, "running campaign")} ${finished === 1 ? "has" : "have"} nobody left to invite.`,
+      why: "They say running and send nothing. Press Find more on each to grow the list, or pause the ones that are done.",
+      href: "/app/campaigns",
+      action: "Find more or pause",
+      tone: "warning",
+      count: finished,
+    });
+  }
+  const sharing = facts.plan?.stopped ? 0 : (facts.campaignsSharing ?? 0);
+  if (sharing > 0) {
+    items.push({
+      kind: "campaign_sharing",
+      title: `${plural(sharing, "campaign")} ${isare(sharing)} waiting for a turn on a shared LinkedIn account.`,
+      why: "One account has one daily allowance, and the campaigns on it with the best acceptance go first. Pause the ones you care about least.",
+      href: "/app/campaigns",
+      action: "Choose what to pause",
+      tone: "warning",
+      count: sharing,
     });
   }
 
