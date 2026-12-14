@@ -2406,6 +2406,70 @@ tests that were verified by deliberately breaking the code.
     (`excludedByTitle`), and growing an existing campaign never drops the
     industry filter (`keepIndustry`).
 
+73. **"Running" is a promise, so a campaign that sends nobody says why.**
+    Read against production on 14 Dec 2026 (`docs/audit-2026-12-14/`). Three
+    kinds of running campaign sent nobody and every screen said Running: a
+    trial that had ended launched four campaigns anyway, because Launch never
+    asked about the plan, and every tick then skipped the workspace; four New
+    York Life campaigns sat six weeks with LinkedIn's answer exhausted and
+    nobody queued; and thirteen campaigns on one account starved each other,
+    because one account has one allowance and the best acceptance goes first.
+
+    *The plan is a launch blocker.* `launchBlockers` takes the worker's own
+    reading of the plan (`readWorkspaceEntitlement`, through `launchState`
+    and the campaign page) and refuses a launch **and a resume** with
+    `planBlocker`'s sentence first, which `LaunchBlocker` renders beside a
+    Choose a plan button. A plan that could not be read blocks nothing: the
+    send path waits on it anyway (rule 67), and the screen says nothing it
+    cannot see (rule 17).
+
+    *One reading of running* (`campaignRunState`,
+    `packages/shared/src/campaign-state.ts`, pure). `waiting_for_plan`
+    outranks everything; `finished` is nobody queued and either the search
+    exhausted, no strategy to search from, or `FINISHED_AFTER_DAYS` with
+    nothing invited; `sharing_allowance` is people queued, other running
+    campaigns on the account and nothing invited for `STARVED_AFTER_DAYS`.
+    The card's pill and action (Choose a plan, Find more), the campaign
+    header, the pacing strip ("Waiting for a plan.") and Needs you
+    (`campaign_finished`, `campaign_sharing`, silent while `plan_needed`
+    stands) all read it. No status is written: the rep still decides to pause.
+
+    *No model call for a workspace that cannot send.* Posts, search, likes and
+    the send path already asked the plan; copy repair, the missing-note fill
+    and the first-message backfill did not, and an expired trial spent about
+    88 calls a week writing notes for a campaign the loop skipped. They read
+    `sendingWorkspaces` (`apps/worker/src/billing.ts`), where an unreadable
+    plan counts as not sending: the work is redone on the next run.
+
+    *The day sending stops is told* (`trial.ended`, lifecycle). Transactional,
+    through `sendOnce` with the billing link, and never more than
+    `TRIAL_ENDED_EMAIL_WINDOW_MS` late, so a deploy does not mail a trial
+    that ended a month ago (rule 55's stale step).
+
+    *Every email is recorded and a repeat is not an error.* The digest and the
+    weekly report go through `sendOnce` (`digest:<day>`,
+    `weekly-report:<day>`), so `email_sends` proves they ran. `sendOnce`
+    claims with ON CONFLICT DO NOTHING: an already-sent step is the answer
+    "already sent", where the plain insert wrote 148 unique violations a day
+    into the database log.
+
+    *An unchanged poll is not an event.* `inbound.unmatched` was 37% of
+    `events`: seven chats, every quarter of an hour. It is now recorded once
+    per chat and reason under a hashed key (`unmatchedChatKey`, never the
+    provider's id, rule 15), and a chat turned down for good
+    (`SETTLED_UNMATCHED`: the rep wrote in it, a group, a long thread, older
+    than the connection) is not read from the provider again.
+
+    *Indexes are written for the queries we run* (migration 0070). The hot
+    foreign keys, `memberships.user_id` (every RLS check), and the hourly
+    shapes: events by subject and name, by name and time, invitations per
+    campaign by time, the inbound sender and chat lookups.
+    `packages/db/test/hot-path-indexes.test.ts` holds every indexed column to
+    a column an earlier migration created. Migrations run inside a
+    transaction, so never `CONCURRENTLY`; at today's sizes a build's write
+    lock is under a second. Leaked-password protection is a Supabase
+    dashboard switch (Authentication, Passwords), not a migration.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the
