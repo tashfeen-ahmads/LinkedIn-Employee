@@ -13,6 +13,9 @@ import { BUSINESS_DESCRIPTION_MAX, COMPANY_NAME_MAX, readBusinessForm } from "@/
 import { rebuildBusiness as rebuild } from "@/lib/rebuild-business";
 import { PROFILE_SECTIONS } from "../sections";
 import { normalizeHex } from "@le/shared";
+import { SiteResearchPanel } from "@/components/site-research";
+import { latestRun } from "@/lib/site-research";
+import { startSiteResearch } from "@/lib/site-research-actions";
 
 const HERE = PROFILE_SECTIONS.company;
 
@@ -240,6 +243,7 @@ export default async function CompanyPage({ searchParams }: { searchParams: Noti
   const canRebuild = canEdit && !campaignCount && hasStrategySource(source);
   const spec = (businesses?.length ? businesses[0]!.spec : null) as BusinessSpec | null;
   const branded = (brands ?? []).filter((agent) => (agent.brand_name ?? "").trim());
+  const research = await latestRun(supabase as never, session.workspaceId);
 
   return (
     <>
@@ -294,6 +298,11 @@ export default async function CompanyPage({ searchParams }: { searchParams: Noti
             </div>
             <div className="profile-form-foot">
               <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
+              {/* Reads the address in the box above, saved or not (rule 74). */}
+              <input type="hidden" name="returnTo" value="/app/profile/company" />
+              <SubmitButton className="btn secondary" pendingLabel="Starting…" formAction={startSiteResearch}>
+                Scrape my website
+              </SubmitButton>
             </div>
           </form>
         ) : (
@@ -319,6 +328,19 @@ export default async function CompanyPage({ searchParams }: { searchParams: Noti
             <p className="small muted">An owner or admin of this workspace can change these.</p>
           </div>
         )}
+      </Section>
+
+      <Section
+        id="website"
+        title="Your website"
+        description="Everything your site says you sell, read page by page with sources. Nora writes every message from what you confirm here."
+      >
+        <SiteResearchPanel
+          run={research}
+          websiteUrl={source.websiteUrl ?? null}
+          canEdit={canEdit}
+          returnTo="/app/profile/company"
+        />
       </Section>
 
       <Section

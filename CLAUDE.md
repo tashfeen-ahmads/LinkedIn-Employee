@@ -2483,6 +2483,53 @@ tests that were verified by deliberately breaking the code.
     lock is under a second. Leaked-password protection is a Supabase
     dashboard switch (Authentication, Passwords), not a migration.
 
+74. **Nora reads before it writes, and what it read is checked.** A real SDR
+    knows their own business from the website and their own profile, and
+    reads each person before writing to them. Nora had a one-line offer and
+    a search row: 72% of notes cited only the headline, title, company or
+    place (audit 14 Dec 2026).
+
+    *The owner's business, from their site.* "Scrape my website" (onboarding
+    step 1 and Profile, Company) queues `runSiteResearch`
+    (`apps/worker/src/jobs/site-research.ts`): up to 20 pages of the same
+    host, robots respected, sitemap read, every fetch through `fetchVetted`
+    (rule 19), nav and footer kept because that is where services are
+    listed. `extractSiteFacts` returns services, pricing ("Not published"
+    unless a page says), who they serve, proof, differentiators and tone,
+    each with its source page; `checkSiteFacts` drops any fact whose source
+    was not read, because `callStructured` casts. The run is a draft in
+    `website_research` (migration 0066). The owner edits or removes facts
+    and presses Confirm, and that is the only thing that stamps the
+    business profile approved (rule 9's shape: the agent reads, a person
+    approves). The rep's own profile is read once per account
+    (`readOwnProfiles`, `users/me`): headline, about, three of their own
+    posts, `profile_url` filled, an empty bio seeded and a written one
+    never touched.
+
+    *Each prospect, before the first touch.* `researchProspects`
+    (`apps/worker/src/research.ts`) reads profile with experience, recent
+    posts, the company page and the company's own site, once a fortnight,
+    into `prospect_research`, at build time for the shortlist and at
+    acceptance for anybody missed. Every LinkedIn read is a view and is
+    counted through `record_linkedin_action` (rule 2), and research spends
+    only what is left after a view is reserved for every invitation the ramp
+    allows today (`researchReadsLeft`): reading about people never costs
+    the warm-up. A person is read whole or not at all, a hook whose quote is
+    not in its source is dropped (`checkHooks`), erasing a prospect erases
+    the file, and nothing here goes near `linkedin-action.ts` (rule 1).
+
+    *Every writer gets both, and code checks the first touch.* Notes, first
+    messages, per-person follow-ups (`writeFollowUps`, placeholders kept,
+    no link added) and replies receive the research and the seller's
+    confirmed facts (`sellerBrief`); the fit scorer gets the full brief and
+    must quote the profile, or a score above 75 is capped
+    (`capUncitedFit`). With research in hand, a note or first message that
+    shares nothing with it beyond the headline fails `citesResearch`, is
+    rewritten once, then left out so the reviewed fallback goes (rule 66).
+    `titleOnly` counts the headline. With several business profiles, a
+    campaign's writers read only its strategy's (`businessForCampaign`),
+    never the oldest.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

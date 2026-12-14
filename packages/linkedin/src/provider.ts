@@ -42,6 +42,49 @@ export interface ProviderProfile {
   startedRoleRecently?: boolean;
 }
 
+/** One role on a profile, as much as research needs. */
+export interface ProviderExperience {
+  title: string | null;
+  company: string | null;
+  /** LinkedIn's id for the company, when the profile carries one. */
+  companyId: string | null;
+  start: string | null;
+  end: string | null;
+  description: string | null;
+}
+
+/**
+ * A profile read for research (rule 74): the about text and the experience
+ * that the search row never carries. Fetched through the rep's seat, so it
+ * registers a view and is counted as one (rules 2 and 4).
+ */
+export interface ProviderProfileDetails extends ProviderProfile {
+  experience: ProviderExperience[];
+}
+
+/** The connected rep's own profile (`users/me`), read so the writers know who is sending. */
+export interface OwnProfile {
+  providerId: string;
+  linkedinUrl: string;
+  firstName: string;
+  lastName: string;
+  headline: string | null;
+  about: string | null;
+  location: string | null;
+  experience: ProviderExperience[];
+}
+
+/** A company page, read for research (rule 74). */
+export interface ProviderCompany {
+  id: string | null;
+  name: string;
+  description: string | null;
+  industry: string | null;
+  size: string | null;
+  website: string | null;
+  specialties: string[];
+}
+
 export interface SearchQuery {
   titles?: string[];
   seniorities?: string[];
@@ -262,6 +305,16 @@ export interface LinkedInProvider {
     keepIndustry?: boolean;
   }): Promise<ProspectPage>;
   getProfile(input: { accountId: string; providerId: string }): Promise<ProviderProfile>;
+  /**
+   * The profile with its about text and experience, for research before the
+   * first touch (rule 74). A read like `getProfile`, and a visible view: the
+   * caller counts it against the account's profile-view allowance.
+   */
+  getProfileDetails(input: { accountId: string; providerId: string }): Promise<ProviderProfileDetails>;
+  /** The connected account's own profile. Viewing yourself notifies nobody. */
+  getOwnProfile(input: { accountId: string }): Promise<OwnProfile>;
+  /** A company page by LinkedIn id or vanity name. Counted by the caller as a research read. */
+  getCompany(input: { accountId: string; identifier: string }): Promise<ProviderCompany>;
   /**
    * Look at somebody's profile, the way a person would.
    *

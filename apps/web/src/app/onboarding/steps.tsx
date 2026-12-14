@@ -71,7 +71,16 @@ export function BusinessForm() {
           spellCheck={false}
           placeholder="brightwaterdental.com"
         />
+        <span className="hint">
+          Scrape my website reads up to 20 pages of your site and shows you what you sell, each fact with its page,
+          for you to check on the next screen.
+        </span>
       </label>
+      {/* Posts the whole form: the workspace is created, Sage starts, and the
+          site is read (rule 74). Back on this step the findings are shown. */}
+      <PostButton className="btn secondary" pendingLabel="Starting…" name="scrape" value="1">
+        Scrape my website
+      </PostButton>
       <label className="field">
         <span>LinkedIn company page</span>
         <input

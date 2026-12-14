@@ -27,7 +27,8 @@ import type { WorkerContext } from "../context.js";
 import { pitchFor } from "../pitch.js";
 import { agentForCampaign, voiceOf } from "../agent.js";
 import { knowledgeFor } from "../knowledge.js";
-import { businessFor } from "../brand.js";
+import { loadResearch } from "../research.js";
+import { businessForCampaign, sellerFor } from "../brand.js";
 import { recordEvent } from "../context.js";
 import { flagForHuman } from "../holds.js";
 import { autoSendAt } from "./auto-send.js";
@@ -378,7 +379,8 @@ export async function handleInboundMessage(
   let bookingHeld: string | null = null;
   // The campaign's agent's brand over the workspace's business, so a reply on
   // brand B's campaign never introduces brand A (`businessFor`).
-  const business = await businessFor(ctx.db, job.workspaceId, agent?.id ?? null);
+  // Only the business this campaign's strategy belongs to (rule 74).
+  const business = await businessForCampaign(ctx.db, job.workspaceId, agent?.id ?? null, campaignId);
   if (!business) {
     await holdWithoutDraft(ctx, job.workspaceId, conversation.id, inbound.id as string, "no business profile configured");
     return;
@@ -574,6 +576,10 @@ export async function handleInboundMessage(
   try {
     draft = await draftReply(agents, {
       business,
+      // What the owner confirmed they sell, and what was read about this
+      // person before the first touch (rule 74).
+      seller: await sellerFor(ctx.db, job.workspaceId, agent?.id ?? null, campaignId),
+      research: (await loadResearch(ctx, job.workspaceId, [prospect.id]).catch(() => new Map())).get(prospect.id) ?? null,
       profile: customerProfile,
       repName: rep?.full_name ?? "the sender",
       repBio: rep?.bio ?? undefined,

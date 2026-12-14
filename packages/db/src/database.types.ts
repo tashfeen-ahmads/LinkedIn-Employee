@@ -213,6 +213,9 @@ export type LinkedinAccountRow = {
   linkedin_member_id: string | null;
   display_name: string | null;
   profile_url: string | null;
+  /** The rep's own LinkedIn profile, read from `users/me` (migration 0066). */
+  own_profile: Json | null;
+  own_profile_read_at: string | null;
   has_sales_navigator: boolean;
   status: LinkedinAccountStatus;
   status_detail: string | null;
@@ -313,6 +316,44 @@ export type BusinessProfileRow = {
   created_by: string | null;
   created_at: string;
   updated_at: string;
+};
+
+/** One "Scrape my website" run (migration 0066). A draft until confirmed. */
+export type WebsiteResearchRow = {
+  id: string;
+  workspace_id: string;
+  business_profile_id: string | null;
+  requested_by: string | null;
+  url: string;
+  status: "queued" | "reading" | "extracting" | "done" | "failed";
+  pages_read: number;
+  pages: Json;
+  pages_failed: Json;
+  blocked_by_robots: Json;
+  script_only: boolean;
+  facts: Json | null;
+  error: string | null;
+  prompt_version: string | null;
+  confirmed_at: string | null;
+  confirmed_by: string | null;
+  created_at: string;
+  finished_at: string | null;
+};
+
+/** One prospect's research file, read once before the first touch (migration 0066). */
+export type ProspectResearchRow = {
+  prospect_id: string;
+  workspace_id: string;
+  linkedin_account_id: string | null;
+  status: "done" | "partial" | "skipped" | "failed";
+  profile: Json | null;
+  posts: Json;
+  company: Json | null;
+  company_site: Json | null;
+  hooks: Json;
+  reads_spent: number;
+  prompt_version: string | null;
+  researched_at: string;
 };
 
 export type CustomerProfileRow = {
@@ -503,6 +544,11 @@ export type CampaignProspectRow = {
   /** The first message after acceptance, written for this person (migration 0051). Null uses step 1. */
   first_message: string | null;
   first_message_prompt_version: string | null;
+  /** Follow-ups written for this person, keyed by step number (migration 0066). */
+  follow_ups: Json | null;
+  follow_ups_prompt_version: string | null;
+  /** Which research the personal note leaned on (migration 0066). */
+  research_citations: Json | null;
   /** Which of the prospect's own details the note leaned on. */
   invite_note_grounding: string[];
   /** The model said this prospect's details were too thin to be specific. */
@@ -993,6 +1039,8 @@ export type Database = {
       memberships: Table<MembershipRow>;
       linkedin_accounts: Table<LinkedinAccountRow>;
       business_profiles: Table<BusinessProfileRow>;
+      website_research: Table<WebsiteResearchRow>;
+      prospect_research: Table<ProspectResearchRow>;
       customer_profiles: Table<CustomerProfileRow>;
       prospects: Table<ProspectRow>;
       campaigns: Table<CampaignRow>;

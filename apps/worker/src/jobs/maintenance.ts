@@ -2,6 +2,7 @@ import { LINKEDIN_LIMITS, MAINTENANCE_BEAT, countFunnel } from "@le/shared";
 import { backfillProspectFields } from "./backfill-fields.js";
 import type { WorkerContext } from "../context.js";
 import { pollHealth, recoverAccounts } from "../accounts.js";
+import { readOwnProfiles } from "./own-profile.js";
 import { recordEvent } from "../context.js";
 import { detectAcceptedInvitations } from "./acceptance.js";
 import { recoverThrottledProspects, unstickProspects } from "./unstick.js";
@@ -117,6 +118,8 @@ export async function runMaintenance(
   await step("recover-throttled", () => recoverThrottledProspects(ctx.db, now));
   // A workspace that onboarded before agents existed still gets one.
   await step("seed-agents", () => seedMissingAgents(ctx.db));
+  // Who is sending, from their own LinkedIn profile (rule 74).
+  await step("own-profiles", () => readOwnProfiles(ctx, { limit: 50 }));
   await step("approved-drafts", () => sweepApprovedDrafts(ctx, queues, now));
   await step("stuck-sending-drafts", () => sweepStuckSendingDrafts(ctx, now));
   await step("acceptance-rates", () => flagPoorAcceptanceRates(ctx));

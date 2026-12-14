@@ -3,6 +3,7 @@ import { draftReply } from "../src/reply.js";
 import { buildCampaign, personalizeInvites } from "../src/targeting.js";
 import { reviseForVoice } from "../src/revise.js";
 import { writeFirstMessage } from "../src/first-message.js";
+import { keepsTemplate, writeFollowUps } from "../src/follow-ups.js";
 import { writeComment } from "../src/comment.js";
 import type { AgentContext } from "../src/client.js";
 import type {
@@ -105,6 +106,31 @@ describe("the reply writer rewrites a draft that reads like a model", () => {
     expect(users[1]).toMatch(/features/);
     expect(out.message).toBe(HUMAN);
     expect(out.voiceProblems).toEqual([]);
+  });
+
+  it("hands the writer the person's research and the confirmed services (rule 74)", async () => {
+    const { ctx, users, systems } = scriptedCtx([reply(HUMAN)]);
+    await draftReply(ctx, {
+      business,
+      repName: "Sam",
+      knowledge: [],
+      history: [],
+      message: "What do you do exactly?",
+      classification,
+      rules,
+      availableSlots: [],
+      seller: { companyName: "Acme", oneLiner: "", services: ["After-hours answering for plumbers"], proof: [], whoWeServe: [], differentiators: [], pricing: "Not published", confirmed: true },
+      research: {
+        status: "done",
+        profile: { headline: null, about: "We just hired our first female apprentice.", experience: [] },
+        posts: [],
+        company: null,
+        companySite: null,
+        hooks: [],
+      },
+    });
+    expect(users[0]).toContain("first female apprentice");
+    expect(JSON.stringify(systems[0])).toContain("After-hours answering for plumbers");
   });
 
   it("never lets an offer of a file nobody holds through (Freelancer, 22 Nov 2026)", async () => {
@@ -280,6 +306,115 @@ describe("invite notes that read like a template", () => {
     const { ctx } = scriptedCtx([bad, bad]);
     const out = await personalizeInvites(ctx, input);
     expect(out.has("p1")).toBe(false);
+  });
+});
+
+describe("a note with research in hand must use it (rule 74)", () => {
+  const prospect = {
+    providerId: "p1",
+    firstName: "Amy",
+    lastName: "Lee",
+    headline: "Owner at Lee Plumbing",
+    title: "Owner",
+    company: "Lee Plumbing",
+  };
+  const research = new Map([
+    [
+      "p1",
+      {
+        status: "done" as const,
+        profile: { headline: "Owner at Lee Plumbing", about: "Third generation plumber. We just hired our first female apprentice.", experience: [] },
+        posts: [{ summary: "A post about training apprentices.", hook: "first female apprentice", url: null, postedAt: null }],
+        company: null,
+        companySite: null,
+        hooks: [{ text: "They hired their first female apprentice", source: "about" as const, quote: "first female apprentice" }],
+      },
+    ],
+  ]);
+  const input = { business, profile, repName: "Rep", campaignAngle: "missed calls", prospects: [prospect] as never, research };
+  const note = (text: string) => ({ notes: [{ providerId: "p1", note: text, grounding: ["about"], tooThin: false }] });
+  const headlineOnly = note("Hi Amy, good to see another plumbing owner here. Would be glad to connect.");
+
+  it("sends the person's research to the writer", async () => {
+    const { ctx, users } = scriptedCtx([note("Hi Amy, congrats on hiring your first female apprentice. Would be glad to connect.")]);
+    const out = await personalizeInvites(ctx, input);
+    expect(users[0]).toContain("first female apprentice");
+    expect(out.get("p1")?.note).toMatch(/apprentice/);
+  });
+
+  it("rewrites a headline-only note once, told why, and leaves it out if it fails again", async () => {
+    const { ctx, users } = scriptedCtx([headlineOnly, headlineOnly]);
+    const out = await personalizeInvites(ctx, input);
+    expect(users).toHaveLength(2);
+    expect(users[1]).toMatch(/headline, title, company or location/);
+    expect(out.has("p1")).toBe(false);
+  });
+
+  it("does not ask the impossible when there is no research", async () => {
+    const { ctx, users } = scriptedCtx([headlineOnly]);
+    const out = await personalizeInvites(ctx, { ...input, research: new Map() });
+    expect(users).toHaveLength(1);
+    expect(out.has("p1")).toBe(true);
+  });
+});
+
+describe("first messages and follow-ups written from the research (rule 74)", () => {
+  const research = {
+    status: "done" as const,
+    profile: { headline: "Owner at Lee Plumbing", about: "Third generation plumber. We just hired our first female apprentice.", experience: [] },
+    posts: [],
+    company: null,
+    companySite: null,
+    hooks: [{ text: "They hired their first female apprentice", source: "about" as const, quote: "first female apprentice" }],
+  };
+  const first = {
+    business: { companyName: "Acme Answering", toneOfVoice: "plain" },
+    repName: "Sam",
+    angle: "missed calls",
+    prospect: { firstName: "Amy", headline: "Owner at Lee Plumbing", title: "Owner", company: "Lee Plumbing" },
+    research,
+  };
+
+  it("hands the writer the file and rewrites a first message that ignores it", async () => {
+    const { ctx, users } = scriptedCtx([
+      { message: "Hi Amy, thanks for connecting. How long have you run Lee Plumbing?" },
+      { message: "Hi Amy, thanks for connecting. How is the first female apprentice settling in?" },
+    ]);
+    const out = await writeFirstMessage(ctx, first);
+    expect(users[0]).toContain("first female apprentice");
+    expect(users[1]).toMatch(/headline, title, company or location/);
+    expect(out).toMatch(/apprentice/);
+  });
+
+  it("keeps every placeholder and adds no link, or keeps the campaign's step", () => {
+    expect(keepsTemplate("Hi {{first_name}}, {{pitch}}", "Hi {{first_name}}, about the apprentice. {{pitch}}")).toBe(true);
+    expect(keepsTemplate("Hi {{first_name}}, {{pitch}}", "Hi {{first_name}}, about the apprentice.")).toBe(false);
+    expect(keepsTemplate("Hi {{first_name}}.", "Hi {{first_name}}, see https://acme.com")).toBe(false);
+    expect(keepsTemplate("Hi {{first_name}}.", "Hi {{first_name}}, {{company}}.")).toBe(false);
+  });
+
+  it("adapts each later step, and leaves out one that still drops its placeholder", async () => {
+    const steps = [
+      { step: 2, message: "Hi {{first_name}}, one thing we see a lot: weekend calls go to voicemail." },
+      { step: 3, message: "{{pitch}} Would that be useful for you?" },
+    ];
+    const reply = {
+      messages: [
+        { step: 2, message: "Hi {{first_name}}, with a new apprentice on the team, weekend calls often go to voicemail." },
+        { step: 3, message: "Would that be useful for you?" },
+      ],
+    };
+    const { ctx, users } = scriptedCtx([reply, { messages: [{ step: 3, message: "Would it help with the apprentice?" }] }]);
+    const out = await writeFollowUps(ctx, { steps, firstName: "Amy", research, repName: "Sam" });
+    expect(users).toHaveLength(2);
+    expect(out["2"]).toMatch(/apprentice/);
+    expect(out["3"]).toBeUndefined();
+  });
+
+  it("calls nobody without research: there is nothing to make specific", async () => {
+    const { ctx, users } = scriptedCtx([]);
+    expect(await writeFollowUps(ctx, { steps: [{ step: 2, message: "Hi." }], firstName: "Amy", research: null, repName: "Sam" })).toEqual({});
+    expect(users).toHaveLength(0);
   });
 });
 

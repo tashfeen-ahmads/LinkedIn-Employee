@@ -1,5 +1,6 @@
 import { buildCampaign, CAMPAIGN_PROMPT_VERSION, personalizeInvites, scoreProspects } from "@le/agents";
 import type { ProspectCandidate } from "@le/shared";
+import { sellerBrief } from "@le/shared";
 import {
   BusinessProfileSchema,
   parseCustomerProfile,
@@ -21,6 +22,8 @@ import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
 import { loadExclusions } from "../exclusions.js";
 import { WITHDRAWN_EVENT } from "./withdraw.js";
+import { researchProspects } from "../research.js";
+import { renderOwnProfile } from "./own-profile.js";
 import { knowledgeFor } from "../knowledge.js";
 import type { TargetingJob } from "../queues.js";
 
@@ -195,15 +198,18 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
 
   const { data: businessRow } = await db
     .from("business_profiles")
-    .select("spec")
+    .select("spec, approved_at")
     .eq("id", profileRow.business_profile_id)
     .eq("workspace_id", job.workspaceId)
     .maybeSingle();
   const business = BusinessProfileSchema.parse(businessRow?.spec);
+  // The facts the owner confirmed from their website (rule 74), for the scorer
+  // and the note writer. Unconfirmed, the spec's own offer stands in.
+  const seller = sellerBrief(businessRow?.spec, { confirmed: Boolean((businessRow as { approved_at?: string | null } | null)?.approved_at) });
 
   const { data: account } = await db
     .from("linkedin_accounts")
-    .select("id, provider_account_id, status, has_sales_navigator")
+    .select("id, provider_account_id, status, has_sales_navigator, own_profile")
     .eq("id", linkedinAccountId)
     .eq("workspace_id", job.workspaceId)
     .maybeSingle();
@@ -442,6 +448,7 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
     candidates: wanted,
     // So "disqualify a competitor" is a rule the scorer can actually apply.
     business: { oneLiner: business.oneLiner, competitors: business.competitors },
+    seller,
   });
   // Bounded here as well as in the scorer: this is the last code before the
   // column, and a score outside 0..100 is a number every screen misreads.
@@ -489,6 +496,9 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
       profile,
       repName,
       shortlist,
+    seller,
+    linkedinAccountId: account.id,
+    repProfile: renderOwnProfile(account.own_profile),
     });
     // What this batch's search could not honour is said on the campaign, next
     // to what the first batch's could not (rule 12). Loud and never fatal, for
@@ -781,6 +791,9 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
     profile,
     repName,
     shortlist,
+    seller,
+    linkedinAccountId: account.id,
+    repProfile: renderOwnProfile(account.own_profile),
   });
 
   if (attached === 0) {
@@ -1081,6 +1094,12 @@ async function attachProspects(
     profile: Parameters<typeof personalizeInvites>[1]["profile"];
     repName: string;
     shortlist: Array<{ candidate: ProspectCandidate; fitScore: number; fitReasons: unknown; intentScore: number }>;
+    /** The seller's confirmed facts (rule 74). */
+    seller?: ReturnType<typeof sellerBrief>;
+    /** The seat research is read and counted on (rule 74). */
+    linkedinAccountId?: string;
+    /** The rep's own LinkedIn profile, rendered for the writer. */
+    repProfile?: string;
   },
 ): Promise<number> {
   const { db } = ctx;
@@ -1251,8 +1270,31 @@ async function attachProspects(
       await loadHooks(ctx, job.workspaceId, agentOpeners, agent?.id ?? null),
     );
 
+    // Rule 74: read each person before writing to them, on this campaign's
+    // seat, counted against its view allowance. Never throws; anybody not
+    // researched (allowance spent, a read refused) is written to from what
+    // the search returned, as before.
+    const researchByProspect = input.linkedinAccountId
+      ? await researchProspects(ctx, {
+          workspaceId: job.workspaceId,
+          linkedinAccountId: input.linkedinAccountId,
+          targets: insertedProspects
+            .filter((p) => p.provider_id)
+            .map((p) => {
+              const c = input.shortlist.find((r) => r.candidate.providerId === p.provider_id)?.candidate;
+              return { prospectId: p.id, providerId: p.provider_id!, name: c ? `${c.firstName} ${c.lastName}`.trim() : "" };
+            }),
+        }).catch(() => new Map())
+      : new Map();
+    const research = new Map(
+      insertedProspects.filter((p) => researchByProspect.has(p.id)).map((p) => [p.provider_id ?? "", researchByProspect.get(p.id)!]),
+    );
+
     for (const group of groups) {
       const written = await personalizeInvites(ctx.agentsFor(job.workspaceId), {
+        seller: input.seller,
+        research,
+        repProfile: input.repProfile || undefined,
         business: noteBusiness,
         profile: input.profile,
         // The name a prospect reads is the agent's when it has one. A full

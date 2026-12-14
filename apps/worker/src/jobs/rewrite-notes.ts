@@ -8,7 +8,8 @@ import type { WorkerContext } from "../context.js";
 import { sendingWorkspaces } from "../billing.js";
 import { recordEvent } from "../context.js";
 import { agentForCampaign, modelFor, openersFor, voiceOf } from "../agent.js";
-import { businessFor } from "../brand.js";
+import { businessForCampaign, sellerFor } from "../brand.js";
+import { loadResearch } from "../research.js";
 
 /**
  * Write the connection notes again, for the people a campaign has not invited yet.
@@ -96,7 +97,7 @@ export async function rewriteCampaignNotes(
   }
 
   // The campaign's agent's brand when it speaks for one (`businessFor`).
-  const business = await businessFor(db, input.workspaceId, campaign.agent_id ?? null);
+  const business = await businessForCampaign(db, input.workspaceId, campaign.agent_id ?? null, input.campaignId);
   if (!business) {
     return { ok: false, reason: "Tell us what you sell first — the notes are written from your business profile." };
   }
@@ -265,10 +266,17 @@ export async function rewriteCampaignNotes(
   }
 
   const notes = new Map<string, { note: string; promptVersion: string; grounding: string[]; tooThin: boolean }>();
+  // What was already read about these people, and what the seller does
+  // (rule 74). Rewriting reads nothing new: no view is spent here.
+  const seller = await sellerFor(db, input.workspaceId, campaign.agent_id ?? null, input.campaignId);
+  const files = await loadResearch(ctx, input.workspaceId, (people ?? []).map((p) => p.id)).catch(() => new Map());
+  const research = new Map((people ?? []).filter((p) => files.has(p.id) && p.provider_id).map((p) => [p.provider_id as string, files.get(p.id)!]));
   try {
     for (const group of groups.values()) {
       const written = await personalizeInvites(ctx.agentsFor(input.workspaceId), {
         business,
+        seller,
+        research,
         profile: group.profile,
         repName: agent?.fromName?.trim() || rep?.full_name || business.companyName,
         campaignAngle: group.angle,

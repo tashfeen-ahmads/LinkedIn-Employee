@@ -15,6 +15,7 @@ import {
   tidyVoice,
   voiceProblems,
 } from "@le/shared";
+import { renderResearch, renderSellerBrief, type ProspectResearch, type SellerBrief } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 import { renderKnowledge } from "./knowledge.js";
 import { renderRead, type ConversationRead } from "./conversation-read.js";
@@ -166,6 +167,14 @@ export function applyRules(classification: ReplyClassification, rules: RulesOfEn
 
 export interface DraftInput {
   business: BusinessProfile;
+  /**
+   * What the seller does, from the facts the owner confirmed (rule 74):
+   * services, proof, who they serve. Context for answering; product claims
+   * still come only from the knowledge base (rule 11).
+   */
+  seller?: SellerBrief | null;
+  /** What was read about this person before the first touch (rule 74). */
+  research?: ProspectResearch | null;
   profile?: CustomerProfile;
   repName: string;
   repTitle?: string;
@@ -253,6 +262,7 @@ export async function draftReply(ctx: AgentContext, input: DraftInput): Promise<
     `\nSalesperson: ${input.repName}${input.repTitle ? `, ${input.repTitle}` : ""}`,
     input.repBio ? `Their bio: ${input.repBio}` : "",
     `\nBusiness profile:\n${JSON.stringify(input.business, null, 2)}`,
+    input.seller?.confirmed ? `\nWhat the business does, as the owner confirmed it from their website:\n${renderSellerBrief(input.seller)}` : "",
     input.profile ? `\nSegment being targeted:\n${JSON.stringify(input.profile, null, 2)}` : "",
     `\nKnowledge base (the only product facts you may state):\n${renderKnowledge(input.knowledge)}`,
     /*
@@ -314,6 +324,8 @@ export async function draftReply(ctx: AgentContext, input: DraftInput): Promise<
       userContent: [
         `Conversation so far:\n${renderHistory(input.history)}`,
         input.read ? `\n${renderRead(input.read)}` : "",
+        // Per person, so outside the cached half.
+        renderResearch(input.research) ? `\nWhat we read about them before writing (use it where it fits, never recite it):\n${renderResearch(input.research)}` : "",
         `\nThe prospect just wrote:\n"""\n${input.message}\n"""`,
         `\nThe move for this message: ${move.guidance}`,
         `\n${nextStep}`,

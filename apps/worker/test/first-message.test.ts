@@ -144,3 +144,68 @@ describe("fillFirstMessages and the plan", () => {
     expect(writeMock).not.toHaveBeenCalled();
   });
 });
+
+describe("a campaign is written about its own business, with the person's research (rule 74)", () => {
+  function twoBusinesses() {
+    const h = harness();
+    const second = {
+      ...h.db.find("business_profiles", { id: "bp" })!,
+      id: "bp2",
+      created_at: "2026-10-01T00:00:00Z",
+      approved_at: "2026-10-02T00:00:00Z",
+      spec: {
+        ...(h.db.find("business_profiles", { id: "bp" })!.spec as object),
+        companyName: "Glovecars Staffing",
+        siteFacts: {
+          services: [{ name: "Temp drivers for dealerships", description: "", price: null, sourceUrl: "https://g.com/services" }],
+          pricing: { published: false, summary: "Not published", sourceUrl: null },
+          whoTheyServe: [],
+          proof: [],
+          differentiators: [],
+          tone: { summary: "", samples: [] },
+        },
+      },
+    };
+    h.db.seed("business_profiles", [h.db.find("business_profiles", { id: "bp" })!, second]);
+    h.db.seed("customer_profiles", [{ id: "cp2", workspace_id: WORKSPACE, business_profile_id: "bp2", spec: {} }]);
+    h.db.find("campaigns", { id: CAMPAIGN })!.customer_profile_id = "cp2";
+    h.db.seed("prospect_research", [
+      {
+        prospect_id: PROSPECT,
+        workspace_id: WORKSPACE,
+        status: "done",
+        profile: { headline: "GM at Lee RV", about: "We just opened a second lot.", experience: [] },
+        posts: [],
+        company: null,
+        company_site: null,
+        hooks: [],
+        researched_at: new Date().toISOString(),
+      },
+    ]);
+    return h;
+  }
+
+  it("hands the writer the strategy's business, its confirmed services, and the research file", async () => {
+    const { ctx } = twoBusinesses();
+    writeMock.mockResolvedValue("Hi Jane, congrats on the second lot.");
+    await detectAcceptedInvitations(ctx, NOW);
+    const input = writeMock.mock.calls[0]?.[1] as {
+      business: { companyName: string };
+      seller: { services: string[]; confirmed: boolean } | null;
+      research: { profile: { about: string } } | null;
+    };
+    // Not the workspace's oldest business, which the fallback would pick.
+    expect(input.business.companyName).toBe("Glovecars Staffing");
+    expect(input.seller?.confirmed).toBe(true);
+    expect(input.seller?.services.join(" ")).toMatch(/Temp drivers/);
+    expect(input.research?.profile.about).toMatch(/second lot/);
+  });
+
+  it("a campaign with no strategy keeps the oldest business, as before", async () => {
+    const { ctx, db } = twoBusinesses();
+    db.find("campaigns", { id: CAMPAIGN })!.customer_profile_id = null;
+    writeMock.mockResolvedValue("Hi Jane.");
+    await detectAcceptedInvitations(ctx, NOW);
+    expect((writeMock.mock.calls[0]?.[1] as { business: { companyName: string } }).business.companyName).toBe("Glovecars");
+  });
+});

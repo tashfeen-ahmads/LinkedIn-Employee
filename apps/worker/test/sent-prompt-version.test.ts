@@ -69,4 +69,36 @@ describe("a sent follow-up", () => {
 
     expect(db.rows("messages").find((m) => m.direction === "outbound")?.prompt_version).toBe(FIRST_MESSAGE_PROMPT_VERSION);
   });
+
+  it("sends a later step adapted from their research, with its own version (rule 74)", async () => {
+    const { db, ctx, prospect } = harness(NOW);
+    const id = prospect({
+      status: "messaged_1",
+      last_step_sent: 1,
+      next_action_at: new Date(NOW.getTime() - 60_000).toISOString(),
+      follow_ups: { "2": "Closing the loop, and good luck with the Dayton lot." },
+      follow_ups_prompt_version: "follow-ups/2026-12-14",
+    });
+
+    await runLinkedInAction(ctx, followUp(id, 2));
+
+    const sent = db.rows("messages").filter((m) => m.direction === "outbound");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.body).toContain("Dayton lot");
+    expect(sent[0]!.prompt_version).toBe("follow-ups/2026-12-14");
+  });
+
+  it("sends the campaign's own step when nothing was adapted for that step", async () => {
+    const { db, ctx, prospect } = harness(NOW);
+    const id = prospect({
+      status: "messaged_1",
+      last_step_sent: 1,
+      next_action_at: new Date(NOW.getTime() - 60_000).toISOString(),
+      follow_ups: { "3": "Not this one." },
+    });
+
+    await runLinkedInAction(ctx, followUp(id, 2));
+
+    expect(db.rows("messages").find((m) => m.direction === "outbound")!.body).toBe("Closing the loop.");
+  });
 });

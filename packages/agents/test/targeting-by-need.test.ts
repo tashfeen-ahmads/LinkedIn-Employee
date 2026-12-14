@@ -200,7 +200,7 @@ describe("what the fit scorer is told to do with a competitor", () => {
 });
 
 describe("a title alone never earns a top score (audit 10 Dec 2026)", () => {
-  function scoring(fitScore: number) {
+  function scoring(fitScore: number, evidence: string[] | null = ["residential brokerage in Austin"]) {
     const ctx = {
       workspaceId: "w",
       client: {
@@ -209,7 +209,7 @@ describe("a title alone never earns a top score (audit 10 Dec 2026)", () => {
           usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0 },
           refusal: null,
           incomplete: null,
-          parsed: { scores: [{ providerId: "p1", fitScore, reasons: ["Title matches"], disqualified: false, disqualifyReason: null }] },
+          parsed: { scores: [{ providerId: "p1", fitScore, reasons: ["Title matches"], evidence, disqualified: false, disqualifyReason: null }] },
         }),
       },
       recordCall: async () => {},
@@ -228,6 +228,17 @@ describe("a title alone never earns a top score (audit 10 Dec 2026)", () => {
     ] as ProspectCandidate[];
     const [ranked] = await scoreProspects(scoring(92), { profile, candidates: described });
     expect(ranked!.fitScore).toBe(92);
+  });
+
+  it("caps a described person when the scorer quotes nothing on their profile (rule 74)", async () => {
+    const described = [
+      { ...candidates[0]!, about: "I run a two-agent residential brokerage in Austin; almost all our listings come from past clients." },
+    ] as ProspectCandidate[];
+    const [none] = await scoreProspects(scoring(92, null), { profile, candidates: described });
+    expect(none!.fitScore).toBe(75);
+    // A quote that is not on the profile is no evidence.
+    const [invented] = await scoreProspects(scoring(92, ["owns forty car dealerships"]), { profile, candidates: described });
+    expect(invented!.fitScore).toBe(75);
   });
 
   it("tells the scorer the same rule", () => {
