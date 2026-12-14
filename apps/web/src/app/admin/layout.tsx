@@ -5,6 +5,13 @@ import { AppNav } from "@/components/app-nav";
 import { NavIcon } from "@/components/icons";
 import { ADMIN_ROLE_LABELS, POWERED_BY } from "@le/shared";
 
+/*
+ * Every console page is read from the database on every request. A console
+ * showing a cached page is a console telling an operator that a control did
+ * nothing, which is how the disconnect read on 14 Dec 2026.
+ */
+export const dynamic = "force-dynamic";
+
 /**
  * The operator console.
  *

@@ -53,7 +53,7 @@ export default async function AdminTeamPage({ searchParams }: { searchParams: No
             : "The people who run Nora. Only an owner can change this list."
         }
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       {canManage ? (
         <Section title="Add an admin" description="Use the email they sign in with. Somebody without an account is invited, and joins the first time they open the console.">

@@ -45,7 +45,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   return (
     <>
       <PageHeader title="Settings" lede="Switches that apply to every workspace on the platform." />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       {/* Rule 59: a settings row that cannot be read counts as paused on the
           send path. This screen said "Sending" over the same failure, which is

@@ -60,7 +60,7 @@ export default async function AdminUsersPage({
         title="Users"
         lede={`${users?.length ?? 0} people across ${workspaces?.length ?? 0} workspaces, newest first.`}
       />
-      <PageNotice error={error} notice={notice} />
+      <PageNotice error={error} notice={notice} stay />
 
       <Section title="Find someone">
         <form method="get" className="form-row">

@@ -150,7 +150,7 @@ export default async function AdminAnnouncementsPage({
           ) : null
         }
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       <Section
         title={draft ? (locked ? "What was sent" : "Edit the draft") : "Write an announcement"}

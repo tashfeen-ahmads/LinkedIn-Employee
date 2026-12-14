@@ -63,7 +63,7 @@ export default async function AdminCampaignsPage({
         title="Campaigns"
         lede={`${campaigns?.length ?? 0} across every workspace. Pause any running campaign; resume one its owner launched.`}
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       <nav className="tabs" aria-label="Which campaigns to show">
         <Link

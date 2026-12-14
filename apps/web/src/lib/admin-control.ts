@@ -32,3 +32,25 @@ export function safeBack(raw: FormDataEntryValue | null): string {
   if (/^\/admin(\/[A-Za-z0-9/_-]*)?(\?[A-Za-z0-9=&_%.-]*)?$/.test(value) && !value.startsWith("//")) return value;
   return "/admin";
 }
+
+/**
+ * Where a control lands, carrying the worker's sentence and a stamp no
+ * earlier visit has (audit 14 Dec 2026).
+ *
+ * After "Disconnect LinkedIn" the workspace page still read "active" and said
+ * nothing, though the database had changed: the console was shown a copy of
+ * the page from before the press. The stamp makes the landing address one no
+ * cache has ever seen, so it is rendered from the database as it is now; the
+ * notice is the worker's own sentence about what it did, or its refusal.
+ */
+export function controlLanding(
+  path: string,
+  result: { ok: true; detail?: string | null } | { ok: false; error: string },
+  now: number = Date.now(),
+): string {
+  const params = new URLSearchParams();
+  if (result.ok) params.set("notice", result.detail || "Done.");
+  else params.set("error", result.error || "That did not work.");
+  params.set("at", String(now));
+  return `${path}?${params.toString()}`;
+}

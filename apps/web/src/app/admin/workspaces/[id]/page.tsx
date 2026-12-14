@@ -125,7 +125,7 @@ export default async function AdminWorkspacePage({
           </>
         }
       />
-      <PageNotice error={notice.error} notice={notice.notice} />
+      <PageNotice error={notice.error} notice={notice.notice} stay />
 
       {/* The plan as the send path reads it (rule 67): free for good, a
           trial with its end, or a paid plan with its Stripe status. */}

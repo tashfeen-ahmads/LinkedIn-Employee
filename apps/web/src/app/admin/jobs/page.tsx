@@ -66,7 +66,7 @@ export default async function AdminJobsPage({ searchParams }: { searchParams: No
         title="Jobs"
         lede="The worker's queues as they stand right now, the schedules behind them, and the buttons to run any of them early."
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       {!result.ok ? (
         <div className="notice danger">
