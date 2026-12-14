@@ -18,6 +18,7 @@ import { runTargetingJob } from "./jobs/targeting.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
 import { pollInbound } from "./jobs/inbound-poll.js";
 import { sendDueDrafts } from "./jobs/auto-send.js";
+import { expireSupersededDrafts } from "./jobs/stale-drafts.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
 import { refillCampaigns } from "./jobs/refill.js";
 import { planEngagement } from "./jobs/engagement.js";
@@ -340,6 +341,9 @@ const workers = [
           // Replies an owner asked to go out after a wait (migration 0065),
           // checked every quarter of an hour. Caught: a failure here must not
           // look like a failed poll.
+          // Drafts the conversation has moved past expire first, so none of
+          // them is sent on its own a moment later (audit 14 Dec 2026).
+          .then(() => expireSupersededDrafts(ctx).catch((err) => console.error("could not expire stale drafts", err)))
           .then(() => sendDueDrafts(ctx, queues).catch((err) => console.error("could not send due drafts", err)))
           .then(() => undefined);
       }
