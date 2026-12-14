@@ -16,6 +16,7 @@ import type { Database } from "@le/db";
 import { localMonth, localMonthStart, noteAllowance, planOf } from "@le/linkedin";
 import { CAMPAIGN_CTA_COLUMNS, campaignCtas, type CampaignCtaColumns } from "./campaign-cta";
 import { readWorkspaceEntitlement } from "./entitlement";
+import { readWarmWaiting, warmWaitingNudge } from "./auto-send";
 import { chargesOnChoosing } from "./plans";
 
 /**
@@ -237,6 +238,12 @@ export async function loadNeedsYou(
   }
 
   const inviteBacklog = await readInviteBacklog(supabase, workspaceId, now);
+  // Warm replies waiting a day with auto-send off, on a plan where turning it
+  // on would change something (`warmWaitingNudge`).
+  const warmRepliesWaiting = warmWaitingNudge(
+    await readWarmWaiting(supabase, workspaceId, now).catch(() => null),
+    entitlement?.features.autopilotReplies,
+  );
 
   const thinNotes = await thinNoteCampaigns(
     supabase,
@@ -277,6 +284,7 @@ export async function loadNeedsYou(
         }
       : null,
     inviteBacklog,
+    warmRepliesWaiting,
   };
 
   return { items: needsYou(facts), facts };

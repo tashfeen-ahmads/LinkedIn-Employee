@@ -369,3 +369,22 @@ describe("a pile of unanswered invitations", () => {
     expect(kinds({ ...CALM, inviteBacklog: null })).not.toContain("invite_backlog");
   });
 });
+
+describe("warm replies waiting with auto-send off (audit 14 Dec 2026)", () => {
+  it("offers the switch, right after the held replies it is about", () => {
+    const list = kinds({ ...CALM, heldReplies: 9, heldBookings: 1, warmRepliesWaiting: 4 });
+    expect(list.indexOf("warm_replies_waiting")).toBe(list.indexOf("held_reply") + 1);
+    const row = needsYou({ ...CALM, heldReplies: 9, warmRepliesWaiting: 4 }).find((i) => i.kind === "warm_replies_waiting")!;
+    expect(row.title).toBe("4 replies to interested people have waited over a day for you.");
+    expect(row.action).toBe("Turn on auto-send");
+    expect(row.href).toBe("/app/inbox#auto-send");
+    // It says what still waits, so nobody reads it as "send everything".
+    expect(row.why).toMatch(/held for another reason still waits for you/);
+  });
+
+  it("says nothing when there is nothing to say", () => {
+    expect(kinds({ ...CALM, warmRepliesWaiting: 0 })).toEqual([]);
+    expect(kinds({ ...CALM, warmRepliesWaiting: null })).toEqual([]);
+    expect(kinds(CALM)).toEqual([]);
+  });
+});

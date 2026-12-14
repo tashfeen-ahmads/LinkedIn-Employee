@@ -5,6 +5,7 @@ import { SetupChecklist } from "@/components/setup-checklist";
 import { NextStep } from "@/components/next-step";
 import { NeedsYou } from "@/components/needs-you";
 import { loadNeedsYou } from "@/lib/needs-you-data";
+import { mayChangeAutoSend } from "@/lib/auto-send";
 import { PageHeader, PageGroup } from "@/components/page";
 import { createClient } from "@/lib/supabase-server";
 import { fetchAllRows } from "@/lib/rows";
@@ -143,7 +144,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
         panel, a checklist, a counter and a table. A screen where five things
         have equal weight answers nothing.
       */}
-      <NeedsYou items={needs} />
+      <NeedsYou items={needs} canSwitchAutoSend={mayChangeAutoSend(session.role)} />
 
       {/*
         Onboarding, and only while there is onboarding left.

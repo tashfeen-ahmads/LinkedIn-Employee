@@ -2,6 +2,8 @@ import Link from "next/link";
 import { NOTHING_NEEDS_YOU, type NeedsYouItem, type NeedsYouKind } from "@le/shared";
 import { NavIcon } from "./icons";
 import { Section } from "./page";
+import { SubmitButton } from "./submit-button";
+import { turnOnAutoSend } from "@/app/app/inbox/actions";
 
 /**
  * A glyph per kind, from the sidebar's own set, so a row points at the screen
@@ -24,6 +26,7 @@ const ICON: Record<NeedsYouKind, string> = {
   posts_unapproved: "posts",
   plan_needed: "billing",
   invite_backlog: "campaigns",
+  warm_replies_waiting: "inbox",
 };
 
 /**
@@ -43,7 +46,14 @@ const ICON: Record<NeedsYouKind, string> = {
  * Zero rows is the good day and it gets a sentence, not an apology. A dashboard
  * that looks broken when everything is fine teaches people to stop opening it.
  */
-export function NeedsYou({ items }: { items: NeedsYouItem[] }) {
+export function NeedsYou({
+  items,
+  canSwitchAutoSend = false,
+}: {
+  items: NeedsYouItem[];
+  /** The reader may turn on auto-send, so that row's button does it in one press. */
+  canSwitchAutoSend?: boolean;
+}) {
   if (items.length === 0) {
     return (
       <Section
@@ -85,9 +95,20 @@ export function NeedsYou({ items }: { items: NeedsYouItem[] }) {
               <p className="needs-you-title">{item.title}</p>
               <p className="small muted prose">{item.why}</p>
             </div>
-            <Link className={`btn small${item.tone === "blocker" ? "" : " secondary"}`} href={item.href}>
-              {item.action}
-            </Link>
+            {item.kind === "warm_replies_waiting" && canSwitchAutoSend ? (
+              // One press, where the backlog is: the same write as Profile,
+              // Replies, and the notice says what it does not change.
+              <form action={turnOnAutoSend}>
+                <input type="hidden" name="back" value="/app" />
+                <SubmitButton className="btn small secondary" pendingLabel="Turning on…">
+                  {item.action}
+                </SubmitButton>
+              </form>
+            ) : (
+              <Link className={`btn small${item.tone === "blocker" ? "" : " secondary"}`} href={item.href}>
+                {item.kind === "warm_replies_waiting" ? "Open the inbox" : item.action}
+              </Link>
+            )}
           </li>
         ))}
       </ul>
