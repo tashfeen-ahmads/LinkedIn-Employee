@@ -67,7 +67,7 @@ import { loadExclusions } from "../exclusions.js";
 import { clearHold, flagForHuman } from "../holds.js";
 import { HELD_FOR_COPY, HELD_FOR_PITCH, pitchFor } from "../pitch.js";
 import { agentForCampaign } from "../agent.js";
-import { createBookingLink } from "./book.js";
+import { bookingPageLink } from "./book.js";
 import { OUTREACH_PAUSE_RETRY_MS, outreachPause } from "../platform.js";
 import { workspaceEntitlement } from "../billing.js";
 
@@ -814,7 +814,7 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
     ctaUrl = hasOwnBookingLink(rep?.booking_url) ? (rep?.booking_url?.trim() ?? null) : null;
   }
   if (!ctaUrl && cta.kind === "meeting" && withPitch.message.includes(CTA_PLACEHOLDER)) {
-    ctaUrl = await createBookingLink(ctx, {
+    ctaUrl = await bookingPageLink(ctx, {
       workspaceId: cp.workspace_id,
       repUserId: accountRow.user_id,
       prospectId: prospect.id,

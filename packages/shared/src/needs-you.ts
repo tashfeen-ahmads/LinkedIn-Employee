@@ -103,6 +103,7 @@ export type NeedsYouKind =
   | "hook_unapproved"
   | "strategy_unapproved"
   | "meeting_hours_unset"
+  | "calendar_failing"
   | "campaign_unlaunched"
   | "thin_notes"
   | "cta_missing"
@@ -181,6 +182,12 @@ export interface NeedsYouFacts {
    * agent offers default hours. Optional so older callers read as false.
    */
   meetingHoursUnset?: boolean;
+  /**
+   * The owner of a running meeting campaign connected Google or Outlook and
+   * the connection has stopped working, so no time is offered to anybody on
+   * it until it is reconnected (rule 76). Optional so older callers read as false.
+   */
+  calendarFailing?: boolean;
   /** Campaigns with a reviewed list that were never launched. */
   campaignsUnlaunched: number;
   /**
@@ -511,9 +518,26 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
     items.push({
       kind: "meeting_hours_unset",
       title: "Prospects are offered meeting times on default hours.",
-      why: "Until you say when you take calls, the agent offers 9 to 5 on weekdays, 30 minutes each, in your timezone.",
+      why: "Until you say when you take calls, the agent offers 9 to 5 on weekdays, 30 minutes each, in your timezone. Connecting your calendar too keeps it off the times you are already busy.",
       href: "/app/meetings?tab=availability",
       action: "Set your meeting hours",
+      tone: "warning",
+      count: 1,
+    });
+  }
+
+  /*
+   * A connected calendar that stopped working (rule 76). Nothing is offered
+   * from it rather than offering a week it can no longer see, which is the
+   * safe failure and a silent one: a prospect who says yes hears no times.
+   */
+  if (facts.calendarFailing) {
+    items.push({
+      kind: "calendar_failing",
+      title: "Your calendar connection stopped working.",
+      why: "Nora cannot see when you are busy, so it offers prospects no times until you connect it again.",
+      href: "/app/profile/integrations",
+      action: "Connect it again",
       tone: "warning",
       count: 1,
     });

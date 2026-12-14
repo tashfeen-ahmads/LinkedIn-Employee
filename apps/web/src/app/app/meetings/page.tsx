@@ -4,9 +4,9 @@ import { createClient } from "@/lib/supabase-server";
 import { PageNotice } from "@/components/page-notice";
 import { PageHeader, Section, Empty } from "@/components/page";
 import { Availability } from "./availability";
-import { EXTERNAL_BOOKINGS_UNCOUNTED, profileHref } from "@le/shared";
+import { EXTERNAL_BOOKINGS_UNCOUNTED, isBookedElsewhere, profileHref } from "@le/shared";
 import { workspaceUsesOwnBookingLink } from "@/lib/booking-link";
-import { dayKey, formatTime, isoAttr } from "@/lib/format";
+import { dayKey, formatDate, formatTime, isoAttr } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +54,16 @@ export default async function MeetingsPage({
    * so they are asked separately.
    */
   const MEETINGS = "id, prospect_id, starts_at, ends_at, meeting_url, brief, status, booked_via";
-  const [{ data: ahead }, { data: behind }, { data: me }, ownBookingLink] = await Promise.all([
+  const linksSince = new Date(now.getTime() - 30 * 86_400_000).toISOString();
+  const [
+    { data: ahead },
+    { data: behind },
+    { data: me },
+    ownBookingLink,
+    { data: bookedEvents },
+    linksSent,
+    linksUsed,
+  ] = await Promise.all([
     supabase
       .from("meetings")
       .select(MEETINGS)
@@ -73,7 +82,57 @@ export default async function MeetingsPage({
     // Anybody here sending their own scheduling link, not only the viewer: a
     // teammate's Calendly bookings are missing from this list just the same.
     workspaceUsesOwnBookingLink(supabase, session.workspaceId),
+    /*
+     * Meetings booked where no time reached us (rule 72): the prospect said
+     * they booked on the rep's own link, or the rep pressed "I have booked
+     * it" on a hold that kept no time. The funnel counted them and this page,
+     * which reads only `meetings`, showed none, so a workspace with two booked
+     * meetings saw "Nothing booked yet" (audit 14 Dec 2026, P1-2). Read from
+     * the event, never written as a `meetings` row with an invented time
+     * (rule 18).
+     */
+    supabase
+      .from("events")
+      .select("id, subject_type, subject_id, payload, created_at")
+      .eq("workspace_id", session.workspaceId)
+      .eq("name", "meeting.booked")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    // Whether the booking page Nora sends is being used: counts only, never a token.
+    supabase
+      .from("booking_links")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", session.workspaceId)
+      .gte("created_at", linksSince),
+    supabase
+      .from("booking_links")
+      .select("id", { count: "exact", head: true })
+      .eq("workspace_id", session.workspaceId)
+      .gte("created_at", linksSince)
+      .not("meeting_id", "is", null),
   ]);
+
+  const elsewhereEvents = (bookedEvents ?? []).filter(
+    (e) => e.subject_type === "conversation" && e.subject_id && isBookedElsewhere(e.payload),
+  );
+  const { data: elsewhereConversations } = elsewhereEvents.length
+    ? await supabase
+        .from("conversations")
+        .select("id, prospect_id")
+        .eq("workspace_id", session.workspaceId)
+        .in("id", elsewhereEvents.map((e) => e.subject_id as string))
+    : { data: [] };
+  const prospectOfConversation = new Map((elsewhereConversations ?? []).map((c) => [c.id, c.prospect_id]));
+  // One line per person: the newest word on it wins.
+  const elsewhere = [
+    ...new Map(
+      elsewhereEvents
+        .map((e) => ({ event: e, prospectId: prospectOfConversation.get(e.subject_id as string) }))
+        .filter((e): e is { event: (typeof elsewhereEvents)[number]; prospectId: string } => Boolean(e.prospectId))
+        .map((e) => [e.prospectId, e] as const)
+        .reverse(),
+    ).values(),
+  ].reverse();
 
   // Every time on this screen is on the rep's clock. Rendered on the server
   // these were UTC, so a 7pm New York call sat under tomorrow's heading.
@@ -86,11 +145,12 @@ export default async function MeetingsPage({
   ];
   const shown = tab === "past" ? past : upcoming;
 
-  const { data: prospects } = shown.length
+  const wanted = [...new Set([...shown.map((m) => m.prospect_id), ...elsewhere.map((e) => e.prospectId)])];
+  const { data: prospects } = wanted.length
     ? await supabase
         .from("prospects")
         .select("id, first_name, last_name, title, company, linkedin_url, fit_reasons")
-        .in("id", shown.map((m) => m.prospect_id))
+        .in("id", wanted)
     : { data: [] };
   const prospectById = new Map((prospects ?? []).map((p) => [p.id, p]));
 
@@ -100,11 +160,18 @@ export default async function MeetingsPage({
         title="Meetings"
         lede="Who you are seeing, and the hours the agent is allowed to offer."
         actions={
-          me?.booking_url ? (
-            <a className="btn ghost small" href={me.booking_url} target="_blank" rel="noreferrer noopener">
-              Your booking page
-            </a>
-          ) : null
+          <>
+            {/* Where a calendar is connected (rule 76): the hours here are
+                only as good as what Nora can see of the rep's diary. */}
+            <Link className="btn ghost small" href="/app/profile/integrations">
+              Connect a calendar
+            </Link>
+            {me?.booking_url ? (
+              <a className="btn ghost small" href={me.booking_url} target="_blank" rel="noreferrer noopener">
+                Your booking page
+              </a>
+            ) : null}
+          </>
         }
       />
 
@@ -136,9 +203,62 @@ export default async function MeetingsPage({
         ))}
       </nav>
 
+      {tab !== "availability" && (linksSent.count ?? 0) > 0 ? (
+        <p className="small muted">
+          Booking page: sent to {linksSent.count} {linksSent.count === 1 ? "person" : "people"} in the last 30 days,{" "}
+          {linksUsed.count ?? 0} booked from it.
+        </p>
+      ) : null}
+
+      {tab === "upcoming" && elsewhere.length ? (
+        <Section
+          title="Booked elsewhere"
+          description="They booked on your own scheduling page, or you marked it booked. Nora does not know the time, so check that calendar."
+        >
+          <div className="stack-2">
+            {elsewhere.map(({ event, prospectId }) => {
+              const prospect = prospectById.get(prospectId);
+              const name = prospect
+                ? `${prospect.first_name ?? ""} ${prospect.last_name ?? ""}`.trim() || "Prospect"
+                : "Prospect";
+              return (
+                <article key={event.id} className="meeting-row card tight">
+                  <div className="meeting-when">
+                    <span className="meeting-time">Time not known</span>
+                    <span className="tiny subtle">noted {formatDate(event.created_at, timezone)}</span>
+                  </div>
+                  <div className="meeting-who">
+                    <strong>{name}</strong>
+                    <p className="small muted">
+                      {[prospect?.title, prospect?.company].filter(Boolean).join(" · ") || "No title or company given"}
+                    </p>
+                  </div>
+                  <div className="meeting-actions">
+                    <span className="pill tiny" title="Booked outside Nora's calendar">
+                      {(event.payload as { external?: boolean } | null)?.external ? "they said they booked" : "marked booked"}
+                    </span>
+                    {prospect?.linkedin_url ? (
+                      <a
+                        className="btn ghost small"
+                        href={profileHref(prospect.linkedin_url) ?? undefined}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        aria-label={`${name}'s LinkedIn profile`}
+                      >
+                        Profile
+                      </a>
+                    ) : null}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </Section>
+      ) : null}
+
       {tab === "availability" ? (
         <Availability />
-      ) : shown.length === 0 ? (
+      ) : shown.length === 0 && (tab !== "upcoming" || elsewhere.length === 0) ? (
         <Empty
           title={tab === "past" ? "Nothing has happened yet" : "Nothing booked yet"}
           action="Set your hours"

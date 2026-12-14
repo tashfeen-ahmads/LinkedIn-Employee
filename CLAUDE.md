@@ -2577,6 +2577,64 @@ tests that were verified by deliberately breaking the code.
     sentence stays on screen (`stay`), and `PageNotice` clears a notice by
     rewriting the address, never by navigating.
 
+76. **A connection the screen offers is one the worker can finish, and what
+    it says it reads is what it reads.** The worker carried OAuth for Google,
+    Microsoft, HubSpot and Salesforce from the first month and no page ever
+    called it: `integrations` held no row on any deployment while pricing sold
+    CRM sync (audit 14 Dec 2026, P1-1). Profile → Integrations
+    (`/app/profile/integrations`, linked from Meetings and Availability) now
+    starts each one through `/auth/<provider>/link` and is where every callback
+    returns (`INTEGRATIONS_PATH`).
+
+    *Coming soon, never a button that fails.* The client secrets are the
+    worker's, so it states which providers it can take all the way through
+    consent in its boot heartbeat (`integrations`, `integrationsConfigured`:
+    both halves of the client and `CREDENTIALS_KEY`, booleans only), and the
+    link route refuses one missing its secret before anybody is sent to say
+    yes on the provider's page. A missing or old stamp offers nothing
+    (`configuredFromBeat`). `readIntegration` is the one reading of a card:
+    connected, failing, not connected or not available, in words (rule 54),
+    and `connectable` decides whether Connect is drawn.
+
+    *A connected calendar is read wherever one is connected.*
+    `resolveCalendar` read integrations only on a `google` deployment, so on
+    the default own calendar a rep who connected Google would have been told
+    one thing by the screen and booked by another. The rep's own calendar is
+    still the default with nothing connected (rule 18); with one connected it
+    is read with our busy time laid over it (`BusyUnionProvider`: meetings
+    booked here, blocked time and the published feed stay busy), and one that
+    needs reconnecting offers **no** times rather than falling back to a week
+    it cannot see (rule 19's failing feed by another door). Needs you
+    (`calendar_failing`) and `/app/system` say so. A rep has one calendar
+    (`saveIntegration` removes the other kind).
+
+    *One row per connection.* The callback upserted on `(workspace_id, kind,
+    user_id)`, and a CRM's `user_id` is null, which never conflicted: every
+    reconnect added a HubSpot row and the resolver read whichever came first.
+    `saveIntegration` finds and replaces; migration 0069 makes the index treat
+    nulls as equal.
+
+    *A CRM that fails says so.* Every CRM error is still swallowed, because an
+    outage must never fail the send that triggered it (and a retry would
+    message the prospect twice), but `recordCrmSync` stamps the last success
+    and the last refusal on the row (migration 0069), in words and never the
+    response body, and a 401 or 403 marks it for reconnecting. A refusal after
+    the last success reads as failing on an `active` row. CRM sync stays an
+    Autopilot feature (rule 67); connecting and disconnecting the team's CRM
+    is for owners and admins, a calendar is the rep's own row.
+
+    *The booking page is offered, and minted once.* It was reachable only from
+    a follow-up carrying `{{cta_link}}`, which rule 72 stopped, and each
+    attempt at that follow-up (held for copy, told to try later, revived by
+    the loop) minted another bearer credential: six links, none used. A reply
+    on a meeting campaign whose rep has no link of their own now offers the
+    prospect's page beside the times when the move allows a link, never
+    twice in one conversation, and `bookingPageLink` hands back the live link
+    instead of minting another. A meeting booked with no time we could trust
+    (rule 72's `meeting.booked` with no `startsAt`, `isBookedElsewhere`) is
+    listed on Meetings under "Booked elsewhere", from the event and never as
+    a `meetings` row.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

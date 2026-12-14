@@ -250,6 +250,18 @@ describe("every row", () => {
     expect(needsYou(CALM)).toEqual([]);
   });
 
+  it("suggests connecting a calendar on the default-hours row (rule 76)", () => {
+    const [item] = needsYou({ ...CALM, meetingHoursUnset: true });
+    expect(item?.why).toMatch(/Connecting your calendar/);
+  });
+
+  it("says when a connected calendar stopped working, and where to fix it", () => {
+    const [item] = needsYou({ ...CALM, calendarFailing: true });
+    expect(item?.kind).toBe("calendar_failing");
+    expect(item?.href).toBe("/app/profile/integrations");
+    expect(item?.tone).toBe("warning");
+  });
+
   it("stops asking for strategies once one is approved (rule 65)", () => {
     // Onboarding approves one of Sage's three to five. The rest are options,
     // and "nothing is searched until one is approved" is no longer true.

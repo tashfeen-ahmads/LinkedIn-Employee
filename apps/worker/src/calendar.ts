@@ -95,26 +95,39 @@ export async function resolveCalendar(
     };
   }
 
-  // Our own calendar, and the default. Google will not grant calendar scopes to
-  // an unverified app, so requiring one made the last stage of this product --
-  // the stage the rest of it exists to reach -- impossible to demonstrate on a
-  // deployment that does not yet have a verified domain.
-  if (env.CALENDAR_PROVIDER === "own") {
-    return buildOwnCalendar(db, input);
-  }
-
   // A rep connects one calendar, whichever it is. Both are per-user, unlike the
   // CRM, because the times offered must be that rep's own.
-  const { data: integration } = await db
+  //
+  // Read on every deployment, not only one set to `google`. The own calendar
+  // is the default (rule 18) and stays the default for anybody who connected
+  // nothing; but a rep who connected Google on the Integrations page and was
+  // still offered times from a calendar that cannot see it would be told one
+  // thing by the screen and booked by another (rule 76).
+  const { data: connections, error: connectionError } = await db
     .from("integrations")
     .select("id, kind, credentials_encrypted, config, status")
     .eq("workspace_id", input.workspaceId)
     .eq("user_id", input.userId)
-    .in("kind", ["google_calendar", "microsoft_calendar"])
-    .eq("status", "active")
-    .maybeSingle();
+    .in("kind", ["google_calendar", "microsoft_calendar"]);
+  // A read that failed is not "nothing connected": offering from the own
+  // calendar then is offering past a diary we were asked to watch.
+  if (connectionError) return null;
+  const integration =
+    (connections ?? []).find((row) => row.status === "active") ?? (connections ?? [])[0] ?? null;
 
-  if (!integration?.credentials_encrypted || !env.CREDENTIALS_KEY) return null;
+  if (!integration) {
+    // Our own calendar, and the default. Google will not grant calendar scopes
+    // to an unverified app, so requiring one made the last stage of this
+    // product -- the stage the rest of it exists to reach -- impossible to
+    // demonstrate on a deployment that does not yet have a verified domain.
+    return env.CALENDAR_PROVIDER === "own" ? buildOwnCalendar(db, input) : null;
+  }
+
+  // Connected and no longer readable: nothing is offered until it is
+  // reconnected. Falling back to the own calendar would offer every hour the
+  // rep's real diary has filled since, which is rule 19's failing feed by
+  // another door; the Integrations page and Needs you say it is broken.
+  if (integration.status !== "active" || !integration.credentials_encrypted || !env.CREDENTIALS_KEY) return null;
 
   const microsoft = integration.kind === "microsoft_calendar";
   const clientId = microsoft ? env.MICROSOFT_CLIENT_ID : env.GOOGLE_CLIENT_ID;
@@ -146,22 +159,48 @@ export async function resolveCalendar(
   // A connected Google or Microsoft calendar keeps the rep's own booking rules
   // -- meeting length and notice are the rep's preference, not the provider's
   // -- but it is not ownOnly: it can see meetings booked elsewhere.
-  const [settings, bookedStarts] = await Promise.all([
-    readAvailability(db, input),
-    readBookedStarts(db, input.userId),
-  ]);
+  //
+  // And everything the own calendar knows is still busy: the meetings booked
+  // here, the time blocked by hand, the published feed. A block we invent
+  // costs an offered slot, a block we miss costs the meeting (rule 19).
+  const own = await buildOwnCalendar(db, input);
+  const connected = microsoft ? new MicrosoftCalendarProvider() : new GoogleCalendarProvider();
 
   return {
-    provider: microsoft
-      ? new MicrosoftCalendarProvider()
-      : new GoogleCalendarProvider(),
+    ...own,
+    provider: new BusyUnionProvider(connected, own.provider),
     accessToken: tokens.accessToken,
-    timezone: usableTimezone(settings?.timezone, input.timezone) ?? input.timezone,
-    rules: toRules(settings),
     ownOnly: false,
-    repSettings: Boolean(settings),
-    bookedStarts,
   };
+}
+
+/**
+ * A connected calendar with our own busy time laid over it.
+ *
+ * Busy is the union of both; a connected calendar that cannot be read throws,
+ * and `offerSlots` reads a throw as "offer nothing", never as "free". Meetings
+ * are written to the connected calendar, which is the one the rep looks at.
+ */
+export class BusyUnionProvider implements CalendarProvider {
+  readonly name: string;
+  constructor(
+    private readonly connected: CalendarProvider,
+    private readonly own: CalendarProvider,
+  ) {
+    this.name = connected.name;
+  }
+
+  async getBusy(input: Parameters<CalendarProvider["getBusy"]>[0]) {
+    const [theirs, ours] = await Promise.all([
+      this.connected.getBusy(input),
+      this.own.getBusy({ ...input, accessToken: "own" }),
+    ]);
+    return [...theirs, ...ours];
+  }
+
+  createMeeting(input: Parameters<CalendarProvider["createMeeting"]>[0]) {
+    return this.connected.createMeeting(input);
+  }
 }
 
 type AvailabilityRow = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeDb } from "./fake-db.js";
-import { LINK_REFUSED, bookFromLink, readBookingPage } from "../src/jobs/book.js";
+import { LINK_REFUSED, bookFromLink, bookingPageLink, readBookingPage } from "../src/jobs/book.js";
 import type { WorkerContext } from "../src/context.js";
 
 const WORKSPACE = "11111111-1111-4111-8111-111111111111";
@@ -316,5 +316,35 @@ describe("confirming a booking", () => {
       email: "jane@example.test",
     });
     expect(refused.ok).toBe(false);
+  });
+});
+
+describe("one live booking link per rep and prospect (rule 76)", () => {
+  it("hands back the link already issued instead of minting another", async () => {
+    // Every attempt at a follow-up minted a fresh credential: held for copy,
+    // asked to try later, revived by the loop. Six rows, none used.
+    const { db, ctx } = harness({ expires_at: new Date(Date.now() + 10 * 86_400_000).toISOString() });
+    const input = { workspaceId: WORKSPACE, repUserId: REP, prospectId: PROSPECT };
+
+    const first = await bookingPageLink(ctx, input);
+    const second = await bookingPageLink(ctx, input);
+
+    expect(first).toBe(`http://app.test/book/${TOKEN}`);
+    expect(second).toBe(first);
+    expect(db.rows("booking_links")).toHaveLength(1);
+  });
+
+  it("mints a new one when the last is spent, revoked or about to expire", async () => {
+    for (const spent of [
+      { used_at: new Date().toISOString() },
+      { revoked_at: new Date().toISOString() },
+      { expires_at: new Date(Date.now() + 86_400_000).toISOString() },
+    ]) {
+      const { db, ctx } = harness(spent);
+      const link = await bookingPageLink(ctx, { workspaceId: WORKSPACE, repUserId: REP, prospectId: PROSPECT });
+      expect(link, JSON.stringify(spent)).not.toBe(`http://app.test/book/${TOKEN}`);
+      expect(link).toMatch(/^http:\/\/app\.test\/book\//);
+      expect(db.rows("booking_links")).toHaveLength(2);
+    }
   });
 });

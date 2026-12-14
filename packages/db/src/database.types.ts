@@ -749,6 +749,10 @@ export type IntegrationRow = {
   config: Json;
   status: string;
   created_at: string;
+  /** Migration 0069: the last write the CRM accepted, and the last it refused, in words. */
+  last_synced_at: string | null;
+  last_error: string | null;
+  last_error_at: string | null;
 };
 
 export type KnowledgeDocumentRow = {

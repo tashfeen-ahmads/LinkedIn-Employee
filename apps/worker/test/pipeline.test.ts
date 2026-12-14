@@ -1268,6 +1268,56 @@ describe("campaign pipeline", () => {
     expect(drafted.availableSlots).toEqual([]);
   });
 
+  it("offers the booking page on a meeting campaign whose rep has no link of their own (rule 76)", async () => {
+    // The page was reachable only from a follow-up carrying {{cta_link}}, and
+    // follow-ups stopped asking for a call: six links minted, none ever used.
+    const { db, ctx, queues } = harness();
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    const drafted = draftMock.mock.calls[0]?.[1] as { rules: { bookingLink?: string }; availableSlots: string[] };
+    expect(drafted.rules.bookingLink).toMatch(/^http:\/\/app\.test\/book\/[A-Za-z0-9_-]{40,}$/);
+    // Beside the times, never instead of them: the page shows the same ones.
+    expect(drafted.availableSlots.length).toBeGreaterThan(0);
+    expect(db.rows("booking_links")).toHaveLength(1);
+    expect(db.rows("booking_links")[0]?.prospect_id).toBe(PROSPECT);
+  });
+
+  it("does not send the booking page twice, and still offers the times", async () => {
+    const { db, ctx, queues } = harness();
+    db.seed("conversations", [
+      { id: "conv_1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT, campaign_id: CAMPAIGN, provider_chat_id: "chat_1" },
+    ]);
+    db.seed("messages", [
+      {
+        id: "out_1",
+        workspace_id: WORKSPACE,
+        conversation_id: "conv_1",
+        direction: "outbound",
+        body: `Pick a time here: http://app.test/book/${"t".repeat(43)}`,
+        created_at: new Date(NOW.getTime() - 60_000).toISOString(),
+      },
+    ]);
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    const drafted = draftMock.mock.calls[0]?.[1] as { rules: { bookingLink?: string }; availableSlots: string[] };
+    expect(drafted.rules.bookingLink).toBeUndefined();
+    expect(drafted.availableSlots.length).toBeGreaterThan(0);
+    expect(db.rows("booking_links")).toHaveLength(0);
+  });
+
+  it("never offers the booking page beside the rep's own scheduling link", async () => {
+    const { db, ctx, queues } = harness();
+    db.rows("profiles")[0]!.booking_url = "https://cal.com/sam/intro";
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    const drafted = draftMock.mock.calls[0]?.[1] as { rules: { bookingLink?: string } };
+    expect(drafted.rules.bookingLink).toBe("https://cal.com/sam/intro");
+    expect(db.rows("booking_links")).toHaveLength(0);
+  });
+
   it("does not answer an out-of-office reply", async () => {
     const { db, ctx, queues } = harness();
     db.find("campaigns", { id: CAMPAIGN })!.reply_mode = "autopilot";

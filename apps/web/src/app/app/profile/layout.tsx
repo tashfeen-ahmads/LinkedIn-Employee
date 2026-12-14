@@ -33,8 +33,16 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
   const session = await requireSession();
   const supabase = await createClient();
 
-  const [{ data: ws }, { data: account }, { data: me }, { data: campaigns }, members, invited, entitlement] =
-    await Promise.all([
+  const [
+    { data: ws },
+    { data: account },
+    { data: me },
+    { data: campaigns },
+    members,
+    invited,
+    entitlement,
+    { data: integrationRows },
+  ] = await Promise.all([
       supabase.from("workspaces").select("name, onboarding, engage_posts").eq("id", session.workspaceId).maybeSingle(),
       supabase
         .from("linkedin_accounts")
@@ -52,6 +60,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
         .is("accepted_at", null)
         .is("revoked_at", null),
       readWorkspaceEntitlement(supabase, session.workspaceId),
+      supabase.from("integrations").select("kind, user_id, status").eq("workspace_id", session.workspaceId),
     ]);
 
   const stash = readOnboardingStash(ws?.onboarding);
@@ -90,6 +99,14 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
       href: PROFILE_SECTIONS.meetings,
       title: "Meetings",
       hint: me?.booking_url ? `Your own link · ${hostOf(me.booking_url)}` : "Booked on Nora's calendar",
+    },
+    {
+      href: PROFILE_SECTIONS.integrations,
+      title: "Integrations",
+      hint: integrationsHint(integrationRows ?? [], session.userId),
+      attention: (integrationRows ?? []).some(
+        (row) => row.status !== "active" && (row.user_id === session.userId || row.user_id === null),
+      ),
     },
     {
       href: PROFILE_SECTIONS.activity,
@@ -163,4 +180,19 @@ function billingHint(entitlement: Awaited<ReturnType<typeof readWorkspaceEntitle
     default:
       return "Choose a plan";
   }
+}
+
+/** "Google Calendar · HubSpot", or what is missing, in one short line for the menu (rule 76). */
+function integrationsHint(rows: { kind: string; user_id: string | null; status: string }[], userId: string): string {
+  const mine = rows.filter((row) => row.user_id === userId || row.user_id === null);
+  if (!mine.length) return "Calendar and CRM";
+  const names: Record<string, string> = {
+    google_calendar: "Google Calendar",
+    microsoft_calendar: "Outlook",
+    hubspot: "HubSpot",
+    salesforce: "Salesforce",
+  };
+  const broken = mine.find((row) => row.status !== "active");
+  if (broken) return `${names[broken.kind] ?? "A connection"} needs reconnecting`;
+  return mine.map((row) => names[row.kind] ?? row.kind).join(" · ");
 }

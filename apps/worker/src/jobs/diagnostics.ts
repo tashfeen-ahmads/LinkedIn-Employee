@@ -611,7 +611,7 @@ export async function runDiagnostics(
   });
 
   // ---- Meetings ---------------------------------------------------------
-  const [{ data: availability }, { data: feed }] = await Promise.all([
+  const [{ data: availability }, { data: feed }, { data: connections }] = await Promise.all([
     db
       .from("availability")
       .select("working_hours, meeting_minutes, location")
@@ -624,7 +624,18 @@ export async function runDiagnostics(
       .eq("workspace_id", input.workspaceId)
       .eq("user_id", input.userId)
       .maybeSingle(),
+    // Rule 76: a connected Google or Outlook calendar is what slots are read
+    // from on any deployment, so this row says which one, and says it loudly
+    // when it broke, because then nothing is offered at all.
+    db
+      .from("integrations")
+      .select("kind, status")
+      .eq("workspace_id", input.workspaceId)
+      .eq("user_id", input.userId)
+      .in("kind", ["google_calendar", "microsoft_calendar"]),
   ]);
+  const connected = (connections ?? [])[0] ?? null;
+  const connectedName = connected?.kind === "microsoft_calendar" ? "Outlook" : "Google";
 
   // The dangerous state is not "no calendar connected" but "a calendar the rep
   // believes is being read and is not": we keep honouring the last snapshot, it
@@ -635,7 +646,21 @@ export async function runDiagnostics(
   const feedStale = feed && (feed.status !== "ok" || (staleHours !== null && staleHours > 48));
 
   const own = env.CALENDAR_PROVIDER === "own";
-  add({
+  if (connected) {
+    const broken = connected.status !== "active";
+    add({
+      key: "calendar",
+      stage: STAGES.calendar,
+      label: "A prospect can be offered a time",
+      state: broken ? "blocked" : "ok",
+      detail: broken
+        ? `Your ${connectedName} calendar stopped letting us read it, so no prospect is offered a time until you connect it again.`
+        : `Times are checked against your ${connectedName} calendar, as well as the meetings booked here and the time you block out.`,
+      fix: broken ? "Connect your calendar again on Integrations." : undefined,
+      href: broken ? "/app/profile/integrations" : undefined,
+      operator: broken ? `The ${connected.kind} integration is ${connected.status}; resolveCalendar returns null until it is reconnected.` : undefined,
+    });
+  } else add({
     key: "calendar",
     stage: STAGES.calendar,
     label: "A prospect can be offered a time",

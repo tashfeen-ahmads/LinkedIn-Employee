@@ -225,6 +225,17 @@ export async function loadNeedsYou(
   const meetingCampaigns = (runningCampaigns ?? []).filter((c) => runningCtas.get(c.id)?.kind === "meeting");
   const owners = [...new Set(meetingCampaigns.map((c) => c.owner_user_id).filter(Boolean))] as string[];
   let meetingHoursUnset = false;
+  let calendarFailing = false;
+  if (owners.length) {
+    // A connected calendar that broke offers nobody a time (rule 76).
+    const { data: calendars, error: calendarError } = await supabase
+      .from("integrations")
+      .select("user_id, status")
+      .eq("workspace_id", workspaceId)
+      .in("kind", ["google_calendar", "microsoft_calendar"])
+      .in("user_id", owners);
+    calendarFailing = !calendarError && (calendars ?? []).some((row) => row.status !== "active");
+  }
   if (owners.length) {
     const [{ data: set, error: setError }, { data: links, error: linkError }] = await Promise.all([
       supabase.from("availability").select("user_id").eq("workspace_id", workspaceId).in("user_id", owners),
@@ -279,6 +290,7 @@ export async function loadNeedsYou(
     strategiesUnapproved: strategies.count ?? 0,
     strategiesApproved: approvedStrategies.count ?? 0,
     meetingHoursUnset,
+    calendarFailing,
     campaignsUnlaunched: (unlaunched ?? []).length,
     campaignsWithThinNotes: thinNotes.total,
     campaignsWithThinNotesDraft: thinNotes.drafts,
