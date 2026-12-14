@@ -29,7 +29,7 @@ const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
  * /alternatives name them). Guides name no vendor, so the columns are lettered.
  * Nora's column is our own claim about our own product and the page says so.
  */
-const TOOLS = ["Nora", "Tool A", "Tool B", "Tool C", "Tool D", "Tool E"] as const;
+const TOOLS = ["Nora", "Agency cloud tool", "Cloud sequencer", "Freemium prospecting tool", "Cloud automation tool", "Scraping platform"] as const;
 const SCORECARD: ReadonlyArray<{ check: string; marks: readonly ScoreMark[] }> = [
   { check: "1. Published daily and weekly caps", marks: ["Pass", "Partly", "Partly", "Partly", "Partly", "Partly"] },
   { check: "2. A ramp from the first send", marks: ["Pass", "Not published", "Not published", "Not published", "Partly", "Not published"] },
@@ -126,23 +126,23 @@ export default function Page() {
           a day in the first week.
         </li>
         <li>
-          <strong>Tool A, a cloud tool built for agencies:</strong> caps are published and shared across a sender&rsquo;s campaigns, but the
+          <strong>Agency cloud tool:</strong> caps are published and shared across a sender&rsquo;s campaigns, but the
           200-a-week ceiling is twice what most guides report, and we found no automatic ramp.
         </li>
         <li>
-          <strong>Tool B, a cloud sequencer:</strong> a daily cap of up to 75 is published, with no weekly ceiling or ramp we
+          <strong>Cloud sequencer:</strong> a daily cap of up to 75 is published, with no weekly ceiling or ramp we
           could find; avoiding double contact is filters and a blacklist you apply.
         </li>
         <li>
-          <strong>Tool C, a freemium prospecting tool:</strong> publishes 80 to 100 a day on top plans and holds invitations past 200 a
+          <strong>Freemium prospecting tool:</strong> publishes 80 to 100 a day on top plans and holds invitations past 200 a
           week to the next week; we found no automatic ramp.
         </li>
         <li>
-          <strong>Tool D, a cloud automation tool:</strong> the most conservative published guidance after Nora&rsquo;s, under 100 a
+          <strong>Cloud automation tool:</strong> the most conservative published guidance after Nora&rsquo;s, under 100 a
           week, and an optional ramp, but as recommendations and settings rather than enforced caps.
         </li>
         <li>
-          <strong>Tool E, a scraping and workflow platform:</strong> sensible advice (15 to 25 a day for aged accounts) and pacing
+          <strong>Scraping platform:</strong> sensible advice (15 to 25 a day for aged accounts) and pacing
           controls; the volume and the deduplication are yours to build.
         </li>
       </ul>
@@ -286,7 +286,7 @@ export default function Page() {
             ],
           },
           {
-            label: "Tool A",
+            label: "Agency cloud tool",
             values: [
               "Default 25 per sender, settable up to 40",
               "200 per sender, then a cooldown until Monday",
@@ -294,7 +294,7 @@ export default function Page() {
             ],
           },
           {
-            label: "Tool B",
+            label: "Cloud sequencer",
             values: [
               "Up to 75, adjustable, with a random range",
               "Not published",
@@ -302,7 +302,7 @@ export default function Page() {
             ],
           },
           {
-            label: "Tool C",
+            label: "Freemium prospecting tool",
             values: [
               "Up to 100 on top plans, varied at random between 80% and 100% of it",
               "Follows LinkedIn’s weekly limit; invitations past it wait for the next week",
@@ -310,7 +310,7 @@ export default function Page() {
             ],
           },
           {
-            label: "Tool D",
+            label: "Cloud automation tool",
             values: [
               "Not published; set by you",
               "Recommends staying under 100, not stated as enforced",
@@ -318,7 +318,7 @@ export default function Page() {
             ],
           },
           {
-            label: "Tool E",
+            label: "Scraping platform",
             values: [
               "Suggests 15 to 25 for aged accounts, lower for new ones",
               "Suggests 60 to 100",
