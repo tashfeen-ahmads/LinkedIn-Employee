@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { AudMore, AudNote, AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { FIRST_MONTH_TOTAL, FIRST_MONTH_WEEKS, FOLLOW_UP_MINUTES } from "@/components/seo/aud-first-month";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -30,20 +30,21 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "LinkedIn Help: Invitation restrictions (answer 4800)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Premium FAQ (commercial use limit)", url: "https://premium.linkedin.com/professional/faq" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn lead generation for small businesses without a sales team"
       lede="LinkedIn lead generation for a small business means finding the few hundred people who could buy from you and writing to each one personally, which is exactly the work an owner never has time for. Nora does that work as an AI SDR you can try free for 14 days: it finds the buyers, writes each a note, follows up and drafts the replies, while you approve what goes out under your name."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          For a small business the owner&rsquo;s profile is the sales team, the referral network and the reputation
+          all at once, so slow and personal beats fast and broad every time. Start with the free search you already
+          have, approve a short list and a note a local owner would answer, and see who replies. The{" "}
+          <Link href="/free-linkedin-automation-tool">free trial page</Link> sets out exactly what you get before
+          you choose a plan.
+        </p>
+      }
     >
       <AudSteps
         id="decisions"
@@ -67,8 +68,10 @@ export default function Page() {
       <p>
         A sales team can afford a bad week. A small business usually prospects from the
         owner&rsquo;s profile, which is also its referral network and often its only sales channel.
-        LinkedIn&rsquo;s User Agreement prohibits automated sending, and its help center says
-        invitations get restricted when many go out in a short time or many are ignored. No tool can
+        LinkedIn&rsquo;s User Agreement{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its help center says{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitations get restricted</a> when many go out in a short time or many are
+        ignored. No tool can
         promise zero risk, so the tool has to send slowly, to the right people, and never in the
         forty-on-a-quiet-Friday bursts that owners fall into by hand. In a small market, the same
         person getting two different pitches from you is noticed too, so nobody your workspace has
@@ -116,7 +119,11 @@ export default function Page() {
         Three things: a way to find the right people, a way to write to each of them personally, and
         something that handles the replies. You do not necessarily need a paid LinkedIn seat. Free
         search filters by keywords, location, industry and company; it cannot filter by seniority or
-        company size, and heavy searching runs into LinkedIn&rsquo;s monthly commercial use limit.
+        company size, and heavy searching runs into LinkedIn&rsquo;s monthly{" "}
+        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">
+          commercial use limit
+        </a>
+        .
         Our guide to{" "}
         <Link href="/guides/linkedin-prospecting-without-sales-navigator">LinkedIn prospecting without Sales Navigator</Link>{" "}
         shows when the seat is worth it.

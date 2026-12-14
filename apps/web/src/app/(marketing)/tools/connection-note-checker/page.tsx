@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, Callout, CompareTable, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, Callout, CompareTable, articleMeta, type Faq } from "@/components/article";
 import { NoteChecker } from "@/components/seo/tool-note-checker";
 import { LINKEDIN_NOTE_LIMITS, checkNote } from "@/lib/note-check";
 
@@ -30,19 +30,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Should I send a connection request without a note?",
-    a: "Often, yes. A blank invitation is ordinary on LinkedIn and better than a generic one. Free accounts can also only add a note to a few invitations a month, and sources disagree on how many. Spend them on people where you have one specific, true thing to say.",
-  },
-];
-
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Personalize invitations to connect", url: "https://www.linkedin.com/help/linkedin/answer/a563153" },
-  {
-    label: "LinkedIn Help: Personalize invitations to connect, older article ID",
-    url: "https://www.linkedin.com/help/linkedin/answer/46662",
-  },
-  {
-    label: "LinkedIn Help: Connecting with other members, best practices",
-    url: "https://www.linkedin.com/help/linkedin/answer/62928",
+    a: "Often, yes. A blank invitation is ordinary on LinkedIn and better than a generic one. Free accounts can also only add a note to a few invitations a month, and the published counts disagree on how many. Spend them on people where you have one specific, true thing to say.",
   },
 ];
 
@@ -50,25 +38,40 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn connection note checker"
       lede={`This LinkedIn connection note checker counts your note against the character limit (${LINKEDIN_NOTE_LIMITS.free} on a free account as of October 2026, and the ${LINKEDIN_NOTE_LIMITS.premium} that guides give for Premium) and flags links and the phrases that turn an introduction into a pitch. It runs in your browser and nothing you paste is stored.`}
       faq={FAQ}
-      sources={SOURCES}
       aside={<NoteChecker />}
+      conclusion={
+        <p>
+          A note that passes this checker is short, carries no link and talks about the other person
+          rather than about you, which is most of what makes a stranger press accept. If nothing
+          specific survives the edit, send the invitation blank and save your notes for people you can
+          write one true sentence about. The{" "}
+          <Link href="/guides/should-you-add-a-note-linkedin">guide to whether you should add a note</Link>{" "}
+          covers that choice in more depth.
+        </p>
+      }
     >
       <h2 id="what-it-checks">What it checks and why</h2>
       <p>
         A connection note has one job: to make a stranger think &ldquo;fair enough&rdquo; and press
         accept. The connection note checker looks for the mechanical mistakes that most often sink a
         note. It does not score your writing: it cannot know whether a detail matters to the person
-        you are writing to, and you can.
+        you are writing to, and you can. LinkedIn&rsquo;s own{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">
+          advice on connecting with other members
+        </a>{" "}
+        makes the same point: invite people you know or have a real reason to know.
       </p>
 
       <h3 id="length">Length</h3>
       <p>
         The count is measured against both of LinkedIn&rsquo;s limits, so you can see whether a note
-        fits any account or only a Premium one. LinkedIn&rsquo;s help pages describe the free-account
-        limit as {LINKEDIN_NOTE_LIMITS.free} characters, and we have seen it refuse a 222-character
+        fits any account or only a Premium one. LinkedIn&rsquo;s help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">
+          personalizing invitations to connect
+        </a>{" "}
+        describes the free-account limit as {LINKEDIN_NOTE_LIMITS.free} characters, and we have seen it refuse a 222-character
         note outright rather than trim it: the invitation is not sent at all, note or no note.
       </p>
       <CompareTable
@@ -81,7 +84,7 @@ export default function Page() {
           },
           {
             label: "Notes per month",
-            values: ["A few; sources disagree on the number", "More than free; check your plan", "Follows the account"],
+            values: ["A few; published counts disagree", "More than free; check your plan", "Follows the account"],
           },
           {
             label: "A link in the note",

@@ -1595,7 +1595,20 @@ tests that were verified by deliberately breaking the code.
     broken internal links, inbound links, one H1 and dashes; run it after
     touching content. The keyword plan behind every page is in `docs/seo/`.
 
-    Competitor facts on comparison pages are dated and sourced, and no
+    **The owner's page rules are a build gate, not a review**
+    (`docs/seo/RULEBOOK.md`). `pnpm --filter @le/web build` ends in
+    `seo-check.mjs --gate`, which reads the prerendered HTML and fails the
+    build on an H1 that is not the title word for word, a Sources section or
+    Source column, an article without a FAQ and a Conclusion, a competitor
+    name or domain outside /alternatives, a dash, a banned word, an Article
+    `dateModified` that disagrees with the sitemap, or analytics rendered
+    anywhere but the marketing layout. `ArticleLayout` has no `h1` or
+    `sources` prop and requires `conclusion`, so the shape enforces most of it
+    first. Citations are links in the sentence that uses them, to primary or
+    neutral sources. A live URL is never renamed, redirected or removed.
+
+    Competitor names live on /alternatives pages only. Competitor facts there
+    are dated and linked in the sentence, and no
     sentence puts a price beside Nora's name (`team.test.ts`): a competitor's
     price is a fact about one month, and a price next to the product's name
     reads as the product's price. Teammate bylines name a part of the

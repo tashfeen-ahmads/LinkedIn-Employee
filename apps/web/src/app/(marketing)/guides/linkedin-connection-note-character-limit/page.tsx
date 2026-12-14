@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { LINKEDIN_NOTE_LIMITS } from "@/lib/note-check";
 import { Gb1LengthBars, NOTE_AIM } from "@/components/seo/gb1-visuals";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -54,38 +54,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How many personalized notes can a free account send?",
-    a: "A small number each month, but sources disagree on how many. LinkedIn help text and recent guides we found in October 2026 cite three, five and ten. After that, a free account can still send invitations, just without a note. Spend the notes on people where you have something specific to say.",
-  },
-];
-
-const SOURCES: readonly Source[] = [
-  {
-    label: "LinkedIn Help: Personalize invitations to connect (200 characters on free accounts, more with Premium)",
-    url: "https://www.linkedin.com/help/linkedin/answer/a563153",
-  },
-  {
-    label: "LinkedIn Help: Personalize invitations to connect, older article ID",
-    url: "https://www.linkedin.com/help/linkedin/answer/46662",
-  },
-  {
-    label: "Unilink: LinkedIn character limits in 2026 (lists 200 basic, 300 Premium)",
-    url: "https://www.unilink.us/blog/linkedin-character-limits-2026",
-  },
-  {
-    label: "QuickMail: LinkedIn connection message character limit (lists 300)",
-    url: "https://quickmail.com/linkedin-connection-message-character-limit",
-  },
-  {
-    label: "Promiseclick: LinkedIn connection request examples (cites LinkedIn Help for 200 on free accounts)",
-    url: "https://www.promiseclick.com/blog/linkedin-connection-request-examples",
-  },
-  {
-    label: "Dripify Help: Limited personalized connection request notes for free LinkedIn accounts",
-    url: "https://help.dripify.io/en/articles/8490987-limited-personalized-connection-request-notes-for-free-linkedin-accounts",
-  },
-  {
-    label: "LinkedIn Help: Using the “I don’t know this person” option for invitations",
-    url: "https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations",
+    a: "A small number each month, but published figures disagree on how many. LinkedIn help text and recent guides we found in October 2026 cite three, five and ten. After that, a free account can still send invitations, just without a note. Spend the notes on people where you have something specific to say.",
   },
 ];
 
@@ -93,17 +62,23 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn connection note character limit: 200 or 300 characters?"
       lede={`The LinkedIn connection note character limit is ${FREE} characters on a free account and ${PREMIUM} on Premium, according to LinkedIn’s help pages as of October 2026. Aim for ${AIM} characters and treat ${FREE} as the hard stop: that works on every account, and a note over the limit can get the whole invitation refused rather than trimmed.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Whatever number a guide quotes, {FREE} characters is the one that works on every account, and writing to {AIM}{" "}
+          leaves room for a long name. Going over does not shorten the note; it can lose the invitation. Count before you send,
+          with the <Link href="/tools/connection-note-checker">connection note checker</Link> or by hand, and spend the extra
+          effort on the one specific line that makes the note worth reading.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer: the LinkedIn connection note character limit by account</h2>
       <CompareTable
         caption="Connection note limits by account type, as reported in October 2026"
         columns={["Note length", "Personalized notes per month"]}
         rows={[
-          { label: "Free (basic) account", values: [`${FREE} characters`, "Capped; sources say 3, 5 or 10"] },
+          { label: "Free (basic) account", values: [`${FREE} characters`, "Capped; reported as 3, 5 or 10"] },
           { label: "Premium", values: [`${PREMIUM} characters`, "No monthly cap on notes"] },
           { label: "Sales Navigator", values: [`${PREMIUM} characters, as listed by guides (untested by us)`, "Treated as Premium"] },
           { label: "Nora, any account", values: [`${INVITE_NOTE_MAX_CHARS} characters, enforced in code`, "One written per prospect"] },
@@ -114,11 +89,11 @@ export default function Page() {
         that loses nothing anyone notices. A free user who writes to {PREMIUM} loses the invitation.
       </p>
 
-      <h2 id="why-sources-disagree">Why sources disagree: free, Premium and Sales Navigator</h2>
+      <h2 id="why-sources-disagree">Why the numbers disagree: free, Premium and Sales Navigator</h2>
       <p>
         Look the limit up and you will find confident answers in both directions. Several popular
-        guides, as of October 2026, give {PREMIUM} characters for every account. Others, including pages that quote
-        LinkedIn&rsquo;s own help center, say {FREE} for free accounts and {PREMIUM} for Premium.
+        guides, as of October 2026, give {PREMIUM} characters for every account. Others, including LinkedIn&rsquo;s own help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">personalizing invitations</a>, say {FREE} for free accounts and {PREMIUM} for Premium.
       </p>
       <p>Three things explain most of the disagreement:</p>
       <ul>

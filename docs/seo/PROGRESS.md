@@ -1,0 +1,56 @@
+# norasdr.com SEO progress log
+
+Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
+
+## 2026-12-14: Phase 5, the rulebook applied and made a build gate (branch `phase5-seo`, not deployed)
+
+**Done (code, on the branch; nothing pushed, deployed or submitted):**
+- **Owner rules on all 38 registered content pages** (24 guides, 6 alternatives, 2 tools, 5 /for pages, the free-tool landing page) and the /alternatives hub:
+  - H1 = title word for word. `ArticleLayout` lost its `h1` prop, so the registry title is the H1 on every article. The four hubs, home, how it works, the limits page, pricing, security and about now share one `TITLE` between `<title>` and `<h1>`. Title changes where the old title broke a rule: `/guides/ai-sdr-vs-human-sdr` ("honest") and `/guides/linkedin-automation-tool-bans` (a competitor name and "verified"; its query moved from "heyreach ban" to "linkedin automation tool ban", because the page can no longer name the vendor). No URL changed.
+  - Every Sources section is gone (the `sources` prop no longer exists). Primary and neutral citations (LinkedIn Help and User Agreement, GDPR, the ICO, courts and law firm write-ups, BLS, Bridge Group, news publications) are now nofollow links inside the sentence that uses them. Citations of vendor blogs were dropped; the facts stay only where they stand on their own. No table has a source column.
+  - Competitor names and domains removed from every page outside /alternatives (owner decision, 14 Dec). Rewritten by tool type, or as "Tool A to E", or as "a well-known automation vendor". Names stay on /alternatives and /alternatives/*, where their facts are dated and linked in the sentence.
+  - Banned words removed (honest/honestly, verified/unverified, "sources say/agree/disagree", unlock, and the rest of the list).
+  - Every article has a FAQ and a new Conclusion of 2 to 4 sentences in its own voice with one internal link (`conclusion` is a required prop).
+  - Long articles were not cut (length waits for SERP medians).
+  - `updated` moved to 2026-12-14 on every page whose visible body changed, so the sitemap, the visible date and the schema agree.
+- **Technical:**
+  - app.norasdr.com now 301s every marketing path (pricing, guides, alternatives, tools, for, about, security, privacy, terms, the limits page, the landing page, sitemap.xml, feed.xml, llms.txt) to norasdr.com (`netlify.toml`). Product paths are untouched.
+  - Organization schema logo is a square 512px `/logo.png` (new route), not the 1200x630 `/og` card.
+  - `/linkedin-automation-limits` schema `dateModified` now reads the sitemap's date; its H1 is its title.
+  - Robots meta is explicit on every marketing page (index, follow, max-image-preview large); sign-in, sign-up, password pages and the app and admin shells are noindex.
+  - Edge caching: `Netlify-CDN-Cache-Control: public, durable, s-maxage=86400, stale-while-revalidate=604800` on marketing paths (`next.config.mjs`). Check `cache-status` after the deploy.
+  - GA4 with Consent Mode v2: the owner's shared module (`public/js/ga-consent.js`, v2.1, byte-identical) loaded by `components/ga-consent.tsx` from the marketing layout only, never in the app; the country comes from a Netlify edge function at `/cdn-cgi/trace`. A "Cookie settings" button sits in the footer and the privacy policy describes the analytics, both only when an id is set.
+  - Google and Bing verification meta tags from env vars.
+- **The gate:** `scripts/seo-check.mjs` now also reads the prerendered HTML and fails on H1 not equal to title, a Sources heading or Source column, an article without FAQ and Conclusion, a competitor name or domain outside /alternatives, dashes, banned words, schema `dateModified` not matching the sitemap, a non-square Organization logo, a page that is not prerendered, and analytics outside the marketing layout. It runs at the end of `pnpm --filter @le/web build` with `--gate`, so the Netlify build fails on any of them.
+- `docs/seo/RULEBOOK.md` written (Nora's adaptation of the ReferralNova rulebook and the audit's draft).
+
+**Owner actions before any of this measures anything:**
+1. Create the Nora GA4 property (aimcarrom89, Routers Network account, 14-month retention, signals off) and set `NEXT_PUBLIC_GA4_ID` on Netlify.
+2. Verify `sc-domain:norasdr.com` in GSC (DNS TXT, or the meta tag through `NEXT_PUBLIC_GSC_VERIFICATION`), add the claude-seo service account as a user, import the site into Bing Webmaster (or `NEXT_PUBLIC_BING_VERIFICATION`), submit the sitemap in both.
+3. Map norasdr.com in `~/.config/claude-seo/google-api.json` and playbook table 4d so `seo_pull.sh norasdr.com 28` works.
+4. Say "deploy" for this branch. After it: live check (section 4 of the rulebook), IndexNow for the 38 changed pages and the core pages, then GSC Request indexing in quota order.
+
+## Next
+
+### Daily routine (weekdays, an owner-started session; no cron)
+1. `seo_pull.sh norasdr.com 28`, then an adapted Textivo `analyze.py` (brand regex `nora ?sdr|norasdr`): improving, declining, new, lost, top-10 zero-click, long-tail top 6, striking distance 8 to 20, pages. Write `docs/seo/daily/<date>.md` with the headline numbers and one decision.
+2. GSC Request indexing for the next URLs on the Lane A list, in the shared quota order (Lori first at reset).
+3. One unit of work through the 6 agents of the rulebook: one new URL, or up to 5 body-only upgrades. Draft only.
+4. On the owner's "deploy": live check, IndexNow, GSC and Bing, a line here.
+
+### Monday audit
+- Crawl every sitemap URL with a Googlebot smartphone UA and a Chrome UA (Textivo `audit-*/scripts`: `crawl.py`, `analyze.py`, `tech.sh`, `stall.sh`, `lh.sh`), plus claude-seo drift baseline and compare, PSI mobile on home and one guide, the CWV regression gate, click depth 3 or less, and a check that app.norasdr.com marketing paths still 301 and the edge cache hits. Write `docs/seo/audit-<date>/AUDIT.md` with HIGH/MED/LOW and the fixes.
+
+### Keyword research method (Nora's niche, no other site's rules reused)
+- Families that fit what the product does: LinkedIn limits and account safety; connection notes and follow-ups; choosing an AI SDR or automation tool; prospecting without heavy tooling. Out of scope: email outreach, data enrichment, recruiting, white label.
+- Order of sources: GSC queries once verified (the first real demand signal); Semrush sr04 by hand, one keyword at a time, never scripted; the SERP read by hand into `docs/seo/serp/<slug>.md` (Google and Bing top 10, PAA, AI Overview and its citations, page-type consensus); community questions (r/sales, r/SaaS, LinkedIn Help forum) as questions, not volume; Nora's own aggregate data only with the owner's OK.
+- Every candidate passes the 3c uniqueness test and an overlap check against the 38 registry queries before it gets a URL; most become H2s on an existing page.
+- Candidates to research: "linkedin connection request generator" (needs the AI tool), "linkedin outreach benchmarks 2026" (needs own data), "how many linkedin connections per day" and "linkedin pending invitations limit" (check overlap with the limits page first).
+
+### Open items, in order
+1. SERP files for the 38 pages, then the title pattern check (3b) once GSC shows which are ranked; ranked pages change title only with the owner's OK.
+2. Real featured images (1200x675 WebP) and alt-texted own figures on every article.
+3. Length against the SERP median per page, only after the SERP files exist.
+4. Competitor fact re-check on /alternatives (October 2026 figures; the 90-day recheck is due in January), dated in `docs/seo/pricing-checks/`.
+5. AEO/GEO lane: Organization sameAs once a LinkedIn company page exists, answer capsules, a dated facts block, the monthly prompt panel.
+6. Owner decisions still open from the audit: off-page work for Nora, and publishing Nora's own aggregate data.

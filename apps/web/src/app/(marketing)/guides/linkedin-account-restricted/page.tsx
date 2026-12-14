@@ -52,13 +52,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn Help: Invitation restrictions (types, durations, withdrawing)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Help: Invitation limit reached", url: "https://www.linkedin.com/help/billing/answer/a550555" },
-  { label: "LinkedIn Help: Automated activity on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/90586" },
-  { label: "LinkedIn Help: Verify your identity to recover account access", url: "https://www.linkedin.com/help/learning/answer/a1342692" },
-];
-
 const DECISION = [
   {
     label: "\"You've reached the weekly invitation limit\"",
@@ -134,10 +127,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn account restricted: what to do in the first 48 hours"
       lede="If your LinkedIn account is restricted, stop every tool that touches it, read the exact notice to see which restriction you have, and take only the step that notice asks for: wait out an invitation restriction, disable the software if automation is named, verify your identity if asked. Most restrictions are temporary; the ones that drag on are usually the ones somebody kept sending into."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A restriction is LinkedIn asking you to stop, and the accounts that recover fastest are the ones that do exactly that:
+          read the notice, take the one step it names, and send nothing until it lifts. When you start again, start lower than
+          before and let the pace rise slowly, the way our{" "}
+          <Link href="/guides/linkedin-warm-up-schedule">week by week warm-up schedule</Link> lays out. The aim is not to get
+          back to the old volume quickly, but to never need this page twice.
+        </p>
+      }
     >
       <Callout tone="info">
         <p className="ga2-summary-title">In short</p>
@@ -176,7 +176,9 @@ export default function Page() {
       <h3 id="weekly-limit-notice">&quot;You&apos;ve reached the weekly invitation limit&quot;</h3>
       <p>
         This is not a restriction on the account. It is a ceiling on invitations for the week, and everything else (messages,
-        posts, replies, accepting invitations) keeps working. LinkedIn does not publish the number. Our{" "}
+        posts, replies, accepting invitations) keeps working, as LinkedIn&apos;s own page on{" "}
+        <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">reaching the invitation limit</a>{" "}
+        explains. LinkedIn does not publish the number. Our{" "}
         <Link href="/guides/linkedin-weekly-invitation-limit">guide to the weekly invitation limit</Link> covers when it resets and
         how to plan a week so you do not meet it. The fix is simply to stop inviting until it clears.
       </p>
@@ -184,20 +186,25 @@ export default function Page() {
       <h3 id="temporarily-restricted">&quot;Your account has been temporarily restricted&quot; (unusual activity)</h3>
       <p>
         This one has two common shapes. If you can still use LinkedIn but invitations fail, it is an <strong>invitation
-        restriction</strong>. LinkedIn&apos;s help center gives three reasons for those, as of October 2026: many invitations sent in
+        restriction</strong>. LinkedIn&apos;s help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> gives three reasons for
+        those, as of October 2026: many invitations sent in
         a short time, many invitations ignored, left pending or marked as spam, and suspected use of automation tools. LinkedIn
         says it cannot share more about the specific reason.
       </p>
       <p>
         If the notice names automation, third-party software or a browser extension, it is an <strong>automated-activity
-        restriction</strong>. LinkedIn&apos;s instruction is to review the software, disable it, and wait: the account is
+        restriction</strong>. LinkedIn&apos;s instruction on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity</a> is to review the software,
+        disable it, and wait: the account is
         re-enabled automatically at the time given in the notice.
       </p>
 
       <h3 id="id-verification">ID verification requested</h3>
       <p>
-        You are asked to prove who you are before you can sign in. LinkedIn&apos;s help center says this runs through an identity
-        verification partner and usually means a photo of a government-issued ID, sometimes with a selfie to match it. The same
+        You are asked to prove who you are before you can sign in. LinkedIn&apos;s page on{" "}
+        <a href="https://www.linkedin.com/help/learning/answer/a1342692" rel="nofollow noopener" target="_blank">recovering account access</a> says this runs
+        through an identity checking partner and usually means a photo of a government-issued ID, sometimes with a selfie to match it. The same
         page lists other ways to recover the account if you would rather not submit ID. Start it from the notice in the LinkedIn
         app or site, never from a link that arrives by email or message: a fake &quot;verify your account&quot; page is a common
         way to steal a login.

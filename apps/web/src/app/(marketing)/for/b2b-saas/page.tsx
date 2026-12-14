@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MIN_SENDS_TO_COMPARE, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { AudMore, AudNote, AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { FIRST_MONTH_TOTAL, FIRST_MONTH_WEEKS, FOLLOW_UP_MINUTES } from "@/components/seo/aud-first-month";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -29,19 +29,21 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions (User Agreement section 8.2)", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "LinkedIn Help: Connecting with other members, best practices", url: "https://www.linkedin.com/help/linkedin/answer/62928" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn outbound for B2B SaaS founders"
       lede="LinkedIn outreach for SaaS founders is the most direct way to reach buyers before there is a sales team, and the easiest to get wrong at volume. Nora runs founder-led outbound for you: customer profiles from your website, one personal note per buyer and a reply drafted from your own documents for every answer, inside limits that protect the founder's account."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Founder-led outbound works while the founder is still learning who buys and why, and it stops working the
+          moment it turns into volume under the founder&rsquo;s name. Approve one segment, one opener and one pitch,
+          read what buyers ask, and carry those answers into the next strategy. The{" "}
+          <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile guide</Link> is where
+          to start if the first segment is still a guess.
+        </p>
+      }
     >
       <AudSteps
         id="decisions"
@@ -118,7 +120,10 @@ export default function Page() {
         connect their own account with its own caps, and the workspace shares one record of who has
         been contacted. From the first send, a new account can send at most {FIRST_MONTH_TOTAL}{" "}
         invitations in four weeks ({FIRST_MONTH_WEEKS.join(", ")} a week): enough to learn which
-        segment and angle respond, too few to burn a market. The reasoning is on the{" "}
+        segment and angle respond, too few to burn a market. LinkedIn&rsquo;s User Agreement{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, so no tool can promise zero risk, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is the test every note should pass: would
+        this buyer see a real reason to know you? The reasoning is on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> page.
       </p>
 

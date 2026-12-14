@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
-import { Json } from "@/components/schema";
-import { PRICES_CHECKED, TOOL_PRICES, priceSources, type ToolId } from "@/components/seo/ga1-prices";
-import { PUBLIC_LIMITS, canonical } from "@/lib/site";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
+import { KIND_ORDER, KIND_PRICES, PRICES_CHECKED, type ToolKind } from "@/components/seo/ga1-prices";
+import { PUBLIC_LIMITS } from "@/lib/site";
 
 const PATH = "/guides/best-ai-sdr-for-linkedin";
 
@@ -17,11 +16,11 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Are AI SDRs fully autonomous?",
-    a: "Some are sold that way, and most let you choose. Email-first agents such as 11x are pitched as autonomous; others offer review before sending. Full autonomy on LinkedIn is a bigger risk than on email, because every message goes out from your own personal account. At minimum you should approve who is targeted and what is said, and decide which replies wait for you.",
+    a: "Some are sold that way, and most let you choose. Some email-first agents are pitched as fully autonomous; others offer review before sending. Full autonomy on LinkedIn is a bigger risk than on email, because every message goes out from your own personal account. At minimum you should approve who is targeted and what is said, and decide which replies wait for you.",
   },
   {
     q: "Which AI SDR works on LinkedIn?",
-    a: "LinkedIn-first AI SDRs such as Valley and Nora are built around it. Email-first agents such as Artisan, 11x, AiSDR, Reply.io’s Jason and Salesforge’s Agent Frank include LinkedIn steps alongside email. Sequence tools such as Expandi, HeyReach, Waalaxy and Dripify work on LinkedIn but leave targeting, writing and replies to you, often with AI writing help added on top.",
+    a: "LinkedIn-first AI SDRs, Nora among them, are built around it. Most email-first agents include LinkedIn steps alongside email. LinkedIn sequence tools work on LinkedIn but leave targeting, writing and replies to you, often with AI writing help added on top. The comparison pages on our alternatives hub name the best-known tools in each group.",
   },
   {
     q: "Why do teams churn from AI SDRs?",
@@ -29,135 +28,60 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How much does an AI SDR cost?",
-    a: "As of October 2026, from about $40 a month to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, Valley $149 to $199 a seat, self-serve AI SDR agents from Artisan and AiSDR start around $250 a month, and 11x’s Growth tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a 14-day free trial with no card, and its plans are on the pricing page.",
+    a: "As of October 2026, from about $40 a month to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, LinkedIn-first AI SDRs about $149 to $199 a seat, self-serve email-first agents start around $250 a month, and the priciest published entry tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a 14-day free trial with no card, and its plans are on the pricing page.",
   },
 ];
 
-/** Every priced tool on this page, in the order the price table shows them. */
-const PRICED: readonly ToolId[] = [
-  "artisan",
-  "elevenX",
-  "aisdr",
-  "amplemarket",
-  "reply",
-  "salesforge",
-  "valley",
-  "clay",
-  "expandi",
-  "heyreach",
-  "waalaxy",
-  "dripify",
-];
-
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Automated activity on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/90586" },
-  ...priceSources(PRICED),
-  { label: "Salesforge: Agent Frank vs AiSDR, Auto-Pilot and Co-Pilot modes (Salesforge’s own page)", url: "https://www.salesforge.ai/comparison/agent-frank-vs-aisdr" },
-  { label: "Waalaxy: FAQ on the Waalaxy Cloud and the free plan", url: "https://www.waalaxy.com/blog/linkedin-automation-software/waalaxy-faq" },
-  { label: "HeyReach: LinkedIn connection automation, sender rotation and limits (HeyReach’s own blog)", url: "https://www.heyreach.io/blog/linkedin-connection-automation-tool" },
-  { label: "Expandi: Expandi vs Dux-Soup, cloud with a dedicated address per account (Expandi’s own page)", url: "https://expandi.io/expandi-vs-dux-soup/" },
-  { label: "Dripify: FAQ, runs with your browser closed", url: "https://dripify.com/faq/" },
-];
-
-const TOOLS = [...PRICED.map((id) => TOOL_PRICES[id].name), "Nora"];
-
 const PRICES = [
-  ...PRICED.map((id) => ({
-    label: TOOL_PRICES[id].name,
-    values: [TOOL_PRICES[id].model, TOOL_PRICES[id].price, TOOL_PRICES[id].billing],
+  ...KIND_ORDER.map((kind) => ({
+    label: KIND_PRICES[kind].name,
+    values: [KIND_PRICES[kind].model, KIND_PRICES[kind].price, KIND_PRICES[kind].billing],
   })),
   { label: "Nora", values: ["Two plans", "See the pricing page", "Monthly or yearly, after a 14-day free trial with no card"] },
 ];
 
 /*
- * One card per tool: what it is, who it suits and how it treats LinkedIn,
- * from each vendor's own pages as of PRICES_CHECKED. The price line is read
- * from the shared dataset so this page and the pricing guide cannot disagree.
+ * One card per kind of tool: what it is, who it suits and how it treats
+ * LinkedIn, from the vendors' own pages as of PRICES_CHECKED. Kinds, not
+ * vendors: competitor names belong on the /alternatives pages only. The price
+ * line is read from the shared dataset so this page and the pricing guide
+ * cannot disagree.
  */
-const CARDS: ReadonlyArray<{ id: ToolId; slug: string; what: string; suits: string; linkedin: string }> = [
+const CARDS: ReadonlyArray<{ kind: ToolKind; slug: string; what: string; suits: string; linkedin: string }> = [
   {
-    id: "elevenX",
-    slug: "11x",
-    what: "An autonomous AI SDR, Alice, sold as outbound SDR capacity and built around email.",
-    suits: "Teams whose buyers answer email, with budget for an annual contract.",
+    kind: "email-first",
+    slug: "email-first",
+    what: "Autonomous agents that prospect, research and write, built around email. The biggest are sold as outbound SDR capacity on annual contracts; newer ones offer self-serve monthly plans with larger volumes quoted.",
+    suits: "Teams whose buyers answer email, with budget for a contract, or who want to start on a monthly plan first.",
     linkedin: "One channel among several. Ask what it sends on LinkedIn, and at what daily volume, before you sign.",
   },
   {
-    id: "artisan",
-    slug: "artisan",
-    what: "An AI BDR, Ava, that prospects, researches and writes. Self-serve since May 2026; larger volumes are quoted.",
-    suits: "Email-heavy teams that want to start on a monthly plan before committing.",
-    linkedin: "LinkedIn steps alongside email. Reviews describe a choice between autonomous and reviewed sending.",
-  },
-  {
-    id: "aisdr",
-    slug: "aisdr",
-    what: "An AI SDR priced by leads a month, with a set number of mailboxes and LinkedIn accounts on each plan.",
-    suits: "Small teams running email and LinkedIn together who can commit quarterly.",
-    linkedin: "Included on every plan, with more LinkedIn accounts on the larger ones.",
-  },
-  {
-    id: "amplemarket",
-    slug: "amplemarket",
-    what: "An all-in-one outbound platform: contact data, sequences, AI writing, intent signals and deliverability.",
-    suits: "Sales teams that want data and sending in one tool on an annual term.",
-    linkedin: "LinkedIn automation is bundled rather than sold as an add-on.",
-  },
-  {
-    id: "reply",
-    slug: "reply",
-    what: "Reply.io’s AI SDR, Jason, which builds and runs multichannel sequences and is priced by active contacts.",
-    suits: "Teams already running sequences across email, LinkedIn and calls.",
+    kind: "per-contact",
+    slug: "per-contact",
+    what: "Multichannel agents that build and run sequences across email, LinkedIn and sometimes calls, priced by the people being worked each month. Some offer a mode that waits for your approval and a mode that does not.",
+    suits: "Teams already running sequences across several channels.",
     linkedin: "Connection requests, profile views and messages as sequence steps, with branches when someone accepts.",
   },
   {
-    id: "salesforge",
-    slug: "salesforge",
-    what: "Salesforge’s AI SDR, Agent Frank, sold through a demo, with about two weeks of mailbox warm-up before it sends.",
-    suits: "Cold email teams that want an agent, with the option to review its drafts.",
-    linkedin: "Email and LinkedIn in one sequence. Co-Pilot mode waits for your approval; Auto-Pilot does not.",
+    kind: "linkedin-first",
+    slug: "linkedin-first",
+    what: "Outreach agents built around LinkedIn, priced per seat, some adding email on higher tiers.",
+    suits: "Founders and small teams for whom LinkedIn is the channel that works.",
+    linkedin: "The main channel; the product is built around it and its limits.",
   },
   {
-    id: "clay",
-    slug: "clay",
-    what: "Not an AI SDR: a data platform that finds and enriches lists, then hands them to a sending tool. Unlimited seats.",
+    kind: "sequencer",
+    slug: "sequencers",
+    what: "Cloud or extension tools that send connection requests and a fixed series of follow-ups, priced per account or per user. Some give each account a fixed address in its own country; agency plans spread campaigns across many senders.",
+    suits: "People who write their own copy and want direct control of each step, and agencies running many client profiles.",
+    linkedin: "LinkedIn only, or nearly. You set the volume, so check its settings against the caps further up this page.",
+  },
+  {
+    kind: "data",
+    slug: "data",
+    what: "Not AI SDRs: platforms that find and enrich lists, then hand them to a sending tool. Often shortlisted beside AI SDRs.",
     suits: "Operations-minded teams building precise lists for another tool to send.",
     linkedin: "Sends nothing itself, so the account risk sits with whichever tool does the sending.",
-  },
-  {
-    id: "valley",
-    slug: "valley",
-    what: "A LinkedIn-first outreach platform priced per seat, with email added on higher tiers.",
-    suits: "Founders and small teams for whom LinkedIn is the channel that works.",
-    linkedin: "The main channel; the product is built around it.",
-  },
-  {
-    id: "expandi",
-    slug: "expandi",
-    what: "A cloud LinkedIn sequencer, priced per account, which says it gives each account a fixed address in its own country.",
-    suits: "People who write their own copy and want direct control of each step.",
-    linkedin: "LinkedIn only. You set the volume, so check its settings against the caps further up this page.",
-  },
-  {
-    id: "heyreach",
-    slug: "heyreach",
-    what: "A cloud LinkedIn sequencer priced per sender, with flat plans for agencies and one inbox across accounts.",
-    suits: "Agencies running outreach for clients from many LinkedIn profiles.",
-    linkedin: "Spreads a campaign across several sender accounts; each account still carries its own risk.",
-  },
-  {
-    id: "waalaxy",
-    slug: "waalaxy",
-    what: "A LinkedIn tool set up through a Chrome extension. Paid plans run in its cloud; the free plan needs your browser open.",
-    suits: "Individuals starting small who want a free plan to try the idea.",
-    linkedin: "The main channel, with email sequences on the top plan.",
-  },
-  {
-    id: "dripify",
-    slug: "dripify",
-    what: "A cloud LinkedIn sequencer priced per user that keeps running with your browser closed.",
-    suits: "Individuals and small teams who already know what they want to say.",
-    linkedin: "LinkedIn only. A trial rather than a free plan.",
   },
 ];
 
@@ -165,20 +89,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Best AI SDR tools for LinkedIn in 2026: how to choose one"
       lede="The best AI SDR tools for LinkedIn keep your account inside safe limits, write to each person from their own details, and let you approve the audience, the copy and the launch before anyone is contacted. Which one suits you depends on whether LinkedIn or email is your channel and how many sending accounts you run."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          The best AI SDR for LinkedIn is the one whose answers to the seven questions you would sign your own name
+          under, because every message it sends carries it. Price and feature lists come second to caps, pacing and
+          who approves the copy. Run the 30-minute test on two or three tools, then read the{" "}
+          <Link href="/guides/safest-linkedin-automation-tool">eight safety checks</Link> before you commit to one.
+        </p>
+      }
     >
-      <Json
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: "AI SDR and LinkedIn outreach tools compared in this guide",
-          url: canonical(PATH),
-          itemListElement: TOOLS.map((name, i) => ({ "@type": "ListItem", position: i + 1, name })),
-        }}
-      />
       <Callout tone="info">
         <div className="ga1-summary">
           <p>
@@ -194,8 +115,8 @@ export default function Page() {
               and invented details.
             </li>
             <li>
-              <strong>Prices as of {PRICES_CHECKED}</strong> run from free plans to $3,750 a month at entry, with{" "}
-              <a href="#prices">every figure sourced</a>.
+              <strong>Prices as of {PRICES_CHECKED}</strong> run from free plans to $3,750 a month at entry, set out{" "}
+              <a href="#prices">by type of tool</a>.
             </li>
           </ul>
         </div>
@@ -229,7 +150,11 @@ export default function Page() {
 
       <h2 id="seven-questions">Seven questions that separate a safe AI SDR from a risky one</h2>
       <p>
-        LinkedIn&rsquo;s terms prohibit automated activity, so no tool can promise zero risk. These questions decide how much risk a
+        LinkedIn&rsquo;s{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">
+          rules on automated activity
+        </a>{" "}
+        prohibit automated sending, so no tool can promise zero risk. These questions decide how much risk a
         tool adds. Ask them in the demo and ask to be shown, not told.
       </p>
 
@@ -301,47 +226,45 @@ export default function Page() {
 
       <h2 id="approaches">Best AI SDR tools: the main approaches compared</h2>
 
-      <h3 id="email-first">Email-first AI SDRs (Artisan, 11x and others)</h3>
+      <h3 id="email-first">Email-first AI SDRs</h3>
       <p>
-        Autonomous agents that prospect, research and write across channels, built around email. Third-party reviews describe 11x
-        as pitched at replacing outbound SDR capacity and Artisan as offering a choice between autonomous and reviewed sending.
-        LinkedIn is one channel among several. Their strength is volume and research across email; if LinkedIn is your main
-        channel, put the seven questions above to them before you sign. AiSDR, Amplemarket, Reply.io&rsquo;s Jason and
-        Salesforge&rsquo;s Agent Frank belong here too: each runs LinkedIn steps inside an email-led sequence. Our{" "}
-        <Link href="/alternatives/artisan">Artisan alternatives page</Link> compares in more detail.
+        Autonomous agents that prospect, research and write across channels, built around email. The best known are pitched
+        at replacing outbound SDR capacity; others offer a choice between autonomous and reviewed sending. LinkedIn is one
+        channel among several. Their strength is volume and research across email; if LinkedIn is your main channel, put the
+        seven questions above to them before you sign. The multichannel agents priced by active contacts belong here too:
+        each runs LinkedIn steps inside an email-led sequence.
       </p>
 
-      <h3 id="linkedin-first">LinkedIn-first AI SDRs (Valley, Nora)</h3>
+      <h3 id="linkedin-first">LinkedIn-first AI SDRs</h3>
       <p>
         Agents built around LinkedIn: they plan the audience, write per person, follow up and handle replies, with
-        LinkedIn&rsquo;s limits as the central constraint. Valley publishes per-seat pricing and adds email on its higher tiers.
-        Nora is LinkedIn only, approval-first and free to try for 14 days. Both
-        suit founders, consultants and small teams for whom LinkedIn is the channel that works.
+        LinkedIn&rsquo;s limits as the central constraint. Most publish per-seat pricing, and some add email on higher
+        tiers. Nora is one of them: LinkedIn only, approval-first and free to try for 14 days. They suit founders,
+        consultants and small teams for whom LinkedIn is the channel that works.
       </p>
 
-      <h3 id="sequence-tools">Sequence tools (Expandi, HeyReach, Waalaxy, Dripify)</h3>
+      <h3 id="sequence-tools">LinkedIn sequence tools</h3>
       <p>
         Tools that send connection requests and a fixed series of follow-ups, increasingly with AI writing help. You keep
-        targeting, copy and replies. They are cheaper per account and give direct control of every step. HeyReach&rsquo;s flat
-        multi-sender pricing suits agencies; Expandi, Waalaxy and Dripify suit individuals and small teams who already know what
-        they want to say. Compare them in detail on our{" "}
-        <Link href="/alternatives/heyreach">HeyReach</Link>, <Link href="/alternatives/expandi">Expandi</Link>,{" "}
-        <Link href="/alternatives/waalaxy">Waalaxy</Link> and <Link href="/alternatives/dripify">Dripify</Link> pages. If what you
-        actually need is scraping and data workflows, see <Link href="/alternatives/phantombuster">PhantomBuster alternatives</Link>.
+        targeting, copy and replies. They are cheaper per account and give direct control of every step. Flat multi-sender
+        pricing suits agencies; the per-user tools suit individuals and small teams who already know what they want to say.
+        Scraping and data workflow tools are a different job again. Our{" "}
+        <Link href="/alternatives">comparison of LinkedIn automation tools</Link> names the best-known ones in each group
+        and sets them beside Nora.
       </p>
 
-      <h2 id="tools">The tools one by one</h2>
+      <h2 id="tools">Each type of tool, side by side</h2>
       <p>
-        What each tool is, who it suits and how it treats LinkedIn, from each vendor&rsquo;s own pages as of {PRICES_CHECKED}.
-        No ratings: the seven questions above are the test, and you are better placed to run it than we are to score
-        competitors. Clay is here because it is often shortlisted next to AI SDRs, though it sends nothing itself. Prices
-        follow in <a href="#prices">one table</a>.
+        What each kind of tool is, who it suits and how it treats LinkedIn, from the vendors&rsquo; own pages as of{" "}
+        {PRICES_CHECKED}. No ratings: the seven questions above are the test, and you are better placed to run it than
+        we are to score competitors. Data platforms are here because they are often shortlisted next to AI SDRs, though
+        they send nothing themselves. Prices follow in <a href="#prices">one table</a>.
       </p>
       <ul className="ga1-tools">
         {CARDS.map((card) => {
-          const tool = TOOL_PRICES[card.id];
+          const tool = KIND_PRICES[card.kind];
           return (
-            <li key={card.id} className="ga1-tool">
+            <li key={card.kind} className="ga1-tool">
               <h3 id={`tool-${card.slug}`}>{tool.name}</h3>
               <p>{card.what}</p>
               <dl>
@@ -359,14 +282,14 @@ export default function Page() {
         })}
       </ul>
 
-      <h2 id="prices">Prices as of October 2026, with sources</h2>
+      <h2 id="prices">Prices as of October 2026, by type of tool</h2>
       <p>
-        Prices below come from vendors&rsquo; own pages and blogs, checked in {PRICES_CHECKED}, and are the same figures our{" "}
-        <Link href="/guides/ai-sdr-pricing">AI SDR pricing guide</Link> uses. Where a vendor&rsquo;s own pages disagree we say
-        so. Check the live pricing page before you buy; these change often.
+        The ranges below come from vendors&rsquo; own published pricing pages, checked in {PRICES_CHECKED}, and are the
+        same figures our <Link href="/guides/ai-sdr-pricing">AI SDR pricing guide</Link> uses. Check the live pricing page
+        before you buy; these change often.
       </p>
       <CompareTable
-        caption={`AI SDR and LinkedIn outreach tool prices as published in ${PRICES_CHECKED}`}
+        caption={`AI SDR and LinkedIn outreach tool prices by type, as published in ${PRICES_CHECKED}`}
         columns={["Pricing model", "Reported price", "Billing"]}
         rows={PRICES}
       />
@@ -435,7 +358,8 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        Head-to-head comparisons with each of these tools are on the <Link href="/alternatives">alternatives hub</Link>.
+        Head-to-head comparisons with the best-known tools of each kind are on the{" "}
+        <Link href="/alternatives">alternatives hub</Link>.
       </p>
 
       <h2 id="test">A 30-minute test you can run on any tool</h2>

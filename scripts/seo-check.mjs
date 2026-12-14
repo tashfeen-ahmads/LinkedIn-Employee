@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Site-wide SEO checks for the marketing site, read from the source files.
+ * Site-wide SEO checks and the publish gate for the marketing site.
  *
- *   node scripts/seo-check.mjs
+ *   node scripts/seo-check.mjs           source checks, plus rendered checks if a build exists
+ *   node scripts/seo-check.mjs --gate    the same, and a missing build is a failure
  *
- * No network, no build, no dependencies. Exits 1 when any check fails.
+ * `--gate` runs at the end of `pnpm build` in apps/web (package.json), so a
+ * page that breaks an owner rule fails the build and cannot deploy. No network
+ * and no dependencies. Exits 1 when any check fails. The rules themselves are
+ * written down in docs/seo/RULEBOOK.md; every check here is one of them.
  *
- * What it verifies, and why each one is a check rather than a convention:
- *
+ * Source checks (always):
  *  1. Every path in CONTENT and HUBS (apps/web/src/lib/seo-content.ts) has a
  *     page file. The sitemap, hubs, footer and "Read next" all read the
  *     registry, so a registered path with no page is a 404 linked from
@@ -26,6 +29,26 @@
  *     HubLayout already render one).
  *  7. No em dash or en dash in any (marketing) page file, outside comments,
  *     including the \u2014 / &mdash; spellings.
+ *  8. Analytics is rendered by the marketing layout and nowhere else (rule 15:
+ *     nothing inside the product is measured).
+ *
+ * Rendered checks (on .next/server/app/*.html, what a crawler receives):
+ *  9.  The H1 is the <title> word for word, on every indexable page except
+ *      the two legal pages (owner rule).
+ *  10. No Sources or References section, no heading that says "sources" or
+ *      "sourced", and no "Source" table column (owner rule: citations are
+ *      in-sentence links).
+ *  11. Every article (each CONTENT page and /linkedin-automation-limits) has
+ *      a FAQ and a "Conclusion" H2.
+ *  12. No competitor name or competitor domain in the body (<main>), title or
+ *      description of any page outside /alternatives and /alternatives/*
+ *      (owner decision, 14 Dec 2026).
+ *  13. No em or en dash, and no spaced hyphen used as a dash, in the body,
+ *      title or description.
+ *  14. None of the banned words (BANNED below) in the body, title or
+ *      description of any page.
+ *  15. An Article's schema dateModified is the sitemap's lastmod for that URL.
+ *  16. The Organization logo is the square /logo.png, not the /og card.
  *
  * Warnings (reported, never fail): a deep link "/x#anchor" whose target page
  * has no id="anchor", and dashes in string literals of local modules a
@@ -347,6 +370,274 @@ const DASH = /[\u2013\u2014]|\\u201[34]|&[mn]dash;|&#821[12];|&#x201[34];/i;
     if (!file) continue;
     const hits = stringLiterals(stripComments(readFileSync(file, "utf8"))).filter((s) => DASH.test(s));
     for (const hit of hits) warnings.push(`${rel(file)} (imported by a marketing page; reaches it only if that export is rendered): "${hit.slice(0, 80)}"`);
+  }
+}
+
+// 8. Analytics only from the marketing layout.
+{
+  const problems = [];
+  const all = walk(SRC, (f) => /\.(tsx?|jsx?)$/.test(f));
+  for (const file of all) {
+    if (file === join(COMPONENTS, "ga-consent.tsx")) continue;
+    const src = stripComments(readFileSync(file, "utf8"));
+    const renders = /<GaConsent\b/.test(src) || /ga-consent\.js|googletagmanager\.com/.test(src);
+    if (renders && file !== join(MARKETING, "layout.tsx")) problems.push(`${rel(file)} renders analytics`);
+  }
+  check("analytics is rendered by the marketing layout only", problems);
+}
+
+// ---------------------------------------------------------------- rendered
+
+/** Where Next writes a prerendered page. */
+const BUILT = join(WEB, ".next/server/app");
+const htmlFile = (path) => join(BUILT, path === "/" ? "index.html" : `${path}.html`);
+const GATE = process.argv.includes("--gate");
+
+/** The core pages from apps/web/src/lib/site.ts PAGES. */
+const corePaths = [...readFileSync(join(SRC, "lib/site.ts"), "utf8").matchAll(/\{\s*path:\s*"([^"]+)",\s*changeFrequency/g)].map((m) => m[1]);
+const LEGAL = new Set(["/privacy", "/terms"]);
+const ARTICLES = new Set([...content.map((p) => p.path), "/linkedin-automation-limits"]);
+const indexable = [...new Set([...corePaths, ...hubs.map((h) => h.path), ...content.map((p) => p.path)])];
+
+/**
+ * Owner's banned words (docs/seo/RULEBOOK.md, "Writing"). Whole words, any case.
+ * "seamless" is allowed only as part of the company name Seamless.AI, which
+ * can itself appear only on the /alternatives pages.
+ */
+const BANNED = [
+  /\bhonest(?:ly|y)?\b/i,
+  /\b(?:un)?verified\b/i,
+  /\bsources (?:say|said|agree|disagree)\b/i,
+  /\bseamless(?:ly)?\b(?!\.ai)/i,
+  /\bunlock(?:s|ed|ing)?\b/i,
+  /\bdive in(?:to)?\b/i,
+  /\bdeep dive\b/i,
+  /\bultimate\b/i,
+  /\bgame[ -]?changer\b/i,
+  /\blook no further\b/i,
+  /\bin today['’]s (?:world|fast)/i,
+  /\bunleash(?:es|ed|ing)?\b/i,
+  /\bcomplete guide\b/i,
+  /\bin conclusion\b/i,
+  /\bwe tested\b/i,
+  /\bdelve(?:s|d)?\b/i,
+];
+
+/**
+ * Competitors, by name and by domain. Names are matched case-sensitively as
+ * written by the vendor, so an ordinary word ("valley", "clay", "artisan
+ * bakery") is not mistaken for one. Allowed only under /alternatives.
+ */
+const COMPETITOR_NAMES = [
+  "HeyReach", "Expandi", "Waalaxy", "Dripify", "PhantomBuster", "Phantombuster", "Linked Helper",
+  "Dux-Soup", "Botdog", "La Growth Machine", "Skylead", "lemlist", "Lemlist", "Salesloft", "Outreach.io",
+  "Apollo", "Seamless.AI", "Seamless.ai", "ZoomInfo", "Lusha", "Kaspr", "Artisan", "11x", "AiSDR",
+  "Amplemarket", "Reply.io", "Jason AI", "Salesforge", "Agent Frank", "Clay", "Meet Alfred", "Zopto",
+  "Octopus CRM", "Taplio", "Snov.io", "SalesRobot", "Smartlead", "Persana", "Zeliq", "Northlight", "Wonda",
+  "Salesmotion", "Overloop", "Derrick", "Landbase", "Cleverly", "Valley",
+];
+const COMPETITOR_NAME_RE = new RegExp(
+  String.raw`(?<![A-Za-z0-9])(?<!Silicon )(${COMPETITOR_NAMES.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![A-Za-z0-9])`,
+);
+const COMPETITOR_DOMAINS = [
+  "heyreach.io", "expandi.io", "waalaxy.com", "dripify.com", "dripify.io", "phantombuster.com", "linkedhelper.com",
+  "dux-soup.com", "botdog.co", "lagrowthmachine.com", "skylead.io", "lemlist.com", "salesloft.com", "outreach.io",
+  "apollo.io", "seamless.ai", "zoominfo.com", "lusha.com", "kaspr.io", "artisan.co", "11x.ai", "aisdr.com",
+  "amplemarket.com", "reply.io", "salesforge.ai", "clay.com", "joinvalley.co", "meetalfred.com", "zopto.com",
+  "octopuscrm.io", "taplio.com", "snov.io", "salesrobot.co", "instantly.ai", "smartlead.ai", "northlight.ai",
+  "wonda.sh", "salesmotion.io", "usecarly.com", "overloop.com", "cleverly.co", "landbase.com",
+];
+const isAlternatives = (path) => path === "/alternatives" || path.startsWith("/alternatives/");
+
+function decode(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+const textOf = (html) =>
+  decode(
+    html
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+/** Inline text of one element: tags dropped without inserting spaces. */
+const inlineText = (html) =>
+  decode(html.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+
+const rendered = new Map();
+for (const path of indexable) {
+  const file = htmlFile(path);
+  if (existsSync(file)) rendered.set(path, readFileSync(file, "utf8"));
+}
+
+if (rendered.size === 0) {
+  if (GATE) check("rendered pages exist (run next build first)", [`no prerendered HTML in ${rel(BUILT)}`]);
+  else warnings.push(`rendered checks skipped: no build in ${rel(BUILT)} (run pnpm --filter @le/web build)`);
+} else {
+  check(
+    "every indexable page is prerendered",
+    indexable.filter((p) => !rendered.has(p)).map((p) => `${p}: no ${rel(htmlFile(p))}`),
+  );
+
+  const parts = (path) => {
+    const html = rendered.get(path);
+    const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "").trim();
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "");
+    const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/)?.[1] ?? "";
+    return { html, title, description, main, body: textOf(main) };
+  };
+
+  // 9. H1 = title.
+  {
+    const problems = [];
+    for (const path of rendered.keys()) {
+      if (LEGAL.has(path)) continue;
+      const { html, title } = parts(path);
+      const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => inlineText(m[1]));
+      if (h1s.length !== 1) problems.push(`${path}: ${h1s.length} <h1>`);
+      else if (h1s[0] !== title) problems.push(`${path}: H1 "${h1s[0]}" != title "${title}"`);
+    }
+    check("H1 is the title word for word", problems);
+  }
+
+  // 10. No Sources section or Source column.
+  {
+    const problems = [];
+    for (const path of rendered.keys()) {
+      const { main } = parts(path);
+      for (const m of main.matchAll(/<h([2-6])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
+        const heading = inlineText(m[2]);
+        if (/\b(sources?|sourced|references?|bibliography|citations?)\b/i.test(heading)) problems.push(`${path}: heading "${heading}"`);
+      }
+      for (const m of main.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)) {
+        const cell = inlineText(m[1]);
+        if (/^(sources?|references?|whose)\b/i.test(cell)) problems.push(`${path}: table column "${cell}"`);
+      }
+    }
+    check("no Sources section, sources heading or Source column", problems);
+  }
+
+  // 11. FAQ + Conclusion on articles.
+  {
+    const problems = [];
+    for (const path of ARTICLES) {
+      if (!rendered.has(path)) continue;
+      const { main, html } = parts(path);
+      const h2s = [...main.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => inlineText(m[1]));
+      if (!h2s.includes("Conclusion")) problems.push(`${path}: no "Conclusion" H2`);
+      if (!/"@type":"FAQPage"/.test(html)) problems.push(`${path}: no FAQ`);
+    }
+    check("every article has a FAQ and a Conclusion", problems);
+  }
+
+  // 12. Competitors only on /alternatives.
+  {
+    const problems = [];
+    for (const path of rendered.keys()) {
+      if (isAlternatives(path)) continue;
+      const { main, body, title, description } = parts(path);
+      for (const [where, text] of [["title", title], ["description", description], ["body", body]]) {
+        const hit = text.match(COMPETITOR_NAME_RE);
+        if (hit) {
+          const at = text.indexOf(hit[0]);
+          problems.push(`${path}: ${where} names "${hit[0]}" ("...${text.slice(Math.max(0, at - 40), at + 40)}...")`);
+        }
+      }
+      for (const m of main.matchAll(/href="https?:\/\/([^/"]+)/g)) {
+        const host = m[1].toLowerCase().replace(/^www\./, "");
+        const domain = COMPETITOR_DOMAINS.find((d) => host === d || host.endsWith(`.${d}`));
+        if (domain) problems.push(`${path}: links to ${domain}`);
+      }
+    }
+    check("no competitor names or domains outside /alternatives", problems);
+  }
+
+  // 13. Dashes in what is rendered.
+  {
+    const problems = [];
+    for (const path of rendered.keys()) {
+      const { body, title, description } = parts(path);
+      for (const [where, text] of [["title", title], ["description", description], ["body", body]]) {
+        const hit = text.match(/.{0,40}(?:[–—]|\s-\s).{0,40}/);
+        if (hit) problems.push(`${path}: ${where} "${hit[0]}"`);
+      }
+    }
+    check("no dashes as punctuation in rendered pages", problems);
+  }
+
+  // 14. Banned words.
+  {
+    const problems = [];
+    for (const path of rendered.keys()) {
+      const { body, title, description } = parts(path);
+      for (const [where, text] of [["title", title], ["description", description], ["body", body]]) {
+        for (const re of BANNED) {
+          const hit = text.match(re);
+          if (hit) {
+            const at = text.indexOf(hit[0]);
+            problems.push(`${path}: ${where} "${hit[0]}" ("...${text.slice(Math.max(0, at - 40), at + 40)}...")`);
+          }
+        }
+      }
+    }
+    check("no banned words in rendered pages", problems);
+  }
+
+  // 15. Schema dateModified = sitemap lastmod.
+  {
+    const problems = [];
+    const sitemapFile = [join(BUILT, "sitemap.xml.body"), join(BUILT, "sitemap.xml")].find(existsSync);
+    if (!sitemapFile) problems.push(`no built sitemap in ${rel(BUILT)}`);
+    else {
+      const sitemap = readFileSync(sitemapFile, "utf8");
+      const lastmod = new Map(
+        [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+          .map((m) => [m[1].match(/<loc>([^<]+)<\/loc>/)?.[1], m[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]])
+          .filter(([loc, mod]) => loc && mod)
+          .map(([loc, mod]) => [new URL(loc).pathname || "/", mod.slice(0, 10)]),
+      );
+      for (const [path, html] of rendered) {
+        for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+          let data;
+          try {
+            data = JSON.parse(m[1]);
+          } catch {
+            problems.push(`${path}: JSON-LD does not parse`);
+            continue;
+          }
+          if (data["@type"] !== "Article") continue;
+          const mod = String(data.dateModified ?? "").slice(0, 10);
+          const want = lastmod.get(path);
+          if (!want) problems.push(`${path}: not in the sitemap`);
+          else if (mod !== want) problems.push(`${path}: schema dateModified ${mod || "missing"} != sitemap ${want}`);
+        }
+      }
+    }
+    check("Article dateModified matches the sitemap", problems);
+  }
+
+  // 16. Square Organization logo.
+  {
+    const problems = [];
+    const html = rendered.get("/") ?? [...rendered.values()][0];
+    for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      const data = JSON.parse(m[1]);
+      if (data["@type"] !== "Organization") continue;
+      const logo = typeof data.logo === "string" ? data.logo : data.logo?.url;
+      if (!logo || !/\/logo\.png$/.test(logo)) problems.push(`Organization logo is ${logo ?? "missing"}, not /logo.png`);
+    }
+    if (!existsSync(join(SRC, "app/logo.png/route.tsx"))) problems.push("no app/logo.png/route.tsx");
+    check("Organization logo is the square /logo.png", problems);
   }
 }
 

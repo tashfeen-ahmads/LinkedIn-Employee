@@ -84,20 +84,10 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "Bardeen: best time to send a LinkedIn connection request", url: "https://bardeen.ai/answers/best-time-to-send-linkedin-connection-request" },
-  { label: "Bardeen: best time to send LinkedIn messages (business hours versus evenings and weekends)", url: "https://bardeen.ai/answers/best-time-to-send-linkedin-messages" },
-  { label: "PhantomBuster: best time to send a LinkedIn request", url: "https://phantombuster.com/blog/social-selling/best-time-to-send-linkedin-request/" },
-  { label: "Fuzzy: best time to send LinkedIn messages (the crowded-window argument)", url: "https://getfuzzy.ai/blog/best-time-linkedin-messages" },
-  { label: "Overloop: LinkedIn outreach benchmarks (summarizing Belkins and Botdog data)", url: "https://overloop.com/blog/linkedin-outreach-benchmarks" },
-  { label: "Expandi: LinkedIn outreach benchmarks 2026, acceptance by industry", url: "https://expandi.io/blog/linkedin-outreach-benchmarks-2026/" },
-  { label: "LinkedIn Help: Types of restrictions for sending invitations", url: "https://www.linkedin.com/help/linkedin/answer/a551012" },
-];
-
 const STUDIES = [
-  { label: "Bardeen", values: ["Tuesday to Thursday", "10 to 11 a.m. and 5 to 6 p.m., their time", "\"Recent studies\", not named"] },
-  { label: "PhantomBuster", values: ["Tuesday to Thursday; avoid Monday and Friday", "8:30 to 10:30 a.m. and 2 to 4 p.m., their time", "No figures published"] },
-  { label: "Fuzzy", values: ["Not the popular slot", "A less crowded time than Tuesday at 10 a.m.", "Argument, not a dataset"] },
+  { label: "A workflow automation tool", values: ["Tuesday to Thursday", "10 to 11 a.m. and 5 to 6 p.m., their time", "\"Recent studies\", not named"] },
+  { label: "A LinkedIn automation tool", values: ["Tuesday to Thursday; avoid Monday and Friday", "8:30 to 10:30 a.m. and 2 to 4 p.m., their time", "No figures published"] },
+  { label: "An outreach writing tool", values: ["Not the popular slot", "A less crowded time than Tuesday at 10 a.m.", "Argument, not a dataset"] },
 ];
 
 const PACE_ROWS = [
@@ -119,10 +109,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="The best time to send LinkedIn connection requests is all day, slowly"
       lede={`The best time to send LinkedIn connection requests is spread across your prospects' working day, Monday to Friday, not one slot that every request lands in. The day-of-week studies agree on little beyond "mid-week, working hours", and the gaps they report are small; how evenly you pace a day's invitations matters more to the account than which hour you pick.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          There is no hour that rescues a weak list, and no hour worth sending a day&apos;s invitations in at once. Pick the
+          working day in your prospects&apos; time zone, spread the allowance evenly across it, and let a new account climb
+          slowly; the{" "}
+          <Link href="/guides/linkedin-warm-up-schedule">LinkedIn warm-up schedule</Link> sets out how slowly. Timing then
+          stops being a question at all, which is the point.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer</h2>
       <ul>
@@ -163,19 +160,19 @@ export default function Page() {
           are reply rates for messages. They are not the same event and need not peak at the same time.
         </li>
         <li>
-          <strong>Small differences.</strong> Overloop&apos;s summary of a Belkins analysis of more than 20
+          <strong>Small differences.</strong> One published analysis of more than 20
           million outreach attempts puts the best day, Tuesday, at 6.90% replies and the worst, Saturday,
           at 6.40%. By contrast, across the 38 industries with at least 50 sending accounts,
-          Expandi&apos;s 2026 benchmarks report acceptance from 21.8% to 36.5%. Who you write to moves the
+          one 2026 industry benchmark reports acceptance from 21.8% to 36.5%. Who you write to moves the
           number far more than when.
         </li>
         <li>
-          <strong>The advice changes the result.</strong> Fuzzy makes the fair point that when every sales
+          <strong>The advice changes the result.</strong> One writer makes the fair point that when every sales
           team sends at 10 a.m. on Tuesday, that becomes the most crowded hour in a prospect&apos;s inbox.
         </li>
       </ul>
       <p>
-        There is also a timing fact that makes the hour matter less than it seems. Overloop cites a Botdog
+        There is also a timing fact that makes the hour matter less than it seems. One published
         study of 16,492 requests in which 63% of acceptances arrived within 24 hours and 88% within a week.
         An invitation is not a live chat: most people deal with it when they next open LinkedIn, whenever
         it arrived.
@@ -185,7 +182,8 @@ export default function Page() {
       <p>
         The trouble with a single best slot is what it does to the sending pattern. If 10 a.m. on Tuesday is
         the best time, the obvious move is to send everything at 10 a.m. on Tuesday. A whole day&apos;s
-        invitations in a few minutes is exactly what LinkedIn says it watches for: its help center lists
+        invitations in a few minutes is exactly what LinkedIn says it watches for: its help page on the{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">types of invitation restrictions</a> lists
         sending many invitations in a short time among the reasons an account is restricted from sending
         more.
       </p>
@@ -314,7 +312,7 @@ export default function Page() {
 
       <h2 id="weekends">Weekends, holidays and evenings</h2>
       <p>
-        Leave them out. Bardeen reports that for messages, response rates outside business hours are about
+        Leave them out. One published analysis reports that for messages, response rates outside business hours are about
         the same as inside them, so there is no reply benefit to sending at night, and an account whose
         activity stops when working people stop looks more like one of them. Invitations queued over a
         weekend should go out across Monday at the normal pace, not all at 9 a.m.; Nora places held

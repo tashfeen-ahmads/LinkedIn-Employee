@@ -38,19 +38,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn Help: Withdraw an invitation (desktop and app steps, no bulk option)", url: LI_WITHDRAW },
-  { label: "LinkedIn Help: Withdraw an invitation (older article)", url: "https://www.linkedin.com/help/linkedin/answer/62008" },
-  { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-  { label: "LinkedIn Help: Types of restrictions for sending invitations", url: "https://www.linkedin.com/help/linkedin/answer/a551012" },
-  { label: "LinkedIn Help: Invitation limit reached", url: "https://www.linkedin.com/help/linkedin/answer/a550555" },
-  { label: "LinkedIn Help: Invitation restrictions (answer 4800)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "Linked API: LinkedIn pending invitations (quotes LinkedIn’s FAQ on six-month expiry)", url: "https://linkedapi.io/guides/linkedin-pending-invitations" },
-  { label: "Overloop: LinkedIn outreach benchmarks (Botdog acceptance timing)", url: "https://overloop.com/blog/linkedin-outreach-benchmarks" },
-  { label: "Dripify Help: out of connection requests (pending invitation guidance)", url: "https://help.dripify.com/en/articles/6074973-i-am-out-of-connection-requests-on-linkedin-what-should-i-do-now" },
-  { label: "Ligo: what happens if I withdraw a LinkedIn invitation", url: "https://ligosocial.com/blog/what-happens-if-i-withdraw-a-linkedin-invitation" },
-];
-
 const KNOWN = [
   { label: "Can pending invitations get an account restricted?", values: ["Published", "Yes. LinkedIn lists invitations ignored or left pending among its reasons."] },
   { label: "How long is the longest invitation restriction?", values: ["Published", "Up to a month, for too many outstanding invitations."] },
@@ -65,10 +52,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Withdrawing pending LinkedIn invitations: when, why and what it changes"
       lede={`Withdraw pending LinkedIn invitations once they have gone unanswered for ${WITHDRAW_DAYS} days, oldest first, because LinkedIn names invitations left pending as a reason it restricts accounts. Withdrawing keeps that pile small, but it does not give back invitations you already spent or lift a restriction you already have. After a withdrawal, LinkedIn blocks you from re-inviting that person for up to three weeks.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Withdrawing is housekeeping, not a way to send more: it keeps the pile of unanswered invitations small, and that pile
+          is one of the reasons LinkedIn gives for restricting an account. Clear the old ones in small batches, never re-invite
+          the people you withdrew, and put the real effort into notes that get accepted the first time. Our{" "}
+          <Link href="/guides/linkedin-connection-request-templates">connection request templates</Link> are a good place to
+          start on that.
+        </p>
+      }
     >
       <Gb1Summary>
         <ul>
@@ -155,7 +149,7 @@ export default function Page() {
       <h2 id="how-many">How many pending invitations is too many? What is known and what is not</h2>
       <p>
         This is where most guides state a number with confidence. LinkedIn does not publish one. Here is
-        what can actually be sourced as of October 2026.
+        what LinkedIn and others actually say as of October 2026.
       </p>
       <CompareTable
         caption="What is known about pending LinkedIn invitations, as of October 2026"
@@ -163,8 +157,8 @@ export default function Page() {
         rows={KNOWN}
       />
       <p>
-        The useful conclusion is that there is no safe number to fill up to. LinkedIn&rsquo;s description of the
-        trigger is behavioral: many invitations that nobody answers. An account sending a steady{" "}
+        The useful conclusion is that there is no safe number to fill up to. LinkedIn&rsquo;s description of the{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">restriction triggers</a> is behavioral: many invitations that nobody answers. An account sending a steady{" "}
         {PUBLIC_LIMITS.invitesPerWeek} invitations a week to people who mostly ignore them builds the pile
         fast, whatever the exact ceiling is. The two levers are the same as always: invite people with a
         real reason to accept, and clear what they did not.
@@ -183,7 +177,9 @@ export default function Page() {
 
       <h3 id="weekly-quota">It does not restore your weekly quota</h3>
       <p>
-        Withdrawing is sometimes sold as a way to send more. LinkedIn publishes nothing that supports it:
+        Withdrawing is sometimes sold as a way to send more. LinkedIn&rsquo;s page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a550555" rel="nofollow noopener" target="_blank">reaching the invitation limit</a> says nothing that
+        supports it:
         an invitation is counted when it is sent, and third-party guides report that withdrawn invitations
         still count toward the week. Withdrawing a hundred invitations on Monday morning does not turn into
         a hundred more to send on Monday afternoon. How the week is counted, and why it binds before the
@@ -207,7 +203,8 @@ export default function Page() {
       <h3 id="restriction">It does not lift a restriction</h3>
       <p>
         If LinkedIn has already stopped you sending invitations, withdrawing pending ones will not lift it;
-        LinkedIn&rsquo;s help center says so plainly, and says its support team will not lift one on request.
+        LinkedIn&rsquo;s help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says so plainly, and says its support team will not lift one on request.
         Withdrawing still helps the next week, because the outstanding pile is one of the named causes. What
         to do while you wait is in{" "}
         <Link href="/guides/linkedin-account-restricted">what to do when your LinkedIn account is restricted</Link>.
@@ -217,7 +214,7 @@ export default function Page() {
       <p>
         After you withdraw an invitation, LinkedIn will not let you invite the same person again for up to
         three weeks. An invitation that is left alone instead expires after six months, according to
-        LinkedIn&rsquo;s FAQ as quoted by Linked API, and can be re-sent once it has gone.
+        LinkedIn&rsquo;s FAQ as quoted in a third-party guide, and can be re-sent once it has gone.
       </p>
       <p>
         Both rules answer a question that rarely needs asking. Somebody who saw your invitation for{" "}
@@ -236,8 +233,8 @@ export default function Page() {
       <p>If you want one rule to follow, by hand or with any tool, this is ours:</p>
       <ul>
         <li>
-          <strong>Withdraw anything still pending after {WITHDRAW_DAYS} days.</strong> In a Botdog study of
-          16,492 requests, as summarized by Overloop, 88% of acceptances arrived within a week. An
+          <strong>Withdraw anything still pending after {WITHDRAW_DAYS} days.</strong> In one published study of
+          16,492 requests, 88% of acceptances arrived within a week. An
           invitation still waiting after {WITHDRAW_DAYS} days is unlikely to turn.
         </li>
         <li>

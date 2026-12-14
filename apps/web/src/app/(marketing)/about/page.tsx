@@ -5,8 +5,11 @@ import { Glance, PageHero } from "@/components/marketing";
 import { PUBLIC_LIMITS, pageMeta } from "@/lib/site";
 import { AUTOPILOT_ALWAYS_HOLDS, BRAND } from "@le/shared";
 
+/** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
+const TITLE = "About Nora: the AI SDR built around account safety";
+
 export const metadata: Metadata = pageMeta({
-  title: "About Nora: the AI SDR built around account safety",
+  title: TITLE,
   description:
     "Nora is an AI SDR for LinkedIn built around the constraint everyone else treats as an afterthought: not losing the LinkedIn account it runs on.",
   path: "/about",
@@ -44,7 +47,7 @@ export default function AboutPage() {
           </p>
         }
       >
-        <h1>Built around the thing that actually goes wrong.</h1>
+        <h1>{TITLE}</h1>
       </PageHero>
 
       <section className="fx4-about">

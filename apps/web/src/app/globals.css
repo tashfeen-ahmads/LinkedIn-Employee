@@ -5203,6 +5203,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .footer-title { margin-bottom: var(--space-1); font-size: 0.875rem; font-weight: 600; }
 .footer-link { font-size: 0.875rem; color: var(--text-muted); }
 .footer-link:hover { color: var(--text); }
+.footer-consent { background: none; border: 0; padding: 0; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; min-height: 44px; }
 /* The copyright, then the one line owed to LinkedIn under it: both read from
    the left edge, where the eye already is after the columns. */
 .footer-base {
@@ -5822,16 +5823,15 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .article-lede { font-size: 1.0625rem; }
 }
 
-.article-faq, .article-sources, .article-next { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--border); padding-top: var(--space-6); }
-.article-faq h2, .article-sources h2, .article-next h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.article-faq, .article-conclusion, .article-next { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--border); padding-top: var(--space-6); }
+.article-faq h2, .article-conclusion h2, .article-next h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .article-faq details { border-bottom: 1px solid var(--border); padding-block: var(--space-3); }
 .article-faq summary { cursor: pointer; font-weight: 550; list-style: none; display: flex; justify-content: space-between; gap: var(--space-4); }
 .article-faq summary::-webkit-details-marker { display: none; }
 .article-faq summary::after { content: "+" / ""; color: var(--accent); font-weight: 400; }
 .article-faq details[open] summary::after { content: "\2212" / ""; }
 .article-faq details p { margin: var(--space-2) 0 0; color: var(--text-muted); line-height: 1.65; max-width: 68ch; }
-.article-sources ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.9375rem; }
-.article-sources a { color: var(--text-muted); overflow-wrap: anywhere; }
+.article-conclusion p { margin: 0; line-height: 1.7; max-width: 68ch; }
 .article-next ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 @media (max-width: 640px) { .article-next ul { grid-template-columns: minmax(0, 1fr); } }
 .article-next a {
@@ -6282,8 +6282,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 /* The hub's safety note: text runs the full width of its box. */
 .alt-hub-note p { max-width: none; }
 /* A source named in a table cell: a small tag at least 24px tall, so a thumb can hit "blog". */
-.article-body a.alt-src { display: inline-block; min-height: 1.5rem; margin-left: 0.125rem; padding: 0.125rem 0.4375rem; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-muted); font-size: 0.8125rem; line-height: 1.25rem; text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .article-body a.alt-src:hover { color: var(--accent); background: var(--accent-soft); } }
 /* The glance table steps out of the reading column on a wide screen: five columns in 46rem wrapped every cell to two words a line. */
 @media (min-width: 900px) {
   .alt-wide { width: min(66rem, 100vw - 3rem); margin-left: calc((100% - min(66rem, 100vw - 3rem)) / 2); }
@@ -6586,7 +6584,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .ga1-ground-tail { white-space: nowrap; }
 .article-body .ga1-ground-count { margin: 0; font-size: 0.8125rem; color: var(--text-subtle); font-variant-numeric: tabular-nums; }
 /* A "(source)" link inside a table cell is a tap target too. */
-.article-body .ga1-src { display: inline-flex; align-items: center; min-height: 1.5rem; }
 
 /* Template note against rewritten note, one card per prospect. */
 .article-body .ga1-rewrites-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }

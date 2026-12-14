@@ -7,7 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { checkPassword, PASSWORD_MIN } from "@/lib/auth-fields";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: { absolute: "Reset password: Nora" } };
+export const metadata: Metadata = { title: { absolute: "Reset password: Nora" }, robots: { index: false, follow: false } };
 
 /* `?error=` is a key, never a sentence from the URL. */
 const ERRORS: Record<string, string> = {

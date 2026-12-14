@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DEFAULT_WORKING_HOURS, INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS, OPT_OUT_PHRASES } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { Gb1Message, Gb1Timeline, clock, type Gb1Step } from "@/components/seo/gb1-visuals";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
@@ -28,38 +28,11 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Do breakup messages work on LinkedIn?",
-    a: "A short, honest last message that makes one clear ask and closes the loop often gets a reply, because it is easy to answer. Guilt-trip breakups (“I guess this isn’t a priority”) can get a reply too, but at the cost of goodwill. End by making the ask and leaving the door open.",
+    a: "A short, plain last message that makes one clear ask and closes the loop often gets a reply, because it is easy to answer. Guilt-trip breakups (“I guess this isn’t a priority”) can get a reply too, but at the cost of goodwill. End by making the ask and leaving the door open.",
   },
   {
     q: "How do I avoid contacting the same lead twice?",
     a: "Keep one record of everyone you have contacted, across every campaign and every teammate, and check it immediately before each invitation is sent, not only when a list is built. Lists overlap, and two campaigns can queue the same person before either sends. Nora checks that record at the moment of sending.",
-  },
-];
-
-const SOURCES: readonly Source[] = [
-  {
-    label: "PhantomBuster: LinkedIn follow-up sequence",
-    url: "https://phantombuster.com/blog/social-selling/linkedin-follow-up-sequence/",
-  },
-  {
-    label: "SalesRobot: LinkedIn follow-up templates (Day 1, 4, 9 and 14 cadence)",
-    url: "https://www.salesrobot.co/blogs/linkedin-follow-up-templates",
-  },
-  {
-    label: "SalesRobot: LinkedIn follow-up sequence",
-    url: "https://salesrobot.co/blogs/linkedin-follow-up-sequence",
-  },
-  {
-    label: "Snov.io: LinkedIn follow-up message",
-    url: "https://snov.io/blog/linkedin-follow-up-message",
-  },
-  {
-    label: "Carly: Sales follow-up statistics (traces the ‘80% after five follow-ups’ claim to a 1942 survey)",
-    url: "https://www.usecarly.com/blog/sales-follow-up-statistics/",
-  },
-  {
-    label: "LinkedIn Help: Prohibited software and extensions",
-    url: "https://www.linkedin.com/help/linkedin/answer/a1341387",
   },
 ];
 
@@ -123,10 +96,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="A LinkedIn follow-up sequence that reads like a conversation"
       lede="A good LinkedIn follow-up sequence is short: the invitation, a two-sentence message within a couple of hours of acceptance, then one or two follow-ups spaced further apart, each measured from the last message actually sent. It stops the moment they reply, say no or ask you to stop, and nobody it reached is ever started on a second sequence."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A sequence that works is short, spaced further apart with every message, and over the moment the person
+          answers. Give each follow-up a new reason to exist, stop when you run out of reasons, and never start
+          the same person on a second campaign. Keep the volume inside the{" "}
+          <Link href="/linkedin-automation-limits">daily LinkedIn message limits</Link> too, so even a large
+          campaign arrives one person at a time.
+        </p>
+      }
     >
       <h2 id="sequence">The LinkedIn follow-up sequence, step by step</h2>
       <CompareTable

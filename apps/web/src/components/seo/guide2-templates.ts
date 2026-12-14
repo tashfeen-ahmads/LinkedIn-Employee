@@ -349,7 +349,7 @@ export const TEMPLATE_GROUPS: readonly TemplateGroup[] = [
     id: "reconnect",
     title: "Someone you worked with before",
     when: "You genuinely worked together, or they were a customer, and something about them is new.",
-    watch: "“Reconnect” is only honest if you really worked together. Name the project, so they place you before they decide.",
+    watch: "“Reconnect” only works if you really worked together. Name the project, so they place you before they decide.",
     templates: [
       {
         id: "reconnect-project",

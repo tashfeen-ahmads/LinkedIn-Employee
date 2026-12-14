@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DEFAULT_WORKING_HOURS, LINKEDIN_LIMITS } from "@le/shared";
-import { ArticleLayout, Callout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, Callout, articleMeta, type Faq } from "@/components/article";
 import { LimitCalculator } from "@/components/seo/tool-limit-calculator";
 import { capForDay } from "@/lib/limit-plan";
 import { buildCapTable } from "@/lib/limit-table";
@@ -39,19 +39,12 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Invitation restrictions (reasons and durations)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "ContentIn: What is the LinkedIn weekly invitation limit? (rolling window)", url: "https://contentin.io/glossary/weekly-invitation-limit/" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn connection request limit calculator"
       lede={`This LinkedIn connection limit calculator shows how many connection requests your account can safely send today, and when room comes back. It uses the limits Nora enforces: ${PUBLIC_LIMITS.invitesPerDayStart} a day at the first send, rising to ${PUBLIC_LIMITS.invitesPerDayMax} over about ${PUBLIC_LIMITS.warmupWeeks} weeks, never more than ${PUBLIC_LIMITS.invitesPerWeek} in any rolling seven days. Nothing you type is stored.`}
       faq={FAQ}
-      sources={SOURCES}
       aside={
         <LimitCalculator
           caps={caps}
@@ -59,6 +52,15 @@ export default function Page() {
           weeklyCeiling={PUBLIC_LIMITS.invitesPerWeek}
           workingDays={DEFAULT_WORKING_HOURS.days}
         />
+      }
+      conclusion={
+        <p>
+          Two numbers decide what an account can send today: where it is on the ramp from its first send, and what the
+          last seven days already hold. Whichever is smaller is the ceiling, and a ceiling is something to stay well under
+          rather than reach every day. When you want the reasoning behind each cap, the{" "}
+          <Link href="/guides/linkedin-weekly-invitation-limit">weekly invitation limit guide</Link> walks through a full
+          rolling week.
+        </p>
       }
     >
       <h2 id="inputs">What to enter</h2>
@@ -140,8 +142,11 @@ export default function Page() {
         </li>
         <li>
           <strong>Spend it on your best-fit people first.</strong> If fewer than {PUBLIC_LIMITS.healthyAcceptance}% of invitations
-          are accepted, fix the list or the note before sending more. Ignored invitations are one of the reasons LinkedIn gives for
-          restricting accounts. The <Link href="/tools/connection-note-checker">connection note checker</Link> helps with the note.
+          are accepted, fix the list or the note before sending more. Ignored invitations are one of the{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+            reasons LinkedIn gives for restricting invitations
+          </a>
+          . The <Link href="/tools/connection-note-checker">connection note checker</Link> helps with the note.
         </li>
         <li>
           <strong>Leave room.</strong> The result is a ceiling, not a target. Follow-up messages have their own allowance of{" "}

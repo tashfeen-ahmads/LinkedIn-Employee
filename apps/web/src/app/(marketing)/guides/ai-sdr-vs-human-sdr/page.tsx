@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { CostBars } from "@/components/seo/ga1-diagrams";
 import {
-  HUMAN_SOURCES,
+  HUMAN_LINKS,
   OUTSOURCED,
   PLAN_FIGURES,
   PRICES_CHECKED,
   SDR,
   SDR_LOADED,
-  TOOL_PRICES,
   usd,
 } from "@/components/seo/ga1-prices";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -19,8 +18,8 @@ const PATH = "/guides/ai-sdr-vs-human-sdr";
 export const metadata: Metadata = articleMeta(PATH);
 
 /* The same figures as /guides/ai-sdr-pricing, from components/seo/ga1-prices. */
-const AGENT_TOP_YEARLY = TOOL_PRICES.elevenX.entryMonthly * 12;
-const AGENT_ENTRY_YEARLY = PLAN_FIGURES.aisdrExplore * 12;
+const AGENT_TOP_YEARLY = PLAN_FIGURES.agentTop * 12;
+const AGENT_ENTRY_YEARLY = PLAN_FIGURES.agentMid * 12;
 
 const GARTNER =
   "https://www.gartner.com/en/newsroom/press-releases/2026-07-28-gartner-predicts-ai-agents-will-outnumber-sellers-10-to-1-by-2028-yet-fewer-than-40-percent-of-sellers-will-say-agents-improved-productivity";
@@ -49,16 +48,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  HUMAN_SOURCES.bridge,
-  HUMAN_SOURCES.bls,
-  { label: "Gartner: AI agents will outnumber sellers 10 to 1 by 2028 (press release, July 28, 2026)", url: GARTNER },
-  HUMAN_SOURCES.revnew,
-  HUMAN_SOURCES.gigradar,
-  ...TOOL_PRICES.elevenX.sources,
-  { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-];
-
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank">
@@ -71,14 +60,20 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="AI SDR vs human SDR vs SDR agency: which should you use?"
       lede="In the AI SDR vs human SDR question, AI wins on cost, speed and volume of research and writing, and a human wins on judgment, live conversations and relationships; an agency sits between, buying people and process without a hire. For most small teams the best answer is the supervised one: an AI SDR does the work and a person approves what goes out."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          None of the three wins on every line of the table, which is why the question is really about which
+          weakness you can afford. Software is cheap and tireless but needs someone to own its judgment calls, a hire
+          brings judgment at a price and a ramp, and an agency rents you both for a contract term. If you start with
+          software, keep a person approving what goes out, the way <Link href="/how-it-works">Nora is built to work</Link>.
+        </p>
+      }
     >
       <h2 id="short-answer">AI SDR vs human SDR: the short answer</h2>
       <CompareTable
-        caption={`AI SDR, in-house SDR and SDR agency compared, from the sources on this page, ${PRICES_CHECKED}`}
+        caption={`AI SDR, in-house SDR and SDR agency compared, as of ${PRICES_CHECKED}`}
         columns={["In-house SDR", "Outsourced SDR or agency", "AI SDR"]}
         rows={[
           {
@@ -122,13 +117,15 @@ export default function Page() {
         built. Some send everything themselves; others hold anything uncertain for a person.
       </p>
 
-      <h2 id="cost-ramp">Cost and ramp time, sourced</h2>
+      <h2 id="cost-ramp">Cost and ramp time, with the numbers behind them</h2>
 
       <h3 id="in-house">In-house SDR</h3>
       <p>
         Median on-target earnings of {usd(SDR.ote)} in the Bridge Group&rsquo;s{" "}
-        <Ext href={HUMAN_SOURCES.bridge.url}>2025 SDR report</Ext> come to about {usd(SDR_LOADED)} a year
-        once taxes and benefits are added, before tools, recruiting and management time. The same report
+        <Ext href={HUMAN_LINKS.bridge.url}>2025 SDR report</Ext> come to about {usd(SDR_LOADED)} a year
+        once taxes and benefits are added at the{" "}
+        <Ext href={HUMAN_LINKS.bls.url}>federal share of pay in employer compensation costs</Ext>, before tools,
+        recruiting and management time. The same report
         puts average ramp at {SDR.rampMonths}.0 months, tenure at {SDR.tenureYears} years and only{" "}
         {SDR.atQuotaPercent}% of SDRs at quota. The arithmetic, line by line, is in our{" "}
         <Link href="/guides/ai-sdr-pricing#human-sdr-cost">AI SDR pricing guide</Link>.
@@ -136,12 +133,9 @@ export default function Page() {
 
       <h3 id="outsourced">Outsourced SDR or agency</h3>
       <p>
-        Outsourcers publish ranges, not prices. One, Revnew, puts programs at{" "}
-        <Ext href={HUMAN_SOURCES.revnew.url}>
-          {usd(OUTSOURCED.lowMonthly)} to {usd(OUTSOURCED.highMonthly)} a month
-        </Ext>{" "}
-        as of {PRICES_CHECKED}, and <Ext href={HUMAN_SOURCES.gigradar.url}>setup fees and three to six month minimums</Ext>{" "}
-        are common. Agencies
+        Outsourcers publish ranges, not prices. As of {PRICES_CHECKED} the firms themselves put programs at{" "}
+        {usd(OUTSOURCED.lowMonthly)} to {usd(OUTSOURCED.highMonthly)} a month, and setup fees and three to six month
+        minimums are common. Agencies
         claim first meetings within weeks; independent measurements of how long they take to learn a
         market well do not exist that we could find, and the published estimates disagree.
       </p>
@@ -150,7 +144,7 @@ export default function Page() {
       <p>
         Entry prices run from free to $3,750 a month as of October 2026, from monthly self-serve plans
         to annual contracts, and our <Link href="/guides/ai-sdr-pricing">pricing guide</Link> lists them
-        with sources. Setup takes days, not months. On LinkedIn, though, an AI SDR cannot simply run at full
+        by type of tool. Setup takes days, not months. On LinkedIn, though, an AI SDR cannot simply run at full
         speed from day one: a new account should ramp slowly however fast the software is. In Nora an
         account starts at {PUBLIC_LIMITS.invitesPerDayStart} connection requests a day and reaches{" "}
         {PUBLIC_LIMITS.invitesPerDayMax} after about {PUBLIC_LIMITS.warmupWeeks} weeks. The AI&rsquo;s
@@ -174,8 +168,8 @@ export default function Page() {
           { label: "Agency, top of the published range", value: OUTSOURCED.highMonthly * 12, note: "Seniority and scope set where in the range you land" },
           { label: "In-house SDR, fully loaded", value: SDR_LOADED, note: "Before tools, recruiting and management time" },
           { label: "Agency, bottom of the published range", value: OUTSOURCED.lowMonthly * 12, note: "Before setup fees and minimum terms" },
-          { label: "AI SDR, 11x Growth tier", value: AGENT_TOP_YEARLY, note: "The highest published entry price; billed annually" },
-          { label: "AI SDR, AiSDR Explore plan", value: AGENT_ENTRY_YEARLY, note: "Billed quarterly, or less billed annually" },
+          { label: "AI SDR, highest published entry tier", value: AGENT_TOP_YEARLY, note: "Billed annually" },
+          { label: "AI SDR, a mid-tier plan", value: AGENT_ENTRY_YEARLY, note: "Billed quarterly, or less billed annually" },
           { label: "Nora", value: null, note: "14-day free trial, no card" },
         ]}
       />
@@ -270,7 +264,7 @@ export default function Page() {
         <li className="ga1-stage">
           <p className="ga1-stage-pick">An agency</p>
           <p className="ga1-stage-title">Coverage now, across channels, without hiring</p>
-          <p>The honest answer, especially for phone-heavy outreach. Insist on approving the messages and the list.</p>
+          <p>The right answer, especially for phone-heavy outreach. Insist on approving the messages and the list.</p>
         </li>
       </ul>
       <p>

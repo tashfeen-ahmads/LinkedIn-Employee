@@ -5,7 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { callWorker } from "@/lib/worker";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: { absolute: "Reset password: Nora" } };
+export const metadata: Metadata = { title: { absolute: "Reset password: Nora" }, robots: { index: false, follow: false } };
 
 /*
  * What `?error=` may say. Printed verbatim it was a banner anybody could

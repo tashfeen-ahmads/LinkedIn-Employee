@@ -28,8 +28,14 @@ import { RampChart } from "./diagrams";
  * One frame so the things search engines and readers both rely on are never
  * forgotten on the fortieth page: a breadcrumb that matches the structured
  * data, a visible "updated" date that matches `dateModified`, the questions
- * marked up as an FAQ, sources listed where a claim came from somewhere else,
- * and somewhere to go next. The title, dates and related pages come from
+ * marked up as an FAQ, a short conclusion, and somewhere to go next.
+ *
+ * Two owner rules are enforced by the shape of this component rather than by
+ * a review: the H1 is the registry title word for word (there is no prop to
+ * write a different one), and there is no Sources section. A claim that came
+ * from somewhere else carries its link in the sentence that makes it, nofollow,
+ * to a primary or neutral source. `scripts/seo-check.mjs` checks the rendered
+ * pages for both. The title, dates and related pages come from
  * `lib/seo-content.ts`, never from the page, so the sitemap and the page can
  * not disagree.
  */
@@ -37,11 +43,6 @@ import { RampChart } from "./diagrams";
 export interface Faq {
   q: string;
   a: string;
-}
-
-export interface Source {
-  label: string;
-  url: string;
 }
 
 /** Breadcrumb names: short, because a crumb is a place, not a headline. */
@@ -98,18 +99,19 @@ export function ArticleLayout({
   path,
   lede,
   faq,
-  sources,
+  conclusion,
   aside,
-  h1,
   children,
 }: {
   path: string;
-  /** The on-page heading, when it should read longer than the <title> (from the brief). */
-  h1?: string;
   /** One or two sentences under the title that answer the query outright. */
   lede: string;
   faq?: readonly Faq[];
-  sources?: readonly Source[];
+  /**
+   * Two to four sentences in the page's own voice, closing the argument, with
+   * one in-sentence link. Rendered under a "Conclusion" heading after the FAQ.
+   */
+  conclusion: React.ReactNode;
   /** Something interactive or visual beside the opening, e.g. a tool. */
   aside?: React.ReactNode;
   children: React.ReactNode;
@@ -165,7 +167,7 @@ export function ArticleLayout({
             </ol>
           </nav>
         ) : null}
-        <h1>{h1 ?? page.title}</h1>
+        <h1>{page.title}</h1>
         <p className="article-lede">{lede}</p>
         {/* A use-case page is a landing page, not an essay: a byline there reads as a blog post. */}
         {page.kind === "audience" || page.kind === "landing" ? null : (
@@ -213,23 +215,10 @@ export function ArticleLayout({
         </section>
       ) : null}
 
-      {sources?.length ? (
-        <section
-          className="article-sources"
-          aria-labelledby="article-sources-heading"
-        >
-          <h2 id="article-sources-heading">Sources</h2>
-          <ol>
-            {sources.map((source) => (
-              <li key={source.url}>
-                <a href={source.url} rel="noopener nofollow" target="_blank">
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+      <section className="article-conclusion" aria-labelledby="article-conclusion-heading">
+        <h2 id="article-conclusion-heading">Conclusion</h2>
+        {conclusion}
+      </section>
 
       {next.length ? (
         <nav className="article-next" aria-labelledby="article-next-heading">
@@ -343,12 +332,6 @@ export function Callout({
     </div>
   );
 }
-
-/** The on-page heading per hub, written to carry the hub's keyword (docs/seo/seo-plan.json). */
-const HUB_H1: Partial<Record<ContentKind, string>> = {
-  alternative:
-    "LinkedIn automation tools, compared on what keeps an account safe",
-};
 
 /** The crumb's own word for each hub: a place, not its headline. */
 const HUB_CRUMB: Record<ContentKind, string> = {
@@ -486,7 +469,8 @@ export function HubLayout({
             <span aria-hidden="true">/</span>
             <span aria-current="page">{HUB_CRUMB[kind]}</span>
           </nav>
-          <h1>{HUB_H1[kind] ?? hub.title}</h1>
+          {/* The H1 is the hub's title word for word (owner rule, docs/seo/RULEBOOK.md). */}
+          <h1>{hub.title}</h1>
           <div className="mk-page-lede">
             <p>{hubLede(kind, pages.length)}</p>
           </div>

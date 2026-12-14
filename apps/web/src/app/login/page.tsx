@@ -11,7 +11,7 @@ import { SITE } from "@/lib/site";
 import { CONFIRMED_ELSEWHERE, LINK_DID_NOT_WORK } from "@/lib/auth-callback";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: { absolute: "Sign in: Nora" } };
+export const metadata: Metadata = { title: { absolute: "Sign in: Nora" }, robots: { index: false, follow: false } };
 
 /*
  * What `?error=` and `?notice=` may say, decided here rather than by the URL.

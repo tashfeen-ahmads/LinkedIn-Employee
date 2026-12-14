@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArticleSchema, BreadcrumbSchema, FaqSchema } from "@/components/schema";
-import { PUBLIC_LIMITS, pageMeta } from "@/lib/site";
+import Link from "next/link";
+import { PAGES, PUBLIC_LIMITS, pageMeta } from "@/lib/site";
 import { Faq, Glance, PageHero } from "@/components/marketing";
 import { CompareTable } from "@/components/article";
 import { WarmupRamp } from "@/components/diagrams";
@@ -8,16 +9,17 @@ import { Forecast } from "@/components/forecast";
 import { formatDate } from "@/lib/format";
 import { BRAND } from "@le/shared";
 
-const TITLE = "LinkedIn connection request limit and automation limits in 2026";
 const DESCRIPTION =
   "The LinkedIn connection request limit per day and per week, why acceptance rate matters more than volume, and the warning signs that come before a restriction.";
 const PATH = "/linkedin-automation-limits";
 const PUBLISHED = "2026-09-10";
+/** The sitemap's date for this page, so the schema and the sitemap never disagree. */
+const UPDATED = PAGES.find((page) => page.path === PATH)!.updated;
 
-/** The <title>: keyword first and under 60 characters; the H1 keeps the longer TITLE. */
-const SEO_TITLE = "LinkedIn connection request limit in 2026: every number";
+/** The <title> and the H1, word for word (owner rule): keyword first, under 60 characters. */
+const TITLE = "LinkedIn connection request limit in 2026: every number";
 
-export const metadata: Metadata = pageMeta({ title: SEO_TITLE, description: DESCRIPTION, path: PATH });
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH });
 
 /**
  * What the weekly ceiling works out to across a five-day working week.
@@ -25,7 +27,7 @@ export const metadata: Metadata = pageMeta({ title: SEO_TITLE, description: DESC
  * The daily cap at the top of the ramp is higher than the figure most guides
  * quote, and saying "we sit below every commonly cited figure" beside a table
  * showing 35 against 20 to 25 was a claim the page itself contradicted. The
- * honest version is arithmetic: the week binds before the day does.
+ * accurate version is arithmetic: the week binds before the day does.
  */
 const WEEKDAY_AVERAGE = Math.floor(PUBLIC_LIMITS.invitesPerWeek / 5);
 
@@ -48,7 +50,7 @@ const FAQ = [
   },
   {
     q: "Is LinkedIn automation against the terms of service?",
-    a: "LinkedIn's user agreement prohibits automated access, and no tool can honestly promise zero risk. What a tool can do is stay far enough under the thresholds that the behavior is indistinguishable from a person working their network, and stop the moment the platform pushes back. Anyone promising unlimited safe sending is selling you a restriction.",
+    a: "LinkedIn's user agreement prohibits automated access, and no tool can promise zero risk. What a tool can do is stay far enough under the thresholds that the behavior is indistinguishable from a person working their network, and stop the moment the platform pushes back. Anyone promising unlimited safe sending is selling you a restriction.",
   },
 ];
 
@@ -90,7 +92,7 @@ const SIGNS = [
 export default function LimitsPage() {
   return (
     <>
-      <ArticleSchema headline={TITLE} description={DESCRIPTION} path={PATH} published={PUBLISHED} />
+      <ArticleSchema headline={TITLE} description={DESCRIPTION} path={PATH} published={PUBLISHED} modified={UPDATED} />
       <BreadcrumbSchema
         trail={[
           { name: "Home", path: "/" },
@@ -108,7 +110,9 @@ export default function LimitsPage() {
               days before a restriction does. The daily, weekly and warm-up caps below are also the
               ones {BRAND.name} refuses to exceed.
             </p>
-            <p className="mk-caption">Published {formatDate(PUBLISHED)}</p>
+            <p className="mk-caption">
+              Published {formatDate(PUBLISHED)}. Updated <time dateTime={UPDATED}>{formatDate(UPDATED)}</time>
+            </p>
           </>
         }
         aside={
@@ -127,7 +131,7 @@ export default function LimitsPage() {
           />
         }
       >
-        <h1>LinkedIn automation limits in 2026</h1>
+        <h1>{TITLE}</h1>
       </PageHero>
 
       <article className="mk-section mk-article">
@@ -220,7 +224,7 @@ export default function LimitsPage() {
               sending is selling you a restriction with extra steps.
             </p>
             <p>
-              What a tool can honestly offer is this: stay far enough under the thresholds that the
+              What a tool can offer is this: stay far enough under the thresholds that the
               pattern is indistinguishable from a person working their own network, randomize the
               timing so it never looks like a scheduler, keep the acceptance rate high enough that
               nobody is reporting the messages, and stop the moment the platform pushes back. That is
@@ -238,6 +242,21 @@ export default function LimitsPage() {
       </article>
 
       <Faq items={FAQ} title="Common questions about LinkedIn limits" />
+
+      <section className="mk-section mk-article" aria-labelledby="conclusion">
+        <div className="container mk-article-grid">
+          <section className="mk-article-block">
+            <h2 className="mk-h2-sm" id="conclusion">Conclusion</h2>
+            <p>
+              The daily number gets the attention, but the week and the acceptance rate are what decide
+              whether an account keeps sending. Start low, let the ramp do its work, and treat a falling
+              acceptance rate as the earliest warning you will get. If you want the arithmetic for your
+              own account, the <Link href="/tools/linkedin-limit-calculator">LinkedIn limit calculator</Link>{" "}
+              runs these same caps on your numbers.
+            </p>
+          </section>
+        </div>
+      </section>
     </>
   );
 }

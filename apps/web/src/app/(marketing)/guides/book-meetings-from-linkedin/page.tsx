@@ -54,23 +54,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "Calendly: Calendly + LinkedIn integration (browser extension for LinkedIn Messaging)", url: "https://calendly.com/integration/linkedin" },
-  { label: "Calendly blog: browser extension for LinkedIn Messaging, Recruiter and Sales Navigator", url: "https://click.calendly.com/blog/linkedin-browser-extension" },
-  {
-    label: "Calendly press release, March 2025: Calendly teams up with LinkedIn",
-    url: "https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client",
-  },
-  { label: "LinkedIn Help: custom button on your profile (Premium)", url: "https://www.linkedin.com/help/linkedin/answer/a1484520" },
-  {
-    label: "Social Media Today: LinkedIn adds Calendly integration for custom profile buttons",
-    url: "https://www.socialmediatoday.com/news/linkedin-adds-calendly-integration-custom-profile-cta-buttons/743152/",
-  },
-  { label: "Calendly blog: best practices for sharing your scheduling link", url: "https://calendly.com/blog/share-scheduling-link" },
-  { label: "Monday Morning (Substack): Calendly etiquette", url: "https://mondaymorning.substack.com/p/calendly-etiquette" },
-  { label: "GDPR Article 21: right to object (direct marketing)", url: "https://gdpr-info.eu/art-21-gdpr/" },
-];
-
 const PATH_ROWS = [
   {
     label: "Connection request",
@@ -118,10 +101,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="How to book meetings from LinkedIn, from first reply to calendar"
       lede="To book meetings from LinkedIn, ask for the meeting only after the person has replied, then offer two or three specific times you can keep instead of a vague 'quick call sometime'. Keep links out of the connection request, use a booking link as the fallback rather than the opener, and treat 'not now' and 'remove me' as two different answers."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A LinkedIn reply turns into a meeting when the ask arrives at the right moment and is easy to accept: real times,
+          in their time zone, after they have shown interest, never before. Everything else on this page is about not
+          spending that moment early. If the conversation has not started yet, begin with a{" "}
+          <Link href="/guides/linkedin-follow-up-after-connection">first message after the connection is accepted</Link>{" "}
+          that earns a reply on its own.
+        </p>
+      }
     >
       <Callout tone="info">
         <p className="ga2-summary-title">In short</p>
@@ -342,13 +332,16 @@ export default function Page() {
       <p>As of October 2026, there are three ways people share one on LinkedIn:</p>
       <ul>
         <li>
-          <strong>Paste it into the conversation.</strong> Calendly offers a browser extension that adds
-          its scheduling links to LinkedIn Messaging, Sales Navigator and Recruiter.
+          <strong>Paste it into the conversation.</strong> Calendly offers a{" "}
+          <a href="https://calendly.com/integration/linkedin" rel="nofollow noopener" target="_blank">browser extension for LinkedIn</a> that adds its
+          scheduling links to LinkedIn Messaging, Sales Navigator and Recruiter.
         </li>
         <li>
-          <strong>Put it on your profile.</strong> LinkedIn&apos;s help center describes a custom profile button
-          for Premium Business, Sales Navigator and Recruiter Lite subscribers, with &quot;Book an appointment&quot;
-          among the presets. Calendly announced an integration with that button in March 2025 and said
+          <strong>Put it on your profile.</strong> LinkedIn&apos;s help center describes a{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a1484520" rel="nofollow noopener" target="_blank">custom profile button</a> for Premium Business, Sales Navigator and Recruiter Lite subscribers, with &quot;Book an appointment&quot;
+          among the presets. Calendly{" "}
+          <a href="https://www.socialmediatoday.com/news/linkedin-adds-calendly-integration-custom-profile-cta-buttons/743152/" rel="nofollow noopener" target="_blank">announced an integration with that button</a>{" "}
+          in March 2025 and said
           more than 165,000 LinkedIn users already featured a Calendly link on their profile.
         </li>
         <li>
@@ -408,7 +401,7 @@ export default function Page() {
         <p>Makes sense. Would it be useful if I checked back in [month], or is it a no for this year?</p>
       </blockquote>
       <p>
-        An honest note on Nora here: it drafts a polite reply to &quot;not now&quot;, but it does
+        A plain note on Nora here: it drafts a polite reply to &quot;not now&quot;, but it does
         not yet set a reminder to come back on the date they named. If timing matters, note it in your
         CRM.
       </p>
@@ -417,8 +410,8 @@ export default function Page() {
       <p>
         An opt-out has to stop more than the current sequence. It has to stop the colleague who was about
         to invite the same person from another campaign, and the campaign you build next month from a
-        similar list. In the EU and UK, a person&apos;s objection to direct marketing is absolute under GDPR
-        Article 21: once they object, their data may no longer be used for it.
+        similar list. In the EU and UK, a person&apos;s objection to direct marketing is absolute under{" "}
+        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">GDPR Article 21</a>: once they object, their data may no longer be used for it.
       </p>
       <Callout tone="safety">
         <p>
@@ -490,7 +483,7 @@ export default function Page() {
       </ul>
       <p>
         None of this makes automating a LinkedIn account risk-free, since LinkedIn&apos;s user agreement prohibits it.
-        It keeps the conversation honest: real times, real links, and a stop that means stop.
+        It keeps the conversation truthful: real times, real links, and a stop that means stop.
       </p>
     </ArticleLayout>
   );

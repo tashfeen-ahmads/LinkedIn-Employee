@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requirePlatformAdmin, hiddenWorkspaces } from "@/lib/admin";
 import { createClient } from "@/lib/supabase-server";
 import { AppNav } from "@/components/app-nav";
 import { NavIcon } from "@/components/icons";
 import { ADMIN_ROLE_LABELS, POWERED_BY } from "@le/shared";
+
+/** Behind a sign-in: nothing here belongs in a search index (robots.txt disallows it too). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * The operator console.

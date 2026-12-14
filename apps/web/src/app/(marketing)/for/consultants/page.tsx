@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, PITCH_MAX_CHARS, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { AudMore, AudNote, AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { FIRST_MONTH_TOTAL, FOLLOW_UP_MINUTES } from "@/components/seo/aud-first-month";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -29,19 +29,21 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions (User Agreement section 8.2)", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "LinkedIn Help: Connecting with other members, best practices", url: "https://www.linkedin.com/help/linkedin/answer/62928" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn lead generation for consultants and coaches"
       lede="LinkedIn lead generation for consultants and coaches works when the right people hear from you personally and regularly, and fails when it turns into a burst of templates under your name. Nora finds the clients who have the problem you solve, writes each a note in your voice and drafts your replies, at a pace that keeps your profile safe."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          When you sell your own expertise, every invitation carries your name and your reputation, so a few
+          well-chosen people a week beat a hundred templates. Approve who has the problem you solve, keep the notes
+          in your voice, and let the replies come to you. A short list of{" "}
+          <Link href="/guides/linkedin-connection-request-templates">connection request templates</Link> is a
+          good place to hear how a personal note can sound.
+        </p>
+      }
     >
       <AudSteps
         id="decisions"
@@ -128,7 +130,10 @@ export default function Page() {
         the right people. The daily allowance rises to {PUBLIC_LIMITS.invitesPerDayMax} over about{" "}
         {PUBLIC_LIMITS.warmupWeeks} weeks and is spread through your working hours. Nobody is
         contacted twice, an opt-out stops everything, and a falling acceptance rate usually points at
-        targeting rather than volume. We do not promise reply or booking rates; you will see your
+        targeting rather than volume. LinkedIn&rsquo;s User Agreement{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, so no tool removes the risk entirely, and its own{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
+        real reason to know. We do not promise reply or booking rates; you will see your
         own. The reasoning is on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> page, and{" "}
         <Link href="/how-it-works">how Nora works</Link> walks through a campaign end to end.

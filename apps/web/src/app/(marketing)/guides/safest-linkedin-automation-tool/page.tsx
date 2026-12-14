@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS } from "@le/shared";
 import { dailyInviteCap } from "@le/linkedin";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { Gb1Summary } from "@/components/seo/gb1-visuals";
 import { Scorecard, type ScoreMark } from "@/components/seo/gb2-scorecard";
@@ -22,28 +22,14 @@ const WITHDRAW_DAYS = LINKEDIN_LIMITS.withdrawAfterDays;
 
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
-const HEYREACH_LIMITS = "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach";
-const DRIPIFY_LIMITS = "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account";
-const WAALAXY_QUOTAS = "https://intercom.help/waalaxy/en/articles/10327318-what-are-quotas";
-const PHANTOM_LIMITS = "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/";
-const EXPANDI_HELP_LIMITS = "https://help.expandi.io/en/articles/9688856-recommended-limits";
-const EXPANDI_WARMUP = "https://help.expandi.io/en/articles/5405001-account-warm-up";
-const EXPANDI_DUPES = "https://help.expandi.io/en/articles/5405809-duplicating-leads-in-multiple-campaigns-removing-duplicates";
-const EXPANDI_BLACKLIST = "https://help.expandi.io/en/articles/5405272-blacklists";
-const HEYREACH_LAUNCH = "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign";
-const DRIPIFY_FILTERS = "https://help.dripify.io/en/articles/11199236-step-2-how-to-manage-lead-list-filters";
-const DRIPIFY_BLACKLIST = "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify";
-const WAALAXY_LIMITS = "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/";
-const WAALAXY_WEEKLY = "https://blog.waalaxy.com/en/bypass-linkedin-limit/";
-const WAALAXY_BLACKLIST = "https://blog.waalaxy.com/en/how-to-create-a-blacklist-with-prospectin/";
 
 /*
- * The scorecard. Every competitor cell rests on a vendor page listed in
- * SOURCES (the same pages the comparison pages cite); Nora's column is our own
- * claim about our own product and the page says so.
+ * The scorecard. Every other column rests on a well-known vendor's own help
+ * center or blog as read in October 2026 (the comparison pages under
+ * /alternatives name them). Guides name no vendor, so the columns are lettered.
+ * Nora's column is our own claim about our own product and the page says so.
  */
-/** A soft hyphen lets the longest name break at its seam in a narrow header. */
-const TOOLS = ["Nora", "HeyReach", "Dripify", "Waalaxy", "Expandi", "Phantom\u00ADBuster"] as const;
+const TOOLS = ["Nora", "Agency cloud tool", "Cloud sequencer", "Freemium prospecting tool", "Cloud automation tool", "Scraping platform"] as const;
 const SCORECARD: ReadonlyArray<{ check: string; marks: readonly ScoreMark[] }> = [
   { check: "1. Published daily and weekly caps", marks: ["Pass", "Partly", "Partly", "Partly", "Partly", "Partly"] },
   { check: "2. A ramp from the first send", marks: ["Pass", "Not published", "Not published", "Not published", "Partly", "Not published"] },
@@ -52,7 +38,7 @@ const SCORECARD: ReadonlyArray<{ check: string; marks: readonly ScoreMark[] }> =
   { check: "5. Never contacting anyone twice", marks: ["Pass", "Partly", "Partly", "Partly", "Partly", "Not published"] },
   { check: "6. Opt-outs checked by rule", marks: ["Pass", "Not published", "Not published", "Not published", "Not published", "Not published"] },
   { check: "7. A human approves before launch", marks: ["Pass", "Pass", "Pass", "Pass", "Pass", "Pass"] },
-  { check: "8. Honesty about restrictions", marks: ["Pass", "Not published", "Not published", "Not published", "Not published", "Not published"] },
+  { check: "8. Straight answers about restrictions", marks: ["Pass", "Not published", "Not published", "Not published", "Not published", "Not published"] },
 ];
 
 const FAQ: readonly Faq[] = [
@@ -78,25 +64,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-  { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  { label: "HeyReach help center: how connection request limits work (checked October 2026)", url: HEYREACH_LIMITS },
-  { label: "Dripify help center: how daily limits safeguard your account (checked October 2026)", url: DRIPIFY_LIMITS },
-  { label: "Waalaxy help center: what are quotas (checked October 2026)", url: WAALAXY_QUOTAS },
-  { label: "PhantomBuster: LinkedIn automation safe limits 2026 (checked October 2026)", url: PHANTOM_LIMITS },
-  { label: "Expandi help center: recommended limits (checked October 2026)", url: EXPANDI_HELP_LIMITS },
-  { label: "Expandi help center: account warm-up", url: EXPANDI_WARMUP },
-  { label: "Expandi help center: duplicated leads across campaigns", url: EXPANDI_DUPES },
-  { label: "Expandi help center: blacklists", url: EXPANDI_BLACKLIST },
-  { label: "HeyReach help center: launching your first campaign, with filters for leads already contacted", url: HEYREACH_LAUNCH },
-  { label: "Dripify help center: lead list filters", url: DRIPIFY_FILTERS },
-  { label: "Dripify help center: blacklisting LinkedIn users", url: DRIPIFY_BLACKLIST },
-  { label: "Waalaxy blog: LinkedIn maximum connections per day", url: WAALAXY_LIMITS },
-  { label: "Waalaxy blog: weekly limit on invitations sent on LinkedIn", url: WAALAXY_WEEKLY },
-  { label: "Waalaxy blog: how to create a blacklist", url: WAALAXY_BLACKLIST },
-];
-
 function Ext({ href, children, cell = false }: { href: string; children: React.ReactNode; cell?: boolean }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank" className={cell ? "gb2-src" : undefined}>
@@ -109,10 +76,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="The safest LinkedIn automation tool is the one that passes these 8 checks"
       lede="The safest LinkedIn automation tool is the one that publishes and enforces low caps, ramps a new account from its first send, spreads each day’s sending across the day, never contacts the same person twice and makes a person approve the launch. No tool is risk-free, because LinkedIn’s terms prohibit automation, so judge every candidate on the 8 checks below rather than on who wrote the ranking."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A safe tool is not the one with the best ranking or the cleverest infrastructure; it is the one whose caps,
+          ramp, pacing and stopping rules hold on the day you are impatient. Every check above can be run in an
+          afternoon, so run them on any shortlist, ours included, before you connect the account you depend on. The{" "}
+          <Link href="/linkedin-automation-limits">LinkedIn automation limits page</Link> sets out the numbers Nora
+          enforces, so you have something concrete to compare against.
+        </p>
+      }
     >
       <Gb1Summary>
         <ul>
@@ -133,8 +107,9 @@ export default function Page() {
 
       <h2 id="scorecard">The 8 checks, tool by tool</h2>
       <p>
-        Six tools against the 8 checks this page explains, from what each vendor&rsquo;s own help center
-        or blog said in October 2026. <strong>Pass</strong> means the vendor says the tool does it.{" "}
+        Nora and five well-known LinkedIn automation tools against the 8 checks this page explains, from
+        what each vendor&rsquo;s own help center or blog said in October 2026. We letter the other tools
+        rather than name them; the <Link href="/alternatives">tool comparison pages</Link> name them. <strong>Pass</strong> means the vendor says the tool does it.{" "}
         <strong>Partly</strong> means it is published but looser than the check asks, or left to your
         settings. <strong>Not published</strong> means we could not find it, which is not proof the tool
         lacks it: ask. Nora&rsquo;s column is our own claim about our own product, so test it like the
@@ -151,23 +126,23 @@ export default function Page() {
           a day in the first week.
         </li>
         <li>
-          <strong>HeyReach:</strong> caps are published and shared across a sender&rsquo;s campaigns, but the
+          <strong>Agency cloud tool:</strong> caps are published and shared across a sender&rsquo;s campaigns, but the
           200-a-week ceiling is twice what most guides report, and we found no automatic ramp.
         </li>
         <li>
-          <strong>Dripify:</strong> a daily cap of up to 75 is published, with no weekly ceiling or ramp we
+          <strong>Cloud sequencer:</strong> a daily cap of up to 75 is published, with no weekly ceiling or ramp we
           could find; avoiding double contact is filters and a blacklist you apply.
         </li>
         <li>
-          <strong>Waalaxy:</strong> publishes 80 to 100 a day on top plans and holds invitations past 200 a
+          <strong>Freemium prospecting tool:</strong> publishes 80 to 100 a day on top plans and holds invitations past 200 a
           week to the next week; we found no automatic ramp.
         </li>
         <li>
-          <strong>Expandi:</strong> the most conservative published guidance after Nora&rsquo;s, under 100 a
+          <strong>Cloud automation tool:</strong> the most conservative published guidance after Nora&rsquo;s, under 100 a
           week, and an optional ramp, but as recommendations and settings rather than enforced caps.
         </li>
         <li>
-          <strong>PhantomBuster:</strong> sensible advice (15 to 25 a day for aged accounts) and pacing
+          <strong>Scraping platform:</strong> sensible advice (15 to 25 a day for aged accounts) and pacing
           controls; the volume and the deduplication are yours to build.
         </li>
       </ul>
@@ -276,7 +251,7 @@ export default function Page() {
         because a link in an invitation reads as the first message of a sales sequence.
       </p>
 
-      <h3 id="honesty">8. Honesty about restrictions</h3>
+      <h3 id="restrictions">8. Straight answers about restrictions</h3>
       <p>
         Ask the vendor what happens when LinkedIn says no. The wrong answer is &ldquo;we retry.&rdquo;
         Retrying every few minutes against an account LinkedIn is already throttling is how a
@@ -288,14 +263,14 @@ export default function Page() {
         marketing: a vendor promising
         &ldquo;100% safe&rdquo; or a precise ban rate is claiming something it cannot know. LinkedIn
         can act against a vendor as well as its users: read{" "}
-        <Link href="/guides/linkedin-automation-tool-bans">what is and is not verified about LinkedIn&rsquo;s 2026 action against HeyReach</Link>.
+        <Link href="/guides/linkedin-automation-tool-bans">what is known about LinkedIn&rsquo;s 2026 action against an automation vendor</Link>.
       </p>
 
       <h2 id="what-tools-publish">What each tool publishes (as of October 2026)</h2>
       <p>
         This table records what each vendor&rsquo;s own help center or blog says, checked in October
-        2026. It is not a test of what the tools do, and vendors change these numbers, so follow the
-        links before relying on any of them. &ldquo;Not published&rdquo; means we could not find it,
+        2026. It is not a test of what the tools do, and vendors change these numbers, so ask each
+        vendor before relying on any of them. &ldquo;Not published&rdquo; means we could not find it,
         not that it does not exist.
       </p>
       <CompareTable
@@ -311,53 +286,41 @@ export default function Page() {
             ],
           },
           {
-            label: "HeyReach",
+            label: "Agency cloud tool",
             values: [
-              <>
-                Default 25 per sender, settable up to 40 (<Ext cell href={HEYREACH_LIMITS}>help center</Ext>)
-              </>,
+              "Default 25 per sender, settable up to 40",
               "200 per sender, then a cooldown until Monday",
               "Manual guidance, not an automatic ramp we could find",
             ],
           },
           {
-            label: "Dripify",
+            label: "Cloud sequencer",
             values: [
-              <>
-                Up to 75, adjustable, with a random range (<Ext cell href={DRIPIFY_LIMITS}>help center</Ext>)
-              </>,
+              "Up to 75, adjustable, with a random range",
               "Not published",
               "Not published",
             ],
           },
           {
-            label: "Waalaxy",
+            label: "Freemium prospecting tool",
             values: [
-              <>
-                Up to 100 on top plans, varied at random between 80% and 100% of it (<Ext cell href={WAALAXY_QUOTAS}>help center</Ext>)
-              </>,
+              "Up to 100 on top plans, varied at random between 80% and 100% of it",
               "Follows LinkedIn’s weekly limit; invitations past it wait for the next week",
               "Not published",
             ],
           },
           {
-            label: "Expandi",
+            label: "Cloud automation tool",
             values: [
               "Not published; set by you",
-              <>
-                Recommends staying under 100, not stated as enforced (<Ext cell href={EXPANDI_HELP_LIMITS}>help center</Ext>)
-              </>,
-              <>
-                Optional: plus 2 a day every 1 to 3 days, off at 21 (<Ext cell href={EXPANDI_WARMUP}>help center</Ext>)
-              </>,
+              "Recommends staying under 100, not stated as enforced",
+              "Optional: plus 2 a day every 1 to 3 days, off at 21",
             ],
           },
           {
-            label: "PhantomBuster",
+            label: "Scraping platform",
             values: [
-              <>
-                Suggests 15 to 25 for aged accounts, lower for new ones (<Ext cell href={PHANTOM_LIMITS}>blog</Ext>)
-              </>,
+              "Suggests 15 to 25 for aged accounts, lower for new ones",
               "Suggests 60 to 100",
               "Advice to start low, set by you",
             ],
@@ -368,9 +331,9 @@ export default function Page() {
         Two things stand out. First, the published weekly ceilings range from Nora&rsquo;s{" "}
         {PUBLIC_LIMITS.invitesPerWeek} to 200, and the published daily maximums from{" "}
         {PUBLIC_LIMITS.invitesPerDayMax} to 100, which tells you how much each vendor leaves to you.
-        Second, vendors&rsquo; own pages often disagree with each other: Dripify&rsquo;s help center,
-        FAQ and features page give different message caps, and PhantomBuster&rsquo;s blog uses both
-        30% and 40% as the acceptance rate to stay above. When the numbers matter, ask the vendor
+        Second, vendors&rsquo; own pages often disagree with each other: one vendor&rsquo;s help center,
+        FAQ and features page give different message caps, and another&rsquo;s blog uses both 30% and
+        40% as the acceptance rate to stay above. When the numbers matter, ask the vendor
         which page is current.
       </p>
 
@@ -400,7 +363,7 @@ export default function Page() {
       <h2 id="where-nora-falls-short">Where Nora passes, and where it falls short</h2>
       <p>
         Nora was built around the 8 checks, so it passes them by design, and our safety rules are
-        covered by automated tests that run on every change. That still leaves honest gaps:
+        covered by automated tests that run on every change. That still leaves real gaps:
       </p>
       <ul>
         <li>
@@ -431,7 +394,7 @@ export default function Page() {
       <p>
         If you are choosing between tools, the{" "}
         <Link href="/alternatives">LinkedIn automation tools comparison</Link> sets Nora beside
-        specific competitors, and the{" "}
+        specific tools by name, and the{" "}
         <Link href="/guides/best-ai-sdr-for-linkedin">guide to choosing an AI SDR for LinkedIn</Link>{" "}
         covers what to ask beyond safety. More reading is in the{" "}
         <Link href="/guides">LinkedIn outreach guides</Link>. And run the 8 checks on Nora too: connect

@@ -48,6 +48,9 @@ function fill(value: number, of: number): React.CSSProperties {
 
 /* -------------------------------------------------------------- 1. hero */
 
+/** The home page's <title> and, split across two lines, its H1. */
+export const HOME_TITLE = `${BRAND.name}: AI SDR that books meetings from LinkedIn for you`;
+
 export function Hero() {
   return (
     <section className="mk-hero hero-wash">
@@ -57,11 +60,15 @@ export function Hero() {
             <span className="mk-hero-badge-dot" aria-hidden="true" />
             {TRIAL_DAYS}-day free trial. No card.
           </p>
-          {/* The outcome first: what somebody gets, before how it is made safe. */}
+          {/*
+            The outcome first: what somebody gets, before how it is made safe.
+            The H1 is the page's <title> word for word (owner rule,
+            docs/seo/RULEBOOK.md), so both read HOME_TITLE.
+          */}
           <h1 className="mk-display">
-            <span className="mk-line">Turn LinkedIn connections into</span>{" "}
+            <span className="mk-line">{BRAND.name}: AI SDR that</span>{" "}
             <span className="mk-line">
-              <span className="mk-hero-em">real sales opportunities</span> with AI.
+              <span className="mk-hero-em">books meetings</span> from LinkedIn for you
             </span>
           </h1>
           <p className="mk-hero-kicker">The AI SDR for LinkedIn, built around account safety.</p>

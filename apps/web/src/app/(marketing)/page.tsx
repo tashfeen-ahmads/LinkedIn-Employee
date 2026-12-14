@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Faq, FAQ_ITEMS } from "@/components/marketing";
-import { Decisions, Hero, Notes, Presence, Replies, SafetyBento, SalesNavigator } from "@/components/home";
+import { Decisions, HOME_TITLE, Hero, Notes, Presence, Replies, SafetyBento, SalesNavigator } from "@/components/home";
 import { FaqSchema, SoftwareSchema } from "@/components/schema";
 import { SITE, pageMeta } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "Nora: AI SDR that books meetings from LinkedIn for you",
+  title: HOME_TITLE,
   description: SITE.description,
   path: "/",
 });

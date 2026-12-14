@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, CompareTable, Callout, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, Callout, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/heyreach";
 export const metadata: Metadata = articleMeta(PATH);
@@ -14,8 +14,6 @@ const HEYREACH_STATEMENT = "https://www.heyreach.io/blog/heyreach-ban";
 const HEYREACH_LIMITS = "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach";
 const HEYREACH_SAFE = "https://help.heyreach.io/en/articles/9877960-is-heyreach-safe-to-use";
 const HEYREACH_LAUNCH = "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign";
-const OVERLOOP = "https://overloop.com/blog/heyreach-review";
-const COLDSAAS = "https://coldsaas.com/en/blog/heyreach-pricing";
 const LGM = "https://lagrowthmachine.com/best-heyreach-alternatives/";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
@@ -26,7 +24,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How much does HeyReach cost per sender?",
-    a: "As of October 2026, sources agree that HeyReach's Growth plan is $79 per LinkedIn sender per month on monthly billing, cheaper on longer billing, with teammates free. Its agency and unlimited bundles are quoted differently by different 2026 reviews, both in price and in how many senders they include, so read the live pricing page before budgeting for more than a few senders.",
+    a: "As of October 2026, every 2026 review we read agrees that HeyReach's Growth plan is $79 per LinkedIn sender per month on monthly billing, cheaper on longer billing, with teammates free. Its agency and unlimited bundles are quoted differently by different 2026 reviews, both in price and in how many senders they include, so read the live pricing page before budgeting for more than a few senders.",
   },
   {
     q: "What is the best HeyReach alternative?",
@@ -42,21 +40,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "HeyReach: pricing page", url: HEYREACH_PRICING },
-    { label: "Overloop: HeyReach review 2026, pricing and tiers (a competitor, which it discloses)", url: OVERLOOP },
-    { label: "ColdSaaS: HeyReach pricing 2026, sender tiers", url: COLDSAAS },
-    { label: "HeyReach help center: how connection request limits work (checked October 2026)", url: HEYREACH_LIMITS },
-    { label: "HeyReach help center: is HeyReach safe to use", url: HEYREACH_SAFE },
-    { label: "HeyReach help center: launching your first campaign, with exclusion filters", url: HEYREACH_LAUNCH },
-    { label: "HeyReach: LinkedIn deleted HeyReach's company page, what it didn't delete (August 2026)", url: HEYREACH_STATEMENT },
-    { label: "La Growth Machine: best HeyReach alternatives, describing its own product (a competitor)", url: LGM },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
-
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank">
@@ -69,10 +52,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="HeyReach alternatives: for one rep sending from their own profile"
       lede="The right HeyReach alternative depends on what you use HeyReach for. An agency running many sender accounts needs another multi-sender platform; a founder or small team sending from their own profiles is usually better served by an AI SDR such as Nora, which writes a note for every prospect and waits for a person to approve the strategy, the copy and the launch."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          HeyReach is built for the agency that runs dozens of senders and needs one inbox and one
+          bill across all of them, and at that job it is a sensible pick. A single rep sending from
+          their own profile has a different problem: a note that sounds like them, replies handled,
+          and a ceiling that nobody can turn up by accident. If that is you, read{" "}
+          <Link href="/guides/is-linkedin-automation-safe">what keeps one LinkedIn account safe</Link>{" "}
+          and judge both tools against it.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or HeyReach: the short answer</h2>
       <Verdict
@@ -130,13 +121,13 @@ export default function Page() {
         come from an enrichment workflow. For that job it is a strong, focused product.
       </p>
 
-      <h3 id="pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="pricing">Pricing as of October 2026</h3>
       <p>
-        Every source we checked agrees on the entry plan: Growth is{" "}
-        <Ext href={OVERLOOP}>$79 per sender per month</Ext> on monthly billing, with teammates free
-        and a lower effective rate on longer billing. The bundles are where sources disagree. One
-        2026 review lists an agency tier at $999 a month and unlimited senders at $2,999;{" "}
-        <Ext href={COLDSAAS}>another</Ext> lists unlimited at $1,999 with a different fair-use cap.
+        Every review we checked agrees on the entry plan: Growth is $79 per sender per month on
+        monthly billing, with teammates free and a lower effective rate on longer billing. The
+        bundles are where the reviews disagree. One 2026 review lists an agency tier at $999 a month
+        and unlimited senders at $2,999; another lists unlimited at $1,999 with a different fair-use
+        cap.
         Check <Ext href={HEYREACH_PRICING}>HeyReach&rsquo;s pricing page</Ext> before budgeting
         anything beyond a few senders.
       </p>
@@ -202,7 +193,7 @@ export default function Page() {
       <p>
         We know of no public evidence that the event changed what happens to an individual
         customer&rsquo;s account, and we do not suggest it did. Our write-up of{" "}
-        <Link href="/guides/linkedin-automation-tool-bans">what is verified about the HeyReach ban</Link>{" "}
+        <Link href="/guides/linkedin-automation-tool-bans">what is known about the HeyReach ban</Link>{" "}
         separates the facts from the claims. The practical takeaway is the same for every tool: the
         risk sits with the account doing the sending, and it is driven by volume, ramp speed and
         acceptance rate more than by which vendor&rsquo;s logo is on the dashboard.

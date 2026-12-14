@@ -51,31 +51,29 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn Help: Invitation restrictions (reasons and durations)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Help: Invitation limit reached", url: "https://www.linkedin.com/help/billing/answer/a550555" },
-  { label: "LinkedIn Help: InMail messages FAQ (monthly credits by plan)", url: "https://www.linkedin.com/help/linkedin/answer/a554514" },
-  { label: "PhantomBuster: LinkedIn account warm-up guide (vendor guidance)", url: "https://phantombuster.com/blog/social-selling/linkedin-account-warm-up-guide/" },
-  { label: "Snov.io: how to enable automatic LinkedIn account warm-up (vendor guidance)", url: "https://snov.io/knowledgebase/how-to-enable-automatic-linkedin-account-warm-up/" },
-  { label: "SalesMind: how to warm up your LinkedIn account (vendor guidance)", url: "https://docs.sales-mind.ai/en/articles/11513833-how-to-warm-up-your-linkedin-account" },
-  { label: "Waalaxy: how to heat up a LinkedIn account", url: "https://www.waalaxy.com/blog/linkedin-platform-knowledge/heat-up-linkedin-account" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="How to warm up a LinkedIn account before outreach"
       lede={`To warm up a LinkedIn account, start with a small number of connection requests and raise it over several weeks, counting from the day the account first sends through a tool, not the day you connected one. Nora starts every account at ${PUBLIC_LIMITS.invitesPerDayStart} invitations a day and ramps to ${PUBLIC_LIMITS.invitesPerDayMax} over ${PUBLIC_LIMITS.warmupWeeks} weeks under a ceiling of ${PUBLIC_LIMITS.invitesPerWeek} in any rolling seven days, and its sender uses exactly the numbers below.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A warm-up is patience written down as numbers: start small, add a little each day, and never let one week jump
+          past the last. Count from the first invitation the account sends, watch acceptance more closely than volume,
+          and drop back the moment LinkedIn says to try again later. Once the ramp is done, the weekly ceiling takes over,
+          and the{" "}
+          <Link href="/guides/withdraw-pending-linkedin-invitations">guide to withdrawing pending invitations</Link> keeps
+          the backlog from growing behind it.
+        </p>
+      }
     >
       <RampChart />
       <p>
         A warm-up exists so that an account&rsquo;s behavior never changes suddenly. A profile that has sent five invitations a
         month for two years and then sends forty on a Tuesday looks like something new is driving it, because something is.
-        LinkedIn publishes no warm-up schedule, daily number or weekly number as of October 2026. It does publish the reasons it
-        restricts invitations, and the first is many invitations in a short time; the others are invitations ignored, left
+        LinkedIn publishes no warm-up schedule, daily number or weekly number as of October 2026. It does publish{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">the reasons it restricts invitations</a>, and the first is many invitations in a short time; the others are invitations ignored, left
         pending or marked as spam, and suspected automation. A warm-up answers the first and tests the second: low volume early
         is when you learn whether people accept, before there are enough invitations for it to matter.
       </p>
@@ -250,7 +248,8 @@ export default function Page() {
       </p>
       <p>
         InMail is metered differently. It goes to people you are not connected to and is limited by credits rather than by a
-        daily number: LinkedIn&rsquo;s InMail FAQ lists 15 credits a month on Premium Business as of October 2026. Nora does not
+        daily number:{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a554514" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s InMail FAQ</a> lists 15 credits a month on Premium Business as of October 2026. Nora does not
         send InMail. If you use it by hand during a warm-up, keep it for a few people you have a real reason to write to, since
         a stranger reporting an unwanted message hurts the account however it arrived.
       </p>
@@ -280,7 +279,8 @@ export default function Page() {
           automatically and waits longer each time it happens.
         </li>
         <li>
-          <strong>The weekly invitation banner</strong> in the first month. The account met LinkedIn&rsquo;s line before the ramp did.
+          <strong>The{" "}
+          <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">weekly invitation banner</a></strong> in the first month. The account met LinkedIn&rsquo;s line before the ramp did.
         </li>
         <li>
           <strong>More CAPTCHAs or forced re-logins</strong> than usual, with no new device or travel to explain them.

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/waalaxy";
 export const metadata: Metadata = articleMeta(PATH);
@@ -17,8 +17,6 @@ const WAALAXY_LIMITS = "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum
 const WAALAXY_WEEKLY = "https://blog.waalaxy.com/en/bypass-linkedin-limit/";
 const WAALAXY_BLACKLIST = "https://blog.waalaxy.com/en/how-to-create-a-blacklist-with-prospectin/";
 const WAALAXY_WAAMI = "https://blog.waalaxy.com/en/waami-ai/";
-const SUPERED = "https://www.supered.io/blog/waalaxy-pricing/";
-const LGM_PRICING = "https://lagrowthmachine.com/waalaxy-pricing/";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
 const FAQ: readonly Faq[] = [
@@ -32,7 +30,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How much is Waalaxy per month?",
-    a: "Sources disagree. A review based on Waalaxy's pricing page in October 2026 lists Pro, Advanced and Business at €19, €49 and €69 per user per month on monthly billing, roughly $22, $56 and $79, with about half that on annual billing. Other 2026 guides quote higher figures, up to €39, €99 and €139. Read the live pricing page, and check whether the price shown is monthly or annual.",
+    a: "Published figures disagree. A review based on Waalaxy's pricing page in October 2026 lists Pro, Advanced and Business at €19, €49 and €69 per user per month on monthly billing, roughly $22, $56 and $79, with about half that on annual billing. Other 2026 guides quote higher figures, up to €39, €99 and €139. Read the live pricing page, and check whether the price shown is monthly or annual.",
   },
   {
     q: "Does Waalaxy need Chrome open?",
@@ -43,23 +41,6 @@ const FAQ: readonly Faq[] = [
     a: "Better for what you need. For LinkedIn and email in branching sequences, Expandi or Dripify. For agencies with many senders, HeyReach. For a founder who wants the prospecting, the writing and the reply drafts done, with a person approving each stage and a 14-day free trial with no card, Nora. Waalaxy remains a good first tool for someone learning automated outreach.",
   },
 ];
-
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "Waalaxy help center: Waalaxy is now fully cloud-based (checked October 2026)", url: WAALAXY_CLOUD },
-    { label: "Waalaxy: pricing page", url: WAALAXY_PRICING },
-    { label: "Supered: Waalaxy pricing 2026, reviewed October 2, 2026", url: SUPERED },
-    { label: "La Growth Machine: Waalaxy pricing 2026 (a competitor, quoting different prices)", url: LGM_PRICING },
-    { label: "Waalaxy blog: the Waalaxy Cloud (older, before the extension was removed)", url: WAALAXY_OLD_CLOUD },
-    { label: "Waalaxy blog: LinkedIn maximum connections per day", url: WAALAXY_LIMITS },
-    { label: "Waalaxy blog: weekly limit on invitations sent on LinkedIn", url: WAALAXY_WEEKLY },
-    { label: "Waalaxy blog: how to create a blacklist", url: WAALAXY_BLACKLIST },
-    { label: "Waalaxy blog: using Waami AI to write prospecting messages", url: WAALAXY_WAAMI },
-    { label: "Waalaxy blog: the Waalaxy Inbox, with tags and saved replies", url: "https://blog.waalaxy.com/en/why-inbox-waalaxy" },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -73,10 +54,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Waalaxy alternatives: a note for every person, free to try"
       lede="The best Waalaxy alternative depends on what you outgrew. If it was the free plan, Nora's 14-day free trial runs whole campaigns with no card. If it was the template messages, Nora writes a connection note for each person and drafts the replies. If you need LinkedIn and email in one sequence, Waalaxy's top plan or another multichannel tool fits better, because Nora works on LinkedIn only."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Waalaxy makes LinkedIn campaigns easy to start, with ready-made sequences and a low entry
+          price, which is why so many people try it first. The question worth asking before you pick
+          any alternative is what each person on your list will actually read: a template with their
+          name swapped in, or a note written from their own profile. Our{" "}
+          <Link href="/tools/connection-note-checker">free connection note checker</Link> is a quick
+          way to test the notes you send today against the same rules Nora writes to.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or Waalaxy: the short answer</h2>
       <Verdict
@@ -131,14 +120,13 @@ export default function Page() {
         same tool. It is quick to start and does not ask you to design a sequence from scratch.
       </p>
 
-      <h3 id="pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="pricing">Pricing as of October 2026</h3>
       <p>
         The figures conflict, and we would rather show that than pick one. A review built from
-        Waalaxy&rsquo;s pricing page and dated <Ext href={SUPERED}>October 2, 2026</Ext> lists Pro at
+        Waalaxy&rsquo;s pricing page and dated October 2, 2026 lists Pro at
         €19, Advanced at €49 and Business at €69 per user per month on monthly billing, roughly $22,
         $56 and $79 at recent exchange rates. Pro covers 300 invitations a month and the higher plans
-        800, and Business adds cold email and email finder credits. Other 2026 guides, including{" "}
-        <Ext href={LGM_PRICING}>one from a competitor</Ext>, quote higher prices for the same plans.
+        800, and Business adds cold email and email finder credits. Other 2026 guides, including one from a competitor, quote higher prices for the same plans.
         Read <Ext href={WAALAXY_PRICING}>the live pricing page</Ext> and note whether it shows monthly
         or annual billing.
       </p>
@@ -194,10 +182,10 @@ export default function Page() {
         <Link href="/free-linkedin-automation-tool">what Nora&rsquo;s free trial includes</Link>.
       </p>
 
-      <h2 id="free-plan-2026">Waalaxy&rsquo;s free plan in 2026: what the sources say</h2>
+      <h2 id="free-plan-2026">Waalaxy&rsquo;s free plan in 2026</h2>
       <p>
         This is the question most people comparing Waalaxy alternatives are really asking, and the
-        honest answer is that the sources do not agree:
+        plain answer is that the published accounts do not agree:
       </p>
       <ul>
         <li>
@@ -205,7 +193,7 @@ export default function Page() {
           any plan, but importing prospects and launching campaigns needs a paid subscription.
         </li>
         <li>
-          A review dated <Ext href={SUPERED}>October 2, 2026</Ext> found no free plan on the pricing
+          A review dated October 2, 2026 found no free plan on the pricing
           page, only a 14-day trial on each paid plan.
         </li>
         <li>
@@ -215,7 +203,7 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        The help center is the most recent first-party source, so we read it as: a free account
+        The help center is Waalaxy&rsquo;s most recent word on it, so we read it as: a free account
         exists to look around, and outreach is paid. Whichever is true when you read this, compare
         any free plan on whether it actually sends, at what pace, and for how long. A free period
         shorter than about {PUBLIC_LIMITS.warmupWeeks} weeks ends before a careful warm-up does. And

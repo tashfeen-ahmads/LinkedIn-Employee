@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LINKEDIN_LIMITS } from "@le/shared";
 import { dailyInviteCap } from "@le/linkedin";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/expandi";
 export const metadata: Metadata = articleMeta(PATH);
@@ -32,10 +32,7 @@ const EXPANDI_WARMUP = "https://help.expandi.io/en/articles/5405001-account-warm
 const EXPANDI_BLACKLIST = "https://help.expandi.io/en/articles/5405272-blacklists";
 const EXPANDI_DUPES = "https://help.expandi.io/en/articles/5405809-duplicating-leads-in-multiple-campaigns-removing-duplicates";
 const EXPANDI_LIMIT_BLOG = "https://expandi.io/blog/linkedin-connections-limit/";
-const DERRICK = "https://derrick-app.com/en/pricing-expandi-2/";
 const CAPTERRA = "https://www.capterra.com/p/251762/Expandi/";
-const LGM_REVIEW = "https://lagrowthmachine.com/expandi-review/";
-const LINKEDHELPER = "https://www.linkedhelper.com/en/reviews/expandi-review";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
 const FAQ: readonly Faq[] = [
@@ -49,33 +46,17 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "What is cheaper than Expandi?",
-    a: "As of October 2026, Nora starts with a 14-day free trial with no card, and its plans are on the pricing page. Among other tools, Dripify starts at $59 a user and Waalaxy's listed prices start lower still, though sources disagree on Waalaxy's figures. Several reviews also note that Expandi's personalized image and video features rely on partner tools billed separately, which raises the real cost per seat.",
+    a: "As of October 2026, Nora starts with a 14-day free trial with no card, and its plans are on the pricing page. Among other tools, Dripify starts at $59 a user and Waalaxy's listed prices start lower still, though published figures disagree on Waalaxy's price. Several reviews also note that Expandi's personalized image and video features rely on partner tools billed separately, which raises the real cost per seat.",
   },
   {
     q: "Does Expandi have a free trial?",
-    a: "Several 2026 sources describe a 7-day free trial with no card required, and Capterra lists a free trial but no free version. Competitor-written pages describe the trial differently, so confirm the length and terms with Expandi before you start one. A week is enough to see the product, though not to finish an account warm-up.",
+    a: "Several 2026 reviews describe a 7-day free trial with no card required, and Capterra lists a free trial but no free version. Competitor-written pages describe the trial differently, so confirm the length and terms with Expandi before you start one. A week is enough to see the product, though not to finish an account warm-up.",
   },
   {
     q: "Expandi or Dripify: which is safer?",
     a: "We found no enforced weekly ceiling published by either. Expandi recommends staying under 100 connection requests a week and offers an optional warm-up; Dripify's help center describes daily limits up to 75 connection requests with a random range. Both run in the cloud. The safer setup is whichever you configure more conservatively, with a slow ramp and a healthy acceptance rate.",
   },
 ];
-
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "Expandi help center: recommended limits (checked October 2026)", url: EXPANDI_LIMITS },
-    { label: "Expandi help center: account warm-up", url: EXPANDI_WARMUP },
-    { label: "Expandi help center: blacklists", url: EXPANDI_BLACKLIST },
-    { label: "Expandi help center: duplicated leads across campaigns", url: EXPANDI_DUPES },
-    { label: "Expandi blog: LinkedIn weekly invitation limit for 2026", url: EXPANDI_LIMIT_BLOG },
-    { label: "Derrick: Expandi pricing 2026 (a vendor in the same market)", url: DERRICK },
-    { label: "Capterra: Expandi pricing and trial listing", url: CAPTERRA },
-    { label: "La Growth Machine: Expandi review 2026 (a competitor)", url: LGM_REVIEW },
-    { label: "Linked Helper: Expandi review 2026, including an IP test (a competitor)", url: LINKEDHELPER },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -89,10 +70,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Expandi alternatives: an AI SDR that writes and books"
       lede="The right Expandi alternative depends on the job. If you want to design branching LinkedIn and email flows yourself, another sequence builder is the closer swap; if you want the prospects found, each note written and the replies drafted for you, an AI SDR such as Nora fits better, with a warm-up you cannot skip and a person approving every stage."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Expandi rewards people who enjoy building: branching sequences, email steps beside LinkedIn
+          ones, and a condition for every outcome. Nora asks for less building and more approving,
+          with the targeting and the writing done for you and the caps fixed in code. If you are
+          weighing the two on safety, the{" "}
+          <Link href="/guides/linkedin-warm-up-schedule">week-by-week warm-up schedule</Link> is the
+          clearest way to see how differently they treat a new account.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or Expandi: the short answer</h2>
       <Verdict
@@ -134,8 +123,7 @@ export default function Page() {
         Expandi is a cloud sequence builder. You choose who to target, design a campaign with if-then
         conditions on what each prospect did, accepted or not, replied or not, and Expandi runs it
         from its own servers, with email steps alongside LinkedIn steps. Reviews describe a dedicated
-        IP address per account; one competitor&rsquo;s{" "}
-        <Ext href={LINKEDHELPER}>July 2026 test</Ext> disputes that the address is residential, so ask
+        IP address per account; one competitor&rsquo;s July 2026 test disputes that the address is residential, so ask
         if it matters to you.
       </p>
 
@@ -146,13 +134,12 @@ export default function Page() {
         every condition and are happy to own the result.
       </p>
 
-      <h3 id="pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="pricing">Pricing as of October 2026</h3>
       <p>
-        The sources agree on the headline: <Ext href={DERRICK}>$99 per LinkedIn account a month</Ext>{" "}
-        on monthly billing, around $79 on annual billing, and a quoted agency price for ten accounts
-        or more. Several reviews, including <Ext href={LGM_REVIEW}>one from a competitor</Ext>, note
+        Reviews agree on the headline: $99 per LinkedIn account a month on monthly billing, around $79 on annual billing, and a quoted agency price for ten accounts
+        or more. Several reviews, including one from a competitor, note
         that personalized image and video features come through partner tools billed separately.
-        Most sources describe a 7-day free trial; <Ext href={CAPTERRA}>Capterra</Ext> lists a trial
+        Most reviews describe a 7-day free trial, and <Ext href={CAPTERRA}>Expandi&rsquo;s Capterra listing</Ext> shows a trial
         but no free version.
       </p>
 
