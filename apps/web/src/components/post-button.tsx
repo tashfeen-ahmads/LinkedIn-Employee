@@ -13,10 +13,15 @@ export function PostButton({
   children,
   pendingLabel,
   className = "btn",
+  name,
+  value,
 }: {
   children: React.ReactNode;
   pendingLabel?: string;
   className?: string;
+  /** Posted with the form when this button is the one pressed. */
+  name?: string;
+  value?: string;
 }) {
   const [pending, setPending] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
@@ -41,6 +46,8 @@ export function PostButton({
       ref={ref}
       className={className}
       type="submit"
+      name={name}
+      value={value}
       aria-busy={pending}
       onClick={(event) => {
         if (pending) {

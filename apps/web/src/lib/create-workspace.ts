@@ -142,6 +142,14 @@ export async function createWorkspace(formData: FormData): Promise<string> {
   // could not be started and offers to start it again, so a worker blip does
   // not lose the signup.
   if (!queued.ok) console.error(`[onboarding] strategy not queued: ${queued.error}`);
+
+  // "Scrape my website" pressed on this form (rule 73): the site is read now,
+  // and the business step shows what was found for the owner to confirm.
+  if (formData.get("scrape") === "1" && websiteUrl) {
+    const scraping = await callWorker("/jobs/site-research", { workspaceId, userId: user.id, url: websiteUrl });
+    if (!scraping.ok) console.error(`[onboarding] site research not queued: ${scraping.error}`);
+    return "/onboarding?step=business#website-research";
+  }
   return "/onboarding";
 }
 

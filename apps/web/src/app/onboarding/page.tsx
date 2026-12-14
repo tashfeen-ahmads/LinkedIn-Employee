@@ -41,6 +41,8 @@ import {
   type WizardStepKey,
 } from "@/lib/wizard";
 import { describeRepair, type RefreshResult } from "@/app/app/team/repair";
+import { SiteResearchPanel } from "@/components/site-research";
+import { latestRun, SITE_RESEARCH_ONBOARDING_ERROR } from "@/lib/site-research";
 import {
   BusinessEdit,
   BusinessForm,
@@ -70,6 +72,8 @@ const ERRORS: Record<string, string> = {
   // profile page reads too.
   ...LINKEDIN_CONNECT_ERRORS,
   "company-name": "Enter your company name.",
+  // "Scrape my website" on this step (rule 73). Codes, never the action's own words.
+  "site-research": SITE_RESEARCH_ONBOARDING_ERROR,
   "source-missing": SOURCE_MISSING,
   // The two sentences the business step used to put in the address bar, for a
   // link somebody still has open.
@@ -428,6 +432,12 @@ async function stepBody(
             </ul>
           </div>
         ) : null}
+        <SiteResearchPanel
+          run={await latestRun(supabase as never, workspaceId)}
+          websiteUrl={wizard.stash.source.websiteUrl ?? null}
+          canEdit={wizard.role === "owner" || wizard.role === "admin"}
+          returnTo="/onboarding?step=business"
+        />
         {strategy.phase === "ready" ? (
           <BusinessEdit
             source={wizard.stash.source}
