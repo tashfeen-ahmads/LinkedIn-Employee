@@ -347,6 +347,11 @@ export interface LinkedInProvider {
    */
   countChatOthers(input: { accountId: string; chatId: string }): Promise<number>;
   /**
+   * Whether anybody may reply in a chat (`ChatInfo`). Optional: a provider
+   * that cannot say leaves the reply path to learn it from a refusal.
+   */
+  getChatInfo?(input: { accountId: string; chatId: string }): Promise<ChatInfo>;
+  /**
    * The account's connections, newest first. This is how an accepted
    * invitation is noticed: LinkedIn sends no acceptance event, and an
    * invitation leaving the pending list could equally mean it was declined.
@@ -361,4 +366,37 @@ export interface PublishPostInput {
   accountId: string;
   text: string;
   image?: { data: Uint8Array; filename: string; contentType: string };
+}
+
+/**
+ * What a chat itself says about being answered.
+ *
+ * Sponsored messages, InMail adverts and LinkedIn notices arrive as ordinary
+ * chats and refuse every reply (`threadRefusesReplies`). `replyable: false`
+ * carries the provider's reason for the event, never for a screen (rule 54).
+ */
+export interface ChatInfo {
+  replyable: boolean;
+  /** Which field said no: `read_only`, `reply_disabled` or `sponsored`. Null when replyable. */
+  reason: "read_only" | "reply_disabled" | "sponsored" | null;
+}
+
+/** Reads a provider chat object into `ChatInfo`. Pure; unknown fields mean replyable. */
+export function chatInfoFrom(raw: {
+  read_only?: number | boolean | null;
+  disabledFeatures?: unknown;
+  disabled_features?: unknown;
+  content_type?: string | null;
+} | null | undefined): ChatInfo {
+  const chat = raw ?? {};
+  const readOnly = chat.read_only === true || (typeof chat.read_only === "number" && chat.read_only > 0);
+  if (readOnly) return { replyable: false, reason: "read_only" };
+  const disabled = [chat.disabledFeatures, chat.disabled_features].flatMap((list) => (Array.isArray(list) ? list : []));
+  if (disabled.some((feature) => typeof feature === "string" && feature.toLowerCase() === "reply")) {
+    return { replyable: false, reason: "reply_disabled" };
+  }
+  if (typeof chat.content_type === "string" && chat.content_type.toLowerCase() === "sponsored") {
+    return { replyable: false, reason: "sponsored" };
+  }
+  return { replyable: true, reason: null };
 }

@@ -32,7 +32,7 @@ import { flagForHuman } from "../holds.js";
 import { autoSendAt } from "./auto-send.js";
 import { enqueueOnce, jobId } from "../queues.js";
 import type { InboundMessageJob, Queues } from "../queues.js";
-import { ensureConversation, newerInboundExists } from "./linkedin-action.js";
+import { ensureConversation, markUnreplyable, newerInboundExists } from "./linkedin-action.js";
 import { offerSlots, resolveCalendar, type CalendarBinding } from "../calendar.js";
 import { syncConversationToCrm, syncMeetingToCrm } from "../crm.js";
 import { bookAcceptedSlot } from "./booking.js";
@@ -221,6 +221,22 @@ export async function handleInboundMessage(
       subjectId: conversation.id,
       payload: { reason: "a newer message from the prospect will be answered instead" },
     });
+    return;
+  }
+
+  /*
+   * A conversation LinkedIn takes no reply in is answered by nobody
+   * (migration 0068): a sponsored message, an InMail advert, a notice. The
+   * message is stored; no draft is written and nobody is asked to write one,
+   * because whatever they wrote could not be delivered.
+   */
+  if (await refusesReplies(ctx, job.workspaceId, account.provider_account_id as string | null, conversation)) {
+    await recordEvent(db, {
+      workspaceId: job.workspaceId,
+      name: "inbound.unreplyable",
+      subjectType: "conversation",
+      subjectId: conversation.id,
+    }).catch(() => undefined);
     return;
   }
 
@@ -1298,6 +1314,14 @@ async function repairUnanswered(
     .maybeSingle();
   if (draft) return;
 
+  // Nothing can be answered there, so nothing is "never answered" (0068).
+  const { data: thread } = await db
+    .from("conversations")
+    .select("unreplyable_at")
+    .eq("id", input.conversationId)
+    .maybeSingle();
+  if (thread?.unreplyable_at) return;
+
   // "Not interested" ends the sequence without a draft, which is the answer.
   if (input.classification?.intent === "not_interested") return;
   // Spam, an auto-reply and a thumbs-up are left unanswered on purpose, so a
@@ -1556,4 +1580,43 @@ function campaignWorkingHours(rules: unknown): { start: number; end: number; day
     return { start: h.start, end: h.end, days: h.days };
   }
   return null;
+}
+
+/**
+ * Whether this conversation takes no reply on LinkedIn (migration 0068).
+ *
+ * Already marked, it does not. Otherwise the chat is asked only when we have
+ * never written in it: sponsored messages and adverts are always opened by
+ * the other side, and a campaign conversation, which we opened, is never
+ * one. A lookup that fails says nothing (rule 17), so the message is handled
+ * as it always was and the send path learns it from a refusal if it must.
+ */
+async function refusesReplies(
+  ctx: WorkerContext,
+  workspaceId: string,
+  providerAccountId: string | null,
+  conversation: { id: string; provider_chat_id: string | null },
+): Promise<boolean> {
+  const { db } = ctx;
+  const { data: row } = await db
+    .from("conversations")
+    .select("unreplyable_at")
+    .eq("id", conversation.id)
+    .maybeSingle();
+  if (row?.unreplyable_at) return true;
+  if (!conversation.provider_chat_id || !providerAccountId || !ctx.linkedin.getChatInfo) return false;
+  const { count, error } = await db
+    .from("messages")
+    .select("id", { count: "exact", head: true })
+    .eq("conversation_id", conversation.id)
+    .eq("direction", "outbound");
+  if (error || (count ?? 0) > 0) return false;
+  const info = await ctx.linkedin
+    .getChatInfo({ accountId: providerAccountId, chatId: conversation.provider_chat_id })
+    .catch(() => null);
+  if (!info || info.replyable) return false;
+  // Not held: there is nothing for the rep to do about an advert, and the
+  // inbox is the list of things only they can do (rule 50).
+  await markUnreplyable(ctx, { workspaceId, conversationId: conversation.id, why: info.reason ?? "chat", hold: false });
+  return true;
 }

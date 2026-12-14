@@ -229,6 +229,52 @@ export function recipientUnavailable(error: string | null | undefined): string |
   return null;
 }
 
+/**
+ * LinkedIn will not take any reply in this conversation, from anybody.
+ *
+ * Sponsored messages, InMail adverts and LinkedIn's own promotional threads
+ * arrive in the inbox like any other message and cannot be answered: the
+ * provider refuses with `422 errors/invalid_message`, `422
+ * unprocessable_entity` or `403 resource_access_restricted`. Read as an
+ * ordinary failure, each refusal put the thread back in the inbox as "reply
+ * to write", so the rep wrote again: 23 of 32 replies reps typed in three
+ * weeks failed this way, and one New York Life thread was tried fifteen
+ * times (audit 14 Dec 2026). Matched only on the reply path, where every
+ * request is a message into a chat that already exists.
+ *
+ * A 403 here is about the thread and never the account: it used to be read
+ * as LinkedIn restricting the whole account (`toActionError`).
+ */
+export function threadRefusesReplies(error: string | null | undefined): boolean {
+  if (!error) return false;
+  return /errors\/invalid_message|\binvalid_message\b|resource_access_restricted|unprocessable_entity|read[- _]only (chat|conversation|thread)/i.test(
+    error,
+  );
+}
+
+/** Why a conversation cannot be answered on LinkedIn, in the words the inbox shows (rule 54). */
+export const UNREPLYABLE_THREAD =
+  "LinkedIn does not allow replies in this conversation. It is a sponsored message, an InMail advert or a LinkedIn notice, so nothing typed here can be delivered. Mark it handled to take it off your list.";
+
+/**
+ * What the inbox says when a reply could not be delivered, never the raw
+ * provider text, which names our supplier and a route (rule 54). The raw
+ * text still goes to the `reply.failed` event for whoever investigates.
+ */
+export function describeReplyRefusal(error: string | null | undefined): string {
+  if (threadRefusesReplies(error)) return UNREPLYABLE_THREAD;
+  switch (refusalKind(error)) {
+    case "sign_in":
+      return "The reply could not be sent: LinkedIn needs you to sign in again. Reconnect your LinkedIn account on your profile, then send it again.";
+    case "restricted":
+      return "The reply could not be sent: LinkedIn has restricted this account. Open LinkedIn to see what it asks for.";
+    case "provider_down":
+      return "The reply could not be sent: LinkedIn could not be reached. Send it again in a few minutes.";
+    default:
+      return "The reply could not be sent: LinkedIn refused it. Answer this person on LinkedIn itself, or mark it handled.";
+  }
+}
+
 export function mightBeNoteQuota(error: string | null | undefined): boolean {
   if (!error) return false;
   return /errors\/cannot_resend_yet|temporary provider limit|personali[sz]ed (invitation|message|note)|invitation note|custom (message|note)/.test(
