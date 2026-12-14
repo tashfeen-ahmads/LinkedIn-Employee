@@ -11,6 +11,9 @@ import type {
   ProspectPage,
   ConnectedAccount,
   ProviderProfile,
+  ProviderProfileDetails,
+  ProviderCompany,
+  OwnProfile,
   ProviderRelation,
   SearchQuery,
   SearchTier,
@@ -144,6 +147,45 @@ export class MockLinkedInProvider implements LinkedInProvider {
       firstName: "Test",
       lastName: "Person",
     };
+  }
+
+  /** Experience for `getProfileDetails`, by provider id, for a test to set. */
+  experience: Record<string, ProviderProfileDetails["experience"]> = {};
+  /** Every research read of a profile, so a test can count them against the allowance. */
+  readonly detailReads: string[] = [];
+
+  async getProfileDetails(input: { accountId: string; providerId: string }): Promise<ProviderProfileDetails> {
+    this.detailReads.push(input.providerId);
+    const base = await this.getProfile(input);
+    return { ...base, experience: this.experience[input.providerId] ?? [] };
+  }
+
+  /** What `getOwnProfile` answers; set by a test. Null throws, as a provider that cannot say. */
+  ownProfile: OwnProfile | null = {
+    providerId: "me",
+    linkedinUrl: "https://www.linkedin.com/in/test-rep",
+    firstName: "Test",
+    lastName: "Rep",
+    headline: "Founder at Test Co",
+    about: null,
+    location: null,
+    experience: [],
+  };
+
+  async getOwnProfile(): Promise<OwnProfile> {
+    if (!this.ownProfile) throw new Error("own profile unavailable");
+    return this.ownProfile;
+  }
+
+  /** Company pages by identifier, for a test to set. */
+  companies: Record<string, ProviderCompany> = {};
+  readonly companyReads: string[] = [];
+
+  async getCompany(input: { accountId: string; identifier: string }): Promise<ProviderCompany> {
+    this.companyReads.push(input.identifier);
+    const found = this.companies[input.identifier];
+    if (!found) throw new Error("404 company not found");
+    return found;
   }
 
   /**

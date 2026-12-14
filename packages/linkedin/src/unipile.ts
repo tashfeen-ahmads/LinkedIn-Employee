@@ -3,6 +3,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { invitationSentAt } from "./invitations.js";
 import type { ProspectCandidate } from "@le/shared";
 import type {
+  OwnProfile,
+  ProviderCompany,
+  ProviderExperience,
+  ProviderProfileDetails,
   AccountPlan,
   AccountHealth,
   ActionResult,
@@ -40,6 +44,11 @@ const ROUTES = {
   search: "/api/v1/linkedin/search",
   searchParameters: "/api/v1/linkedin/search/parameters",
   profile: (id: string) => `/api/v1/users/${id}`,
+  ownProfile: "/api/v1/users/me",
+  // Confirm against Unipile's current reference before relying on fields:
+  // the company route and `linkedin_sections` are documented but unused here
+  // before rule 73.
+  company: (id: string) => `/api/v1/linkedin/company/${encodeURIComponent(id)}`,
   invite: "/api/v1/users/invite",
   invitationsSent: "/api/v1/users/invite/sent",
   // `/sent/` is part of the address. Without it every withdrawal was refused
@@ -123,7 +132,37 @@ interface UnipileRawProfile {
   location?: string;
   summary?: string;
   current_position?: { title?: string; company?: string; start_date?: string };
-  work_experience?: Array<{ position?: string; company?: string; start?: string }>;
+  work_experience?: Array<{
+    position?: string;
+    company?: string;
+    company_id?: string;
+    start?: string;
+    end?: string | null;
+    description?: string;
+  }>;
+}
+
+interface UnipileRawCompany {
+  id?: string;
+  name?: string;
+  description?: string;
+  industry?: string[] | string;
+  employee_count_range?: { from?: number; to?: number };
+  employee_count?: number;
+  website?: string;
+  specialities?: string[];
+  specialties?: string[];
+}
+
+function toExperience(raw: UnipileRawProfile): ProviderExperience[] {
+  return (raw.work_experience ?? []).slice(0, 6).map((w) => ({
+    title: w.position ?? null,
+    company: w.company ?? null,
+    companyId: w.company_id ?? null,
+    start: w.start ?? null,
+    end: w.end ?? null,
+    description: w.description ? w.description.slice(0, 600) : null,
+  }));
 }
 
 export class UnipileProvider implements LinkedInProvider {
@@ -621,6 +660,69 @@ export class UnipileProvider implements LinkedInProvider {
       location: candidate.location,
       about: candidate.about,
       startedRoleRecently: startedRoleRecently(raw),
+    };
+  }
+
+  async getProfileDetails(input: { accountId: string; providerId: string }): Promise<ProviderProfileDetails> {
+    const params = new URLSearchParams({ account_id: input.accountId });
+    // The sections the search row never carries. Repeated, as the API reads arrays.
+    params.append("linkedin_sections", "experience");
+    params.append("linkedin_sections", "about");
+    const raw = await this.request<UnipileRawProfile>(`${ROUTES.profile(input.providerId)}?${params.toString()}`);
+    const candidate = toProspectCandidate(raw);
+    return {
+      providerId: candidate.providerId,
+      linkedinUrl: candidate.linkedinUrl,
+      firstName: candidate.firstName,
+      lastName: candidate.lastName,
+      headline: candidate.headline,
+      title: candidate.title,
+      company: candidate.company,
+      location: candidate.location,
+      about: candidate.about,
+      startedRoleRecently: startedRoleRecently(raw),
+      experience: toExperience(raw),
+    };
+  }
+
+  async getOwnProfile(input: { accountId: string }): Promise<OwnProfile> {
+    const params = new URLSearchParams({ account_id: input.accountId });
+    const me = await this.request<UnipileRawProfile>(`${ROUTES.ownProfile}?${params.toString()}`);
+    // `users/me` is the short form; the full profile is the same person read by
+    // their own id, which notifies nobody.
+    let full: UnipileRawProfile = me;
+    const id = me.provider_id ?? me.public_identifier;
+    if (id) {
+      const more = new URLSearchParams({ account_id: input.accountId });
+      more.append("linkedin_sections", "experience");
+      more.append("linkedin_sections", "about");
+      full = { ...me, ...(await this.request<UnipileRawProfile>(`${ROUTES.profile(id)}?${more.toString()}`).catch(() => ({}))) };
+    }
+    const candidate = toProspectCandidate(full);
+    return {
+      providerId: candidate.providerId,
+      linkedinUrl: candidate.linkedinUrl,
+      firstName: candidate.firstName,
+      lastName: candidate.lastName,
+      headline: full.headline ?? null,
+      about: full.summary ?? null,
+      location: full.location ?? null,
+      experience: toExperience(full),
+    };
+  }
+
+  async getCompany(input: { accountId: string; identifier: string }): Promise<ProviderCompany> {
+    const params = new URLSearchParams({ account_id: input.accountId });
+    const raw = await this.request<UnipileRawCompany>(`${ROUTES.company(input.identifier)}?${params.toString()}`);
+    const range = raw.employee_count_range;
+    return {
+      id: raw.id ?? null,
+      name: raw.name ?? input.identifier,
+      description: raw.description ? raw.description.slice(0, 1500) : null,
+      industry: Array.isArray(raw.industry) ? (raw.industry[0] ?? null) : (raw.industry ?? null),
+      size: range?.from != null ? `${range.from}-${range.to ?? "+"}` : raw.employee_count != null ? String(raw.employee_count) : null,
+      website: raw.website ?? null,
+      specialties: (raw.specialities ?? raw.specialties ?? []).slice(0, 12),
     };
   }
 

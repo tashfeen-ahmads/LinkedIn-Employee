@@ -14,6 +14,7 @@ import { rescheduleJob, runCampaignTick } from "./jobs/campaign-tick.js";
 import { runLinkedInAction, RescheduleError } from "./jobs/linkedin-action.js";
 import { handleInboundMessage } from "./jobs/inbound.js";
 import { runSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./jobs/site-research.js";
+import { readOwnProfiles } from "./jobs/own-profile.js";
 import { runStrategyJob } from "./jobs/strategy.js";
 import { runTargetingJob } from "./jobs/targeting.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
@@ -291,6 +292,8 @@ const workers = [
             // A strategy approved before LinkedIn was connected, still waiting
             // for the search the connect should have started.
             .then(() => startPendingSearches(ctx, queues))
+            // The rep's own profile, for any account connected since (rule 73).
+            .then(() => readOwnProfiles(ctx).catch((err) => console.error("reading own profiles failed", err)))
             // A running campaign down to two days of people looks for more on
             // its own, rather than waiting for somebody to press Find more.
             // Caught here, so a refill that throws never costs the repairs

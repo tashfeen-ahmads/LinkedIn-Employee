@@ -32,6 +32,7 @@ import { openSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./job
 import { rewriteCampaignNotes } from "./jobs/rewrite-notes.js";
 import { releaseDuplicateAccounts } from "./jobs/duplicate-accounts.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
+import { readOwnProfiles } from "./jobs/own-profile.js";
 import type IORedis from "ioredis";
 import type { WorkerContext } from "./context.js";
 import { bookFromLink, readBookingPage } from "./jobs/book.js";
@@ -1325,6 +1326,8 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     void startPendingSearches(ctx, queues, { workspaceId }).catch((err) =>
       console.error("could not start pending searches", err),
     );
+    // The rep's own profile, now that there is an account to read it with (rule 73).
+    void readOwnProfiles(ctx, { workspaceId }).catch((err) => console.error("could not read own profile", err));
   };
 
   app.post("/jobs/linkedin-claim", async (c) => {
