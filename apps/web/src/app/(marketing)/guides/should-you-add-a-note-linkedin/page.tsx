@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { Gb1Message, NOTE_AIM } from "@/components/seo/gb1-visuals";
 import { LINKEDIN_NOTE_LIMITS } from "@/lib/note-check";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -35,49 +35,21 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  {
-    label: "La Growth Machine: Should I add a note to my LinkedIn connection request?",
-    url: "https://lagrowthmachine.com/should-i-add-a-note-to-my-linkedin-connection-request/",
-  },
-  {
-    label: "Expandi: LinkedIn acceptance rate in 2026 (reports the Belkins 20M+ study, 26.42% vs 26.37%)",
-    url: "https://expandi.io/blog/linkedin-acceptance-rate/",
-  },
-  {
-    label: "Outscore: Average LinkedIn connection acceptance rate in 2026, seven studies compared",
-    url: "https://www.connectiontracker.org/guides/average-linkedin-connection-acceptance-rate",
-  },
-  {
-    label: "Botdog: LinkedIn connection request acceptance rates, 16,492 invitations analyzed (2025)",
-    url: "https://www.botdog.co/blog-posts/linkedin-acceptance-rates",
-  },
-  {
-    label: "ReactIn: LinkedIn connection request with or without note, 80K+ requests",
-    url: "https://www.reactin.io/blog/linkedin-connection-request-with-or-without-note",
-  },
-  {
-    label: "SalesRobot: LinkedIn connection request tips",
-    url: "https://www.salesrobot.co/blogs/linkedin-connection-request-tips",
-  },
-  {
-    label: "LinkedIn Help: Withdraw an invitation (no new invitation to the same member for up to three weeks)",
-    url: "https://www.linkedin.com/help/linkedin/answer/4800",
-  },
-  {
-    label: "LinkedIn Help: Using the “I don’t know this person” option for invitations",
-    url: "https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations",
-  },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Should you add a note to a LinkedIn connection request?"
       lede="Add a note to a LinkedIn connection request when you can say one specific, true thing about the person; otherwise send it blank. No note beats a generic one, which the studies agree on, and a specific note is the only kind worth the characters."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          The choice is not really note or no note: it is whether you have one true, specific thing to say. If
+          you do, a short note gives the first message something to continue; if you do not, a blank request
+          beats a generic one every time. Whichever you send, the person still has to accept, so watch your{" "}
+          <Link href="/guides/withdraw-pending-linkedin-invitations">pending invitations</Link> and clear the
+          ones nobody answered.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer: specific beats blank, blank beats generic</h2>
       <p>
@@ -114,17 +86,17 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          A study of about 20 million outreach attempts, attributed to Belkins and reported by Expandi, found
-          acceptance of 26.42% with a note and 26.37% without: no meaningful difference.
+          A study of about 20 million outreach attempts, run by a lead generation agency and widely reported,
+          found acceptance of 26.42% with a note and 26.37% without: no meaningful difference.
         </li>
         <li>
-          A later Belkins dataset, as summarized by other sites, put blank requests slightly ahead (27.6%
+          A later dataset from the same agency, as summarized by other sites, put blank requests slightly ahead (27.6%
           against 25.3%) but found noted requests replied more often after acceptance.
         </li>
         <li>
-          Botdog, analyzing 16,492 of its users&rsquo; invitations, reported blank requests accepted 80%
-          more often. ReactIn, over 80,000 automated requests, reported a similar gap, with its most specific
-          notes narrowing it but not clearly closing it.
+          One automation vendor, analyzing 16,492 of its users&rsquo; invitations, reported blank requests
+          accepted 80% more often. Another, over 80,000 automated requests, reported a similar gap, with its
+          most specific notes narrowing it but not clearly closing it.
         </li>
         <li>
           The opposite claim, that personalized notes are accepted &ldquo;3 to 5 times&rdquo; more often, is
@@ -169,7 +141,7 @@ export default function Page() {
         </li>
         <li>
           <strong>You are on a free account and out of notes.</strong> Free accounts can personalize only a
-          few invitations a month, and sources disagree on how many. Blank requests still go.
+          few invitations a month, and published figures disagree on how many. Blank requests still go.
         </li>
         <li>
           <strong>You would rather spend the words after they accept.</strong> The first message has more room
@@ -184,8 +156,15 @@ export default function Page() {
         <li>
           <strong>The connection would otherwise look random.</strong> Different industry, different
           country, no shared connections: one sentence of context prevents an &ldquo;I don&rsquo;t know this
-          person&rdquo; click, which LinkedIn says can restrict your ability to send invitations when it
-          happens often.
+          person&rdquo; click, which{" "}
+          <a
+            href="https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations"
+            rel="nofollow noopener"
+            target="_blank"
+          >
+            LinkedIn says can restrict your ability to send invitations
+          </a>{" "}
+          when it happens often.
         </li>
         <li>
           <strong>You have a true, specific reason.</strong> Their post, their talk, a hire they announced, a
@@ -235,8 +214,11 @@ export default function Page() {
       <h3 id="reinvite-withdrawn">Re-inviting someone you withdrew</h3>
       <p>
         Withdrawing old, unanswered invitations is good hygiene: pending requests that never resolve drag on
-        an account. But LinkedIn&rsquo;s help center says that after you withdraw an invitation, you cannot
-        invite the same person again for up to three weeks. It is tempting to re-invite the day the wait
+        an account. But{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+          LinkedIn&rsquo;s help center says
+        </a>{" "}
+        that after you withdraw an invitation, you cannot invite the same person again for up to three weeks. It is tempting to re-invite the day the wait
         ends, with the same note. Someone who ignored you once usually ignores you twice, and a second request reads as
         pressure. Nora withdraws invitations still pending after {WITHDRAW_DAYS} days and never invites that
         person again.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { ProspectingGates } from "@/components/seo/gb2-funnel";
 import { Gb1Message } from "@/components/seo/gb1-visuals";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -54,20 +54,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Use Boolean search on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/75814" },
-  { label: "LinkedIn Help: Commercial use limit", url: "https://www.linkedin.com/help/linkedin/answer/52950" },
-  { label: "LinkedIn Help: Choose the right Sales Navigator subscription (filters and plans)", url: "https://www.linkedin.com/help/linkedin/answer/a104003" },
-  { label: "LinkedIn Help: Who’s viewed your profile, basic and Premium accounts", url: "https://www.linkedin.com/help/linkedin/answer/a548046" },
-  { label: "LinkedIn Help: Sales Navigator alerts (lead changed jobs)", url: "https://www.linkedin.com/help/sales-navigator/answer/a105133" },
-  { label: "LinkedIn Help: InMail messages FAQ (credits by plan, expiry and refunds)", url: "https://www.linkedin.com/help/linkedin/answer/a554514" },
-  { label: "LinkedIn Help: Invitation restrictions (answer 4800)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Help: Prohibited software and extensions", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "HubSpot (2012): LinkedIn 277% more effective for lead generation than Facebook and Twitter", url: "https://blog.hubspot.com/blog/tabid/6307/bid/30030/linkedin-277-more-effective-for-lead-generation-than-facebook-twitter-new-data.aspx" },
-  { label: "RecruitingDaily: LinkedIn is 277% more effective than just about everything? (a critique)", url: "https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what" },
-  { label: "Social Media Today: What influences a B2B purchase decision (repeats LinkedIn’s ‘four out of five’ claim)", url: "https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/" },
-];
-
 const MEASURES = [
   {
     label: "Acceptance rate",
@@ -98,10 +84,16 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn prospecting: a step-by-step system that keeps your account safe"
       lede="LinkedIn prospecting is finding the people on LinkedIn who would buy what you sell and starting a one-to-one conversation with each of them. Done well it is seven steps: decide who buys, search on the tier you have, check every profile, exclude and contact each person once, write one note per person, pace the sending, then follow up and book the call."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          LinkedIn prospecting rewards the dull parts: a buyer defined before the search, every profile opened before it is
+          invited, one note per person, and a pace slow enough that nobody notices the system behind it. Skip a gate and the
+          numbers that follow stop meaning anything. If you only fix one thing this week, fix who you are searching for, starting
+          with an <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile that finds buyers</Link>.
+        </p>
+      }
     >
       <p>
         This guide is a sequence rather than a list of tactics. It starts with what to set up before you search, then walks
@@ -111,8 +103,8 @@ export default function Page() {
       </p>
       <ProspectingGates />
       <Callout tone="warning">
-        <strong>A word on risk.</strong> As of October 2026, LinkedIn&rsquo;s User Agreement and its help page on prohibited
-        software bar bots and automated methods that send messages or add contacts, so no tool can promise an account will never
+        <strong>A word on risk.</strong> As of October 2026, LinkedIn&rsquo;s User Agreement and its help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibited software</a> bar bots and automated methods that send messages or add contacts, so no tool can promise an account will never
         be restricted. Everything below lowers the risk; nothing removes it.
       </Callout>
 
@@ -135,7 +127,9 @@ export default function Page() {
       <ul>
         <li>
           <strong>Profile viewers.</strong> Someone who looked at your profile has already met your name. As of October 2026,
-          LinkedIn&rsquo;s help center says a free account sees only a few of its most recent viewers, while Premium shows up to
+          LinkedIn&rsquo;s help page on{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a548046" rel="nofollow noopener" target="_blank">who viewed your profile</a> says a free account sees
+          only a few of its most recent viewers, while Premium shows up to
           365 days of them.
         </li>
         <li>
@@ -144,7 +138,8 @@ export default function Page() {
         </li>
         <li>
           <strong>Job changes.</strong> A buyer in a new role is often reviewing what the last person bought. Sales Navigator
-          can alert you when a saved lead changes jobs; on a free account, the same signal shows up as a new-position post in
+          can{" "}
+          <a href="https://www.linkedin.com/help/sales-navigator/answer/a105133" rel="nofollow noopener" target="_blank">alert you when a saved lead changes jobs</a>; on a free account, the same signal shows up as a new-position post in
           your feed.
         </li>
       </ul>
@@ -159,8 +154,8 @@ export default function Page() {
 
       <h3 id="inmail">InMail: for the few, not the many</h3>
       <p>
-        InMail lets a paid account message someone it is not connected to, metered by credits: LinkedIn&rsquo;s InMail FAQ
-        lists 15 a month on Premium Business and 50 on Sales Navigator Core as of October 2026, with unused credits expiring
+        InMail lets a paid account message someone it is not connected to, metered by credits: LinkedIn&rsquo;s{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a554514" rel="nofollow noopener" target="_blank">InMail FAQ</a> lists 15 a month on Premium Business and 50 on Sales Navigator Core as of October 2026, with unused credits expiring
         after 90 days and a credit returned when the recipient accepts. That makes it worth using for a handful of people where
         a connection request is unlikely to land, such as senior buyers with thousands of pending invitations, and a poor fit
         for volume. Nora does not send InMail.
@@ -218,11 +213,12 @@ export default function Page() {
       <p>
         As of October 2026, free LinkedIn search can filter people by keywords, location, industry,
         current and past company, school and connection degree. Sales Navigator, LinkedIn&rsquo;s separate paid seat,
-        adds structured filters including seniority, company headcount and job titles to exclude.
+        adds{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">structured filters</a> including seniority, company headcount and job titles to exclude.
         Free search cannot express those three at all: if your profile says &ldquo;directors and
         above at companies of 11 to 50 people&rdquo;, a free account can type
-        &ldquo;director&rdquo; as a keyword, which is a hint, not a filter. Free accounts also run into a monthly
-        limit on people searches.
+        &ldquo;director&rdquo; as a keyword, which is a hint, not a filter. Free accounts also run into a monthly{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/52950" rel="nofollow noopener" target="_blank">commercial use limit</a> on people searches.
       </p>
       <p>
         Whichever tier you search on, set connection degree to second and third. First-degree connections have already
@@ -251,7 +247,9 @@ export default function Page() {
         <code className="gb2-code">{'"head of operations" OR "operations director" OR "COO"'}</code>
       </p>
       <p>
-        Quotes, <code>NOT</code> and parentheses, with examples, are in the{" "}
+        LinkedIn documents{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">Boolean search</a> itself; quotes, <code>NOT</code> and
+        parentheses, with examples, are in the{" "}
         <Link href="/guides/linkedin-prospecting-without-sales-navigator#boolean">section on Boolean search that returns people</Link>.
       </p>
 
@@ -329,7 +327,8 @@ export default function Page() {
 
       <h2 id="pace">Step 6: pace the sending</h2>
       <p>
-        LinkedIn does not publish a daily or weekly number. As of October 2026, its help center says invitations get
+        LinkedIn does not publish a daily or weekly number. As of October 2026, its help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations get
         restricted when an account sends many in a short time, or when many are ignored, left
         pending or marked as spam, and that support will not lift those restrictions on request.
         So pacing is two things: how many, and how spread out.
@@ -399,13 +398,15 @@ export default function Page() {
       <ul>
         <li>
           <strong>&ldquo;LinkedIn is 277% more effective for lead generation.&rdquo;</strong> It
-          comes from a HubSpot post published in 2012, which compared the visitor-to-lead conversion
+          comes from a marketing software vendor&rsquo;s blog post published in 2012, which compared the visitor-to-lead conversion
           rate of website traffic arriving from LinkedIn (2.74%) with Facebook and Twitter. It says
-          nothing about outreach, connection requests or replies, and it is fourteen years old.
+          nothing about outreach, connection requests or replies, and it is fourteen years old, a point{" "}
+          <a href="https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what" rel="nofollow noopener" target="_blank">RecruitingDaily picked apart</a> at the time.
         </li>
         <li>
           <strong>&ldquo;Four out of five LinkedIn members drive business decisions.&rdquo;</strong>{" "}
-          It is LinkedIn&rsquo;s own marketing claim, repeated by trade press; we could not find
+          It is LinkedIn&rsquo;s own marketing claim,{" "}
+          <a href="https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/" rel="nofollow noopener" target="_blank">repeated by trade press</a>; we could not find
           the research behind it. Even if accurate, it describes members in general, not the people
           who will answer you.
         </li>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LINKEDIN_LIMITS } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/phantombuster";
 export const metadata: Metadata = articleMeta(PATH);
@@ -15,10 +15,6 @@ const MIN_GAP_MIN = Math.round(LINKEDIN_LIMITS.minGapMs / 60_000);
 const PB_PRICING = "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained";
 const PB_LIMITS = "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/";
 const PB_COOKIE = "https://phantombuster.com/blog/linkedin-automation/linkedin-session-cookie-disconnected/";
-const PB_SAFE = "https://phantombuster.com/blog/linkedin-automation/is-phantombuster-safe-for-linkedin-automation-prospecting";
-const ZOOMINFO_REVIEW = "https://pipeline.zoominfo.com/sales/phantombuster-review";
-const CLEVERLY_REVIEW = "https://www.cleverly.co/blog/phantombuster-review";
-const DUX_COMPARE = "https://derrick-app.com/vs/dux-soup-vs-phantombuster-vs-derrick-app";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
@@ -41,21 +37,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "PhantomBuster: pricing explained, plans and credits (checked October 2026)", url: PB_PRICING },
-    { label: "PhantomBuster: LinkedIn automation safe limits 2026", url: PB_LIMITS },
-    { label: "PhantomBuster: fixing a disconnected LinkedIn session cookie", url: PB_COOKIE },
-    { label: "PhantomBuster: is PhantomBuster safe for LinkedIn automation", url: PB_SAFE },
-    { label: "ZoomInfo Pipeline: PhantomBuster review 2026", url: ZOOMINFO_REVIEW },
-    { label: "Cleverly: PhantomBuster review, April 2026 (an agency in the same market)", url: CLEVERLY_REVIEW },
-    { label: "Derrick: Dux-Soup vs PhantomBuster (a vendor in the same market)", url: DUX_COMPARE },
-    { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
-
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank">
@@ -68,10 +49,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="PhantomBuster alternatives: for outreach, not scraping"
       lede="The best PhantomBuster alternative depends on the job. For extracting and enriching data, look at other data tools. For LinkedIn outreach that ends in conversations, a tool built around limits, personal notes and replies fits better: Nora finds people from a customer profile you approve, writes each one a note and drafts the replies for you to approve."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          PhantomBuster earns its place when the job is data: pulling lists, enriching them and
+          feeding other tools on a schedule. When the job is a conversation with the people on those
+          lists, the work that matters is pacing, a note written for each person and a reply that
+          gets answered, and that is what Nora was built to do. The{" "}
+          <Link href="/linkedin-automation-limits">LinkedIn limits Nora enforces</Link> show the pace
+          it keeps while it does.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or PhantomBuster: the short answer</h2>
       <Verdict
@@ -115,8 +104,7 @@ export default function Page() {
         PhantomBuster runs pre-built automations called Phantoms in the cloud. Each takes an input,
         such as a LinkedIn or Sales Navigator search URL or a list of profiles, and returns structured
         output, and Phantoms can be chained into workflows. It covers LinkedIn, Sales Navigator and
-        several other sites, and its output usually feeds a CRM or an email sequencer, as{" "}
-        <Ext href={ZOOMINFO_REVIEW}>ZoomInfo&rsquo;s 2026 review</Ext> describes.
+        several other sites, and its output usually feeds a CRM or an email sequencer, as independent 2026 reviews describe it.
       </p>
 
       <h3 id="pb-who-it-suits">Who it suits</h3>
@@ -127,7 +115,7 @@ export default function Page() {
         that well.
       </p>
 
-      <h3 id="pb-pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="pb-pricing">Pricing as of October 2026</h3>
       <p>
         PhantomBuster&rsquo;s own <Ext href={PB_PRICING}>pricing explainer</Ext> lists Start at $69 a
         month, Grow at $159 and Scale at $439, with roughly 20% off on annual billing. Each plan
@@ -231,7 +219,7 @@ export default function Page() {
         <li>
           <strong>Dux-Soup</strong>, a LinkedIn-focused tool that runs mainly as a browser extension
           with a cloud option, and is quicker to set up for standard outreach than chained Phantoms,
-          according to <Ext href={DUX_COMPARE}>a vendor comparison</Ext>.
+          according to vendor comparisons published in 2026.
         </li>
         <li>
           <strong>LinkedIn sequencers</strong> such as Waalaxy, Expandi or HeyReach, if you want to
@@ -244,7 +232,8 @@ export default function Page() {
       <p>
         Every comparison is on the <Link href="/alternatives">LinkedIn automation tools</Link> page,
         and the <Link href="/guides/best-ai-sdr-for-linkedin">guide to choosing an AI SDR for LinkedIn</Link>{" "}
-        lists the questions to ask any of them.
+        lists the questions to ask any of them. If you are weighing an email-first AI SDR on a contract
+        instead, <Link href="/alternatives/artisan">Artisan compared</Link> covers that trade.
       </p>
 
       <h2 id="switching">Switching without contacting anyone twice</h2>

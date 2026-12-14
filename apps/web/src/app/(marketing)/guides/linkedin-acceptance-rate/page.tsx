@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LINKEDIN_LIMITS, MIN_SENDS_TO_COMPARE, stagesFor, wilson } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { RangeFigure, RateBars, type RangeRow } from "@/components/seo/ga1-diagrams";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
@@ -67,7 +67,7 @@ const GOALS = [
 const FAQ: readonly Faq[] = [
   {
     q: "What is a good LinkedIn acceptance rate?",
-    a: `Around 30% or higher on cold requests. The largest 2026 vendor dataset we found averages 28.5% across 13.2 million requests, and Nora flags an account below ${HEALTHY}%. Expandi itself describes 30% to 45% as good. Judge it over at least a few dozen invitations; on a handful, the number is mostly chance.`,
+    a: `Around 30% or higher on cold requests. The largest 2026 vendor dataset we found averages 28.5% across 13.2 million requests, and Nora flags an account below ${HEALTHY}%. The vendor behind that dataset describes 30% to 45% as good. Judge it over at least a few dozen invitations; on a handful, the number is mostly chance.`,
   },
   {
     q: "Is 30% a good LinkedIn acceptance rate?",
@@ -87,61 +87,24 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  {
-    label: "Expandi: LinkedIn outreach benchmarks 2026, 13.2M outreach attempts (28.5% average, May 2025 to April 2026)",
-    url: "https://expandi.io/blog/linkedin-outreach-benchmarks-2026/",
-  },
-  {
-    label: "Expandi: LinkedIn outreach benchmarks for staffing and recruiting, 2026 (industry range across 38 industries)",
-    url: "https://expandi.io/industry-benchmarks/staffing-and-recruiting/",
-  },
-  {
-    label: "Expandi: LinkedIn outreach benchmarks for information technology and services, 2026",
-    url: "https://expandi.io/blog/information-technology-and-services/",
-  },
-  {
-    label: "Expandi: LinkedIn outreach benchmarks for the design industry, 2026",
-    url: "https://expandi.io/blog/design/",
-  },
-  {
-    label: "LaGrowthMachine Help: should I add a note to my LinkedIn request?",
-    url: "https://help.lagrowthmachine.com/en/articles/4886694-should-i-add-a-note-to-my-linkedin-request",
-  },
-  {
-    label: "Expandi: LinkedIn acceptance rate in 2026 (30% to 45% described as good)",
-    url: "https://expandi.io/blog/linkedin-acceptance-rate/",
-  },
-  {
-    label: "Salesforge: LinkedIn connection acceptance rate",
-    url: "https://www.salesforge.ai/blog/linkedin-conection-acceptance-rate",
-  },
-  {
-    label: "Gracker: How to increase LinkedIn connection acceptance rate from 15% to 45%",
-    url: "https://gracker.ai/blog/increase-linkedin-acceptance-rate",
-  },
-  {
-    label: "SalesRobot: LinkedIn connection request acceptance rates by industry",
-    url: "https://www.salesrobot.co/blogs/linkedin-connection-acceptance-rate",
-  },
-  {
-    label: "LinkedIn Help: Using the \"I don't know this person\" option for invitations",
-    url: "https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations",
-  },
-  {
-    label: "LinkedIn Help: Prohibited software and extensions",
-    url: "https://www.linkedin.com/help/linkedin/answer/a1341387",
-  },
-];
+const LI_IDK = "https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations";
+const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn connection acceptance rate: what is good and how to raise it"
       lede={`A good LinkedIn connection acceptance rate for cold outreach is about 30% or better; the largest 2026 vendor dataset we found averages 28.5% across 13.2 million requests. Below ${HEALTHY}% is worth fixing for your account's safety as well as your results, but on a few dozen invitations your rate is mostly chance, so read it as a range.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A rate near 30% on cold requests is normal, and on a few dozen invitations the number you see is mostly luck, so
+          read it as a range before you change anything. When it really is low, the list is the first thing to fix, then
+          the note, then the pace, because each decline costs you a result and a little of the account&rsquo;s standing.
+          The <Link href="/guides/linkedin-connection-request-templates">connection request templates</Link> show notes
+          that give a stranger a real reason to say yes.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer: benchmarks, and why they are optimistic</h2>
       <CompareTable
@@ -149,20 +112,21 @@ export default function Page() {
         columns={["Figure", "What it is"]}
         rows={[
           {
-            label: "Expandi 2026 benchmark",
+            label: "A 2026 vendor benchmark",
             values: ["28.5% average", "13,218,869 requests from 13,302 accounts, May 2025 to April 2026"],
           },
-          { label: "Expandi's own guidance", values: ["30% to 45% is good", "Below 20% described as a restriction risk"] },
-          { label: "Salesforge, citing Expandi", values: ["About 29.6%", "An earlier Expandi figure, quoted secondhand"] },
+          { label: "The same vendor's guidance", values: ["30% to 45% is good", "Below 20% described as a restriction risk"] },
+          { label: "An earlier figure from the same vendor", values: ["About 29.6%", "Quoted secondhand by other vendors' blogs"] },
           { label: "Nora's health threshold", values: [`${HEALTHY}%`, "Below this, an account is flagged for review by the nightly check"] },
         ]}
       />
       <p>
         Industry moves the number more than anything else in that dataset. Across the 38 industries with at least 50 sending
-        accounts, Expandi reports acceptance from 21.8% to 36.5%. A few of them, as published:
+        accounts, that benchmark, published by one automation vendor from its own customers&rsquo; sends, reports acceptance
+        from 21.8% to 36.5%. A few of them, as published:
       </p>
       <RateBars
-        caption="LinkedIn acceptance rate by industry, Expandi 2026 benchmark (May 2025 to April 2026)"
+        caption="LinkedIn acceptance rate by industry, one vendor's 2026 benchmark (May 2025 to April 2026)"
         bars={INDUSTRY_BARS}
         threshold={HEALTHY}
         thresholdLabel={`Nora flags an account below ${HEALTHY}%`}
@@ -194,7 +158,7 @@ export default function Page() {
 
       <h3 id="ranges">Ranges, not single numbers (Wilson intervals in plain words)</h3>
       <p>
-        The honest way to show a rate on small numbers is as a range: the values the true rate plausibly sits
+        The fair way to show a rate on small numbers is as a range: the values the true rate plausibly sits
         in, given what you have seen. Nora uses a Wilson interval, a standard formula that stays sensible at
         the extremes. The simpler textbook formula claims perfect certainty at zero out of eight and can
         produce ranges below 0% or above 100%, which is exactly where young campaigns live. The figure
@@ -214,9 +178,11 @@ export default function Page() {
       <h2 id="safety">Why low acceptance is a safety problem too</h2>
       <p>
         Acceptance rate is not only a measure of copy. It is one of the clearest signals of whether you are
-        inviting people who want to hear from you, and LinkedIn acts on related signals. Its help center says
-        that if many recipients respond with &ldquo;I don&rsquo;t know this person&rdquo;, the sender can be
-        restricted from sending invitations. LinkedIn does not publish the threshold, and outreach vendors
+        inviting people who want to hear from you, and LinkedIn acts on related signals.{" "}
+        <a href={LI_IDK} rel="nofollow noopener" target="_blank">
+          LinkedIn&rsquo;s help page on the &ldquo;I don&rsquo;t know this person&rdquo; option
+        </a>{" "}
+        says that if many recipients choose it, the sender can be restricted from sending invitations. LinkedIn does not publish the threshold, and outreach vendors
         uniformly treat a low acceptance rate as a risk factor.
       </p>
       <p>Nora treats it the same way:</p>
@@ -237,8 +203,11 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        None of this makes automation safe in an absolute sense. LinkedIn&rsquo;s user agreement prohibits
-        automated activity, and no tool can promise zero risk; the{" "}
+        None of this makes automation safe in an absolute sense.{" "}
+        <a href={LI_PROHIBITED} rel="nofollow noopener" target="_blank">
+          LinkedIn prohibits automation software
+        </a>{" "}
+        on its site, and no tool can promise zero risk; the{" "}
         <Link href="/guides/is-linkedin-automation-safe">guide to LinkedIn automation safety</Link> covers
         what reduces it.
       </p>

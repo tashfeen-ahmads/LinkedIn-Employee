@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DEFAULT_WORKING_HOURS, LINKEDIN_LIMITS, PITCH_MAX_CHARS, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { Gb1Pairs, Gb1Situations, clock } from "@/components/seo/gb1-visuals";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
@@ -38,37 +38,20 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  {
-    label: "PhantomBuster: LinkedIn follow-up messages, turning first connections into conversations (suggests 24 to 48 hours)",
-    url: "https://phantombuster.com/blog/outbound-sales/linkedin-follow-up-messages-how-to-turn-first-connections-into-real-conversations/",
-  },
-  {
-    label: "Skylead: LinkedIn follow-up message",
-    url: "https://skylead.io/blog/linkedin-follow-up-message/",
-  },
-  {
-    label: "Skylead: Thank you for connecting on LinkedIn (templates, updated October 2025)",
-    url: "https://skylead.io/blog/linkedin-thank-you-message/",
-  },
-  {
-    label: "Sendspark: LinkedIn follow-up message",
-    url: "https://blog.sendspark.com/linkedin-follow-up-message",
-  },
-  {
-    label: "LinkedIn Help: Prohibited software and extensions",
-    url: "https://www.linkedin.com/help/linkedin/answer/a1341387",
-  },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="The first message after a LinkedIn connection is accepted"
       lede="The best follow-up message after a LinkedIn connection is accepted goes out within a few hours, runs two sentences, picks up the reason your request gave, and asks for nothing bigger than a reply. The pitch waits until they answer."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          The message after an acceptance is the easiest reply you will ever ask for, and the easiest one to waste. Send it
+          within hours, keep it to two sentences, carry on from the reason in your request, and let the pitch wait for their
+          answer. What comes after that first reply is covered in the{" "}
+          <Link href="/guides/book-meetings-from-linkedin">guide to booking meetings from LinkedIn</Link>.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer: soon, short, no pitch</h2>
       <p>
@@ -269,7 +252,9 @@ export default function Page() {
       <p>
         If you would rather have this message written and timed for you, <Link href="/how-it-works">how
         Nora works</Link> explains the daily caps, pacing and working hours around it. Any tool that sends
-        messages for you carries some risk under LinkedIn&rsquo;s User Agreement. More guides are in the{" "}
+        messages for you carries some risk, because LinkedIn&rsquo;s User Agreement and its help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibited software and extensions</a>{" "}
+        rule out automated activity. More guides are in the{" "}
         <Link href="/guides">LinkedIn outreach guides</Link>.
       </p>
     </ArticleLayout>

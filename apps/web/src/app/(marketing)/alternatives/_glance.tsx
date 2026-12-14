@@ -1,5 +1,5 @@
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { CompareTable, type Source } from "@/components/article";
+import { CompareTable } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
 /**
@@ -31,9 +31,12 @@ export const NOT_DOCUMENTED = "Not documented; ask the vendor";
  * "Alternatives at a glance": one table of several tools, shared by every
  * comparison page so a figure corrected here is corrected on all six.
  *
- * Every competitor fact below comes from a source listed in GLANCE_SOURCES and
- * was checked in October 2026. Anything we could not find says "Not published"
- * rather than guessing. Nora's caps are imported, never retyped.
+ * Every competitor fact below was checked in October 2026. Where the vendor's
+ * own page (or a neutral listing) backs a cell, that cell links to it, nofollow:
+ * the citation sits in the words, never in a Sources list or a Source column
+ * (owner rule, docs/seo/RULEBOOK.md). Third-party vendor blogs are not linked.
+ * Anything we could not find says "Not published" rather than guessing. Nora's
+ * caps are imported, never retyped.
  */
 
 export type GlanceTool =
@@ -53,30 +56,10 @@ interface GlanceRow {
   price: string;
   free: string;
   caps: string;
-  sources: readonly Source[];
+  /** The vendor's own page (or a neutral listing) behind a cell, linked from that cell. */
+  links?: Partial<Record<"price" | "free" | "caps", string>>;
 }
 
-const SRC = {
-  heyreachPrice: { label: "Overloop: HeyReach review 2026, pricing and tiers (a competitor, which it discloses)", url: "https://overloop.com/blog/heyreach-review" },
-  heyreachPlans: { label: "HeyReach help center: plans and pricing, including the free trial", url: "https://help.heyreach.io/en/articles/14741630-heyreach-plans-and-pricing-what-s-included-and-how-to-choose" },
-  heyreachTrial: { label: "Valley: HeyReach pricing explained 2026, trial length (a vendor in the same market)", url: "https://www.joinvalley.co/blog/heyreach-pricing-explained-2026" },
-  heyreachLimits: { label: "HeyReach help center: how connection request limits work (checked October 2026)", url: "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach" },
-  waalaxyPrice: { label: "Supered: Waalaxy pricing 2026, reviewed October 2, 2026", url: "https://www.supered.io/blog/waalaxy-pricing/" },
-  waalaxyCloud: { label: "Waalaxy help center: Waalaxy is now fully cloud-based (checked October 2026)", url: "https://intercom.help/waalaxy/en/articles/15587366-waalaxy-is-now-fully-cloud-based" },
-  waalaxyLimits: { label: "Waalaxy blog: LinkedIn maximum connections per day", url: "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/" },
-  expandiPrice: { label: "Derrick: Expandi pricing 2026 (a vendor in the same market)", url: "https://derrick-app.com/en/pricing-expandi-2/" },
-  expandiTrial: { label: "Capterra: Expandi pricing and trial listing", url: "https://www.capterra.com/p/251762/Expandi/" },
-  expandiLimits: { label: "Expandi help center: recommended limits (checked October 2026)", url: "https://help.expandi.io/en/articles/9688856-recommended-limits" },
-  dripifyPrice: { label: "LeadHaste: Dripify pricing 2026, plans and trial", url: "https://leadhaste.com/blog/dripify-pricing-2026" },
-  dripifyLimits: { label: "Dripify help center: how daily limits safeguard your account (checked October 2026)", url: "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account" },
-  pbPrice: { label: "PhantomBuster: pricing explained, plans and credits (checked October 2026)", url: "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained" },
-  pbLimits: { label: "PhantomBuster: LinkedIn automation safe limits 2026", url: "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/" },
-  artisanPrice: { label: "SalesRobot: Artisan AI review with plan prices (a vendor in the same market)", url: "https://www.salesrobot.co/blogs/artisan-ai-review" },
-  artisanQuote: { label: "Valley: Artisan pricing explained, reporting quote-only plans (a vendor in the same market)", url: "https://www.joinvalley.co/blog/artisan-pricing-explained-2026" },
-  elevenxDocs: { label: "11x help center: pricing overview (checked October 2026)", url: "https://docs.11x.ai/help-center/overview/11x-pricing-overview" },
-  elevenxPrice: { label: "Landbase: 11x pricing breakdown (a vendor in the same market)", url: "https://www.landbase.com/blog/11x-ai-pricing" },
-  aisdrPrice: { label: "ZoomInfo Pipeline: AiSDR pricing, verified May 2026", url: "https://pipeline.zoominfo.com/sales/aisdr-pricing" },
-} as const satisfies Record<string, Source>;
 
 const ROWS: Record<GlanceTool, GlanceRow> = {
   nora: {
@@ -85,7 +68,6 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "See the pricing page",
     free: "14-day free trial, no card",
     caps: `${PUBLIC_LIMITS.invitesPerDayStart} rising to ${PUBLIC_LIMITS.invitesPerDayMax} a day, ${PUBLIC_LIMITS.invitesPerWeek} a week, enforced`,
-    sources: [],
   },
   heyreach: {
     name: "HeyReach",
@@ -93,23 +75,32 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "$79 per sender a month (Growth)",
     free: "Free trial; reviews put it at 14 days",
     caps: "25 a day by default, up to 40; 200 a week per sender",
-    sources: [SRC.heyreachPrice, SRC.heyreachPlans, SRC.heyreachTrial, SRC.heyreachLimits],
+    links: {
+      price: "https://help.heyreach.io/en/articles/14741630-heyreach-plans-and-pricing-what-s-included-and-how-to-choose",
+      caps: "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach",
+    },
   },
   waalaxy: {
     name: "Waalaxy",
     bestFor: "Beginners who want ready-made campaigns",
-    price: "€19 (roughly $22) per user a month; sources disagree",
+    price: "€19 (roughly $22) per user a month, as reported; published figures vary",
     free: "Disputed: one review found a 14-day trial; the help center says launching needs a paid plan",
     caps: "80 to 100 a day on top plans; 200 a week",
-    sources: [SRC.waalaxyPrice, SRC.waalaxyCloud, SRC.waalaxyLimits],
+    links: {
+      free: "https://intercom.help/waalaxy/en/articles/15587366-waalaxy-is-now-fully-cloud-based",
+      caps: "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/",
+    },
   },
   expandi: {
     name: "Expandi",
     bestFor: "Designing branching LinkedIn and email sequences yourself",
     price: "$99 per LinkedIn account a month",
-    free: "Trial; most sources say 7 days",
+    free: "Trial; most listings say 7 days",
     caps: "Under 100 a week recommended",
-    sources: [SRC.expandiPrice, SRC.expandiTrial, SRC.expandiLimits],
+    links: {
+      free: "https://www.capterra.com/p/251762/Expandi/",
+      caps: "https://help.expandi.io/en/articles/9688856-recommended-limits",
+    },
   },
   dripify: {
     name: "Dripify",
@@ -117,7 +108,9 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "$59 per user a month (Basic)",
     free: "7-day trial",
     caps: "Up to 75 a day, with a random range",
-    sources: [SRC.dripifyPrice, SRC.dripifyLimits],
+    links: {
+      caps: "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account",
+    },
   },
   phantombuster: {
     name: "PhantomBuster",
@@ -125,15 +118,17 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "$69 a month (Start)",
     free: "Free plan with 30 minutes of run time a month",
     caps: "15 to 25 a day suggested for accounts over 90 days old",
-    sources: [SRC.pbPrice, SRC.pbLimits],
+    links: {
+      price: "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained",
+      caps: "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/",
+    },
   },
   artisan: {
     name: "Artisan (Ava)",
     bestFor: "Email outreach at volume, with a contact database",
-    price: "$250 a month billed annually, or a quote; sources disagree",
+    price: "$250 a month billed annually, or a quote; reported figures vary",
     free: "Not published",
     caps: "Not published for LinkedIn",
-    sources: [SRC.artisanPrice, SRC.artisanQuote],
   },
   elevenx: {
     name: "11x (Alice)",
@@ -141,7 +136,9 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "Quoted; Growth reported at $3,750 a month, billed annually",
     free: "Not published",
     caps: "Not published",
-    sources: [SRC.elevenxDocs, SRC.elevenxPrice],
+    links: {
+      price: "https://docs.11x.ai/help-center/overview/11x-pricing-overview",
+    },
   },
   aisdr: {
     name: "AiSDR",
@@ -149,7 +146,6 @@ const ROWS: Record<GlanceTool, GlanceRow> = {
     price: "$900 a month on quarterly billing (reported)",
     free: "Not published",
     caps: "Not published",
-    sources: [SRC.aisdrPrice],
   },
 };
 
@@ -164,36 +160,29 @@ export function Glance({ tools }: { tools: readonly GlanceTool[] }) {
         columns={["Best for", "Entry price", "Free plan or trial", "Published caps"]}
         rows={tools.map((tool) => {
           const row = ROWS[tool];
+          const cell = (key: "price" | "free" | "caps") => {
+            const href = row.links?.[key];
+            return href ? (
+              <a href={href} rel="nofollow noopener" target="_blank">
+                {row[key]}
+              </a>
+            ) : (
+              row[key]
+            );
+          };
           return {
             label: row.name,
             values: [
               tool === "nora" ? <span className="alt-nora">{row.bestFor}</span> : row.bestFor,
-              row.price,
-              row.free,
-              row.caps,
+              cell("price"),
+              cell("free"),
+              cell("caps"),
             ],
           };
         })}
       />
     </div>
   );
-}
-
-/**
- * A page's own sources plus the ones behind its glance table, once each. The
- * page's own label wins where both cite the same address.
- */
-export function withGlanceSources(own: readonly Source[], tools: readonly GlanceTool[]): Source[] {
-  const seen = new Set(own.map((s) => s.url));
-  const extra: Source[] = [];
-  for (const tool of tools) {
-    for (const source of ROWS[tool].sources) {
-      if (seen.has(source.url)) continue;
-      seen.add(source.url);
-      extra.push(source);
-    }
-  }
-  return [...own, ...extra];
 }
 
 /**

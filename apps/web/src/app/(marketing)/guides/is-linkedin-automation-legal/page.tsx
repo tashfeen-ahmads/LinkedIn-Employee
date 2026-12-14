@@ -33,56 +33,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn User Agreement, effective November 3, 2025, section 8.2 (Don'ts)", url: "https://www.linkedin.com/legal/user-agreement" },
-  { label: "LinkedIn Help: Updates to User Agreement and Privacy Policy", url: "https://www.linkedin.com/help/linkedin/answer/a1341216/updates-to-user-agreement-and-privacy-policy" },
-  { label: "LinkedIn Help: Prohibited software and extensions", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  {
-    label: "Jenner & Block: in hiQ v LinkedIn, the Ninth Circuit reaffirms a narrow reading of the CFAA (April 2022)",
-    url: "https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa",
-  },
-  {
-    label: "Proskauer: court finds hiQ breached LinkedIn's terms prohibiting scraping (November 2022)",
-    url: "https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/",
-  },
-  {
-    label: "Proskauer: hiQ and LinkedIn reach proposed settlement (December 2022)",
-    url: "https://newmedialaw.proskauer.com/2022/12/08/hiq-and-linkedin-reach-proposed-settlement-in-landmark-scraping-case/",
-  },
-  {
-    label: "Social Media Today: LinkedIn wins legal case against data scrapers (Proxycurl, 2025)",
-    url: "https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/",
-  },
-  {
-    label: "Mintz: Facebook v. Vachani (Power Ventures), Ninth Circuit, user authorization can be revoked (July 2016)",
-    url: "https://www.mintz.com/insights-center/viewpoints/2826/2016-07-facebook-v-vachani-user-authorization-can-be-revoked",
-  },
-  {
-    label: "California Privacy Protection Agency: updated monetary thresholds in the CCPA (January 2025)",
-    url: "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
-  },
-  {
-    label: "Foley & Lardner: CCPA business-to-business and employment information exceptions ending (2022)",
-    url: "https://www.foley.com/en/insights/publications/2022/09/ccpa-b2b-employment-information-exceptions-ending",
-  },
-  {
-    label: "Association of Corporate Counsel: state data privacy laws compared, including the commercial-context exclusion (April 2023)",
-    url: "https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf",
-  },
-  {
-    label: "Eric Goldman, Technology & Marketing Law Blog: Facebook v. MaxBounty, Facebook posts are electronic mail messages under CAN-SPAM (April 2011)",
-    url: "https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm",
-  },
-  { label: "GDPR Article 6: lawfulness of processing", url: "https://gdpr-info.eu/art-6-gdpr/" },
-  { label: "GDPR Recital 47: overriding legitimate interest", url: "https://gdpr-info.eu/recitals/no-47/" },
-  { label: "GDPR Article 14: information where data was not obtained from the person", url: "https://gdpr-info.eu/art-14-gdpr/" },
-  { label: "GDPR Article 21: right to object", url: "https://gdpr-info.eu/art-21-gdpr/" },
-  {
-    label: "ICO: legitimate interests (the three-part test)",
-    url: "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests/",
-  },
-];
-
 const HIQ = [
   { label: "2019", values: ["Ninth Circuit upholds an order letting hiQ keep scraping public profiles while the case runs."] },
   { label: "2021", values: ["The Supreme Court sends the case back to be reconsidered in light of Van Buren, its CFAA decision."] },
@@ -104,14 +54,22 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Is LinkedIn automation illegal, or only against the terms?"
       lede="No, LinkedIn automation is generally not illegal, but it breaks LinkedIn's User Agreement (section 8.2), so the usual consequence is a restricted account, not a court case. The legal risks sit elsewhere: large-scale scraping and fake accounts, which LinkedIn has sued over and won, and privacy law, from US state laws such as California's to GDPR for prospects in the EU or UK."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Automating a LinkedIn account is a contract problem far more often than a legal one, and the contract is
+          enforced against the account you sell from. The real legal exposure sits with fake profiles, bulk
+          scraping and careless handling of personal data, all of which a careful team can stay clear of. If the
+          contract has already caught up with you, the guide to a{" "}
+          <Link href="/guides/linkedin-account-restricted">restricted LinkedIn account</Link> covers what to do
+          first.
+        </p>
+      }
     >
       <Callout tone="warning">
         <p>
-          <strong>Not legal advice.</strong> This is a plain-language summary of public sources as of October
+          <strong>Not legal advice.</strong> This is a plain-language summary of public records as of October
           2026, written by a team that builds LinkedIn outreach software and therefore has an interest in the
           answer. For decisions about your business, ask a lawyer who knows your jurisdiction.
         </p>
@@ -133,8 +91,8 @@ export default function Page() {
 
       <h2 id="user-agreement">What LinkedIn&apos;s user agreement says</h2>
       <p>
-        When you create a LinkedIn account you accept its User Agreement. The version in force as of October 2026 is
-        effective November 3, 2025. Section 8 lists what members agree to do and not do, and section 8.2, the
+        When you create a LinkedIn account you accept its{" "}<a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">User Agreement</a>. The version in force as of October 2026 is{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341216/updates-to-user-agreement-and-privacy-policy" rel="nofollow noopener" target="_blank">effective November 3, 2025</a>. Section 8 lists what members agree to do and not do, and section 8.2, the
         &quot;Don&apos;ts&quot;, is the part that matters here.
       </p>
 
@@ -155,14 +113,15 @@ export default function Page() {
         </p>
       </blockquote>
       <p>
-        The ellipses mark the parts we left out. LinkedIn updates the agreement from time to time, so the link in the
-        sources goes to the current text. The meaning is not in doubt: sending connection requests or messages by software,
+        The ellipses mark the parts we left out. LinkedIn updates the agreement from time to time, so the link above goes
+        to the current text. The meaning is not in doubt: sending connection requests or messages by software,
         rather than by a person clicking, is an automated method of adding contacts and sending messages.
       </p>
 
       <h3 id="prohibited-software">The prohibited software and extensions page</h3>
       <p>
-        LinkedIn&apos;s help center has a page on prohibited software. It says LinkedIn does not allow
+        LinkedIn&apos;s help center has{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">a page on prohibited software</a>. It says LinkedIn does not allow
         third-party software, including crawlers, bots, browser plug-ins and browser extensions, that scrapes
         the site, changes its appearance or automates activity, and that all such tools violate the User
         Agreement. It does not name tools, and it does not distinguish between a browser extension and a
@@ -193,18 +152,20 @@ export default function Page() {
             </li>
           ))}
         </ol>
-        <figcaption>hiQ Labs v LinkedIn, 2019 to 2022, from the law firm summaries in the sources.</figcaption>
+        <figcaption>hiQ Labs v LinkedIn, 2019 to 2022, from published law firm summaries of the case.</figcaption>
       </figure>
       <p>What it decided:</p>
       <ul>
         <li>
           <strong>On the US anti-hacking law, a narrow point.</strong> The Ninth Circuit said that scraping
           pages anyone can see without logging in is likely not access &quot;without authorization&quot; under the
-          Computer Fraud and Abuse Act. Law firm commentary read that as making anti-hacking claims unlikely
+          Computer Fraud and Abuse Act.{" "}
+          <a href="https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa" rel="nofollow noopener" target="_blank">Law firm commentary</a> read that as making anti-hacking claims unlikely
           unless somebody gets around a technical barrier.
         </li>
         <li>
-          <strong>On the contract, against hiQ.</strong> The trial court found hiQ breached the User Agreement,
+          <strong>On the contract, against hiQ.</strong>{" "}
+          <a href="https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/" rel="nofollow noopener" target="_blank">The trial court found hiQ breached the User Agreement</a>,
           both through its scraping and through workers who created fake profiles.
         </li>
       </ul>
@@ -212,7 +173,8 @@ export default function Page() {
       <ul>
         <li>
           <strong>That scraping is lawful.</strong> The 2022 appeal ruling was about a preliminary
-          injunction, and the settlement&apos;s terms are not precedent.
+          injunction, and{" "}
+          <a href="https://newmedialaw.proskauer.com/2022/12/08/hiq-and-linkedin-reach-proposed-settlement-in-landmark-scraping-case/" rel="nofollow noopener" target="_blank">the settlement&apos;s terms</a> are not precedent.
         </li>
         <li>
           <strong>Anything about data protection.</strong> The case was about US computer and contract law.
@@ -224,7 +186,8 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        LinkedIn has kept suing. In January 2025 it sued Proxycurl, a company that sold LinkedIn profile data
+        LinkedIn has kept suing.{" "}
+        <a href="https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/" rel="nofollow noopener" target="_blank">In January 2025 it sued Proxycurl</a>, a company that sold LinkedIn profile data
         through an API and was alleged to have used fake accounts to collect it; Proxycurl shut down in July
         2025, and reports describe a permanent injunction requiring it to delete the data. The pattern across
         these cases is consistent: the companies sued ran scraping or fake accounts at scale.
@@ -240,7 +203,8 @@ export default function Page() {
       <p>
         After the Supreme Court&apos;s Van Buren decision in 2021 and the Ninth Circuit&apos;s second hiQ ruling in 2022, breaking a
         website&apos;s terms is not, by itself, access &quot;without authorization&quot; under the CFAA, and reading pages anyone can
-        see is likely not either. The edge is revocation. In Facebook v. Power Ventures (2016), the Ninth Circuit held that a
+        see is likely not either. The edge is revocation. In{" "}
+        <a href="https://www.mintz.com/insights-center/viewpoints/2826/2016-07-facebook-v-vachani-user-authorization-can-be-revoked" rel="nofollow noopener" target="_blank">Facebook v. Power Ventures (2016)</a>, the Ninth Circuit held that a
         company which kept accessing Facebook after a cease-and-desist letter, and switched IP addresses when it was blocked,
         did violate the CFAA. So: never get around a block, and stop when a platform tells you in writing that your access
         is revoked.
@@ -249,21 +213,23 @@ export default function Page() {
       <h3 id="state-privacy">State privacy laws, starting with California</h3>
       <p>
         California&apos;s privacy law (the CCPA, as amended by the CPRA) has covered business contact details since January 1,
-        2023, when its temporary exemption for business-to-business data ran out. It applies to for-profit businesses that
-        meet one of its thresholds; the revenue test, as adjusted by California&apos;s privacy agency from January 2025, is
+        2023, when{" "}
+        <a href="https://www.foley.com/en/insights/publications/2022/09/ccpa-b2b-employment-information-exceptions-ending" rel="nofollow noopener" target="_blank">its temporary exemption for business-to-business data ran out</a>. It applies to for-profit businesses that
+        meet one of its thresholds; the revenue test,{" "}
+        <a href="https://www.cppa.ca.gov/regulations/cpi_adjustment.html" rel="nofollow noopener" target="_blank">as adjusted by California&apos;s privacy agency</a> from January 2025, is
         annual gross revenue above $26,625,000. If your company is covered, a California prospect you found on
         LinkedIn has the same rights as any other consumer, including asking what you hold and having it deleted.
       </p>
       <p>
-        Most other state privacy laws, including Virginia&apos;s, Colorado&apos;s, Connecticut&apos;s, Utah&apos;s and Iowa&apos;s, define a
-        consumer so as to leave out people acting in a commercial or employment context, which generally puts a prospect
+        Most other state privacy laws, including Virginia&apos;s, Colorado&apos;s, Connecticut&apos;s, Utah&apos;s and Iowa&apos;s,{" "}
+        <a href="https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf" rel="nofollow noopener" target="_blank">define a consumer so as to leave out people acting in a commercial or employment context</a>, which generally puts a prospect
         contacted in their work role outside them. States keep passing new laws, so check the ones you sell into.
       </p>
 
       <h3 id="can-spam">CAN-SPAM</h3>
       <p>
-        CAN-SPAM was written for commercial email, and most people assume it stops there. It may not. In Facebook v.
-        MaxBounty (2011), a federal court in California held that messages sent through Facebook counted as &quot;electronic
+        CAN-SPAM was written for commercial email, and most people assume it stops there. It may not. In{" "}
+        <a href="https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm" rel="nofollow noopener" target="_blank">Facebook v. MaxBounty (2011)</a>, a federal court in California held that messages sent through Facebook counted as &quot;electronic
         mail messages&quot; under the Act, following earlier rulings about MySpace. We found no court that has ruled on
         LinkedIn messages either way, and in Power Ventures the Ninth Circuit found no CAN-SPAM violation on its facts. The
         safe reading is to follow its core rules anyway, which good outreach does regardless: say who you are, say nothing
@@ -282,11 +248,16 @@ export default function Page() {
       <h3 id="legitimate-interest">Legitimate interest</h3>
       <p>
         You need a lawful basis for using someone&apos;s data. Consent is one; for business outreach the one most
-        teams rely on is legitimate interests, Article 6(1)(f). Recital 47 says that processing for direct
+        teams rely on is legitimate interests,{" "}
+        <a href="https://gdpr-info.eu/art-6-gdpr/" rel="nofollow noopener" target="_blank">Article 6(1)(f)</a>.{" "}
+        <a href="https://gdpr-info.eu/recitals/no-47/" rel="nofollow noopener" target="_blank">Recital 47</a> says that processing for direct
         marketing purposes may be regarded as carried out for a legitimate interest, and also says that
         whether the person could reasonably expect it matters to the balance.
       </p>
-      <p>The UK regulator, the ICO, breaks it into three tests:</p>
+      <p>
+        The UK regulator, the ICO,{" "}
+        <a href="https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/a-guide-to-lawful-basis/legitimate-interests/" rel="nofollow noopener" target="_blank">breaks it into three tests</a>:
+      </p>
       <ul>
         <li>
           <strong>Purpose:</strong> are you pursuing a legitimate interest? Offering a relevant product to a
@@ -307,7 +278,7 @@ export default function Page() {
         targeting discipline that also gets more invitations accepted.
       </p>
       <p>
-        Article 14 adds a transparency duty when, as on LinkedIn, the data did not come from the person
+        <a href="https://gdpr-info.eu/art-14-gdpr/" rel="nofollow noopener" target="_blank">Article 14</a> adds a transparency duty when, as on LinkedIn, the data did not come from the person
         directly: if you use it to contact them, they must be told who you are, what you are doing and what
         their rights are, at the latest at the first communication. How to do that well inside a short
         LinkedIn message is worth agreeing with your advisor before a campaign starts. Firms that answer
@@ -318,7 +289,7 @@ export default function Page() {
 
       <h3 id="opt-outs">Opt-outs and keeping records</h3>
       <p>
-        Article 21 gives people the right to object to direct marketing at any time, and once they object
+        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">Article 21</a> gives people the right to object to direct marketing at any time, and once they object
         their data may no longer be used for it. There is no balancing test on this one: the objection wins.
         That has two practical consequences. Every reply has to be checked for an objection before anything
         else happens, and the objection has to outlive the campaign it arrived in, or next month&apos;s list will
@@ -350,7 +321,7 @@ export default function Page() {
         terms do not allow that. Any vendor that tells you its approach is &quot;compliant with LinkedIn&quot; or
         carries no risk is telling you something LinkedIn has not said.
       </p>
-      <p>What a tool can honestly control is narrower and still matters a great deal:</p>
+      <p>What a tool can actually control is narrower and still matters a great deal:</p>
       <ul>
         <li>
           <strong>Whose account it uses.</strong> Nora acts only through the account you connect. It does not

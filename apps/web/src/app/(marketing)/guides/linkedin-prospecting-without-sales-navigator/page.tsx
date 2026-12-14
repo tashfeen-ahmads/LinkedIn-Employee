@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { SearchRecipe } from "@/components/seo/gb2-query";
 
@@ -31,23 +31,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Use Boolean search on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/75814" },
-  { label: "LinkedIn Help: Commercial use limit", url: "https://www.linkedin.com/help/linkedin/answer/52950" },
-  { label: "LinkedIn Premium FAQ (commercial use limit and unlimited browsing plans)", url: "https://premium.linkedin.com/professional/faq" },
-  { label: "LinkedIn Help: Choose the right Sales Navigator subscription", url: "https://www.linkedin.com/help/linkedin/answer/a104003" },
-  { label: "LinkedIn Help: Invitation restrictions (answer 4800)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "Microsoft Learn: LinkedIn industry codes V2", url: "https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2" },
-  { label: "LinkedIn: Sales Navigator compare plans and pricing (checked October 2026)", url: "https://business.linkedin.com/sell/sales-navigator/compare-plans" },
-  { label: "LinkedIn Help: Smart Links in Sales Navigator FAQ (Advanced plans only)", url: "https://www.linkedin.com/help/sales-navigator/answer/a130019" },
-  { label: "LinkedIn Help: Sales Navigator alerts (lead changed jobs)", url: "https://www.linkedin.com/help/sales-navigator/answer/a105133" },
-  { label: "LinkedIn Help: Save lead and account searches in Sales Navigator", url: "https://www.linkedin.com/help/sales-navigator/answer/a102024/" },
-  { label: "LinkedIn Help: InMail messages FAQ (monthly credits by plan)", url: "https://www.linkedin.com/help/linkedin/answer/a554514" },
-  { label: "LinkedIn Help: Difference between free LinkedIn and Premium accounts (saved searches and alerts)", url: "https://www.linkedin.com/help/linkedin/answer/a545596" },
-  { label: "LinkedIn Premium Business: plan page and pricing (checked October 2026)", url: "https://premium.linkedin.com/small-business/business" },
-  { label: "Findymail: Sales Navigator search filters", url: "https://findymail.com/blog/sales-navigator-search-filters" },
-];
-
 const FILTERS = [
   { label: "Keywords, with Boolean", values: ["Yes", "Yes"] },
   { label: "Job title", values: ["Title keyword field, include only", "Include and exclude filter"] },
@@ -65,10 +48,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn prospecting without Sales Navigator: what works and what you lose"
       lede="LinkedIn prospecting without Sales Navigator works: free search can filter by keywords, location, industry, company and connection degree, and handles OR, NOT and quotes. What you lose is seniority, company size and excluded-title filters, plus unlimited searching, and none of that changes how many invitations you can safely send."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Free LinkedIn search is enough for most small teams, provided the filters it cannot run are named rather than faked and
+          the Boolean is written so it returns people. Buy the seat when your buyer is defined by seniority or company size, or
+          when the monthly search limit is the thing stopping you, and not before. Whichever tier you use, start from an{" "}
+          <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile written for LinkedIn</Link> so the
+          search has something real to find.
+        </p>
+      }
     >
       <CompareTable caption="Free LinkedIn search versus Sales Navigator for prospecting, as of October 2026" columns={["Free LinkedIn search", "Sales Navigator"]} rows={FILTERS} />
       <p>
@@ -147,7 +137,8 @@ export default function Page() {
       </p>
       <p>
         Industries have a second problem. LinkedIn moved to a larger, more detailed industry list
-        (Microsoft&rsquo;s developer reference describes the new codes as available from 2022;
+        (Microsoft&rsquo;s{" "}
+        <a href="https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2" rel="nofollow noopener" target="_blank">developer reference</a> describes the new codes as available from 2022;
         some third-party lists date the rollout to 2023), so an industry from an old playbook may
         have been split or renamed. When Nora finds a term under a different name, the campaign
         says &ldquo;searched as LinkedIn&rsquo;s X&rdquo;, and a term LinkedIn does not have is
@@ -171,7 +162,8 @@ export default function Page() {
         <code className="gb2-code">{'"managing director" OR founder OR owner OR CEO'}</code>
       </p>
       <p>
-        LinkedIn&rsquo;s help page says the operators must be capitalized and are processed in a
+        LinkedIn&rsquo;s{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">help page on Boolean search</a> says the operators must be capitalized and are processed in a
         fixed order: quotes, then parentheses, then NOT, then AND, then OR. When you mix AND and OR,
         wrap the alternatives in parentheses so the order is the one you meant.
       </p>
@@ -197,21 +189,25 @@ export default function Page() {
       <h2 id="commercial-use-limit">The commercial use limit</h2>
       <p>
         The real ceiling on free prospecting is not a filter. LinkedIn&rsquo;s help center says
-        free accounts that search for people heavily hit a commercial use limit, counted on search
+        free accounts that search for people heavily hit a{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/52950" rel="nofollow noopener" target="_blank">commercial use limit</a>, counted on search
         activity since the start of the calendar month and reset on the first of the month.
         LinkedIn does not publish the number.
       </p>
       <p>
-        Its Premium FAQ says Premium Business, Sales Navigator and Recruiter Lite browse without
-        this limit. If you prospect a few times a month, you may never meet it. If prospecting is a
+        Its{" "}
+        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">Premium FAQ</a> says Premium Business, Sales Navigator and Recruiter
+        Lite browse without this limit. If you prospect a few times a month, you may never meet it. If prospecting is a
         daily job, expect to.
       </p>
 
       <h3 id="saved-searches">Saved searches: the free substitute for alerts</h3>
       <p>
-        Sales Navigator&rsquo;s alerts tell you when a saved lead changes jobs or a saved search finds
-        someone new. A free account has a smaller version: LinkedIn&rsquo;s help center says a basic
-        account can save up to three searches and get weekly alerts when new people match them. Some
+        Sales Navigator&rsquo;s{" "}
+        <a href="https://www.linkedin.com/help/sales-navigator/answer/a105133" rel="nofollow noopener" target="_blank">alerts</a> tell you when a saved lead changes jobs or a saved search finds
+        someone new. A free account has a smaller version: LinkedIn&rsquo;s page on the{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a545596" rel="nofollow noopener" target="_blank">difference between free and Premium accounts</a> says a
+        basic account can save up to three searches and get weekly alerts when new people match them. Some
         users report the option missing from their search page, so check for it on yours. If it is not
         there, bookmark the search address and run it again each week. Either way, save the one search
         you would otherwise rebuild every Monday, and new people who fit arrive without spending your
@@ -221,9 +217,11 @@ export default function Page() {
       <h2 id="worth-it">Is Sales Navigator worth it for a small business?</h2>
       <p>
         It depends on whether your buyer is defined by the filters only it has, and on how often
-        you search. LinkedIn sells it in three plans. Core is the one a small business needs; Advanced
+        you search. LinkedIn sells it in{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">three plans</a>. Core is the one a small business needs; Advanced
         adds features for a sales team; Advanced Plus is priced on request for teams connecting it to
-        a CRM. US prices, as listed on LinkedIn&rsquo;s plan page as of October 2026 (before tax, and
+        a CRM. US prices, as listed on LinkedIn&rsquo;s{" "}
+        <a href="https://business.linkedin.com/sell/sales-navigator/compare-plans" rel="nofollow noopener" target="_blank">compare plans page</a> as of October 2026 (before tax, and
         different in other regions):
       </p>
       <CompareTable
@@ -254,9 +252,10 @@ export default function Page() {
       <h3 id="premium-business">The middle option: Premium Business</h3>
       <p>
         If the commercial use limit is your only problem, Premium Business is the cheaper fix.
-        LinkedIn&rsquo;s plan page lists it at $69.99 a month, or $539.88 a year, as of
-        October 2026. Its Premium FAQ says it browses without the commercial use limit, and its
-        InMail FAQ lists 15 InMail credits a month. What it does not bring, as far as we could find,
+        LinkedIn&rsquo;s{" "}
+        <a href="https://premium.linkedin.com/small-business/business" rel="nofollow noopener" target="_blank">Premium Business page</a> lists it at $69.99 a month, or $539.88 a year, as of
+        October 2026. Its Premium FAQ says it browses without the commercial use limit, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a554514" rel="nofollow noopener" target="_blank">InMail FAQ</a> lists 15 InMail credits a month. What it does not bring, as far as we could find,
         is Sales Navigator&rsquo;s lead filters: no seniority, no company headcount, no excluded titles.
         So it fixes how much you can search, not what you can search for.
       </p>
@@ -272,8 +271,9 @@ export default function Page() {
       <p>
         Sales Navigator finds people; it does not let you invite more of them. LinkedIn publishes
         no invitation limit for any plan, and third-party reports disagree about whether paid seats
-        get more. Its help center says invitations are restricted when an account sends many in a
-        short time or many are ignored, and that applies to every plan. Nora treats every account
+        get more. Its help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations are restricted
+        when an account sends many in a short time or many are ignored, and that applies to every plan. Nora treats every account
         the same: {PUBLIC_LIMITS.invitesPerDayStart} invitations a day from the first send, rising
         to {PUBLIC_LIMITS.invitesPerDayMax} over about {PUBLIC_LIMITS.warmupWeeks} weeks, never more
         than {PUBLIC_LIMITS.invitesPerWeek} a week. Our guide to the{" "}

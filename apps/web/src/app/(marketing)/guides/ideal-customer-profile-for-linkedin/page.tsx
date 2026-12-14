@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { CopyButton } from "@/components/copy-button";
 
 const PATH = "/guides/ideal-customer-profile-for-linkedin";
@@ -18,7 +18,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Why are my outreach prospects my competitors?",
-    a: "Because the profile was written from your own website and vocabulary, and the people who share your vocabulary are your peers. On LinkedIn a competitor matches your titles, industry and size almost perfectly, so any fit score rates them highly. Add what the segment buys and what it does instead today; a competitor cannot answer either honestly.",
+    a: "Because the profile was written from your own website and vocabulary, and the people who share your vocabulary are your peers. On LinkedIn a competitor matches your titles, industry and size almost perfectly, so any fit score rates them highly. Add what the segment buys and what it does instead today; a competitor cannot answer either truthfully.",
   },
   {
     q: "How do I turn an ICP into a LinkedIn search?",
@@ -28,16 +28,6 @@ const FAQ: readonly Faq[] = [
     q: "How many ICPs should a business have?",
     a: "Start with three to five, the number you can read carefully and approve in one sitting, and pursue the strongest first. Add more as each one shows results. Keep them distinct: two profiles that overlap put the same people on two lists, and with a contact-once rule the second list simply finds nobody new.",
   },
-];
-
-const SOURCES: readonly Source[] = [
-  { label: "Close: Ideal customer profile vs buyer persona", url: "https://www.close.com/blog/ideal-customer-profile-vs-buyer-persona" },
-  { label: "Miro: Ideal customer profile vs buyer persona", url: "https://miro.com/persona/ideal-customer-profile-vs-buyer-persona" },
-  { label: "LinkedIn Help: Use Boolean search on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/75814" },
-  { label: "LinkedIn Premium FAQ (commercial use limit and which plans avoid it)", url: "https://premium.linkedin.com/professional/faq" },
-  { label: "LinkedIn Help: Choose the right Sales Navigator subscription (filters and plans)", url: "https://www.linkedin.com/help/linkedin/answer/a104003" },
-  { label: "LinkedIn Help: Invitation restrictions (answer 4800)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "Microsoft Learn: LinkedIn industry codes V2", url: "https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2" },
 ];
 
 const PROFILE_VS_PERSONA = [
@@ -83,16 +73,22 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="An ideal customer profile for LinkedIn outreach that finds buyers, not peers"
       lede="An ideal customer profile for LinkedIn outreach describes the people who would pay you, in terms LinkedIn can search: who they are, what they buy, what they do instead today, their pains, and who to rule out. The two fields most templates skip, what they buy and what they do instead, are the ones that stop the profile describing your competitors."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A profile that cannot say what the segment buys, or what it does instead today, is describing your peers, however
+          neat the titles look. Fill those two lines first, then turn the rest into filters LinkedIn can actually run, and the
+          list that comes back is people with the problem rather than people with your vocabulary. The{" "}
+          <Link href="/guides/linkedin-prospecting">LinkedIn prospecting system</Link> picks up from there.
+        </p>
+      }
     >
       <Callout tone="info">
         <p className="ga2-summary-title">In short</p>
         <ul className="ga2-callout-list">
           <li>Write the profile about the buyer&rsquo;s problem, not about your company.</li>
-          <li>Add &ldquo;what they buy&rdquo; and &ldquo;what they do instead today&rdquo;. A competitor cannot fill either honestly.</li>
+          <li>Add &ldquo;what they buy&rdquo; and &ldquo;what they do instead today&rdquo;. A competitor cannot fill either truthfully.</li>
           <li>Name competitors freely in the pains, never in who the segment is.</li>
           <li>Write titles, industries and places as LinkedIn names them, and check which filters your tier can actually apply.</li>
           <li>Before approving, open twenty profiles from the search and count the real buyers.</li>
@@ -143,7 +139,7 @@ export default function Page() {
         </div>
         <figcaption>
           The same referral platform, two profiles. The left one matches the real case; the right one is how the same
-          business reads once &ldquo;what they buy&rdquo; has to be filled in honestly.
+          business reads once &ldquo;what they buy&rdquo; has to be filled in truthfully.
         </figcaption>
       </figure>
       <p>
@@ -173,7 +169,7 @@ export default function Page() {
       <p>
         One sentence: what this segment pays you for, in their own words. This is the question a
         peer fails. Somebody who sells what you sell does not buy it, and if you cannot write this
-        line honestly for a segment, the segment is not a customer.
+        line truthfully for a segment, the segment is not a customer.
       </p>
 
       <h3 id="instead-today">What they do instead today</h3>
@@ -220,15 +216,18 @@ export default function Page() {
       <p>
         As of October 2026, free LinkedIn search filters by keywords, location, industry, current
         and past company, school and connection degree. It has no seniority filter, no company headcount filter and
-        no way to exclude titles. Its keyword box does support Boolean operators, per LinkedIn&rsquo;s
-        help page: quotes, capitalized <code>OR</code>, <code>AND</code> and <code>NOT</code>, and
+        no way to exclude titles; those come with{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">Sales Navigator&rsquo;s filters</a>, and the{" "}
+        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">Premium FAQ</a> explains which plans avoid the commercial use limit
+        on searches. Its keyword box does support Boolean operators, per LinkedIn&rsquo;s{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">help page on Boolean search</a>: quotes, capitalized <code>OR</code>, <code>AND</code> and <code>NOT</code>, and
         parentheses. Use <code>OR</code> between titles. Typed with spaces, several titles become
         a requirement that a profile contain all of them, which matches almost nobody.
       </p>
       <p>
         Places and industries have to be LinkedIn&rsquo;s own names, picked from its suggestions.
-        LinkedIn moved to a larger industry list a few years ago (Microsoft&rsquo;s developer
-        reference describes the new codes as available from 2022), so an industry name from an old
+        LinkedIn moved to a larger industry list a few years ago (Microsoft&rsquo;s{" "}
+        <a href="https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2" rel="nofollow noopener" target="_blank">developer reference</a> describes the new codes as available from 2022), so an industry name from an old
         template may not exist any more, or may now be narrower.
       </p>
 
@@ -268,8 +267,8 @@ export default function Page() {
       </Callout>
       <p>
         Targeting quality shows up later as acceptance rate: a profile aimed at the wrong people is
-        ignored, and ignored invitations are one of the reasons LinkedIn gives for restricting an
-        account. Our guide to{" "}
+        ignored, and ignored invitations are one of the reasons LinkedIn gives for{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">restricting invitations</a> from an account. Our guide to{" "}
         <Link href="/guides/linkedin-acceptance-rate">LinkedIn connection acceptance rates</Link>{" "}
         explains how to read yours on small numbers.
       </p>

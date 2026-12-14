@@ -59,16 +59,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn User Agreement, section 8.2 (Don'ts), as of October 2026", url: "https://www.linkedin.com/legal/user-agreement" },
-  { label: "LinkedIn Help: Automated activity on LinkedIn", url: "https://www.linkedin.com/help/linkedin/answer/90586" },
-  { label: "LinkedIn Help: Invitation restrictions (reasons and durations)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Help: Connecting with other members, best practices ('I don't know' option)", url: "https://www.linkedin.com/help/linkedin/answer/62928" },
-  { label: "Cleverly: why LinkedIn automation tools get accounts banned (source of the 23% in-house test)", url: "https://cleverly.co/blog/why-linkedin-automation-tools-get-your-account-banned-and-what-to-do-instead" },
-  { label: "Bearconnect on DEV Community: automation data post (source of the 83% figure)", url: "https://dev.to/bearconnectio/linkedin-automation-doesnt-break-your-account-the-real-data-5b53" },
-  { label: "Indie Hackers: 'detection rates went up 40%' (an anecdote, not a restriction rate)", url: "https://www.indiehackers.com/post/my-linkedin-account-got-banned-3-times-heres-what-i-learned-about-safe-automation-d2447ed6c0" },
-];
-
 const CHECKLIST_TITLE = "LinkedIn automation safety checklist";
 const CHECKLIST_FOOTER = "From the guide at norasdr.com/guides/is-linkedin-automation-safe";
 const CHECKLIST = [
@@ -113,21 +103,30 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Is LinkedIn automation safe? What actually gets accounts restricted"
       lede="LinkedIn automation is not safe in the sense of risk-free: LinkedIn's User Agreement prohibits automated methods for adding contacts and sending messages, so every tool carries some risk of a restriction. Whether that risk becomes a restricted account depends on what LinkedIn can observe: how fast you send, how many people ignore or report you, and whether you stop when the platform pushes back."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          No tool makes LinkedIn automation safe, because the risk comes from the terms and from what LinkedIn can see
+          you doing. What you can control is the pace, the relevance of who you write to, and how quickly you stop when
+          the platform pushes back. Start a new account slowly with a{" "}
+          <Link href="/guides/linkedin-warm-up-schedule">week by week warm-up schedule</Link>, before the first campaign
+          rather than after the first warning.
+        </p>
+      }
     >
       <h2 id="short-answer">Is LinkedIn automation safe? The short answer</h2>
       <ul>
         <li>
-          <strong>It is against the rules.</strong> LinkedIn&apos;s User Agreement, as of October 2026, lists using bots or other
+          <strong>It is against the rules.</strong>{" "}
+          <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">LinkedIn&apos;s User Agreement</a>, as of October 2026, lists using bots or other
           unauthorized automated methods to add contacts or send messages among the things members agree not to do. Any tool that
           sends for you, Nora included, operates against that.
         </li>
         <li>
-          <strong>Most consequences are temporary.</strong> LinkedIn&apos;s help center says most invitation restrictions lift within a
-          week, and an automated-activity restriction ends at the time in the notice once the software is off.
+          <strong>Most consequences are temporary.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">LinkedIn&apos;s help center says most invitation restrictions lift within a week</a>, and{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">an automated-activity restriction ends</a> at the time in the notice once the software is off.
         </li>
         <li>
           <strong>Behavior decides the risk, not the brand of tool.</strong> Speed, acceptance and what happens after a refusal are
@@ -173,7 +172,7 @@ export default function Page() {
 
       <h3 id="dont-know">&quot;I don&apos;t know this person&quot; reports</h3>
       <p>
-        LinkedIn&apos;s best-practices page asks members to use the &quot;I don&apos;t know&quot; option only when they truly do not know the
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&apos;s best-practices page</a> asks members to use the &quot;I don&apos;t know&quot; option only when they truly do not know the
         sender, and says the most common reason for an invitation restriction is sending too many invitations to people you do not
         know. A generic note to a stranger is the invitation most likely to collect one.
       </p>
@@ -284,8 +283,8 @@ export default function Page() {
 
       <h3 id="where-from">Where &quot;23%&quot;, &quot;40%&quot; and &quot;83%&quot; come from</h3>
       <CompareTable
-        caption="Restriction-rate figures quoted online and where they come from, traced in October 2026"
-        columns={["Where it comes from", "Why it cannot be generalized"]}
+        caption="Restriction-rate figures quoted online and what each one measured, traced in October 2026"
+        columns={["What it measured", "Why it cannot be generalized"]}
         rows={STATS}
       />
       <p>
@@ -297,7 +296,7 @@ export default function Page() {
       <p>
         Only LinkedIn knows how many accounts it restricts and why, and it does not publish a rate by cause. Every outside number
         is drawn from one vendor&apos;s own customers, who share that vendor&apos;s defaults, targeting habits and caps. Restrictions are
-        also under-reported: a quiet one-week invitation restriction often goes unnoticed. The honest answer is that the rate
+        also under-reported: a quiet one-week invitation restriction often goes unnoticed. The plain answer is that the rate
         depends on behavior, and nobody has measured it across the market.
       </p>
 

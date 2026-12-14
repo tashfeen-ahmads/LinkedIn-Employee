@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { AudMore, AudNote, AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { FIRST_MONTH_TOTAL, FIRST_MONTH_WEEKS, FOLLOW_UP_MINUTES } from "@/components/seo/aud-first-month";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -29,19 +29,21 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions (User Agreement section 8.2)", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "LinkedIn Help: Connecting with other members, best practices", url: "https://www.linkedin.com/help/linkedin/answer/62928" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn lead generation for agencies, without risking the founder's account"
       lede="LinkedIn lead generation for agencies works when the people who hire agencies hear from you personally and steadily, usually from the founder's own profile, which makes that account the most valuable thing in the pipeline. Nora finds your buyers, writes each one a personal note and drafts every reply for you to approve, at a pace built to keep that account working."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          An agency&rsquo;s own pipeline usually runs through one or two people whose profiles are also the
+          agency&rsquo;s public face, so the outreach has to read like them and move at a pace that profile can
+          carry. Pick one vertical, approve the words, and let the first month show you which angle the marketing
+          leads answer. When you are ready, <Link href="/how-it-works">see how Nora runs a campaign</Link> from
+          strategy to booked call.
+        </p>
+      }
     >
       <AudSteps
         id="decisions"
@@ -98,9 +100,10 @@ export default function Page() {
       <p>
         In most agencies the founder is the best seller, and outreach goes out under their name. If
         that profile is restricted, the agency loses its main sales channel and its public face on
-        the same day. LinkedIn&rsquo;s User Agreement prohibits automated access, and its help
-        pages, as of October 2026, say invitations can be restricted when too many go to people who
-        do not know the sender. No tool removes that risk; the job is to keep it small.
+        the same day. LinkedIn&rsquo;s User Agreement{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a>, as of October 2026, says invitations can
+        be restricted when too many go to people who do not know the sender. No tool removes that risk; the job is to keep it small.
       </p>
       <AudStats
         label="Nora's sending limits for every account"
@@ -131,7 +134,7 @@ export default function Page() {
       <p>
         A good strategy names what the client buys (say, a retained search for senior engineering
         hires) and what they do today instead (an in-house recruiter stretched across thirty roles).
-        A public hiring push is an honest reason to write; the note acknowledges it and stops,
+        A public hiring push is a real reason to write; the note acknowledges it and stops,
         because offering candidates in a connection request is a pitch. Existing clients go on the
         exclusion list once, and because nobody is ever contacted twice, two consultants at the
         agency cannot both approach the same hiring manager.
@@ -159,8 +162,8 @@ export default function Page() {
       </p>
       <p>
         Running outreach from many client accounts is a different job, and multi-sender platforms
-        are built for it; our <Link href="/alternatives/heyreach">comparison with HeyReach</Link>{" "}
-        covers that kind of tool. For the agency&rsquo;s own pipeline, read{" "}
+        are built for it; our <Link href="/alternatives">comparison of LinkedIn automation tools</Link>{" "}
+        covers that kind of software. For the agency&rsquo;s own pipeline, read{" "}
         <Link href="/how-it-works">how Nora works from strategy to booked call</Link> or the{" "}
         <Link href="/guides/linkedin-prospecting">step-by-step LinkedIn prospecting guide</Link>.
         Selling software rather than services? See{" "}

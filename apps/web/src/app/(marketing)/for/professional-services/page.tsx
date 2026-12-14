@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { AudMore, AudNote, AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { FIRST_MONTH_TOTAL, FIRST_MONTH_WEEKS, FOLLOW_UP_MINUTES } from "@/components/seo/aud-first-month";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -28,20 +28,20 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "FINRA Regulatory Notice 17-18: Social Media and Digital Communications", url: "https://www.finra.org/rules-guidance/notices/17-18" },
-  { label: "LinkedIn Help: Prohibited software and extensions (User Agreement section 8.2)", url: "https://www.linkedin.com/help/linkedin/answer/a1341387" },
-  { label: "LinkedIn Help: Connecting with other members, best practices", url: "https://www.linkedin.com/help/linkedin/answer/62928" },
-];
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn lead generation for professional services firms"
       lede="LinkedIn lead generation for professional services works when it feels like a personal introduction from a partner, and backfires when it feels like a mailing list. For accountants, financial advisors and IT providers, Nora reaches decision makers with one personal note each, waits for a partner's approval before anything is sent, and never contacts the same person twice."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          A firm that wins on referrals and reputation cannot afford outreach that reads like a mass mailing, and a
+          regulated one also needs to show what was said and who approved it. Write to each owner about the event
+          that makes your service matter now, approve every line before it goes, and keep the record. The{" "}
+          <Link href="/security">security and data page</Link> sets out where that record lives and who can reach it.
+        </p>
+      }
     >
       <AudSteps
         id="decisions"
@@ -79,7 +79,7 @@ export default function Page() {
       <p>
         Accounting work follows events: a business outgrowing its bookkeeper, a second location, a
         first large contract, a funding round, a first finance hire. Those events are often visible
-        on LinkedIn, which makes them honest reasons to write. A strategy for a firm serving
+        on LinkedIn, which makes them genuine reasons to write. A strategy for a firm serving
         construction companies might target owners and controllers at companies with 20 to 150
         employees, who would buy &ldquo;monthly financials they can act on&rdquo; instead of
         &ldquo;year-end financial statements and a part-time bookkeeper&rdquo;.
@@ -94,8 +94,11 @@ export default function Page() {
       <h2 id="advisors">Financial advisors: approval before send and a record of what went out</h2>
       <p>
         This section is not compliance advice. Advisors work under rules on what they say and what
-        they keep, and those rules vary by regulator and firm. As of October 2026, FINRA&rsquo;s
-        Regulatory Notice 17-18 reminds US member firms of their obligation to keep records of
+        they keep, and those rules vary by regulator and firm. As of October 2026, FINRA&rsquo;s{" "}
+        <a href="https://www.finra.org/rules-guidance/notices/17-18" rel="nofollow noopener" target="_blank">
+          Regulatory Notice 17-18 on social media and digital communications
+        </a>{" "}
+        reminds US member firms of their obligation to keep records of
         business communications made on social media. Nora is not a compliance archive. What it
         gives your compliance team to assess:
       </p>
@@ -143,7 +146,10 @@ export default function Page() {
         good clients, reaching the right few hundred owners is the point.
       </p>
       <p>
-        LinkedIn&rsquo;s User Agreement prohibits automated access, so no tool can promise zero risk;
+        LinkedIn&rsquo;s User Agreement{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
+        reason to know, so no tool can promise zero risk;
         read <Link href="/guides/is-linkedin-automation-safe">what actually gets accounts restricted</Link>{" "}
         and <Link href="/guides/is-linkedin-automation-legal">whether LinkedIn automation is legal</Link>{" "}
         before deciding. Where client and prospect data sits, and who can reach it, is on the{" "}

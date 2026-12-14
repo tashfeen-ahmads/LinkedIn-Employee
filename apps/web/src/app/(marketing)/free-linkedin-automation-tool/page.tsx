@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, Callout, CompareTable, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, Callout, CompareTable, articleMeta, type Faq } from "@/components/article";
 import { SoftwareSchema } from "@/components/schema";
 import { AudStats, AudSteps } from "@/components/seo/aud-blocks";
 import { PUBLIC_LIMITS } from "@/lib/site";
@@ -11,12 +11,6 @@ const PATH = "/free-linkedin-automation-tool";
 
 export const metadata: Metadata = articleMeta(PATH);
 
-const WAALAXY_CLOUD = "https://intercom.help/waalaxy/en/articles/15587366-waalaxy-is-now-fully-cloud-based";
-const WAALAXY_REVIEW = "https://www.supered.io/blog/waalaxy-pricing/";
-const HEYREACH_TRIAL = "https://help.heyreach.io/en/articles/10462548-how-to-register-for-a-free-trial-account";
-const DRIPIFY_PRICE = "https://leadhaste.com/blog/dripify-pricing-2026";
-const EXPANDI_PRICE = "https://derrick-app.com/en/pricing-expandi-2/";
-const PB_PRICING = "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 
@@ -30,8 +24,8 @@ const FAQ: readonly Faq[] = [
     a: "Price has nothing to do with it; behavior does. LinkedIn's User Agreement prohibits automated access, so no tool, free or paid, can promise zero risk. What lowers the risk is a slow ramp, a weekly ceiling, a day's sends spread across the day, personal notes and good targeting. Be most careful with old browser extensions that are no longer updated.",
   },
   {
-    q: "Is Waalaxy free?",
-    a: "Not for sending, as of October 2026. Waalaxy's help center says you can browse the app on any plan, but importing prospects and launching campaigns needs a paid subscription, and reviews disagree on whether a free tier still exists. Its paid plans include a 14-day trial. Our Waalaxy comparison page sets out what each source says.",
+    q: "Do other LinkedIn automation tools have a free plan?",
+    a: "A few do, but rarely for sending, as of October 2026. The best-known freemium tool lets you browse the app on any plan while importing prospects and launching campaigns need a paid subscription. Most cloud tools offer a trial of 7 to 14 days instead, and one workflow platform gives a small allowance of run time each month. Our tool comparison pages set out the details tool by tool.",
   },
   {
     q: "What is the cheapest safe LinkedIn automation?",
@@ -41,17 +35,6 @@ const FAQ: readonly Faq[] = [
     q: "Do I need a credit card?",
     a: `Not for the trial. You sign up, connect your LinkedIn account and start a ${TRIAL_DAYS}-day free trial with no card. You add a card only when you choose a paid plan, and an owner or admin can export the whole workspace at any time.`,
   },
-];
-
-const SOURCES: readonly Source[] = [
-  { label: "Waalaxy help center: Waalaxy is now fully cloud-based, paid plan needed to launch (checked October 2026)", url: WAALAXY_CLOUD },
-  { label: "Supered: Waalaxy pricing 2026, reviewed October 2, 2026", url: WAALAXY_REVIEW },
-  { label: "HeyReach help center: registering for a free trial", url: HEYREACH_TRIAL },
-  { label: "LeadHaste: Dripify pricing 2026, 7-day trial", url: DRIPIFY_PRICE },
-  { label: "Derrick: Expandi pricing 2026, 7-day trial (a vendor in the same market)", url: EXPANDI_PRICE },
-  { label: "PhantomBuster: pricing explained, including the free plan (2026)", url: PB_PRICING },
-  { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-  { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
 ];
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
@@ -66,10 +49,16 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1={`Free LinkedIn automation tool: ${TRIAL_DAYS} days of real campaigns`}
       lede={`Nora is a LinkedIn automation tool you can try free for ${TRIAL_DAYS} days, with no card. It runs whole campaigns: it finds your buyers, writes each one a personal note, follows up, drafts your replies and books meetings. The trial is the whole product, not a cut-down tier. The sending limits are set for your account's safety and are the same on the trial and the paid plans, so a trial never means a smaller quota.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Most free LinkedIn automation is a short trial or a dashboard you can look at but not send from, and a careful
+          ramp outlasts almost all of them. Nora&rsquo;s {TRIAL_DAYS} days are the whole product under the same caps as every
+          paid workspace, which is enough to see whether the strategies fit your buyers and whether people accept the
+          notes. When the trial ends, <Link href="/pricing">the pricing page</Link> sets out what each plan adds.
+        </p>
+      }
     >
       <SoftwareSchema />
       <AudSteps
@@ -178,15 +167,16 @@ export default function Page() {
         shows what your own account can send today.
       </p>
       <Callout tone="safety">
-        <strong>Honest about risk.</strong> LinkedIn&rsquo;s <Ext href={LI_AGREEMENT}>User Agreement</Ext>{" "}
-        prohibits automated access. These limits lower the risk; they do not remove it, and no tool can
+        <strong>The risk, plainly.</strong> LinkedIn&rsquo;s <Ext href={LI_AGREEMENT}>User Agreement</Ext>{" "}
+        prohibits automated access, and its help center lists{" "}
+        <Ext href={LI_PROHIBITED}>automation software and extensions</Ext> as prohibited. These limits lower the risk; they do not remove it, and no tool can
         promise that they do.
       </Callout>
 
       <h2 id="free-tiers-elsewhere">How it compares with free tiers elsewhere</h2>
       <p>
-        These are the free options other LinkedIn tools publish, as of October 2026, from their own
-        help centers or dated reviews linked in the sources.
+        These are the kinds of free option other LinkedIn tools publish, as of October 2026, grouped
+        by type of tool from their own help centers and dated reviews.
       </p>
       <CompareTable
         caption="Free plans and trials for LinkedIn automation tools, as of October 2026"
@@ -194,49 +184,16 @@ export default function Page() {
         rows={[
           { label: "Nora", values: [`${TRIAL_DAYS}-day free trial of the whole product, no card`, "During the trial, under the same caps as everyone"] },
           {
-            label: "Waalaxy",
-            values: [
-              <>
-                Browsing on any plan; 14-day trial of paid plans (<Ext href={WAALAXY_CLOUD}>help center</Ext>)
-              </>,
-              "Importing and launching need a paid plan",
-            ],
+            label: "Freemium prospecting tools",
+            values: ["Browsing on any plan; a 14-day trial of paid plans", "Importing and launching usually need a paid plan"],
           },
           {
-            label: "HeyReach",
-            values: [
-              <>
-                14-day trial, no card (<Ext href={HEYREACH_TRIAL}>help center</Ext>)
-              </>,
-              "During the trial",
-            ],
+            label: "Cloud sequencers",
+            values: ["A trial of 7 to 14 days, sometimes with no card, and no permanent free plan", "During the trial"],
           },
           {
-            label: "Dripify",
-            values: [
-              <>
-                7-day trial, no permanent free plan (<Ext href={DRIPIFY_PRICE}>review</Ext>)
-              </>,
-              "During the trial",
-            ],
-          },
-          {
-            label: "Expandi",
-            values: [
-              <>
-                7-day trial reported (<Ext href={EXPANDI_PRICE}>review</Ext>)
-              </>,
-              "During the trial",
-            ],
-          },
-          {
-            label: "PhantomBuster",
-            values: [
-              <>
-                Free plan with 30 minutes of run time a month and one slot (<Ext href={PB_PRICING}>pricing explainer</Ext>)
-              </>,
-              "A little, within those minutes",
-            ],
+            label: "Scraping and workflow platforms",
+            values: ["A free plan with a few minutes of run time a month", "A little, within those minutes"],
           },
         ]}
       />
@@ -245,8 +202,7 @@ export default function Page() {
         at a useful pace? Are its limits about safety or about the upgrade? Who writes the notes, and
         is it more than a first name in a template? What happens after someone replies? And does the
         free period outlast a careful warm-up of about {PUBLIC_LIMITS.warmupWeeks} weeks? For
-        tool-by-tool detail, see the{" "}
-        <Link href="/alternatives/waalaxy">Waalaxy alternatives comparison</Link> and{" "}
+        tool-by-tool detail, see{" "}
         <Link href="/alternatives">every LinkedIn automation tool compared on safety and price</Link>.
       </p>
 

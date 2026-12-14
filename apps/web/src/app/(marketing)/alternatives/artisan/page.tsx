@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/artisan";
 export const metadata: Metadata = articleMeta(PATH);
@@ -11,20 +11,15 @@ const GLANCE: readonly GlanceTool[] = ["nora", "artisan", "elevenx", "aisdr", "h
 
 const ARTISAN_AGENT = "https://www.artisan.co/ai-sales-agent";
 const ARTISAN_PRICING = "https://artisan.co/pricing";
-const ARTISAN_REVIEW = "https://www.salesrobot.co/blogs/artisan-ai-review";
-const ARTISAN_PRIVATE = "https://www.joinvalley.co/blog/artisan-pricing-explained-2026";
-const ZOOMINFO_REVIEW = "https://pipeline.zoominfo.com/sales/artisan-review";
 const TECHCRUNCH = "https://techcrunch.com/2026/01/07/yes-linkedin-banned-ai-agent-startup-artisan-but-now-its-back";
 const ELEVENX_DOCS = "https://docs.11x.ai/help-center/overview/11x-pricing-overview";
 const ELEVENX_ALICE = "https://docs.11x.ai/alice/overview";
-const ELEVENX_THIRD = "https://www.landbase.com/blog/11x-ai-pricing";
-const AISDR_ZOOMINFO = "https://pipeline.zoominfo.com/sales/aisdr-pricing";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
 const FAQ: readonly Faq[] = [
   {
     q: "How much does Artisan Ava cost?",
-    a: "As of October 2026 the sources disagree. Reviews checked in early October list self-serve plans at $250 and $600 a month billed annually, with higher monthly rates, while another source reports those plans were replaced mid-2026 by quote-only tiers. Artisan sells mainly through a sales call, so ask for a written quote that states the credit allowance and the contract length.",
+    a: "As of October 2026 the published figures disagree. Reviews checked in early October list self-serve plans at $250 and $600 a month billed annually, with higher monthly rates, while another report says those plans were replaced mid-2026 by quote-only tiers. Artisan sells mainly through a sales call, so ask for a written quote that states the credit allowance and the contract length.",
   },
   {
     q: "Does Artisan work on LinkedIn?",
@@ -44,23 +39,6 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "Artisan: AI sales agent product page (checked October 2026)", url: ARTISAN_AGENT },
-    { label: "Artisan: pricing page (checked October 2026)", url: ARTISAN_PRICING },
-    { label: "SalesRobot: Artisan AI review with plan prices (a vendor in the same market)", url: ARTISAN_REVIEW },
-    { label: "Valley: Artisan pricing explained, reporting quote-only plans (a vendor in the same market)", url: ARTISAN_PRIVATE },
-    { label: "ZoomInfo Pipeline: Artisan review 2026", url: ZOOMINFO_REVIEW },
-    { label: "TechCrunch: LinkedIn banned AI agent startup Artisan, but now it's back (January 7, 2026)", url: TECHCRUNCH },
-    { label: "11x help center: pricing overview (checked October 2026)", url: ELEVENX_DOCS },
-    { label: "11x docs: Alice overview", url: ELEVENX_ALICE },
-    { label: "Landbase: 11x pricing breakdown (a vendor in the same market)", url: ELEVENX_THIRD },
-    { label: "ZoomInfo Pipeline: AiSDR pricing, verified May 2026", url: AISDR_ZOOMINFO },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
-
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank">
@@ -73,10 +51,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Artisan AI alternatives: an AI SDR for buyers who answer on LinkedIn"
       lede="The best Artisan AI alternative depends on your channel. If you sell by email at volume, another email-first agent such as 11x or AiSDR is the closer swap. If your buyers answer on LinkedIn, an AI SDR built for LinkedIn fits better: Nora writes a note for each person, and a human approves the strategy, the copy and the launch."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Artisan is a strong product for teams whose buyers live in their email inbox and who want
+          data, sequencing and deliverability from one vendor on a contract. If your buyers answer on
+          LinkedIn instead, the deciding question is whether you want an agent that runs on its own
+          or one whose strategy, notes and launch you approve. Nora is the second kind, and you can
+          see every step of it on <Link href="/how-it-works">how Nora works</Link> before you
+          connect an account.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or Artisan: the short answer</h2>
       <Verdict
@@ -126,8 +112,7 @@ export default function Page() {
         and messages for your team. Its <Ext href={ARTISAN_PRICING}>pricing page</Ext> lists email
         deliverability tools: mailbox warm-up, health and placement monitoring and dynamic sending
         limits. Independent reviews describe the LinkedIn side as basic next to the email side, and
-        ZoomInfo&rsquo;s <Ext href={ZOOMINFO_REVIEW}>2026 review</Ext> notes that Ava suggests replies
-        to incoming email rather than sending them.
+        one 2026 review notes that Ava suggests replies to incoming email rather than sending them.
       </p>
 
       <h3 id="artisan-who-it-suits">Who it suits</h3>
@@ -137,13 +122,14 @@ export default function Page() {
         anyway, Artisan bundles them with an agent.
       </p>
 
-      <h3 id="artisan-pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="artisan-pricing">Pricing as of October 2026</h3>
       <p>
-        This is genuinely unclear, and we would rather say so than pick a number. A review checked in
-        early October 2026 lists <Ext href={ARTISAN_REVIEW}>self-serve plans</Ext> at $250 and $600 a
-        month billed annually, higher on monthly billing, each with a monthly credit allowance. Another
-        source reports that those plans were withdrawn mid-2026 in favor of{" "}
-        <Ext href={ARTISAN_PRIVATE}>quote-only tiers</Ext>. Both are written by competitors. Ask
+        This is unclear, and we would rather say so than pick a number. A review checked in early
+        October 2026 lists self-serve plans at $250 and $600 a month billed annually, higher on
+        monthly billing, each with a monthly credit allowance. Another review reports that those
+        plans were withdrawn mid-2026 in favor of quote-only tiers. Both are written by competitors,
+        and Artisan&rsquo;s own <Ext href={ARTISAN_PRICING}>pricing page</Ext> is the place to check
+        what is current. Ask
         Artisan for a written quote, and ask how many credits a full campaign to one person uses. Our{" "}
         <Link href="/guides/ai-sdr-pricing">AI SDR pricing guide</Link> sets these figures beside the
         cost of a human SDR.
@@ -213,8 +199,7 @@ export default function Page() {
         <Ext href={ELEVENX_ALICE}>documentation</Ext> describes its outbound agent, Alice, working
         across email, phone, LinkedIn and SMS. Its <Ext href={ELEVENX_DOCS}>help center</Ext> says
         pricing comes in Growth, Pro and Enterprise tiers billed annually, with no setup fee, and a
-        third-party breakdown reports the <Ext href={ELEVENX_THIRD}>Growth tier at $3,750 a month</Ext>{" "}
-        as of 2026. It suits larger teams who want one agent across many channels. The reasons to
+        third-party breakdown reports the Growth tier at $3,750 a month as of 2026. It suits larger teams who want one agent across many channels. The reasons to
         look elsewhere are the same as for Artisan: contract size, and LinkedIn being one channel
         among several rather than the one the product is built around.
       </p>
@@ -223,7 +208,7 @@ export default function Page() {
       <ul>
         <li>
           <strong>AiSDR</strong>, if you want an email and LinkedIn agent on shorter terms: reported
-          at <Ext href={AISDR_ZOOMINFO}>$900 or $2,500 a month on quarterly billing</Ext>.
+          at $900 or $2,500 a month on quarterly billing as of 2026.
         </li>
         <li>
           <strong>HeyReach</strong>, if you run many LinkedIn sender accounts for clients. See{" "}

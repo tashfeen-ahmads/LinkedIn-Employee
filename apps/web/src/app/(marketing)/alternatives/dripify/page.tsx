@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS, containsLink } from "@le/shared";
-import { ArticleLayout, articleMeta, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Glance, NORA, Verdict, NOT_DOCUMENTED, withGlanceSources, type GlanceTool } from "../_glance";
+import { Glance, NORA, Verdict, NOT_DOCUMENTED, type GlanceTool } from "../_glance";
 
 const PATH = "/alternatives/dripify";
 export const metadata: Metadata = articleMeta(PATH);
@@ -23,8 +23,6 @@ const DRIPIFY_FAQ = "https://dripify.io/faq/";
 const DRIPIFY_DUPES = "https://help.dripify.com/en/articles/6367147-how-to-avoid-adding-the-same-leads-within-a-team";
 const DRIPIFY_BLACKLIST = "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify";
 const DRIPIFY_FILTERS = "https://help.dripify.io/en/articles/11199236-step-2-how-to-manage-lead-list-filters";
-const LEADHASTE = "https://leadhaste.com/blog/dripify-pricing-2026";
-const VALLEY = "https://www.joinvalley.co/blog/dripify-pricing-explained-2026";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 
@@ -43,29 +41,13 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Is Dripify better than Waalaxy?",
-    a: "They suit different people. As of October 2026 Dripify is priced per user from $59 a month and is built for drip sequences with team features on its top plan. Waalaxy is quicker to start with ready-made campaigns and lists lower prices, though sources disagree on its exact figures. If you want neither builder, an AI SDR does the targeting and writing for you.",
+    a: "They suit different people. As of October 2026 Dripify is priced per user from $59 a month and is built for drip sequences with team features on its top plan. Waalaxy is quicker to start with ready-made campaigns and lists lower prices, though published figures disagree on its exact price. If you want neither builder, an AI SDR does the targeting and writing for you.",
   },
   {
     q: "Can Dripify get you banned?",
     a: "Any automation can lead to a restriction, because LinkedIn's terms prohibit it and LinkedIn does not publish its limits. LinkedIn's help center says it asks the member to disable the software, and re-enables the account at the time stated in the restriction notice. The risk rises with volume, sudden jumps and low acceptance, so keep a new account well under Dripify's maximum and ramp it slowly.",
   },
 ];
-
-const SOURCES: readonly Source[] = withGlanceSources(
-  [
-    { label: "Dripify: pricing page", url: DRIPIFY_PRICING },
-    { label: "LeadHaste: Dripify pricing 2026, plans from $39 to $99", url: LEADHASTE },
-    { label: "Valley: Dripify pricing explained 2026 (a vendor in the same market)", url: VALLEY },
-    { label: "Dripify help center: how daily limits safeguard your account (checked October 2026)", url: DRIPIFY_LIMITS },
-    { label: "Dripify FAQ: connection request cap", url: DRIPIFY_FAQ },
-    { label: "Dripify help center: avoiding the same leads within a team", url: DRIPIFY_DUPES },
-    { label: "Dripify help center: lead list filters", url: DRIPIFY_FILTERS },
-    { label: "Dripify help center: blacklisting LinkedIn users", url: DRIPIFY_BLACKLIST },
-    { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-    { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  ],
-  GLANCE,
-);
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -79,10 +61,18 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Dripify alternatives: personal notes and human approval"
       lede="The right Dripify alternative depends on whether you want a better sequence builder or less building. For LinkedIn and email drips with team dashboards, another sequence tool is the closer swap; if you would rather approve the work than design it, an AI SDR such as Nora finds the prospects, writes each note and drafts the replies, with nothing billed per seat."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Dripify gives a sales team a tidy way to build drip sequences, share dashboards and keep
+          teammates off each other&rsquo;s leads. What it leaves to you is the writing and the
+          judgement about who should hear from you at all. If you would rather approve a note written
+          for each person than maintain templates, the{" "}
+          <Link href="/guides/linkedin-connection-request-templates">connection request templates guide</Link>{" "}
+          shows the difference side by side.
+        </p>
+      }
     >
       <h2 id="short-answer">Nora or Dripify: the short answer</h2>
       <Verdict
@@ -133,14 +123,14 @@ export default function Page() {
         wants to say.
       </p>
 
-      <h3 id="pricing">Pricing as of October 2026 (sourced)</h3>
+      <h3 id="pricing">Pricing as of October 2026</h3>
       <p>
-        Sources agree on the list prices: Basic, Pro and Advanced at{" "}
-        <Ext href={LEADHASTE}>$59, $79 and $99 per user a month</Ext> on monthly billing, or $39, $59
+        Reviews agree on the list prices: Basic, Pro and Advanced at $59, $79 and $99 per user a
+        month on monthly billing, or $39, $59
         and $79 billed annually, with a custom Enterprise plan and a 7-day trial rather than a free
         plan. Basic is limited to one drip campaign, Pro removes that limit, and Advanced adds team
-        management and lead tagging. Sources disagree on which tier includes A/B testing, and{" "}
-        <Ext href={VALLEY}>one notes</Ext> the plan cards changed in September 2026, so check{" "}
+        management and lead tagging. Reviews disagree on which tier includes A/B testing, and one notes the plan cards changed in
+        September 2026, so check{" "}
         <Ext href={DRIPIFY_PRICING}>the live pricing page</Ext>.
       </p>
 
@@ -187,8 +177,9 @@ export default function Page() {
         the bill. Dripify charges per user; in Nora each teammate connects their own LinkedIn account
         to one workspace, nothing is charged per seat, and each account keeps its own caps.{" "}
         <Link href="/pricing">The pricing page</Link> says what free includes. LinkedIn&rsquo;s{" "}
-        <Ext href={LI_AGREEMENT}>User Agreement</Ext> prohibits automated access, so neither tool is
-        risk-free.
+        <Ext href={LI_AGREEMENT}>User Agreement</Ext> prohibits automated access, and its help center
+        says accounts using <Ext href={LI_PROHIBITED}>third-party automation software</Ext> can be
+        restricted, so neither tool is risk-free.
       </p>
 
       <h2 id="templates-vs-notes">Templates versus a note written for each person</h2>

@@ -12,8 +12,11 @@ import { TOUR_STAGES, YOUR_DECISIONS } from "@le/shared";
 import { TEAM_MEMBER, type MemberKey } from "@/lib/team";
 import { BRAND } from "@le/shared";
 
+/** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
+const TITLE = "How an AI SDR works: LinkedIn automation with your approval";
+
 export const metadata: Metadata = pageMeta({
-  title: "How an AI SDR works: LinkedIn automation with your approval",
+  title: TITLE,
   description:
     "How an AI SDR for LinkedIn works, step by step: you approve the strategy, the words and the launch, and Nora's team does the rest inside safe limits.",
   path: "/how-it-works",
@@ -120,7 +123,7 @@ export default function HowItWorksPage() {
             <span aria-current="page">How it works</span>
           </nav>
           <div className="mk-page-hero-inner">
-            <h1>How an AI SDR for LinkedIn works</h1>
+            <h1>{TITLE}</h1>
             <div className="mk-page-lede">
               <p>
                 You approve a strategy, the words and the launch. {BRAND.name}&rsquo;s team does the

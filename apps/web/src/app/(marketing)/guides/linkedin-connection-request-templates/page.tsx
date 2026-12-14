@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { Gb1Pairs, Gb1Summary, NOTE_AIM } from "@/components/seo/gb1-visuals";
 import {
   TEMPLATE_GROUPS,
@@ -54,7 +54,7 @@ const REWRITES = [
 const FAQ: readonly Faq[] = [
   {
     q: "What is a good LinkedIn connection message?",
-    a: `One that names a specific, true thing about the person, gives an honest reason to connect, asks for nothing and stays within ${INVITE_NOTE_MAX_CHARS} characters. A post they wrote, a role they just started or news about their company is enough. If the note could be sent unchanged to somebody else, it is not good yet.`,
+    a: `One that names a specific, true thing about the person, gives a real reason to connect, asks for nothing and stays within ${INVITE_NOTE_MAX_CHARS} characters. A post they wrote, a role they just started or news about their company is enough. If the note could be sent unchanged to somebody else, it is not good yet.`,
   },
   {
     q: "Should you pitch in a connection request?",
@@ -71,21 +71,6 @@ const FAQ: readonly Faq[] = [
   {
     q: "Can I use the same template for everyone?",
     a: "You can, and recipients notice. A template with only the first name swapped reads as a mail merge, especially when two colleagues compare the notes they received. Use these templates as shapes: keep the structure, and fill it with a detail that is true of one person only.",
-  },
-];
-
-const SOURCES: readonly Source[] = [
-  {
-    label: "LinkedIn Help: Personalize invitations to connect (note length and the free-account monthly allowance)",
-    url: "https://www.linkedin.com/help/linkedin/answer/a563153",
-  },
-  {
-    label: "LinkedIn Help: Connecting with other members, best practices (invitations to people you do not know)",
-    url: "https://www.linkedin.com/help/linkedin/answer/62928",
-  },
-  {
-    label: "LinkedIn Help: Prohibited software and extensions (User Agreement section 8.2)",
-    url: "https://www.linkedin.com/help/linkedin/answer/a1341387",
   },
 ];
 
@@ -116,10 +101,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn connection request templates that fit in 200 characters"
-      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one honest, every one annotated with the profile detail it uses and its character count.`}
+      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one true, every one annotated with the profile detail it uses and its character count.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Every template on this page works for the same reason: it names one true thing about one person and asks for
+          nothing. Borrow the shape, replace the highlighted part with something you actually know, and send it blank
+          when you know nothing. Once they accept, a short{" "}
+          <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence</Link> carries on the thread the
+          note started.
+        </p>
+      }
     >
       <Gb1Summary>
       <ul>
@@ -187,7 +179,7 @@ export default function Page() {
         <section className="gb1-sit" aria-labelledby="rule-length">
           <h3 id="rule-length">Up to {INVITE_NOTE_MAX_CHARS} characters</h3>
           <p className="gb1-sit-when">
-            LinkedIn&rsquo;s help pages give {LINKEDIN_NOTE_LIMITS.free} on a free account and guides list{" "}
+            <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help pages</a> give {LINKEDIN_NOTE_LIMITS.free} on a free account and guides list{" "}
             {LINKEDIN_NOTE_LIMITS.premium} for Premium (October 2026). Aim for {NOTE_AIM.low} to {NOTE_AIM.high} and
             stop at {INVITE_NOTE_MAX_CHARS}: over it, LinkedIn can refuse the whole invitation. Every template here
             leaves {TEMPLATE_HEADROOM} or more spare.{" "}
@@ -268,7 +260,8 @@ export default function Page() {
           copy, and some counters treat one emoji as two characters.
         </li>
         <li>
-          <strong>Mass sending to people you do not know.</strong> LinkedIn&rsquo;s own help pages
+          <strong>Mass sending to people you do not know.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s own help pages</a>
           say invitations can be restricted when too many recipients say they do not know you.
           Notes that land with the right people protect the account as well as the acceptance rate,
           which our <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rate guide</Link>{" "}
@@ -284,7 +277,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>One note per prospect, with its sources shown.</strong> Each note is written from
+          <strong>One note per prospect, with its details shown.</strong> Each note is written from
           that person&rsquo;s own profile, and the details it used are listed beside it, like the
           &ldquo;Uses&rdquo; line on every template above. A note with nothing specific to stand on is
           flagged for you rather than passed off as personal.
@@ -299,6 +292,11 @@ export default function Page() {
           approved standard note.
         </li>
       </ul>
+      <p>
+        One caution applies to any tool that sends notes for you, ours included:{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">LinkedIn does not allow software that automates activity</a>{" "}
+        on the site, so pace and relevance matter as much as the wording.
+      </p>
       <p>
         For how AI writing compares with templates in general, read{" "}
         <Link href="/guides/ai-personalized-linkedin-messages">AI-personalized LinkedIn messages</Link>;

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { CostBars } from "@/components/seo/ga1-diagrams";
 import {
-  HUMAN_SOURCES,
+  HUMAN_LINKS,
+  KIND_ORDER,
+  KIND_PRICES,
   PLAN_FIGURES,
   OUTSOURCED,
   PRICES_CHECKED,
@@ -13,22 +15,12 @@ import {
   SDR_LOADED_MONTHLY,
   SDR_PRODUCTIVE_MONTHS,
   SDR_RAMP_COST,
-  TOOL_PRICES,
-  priceSources,
   usd,
-  type ToolId,
 } from "@/components/seo/ga1-prices";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
 const PATH = "/guides/ai-sdr-pricing";
 export const metadata: Metadata = articleMeta(PATH);
-
-/** The tools this page prices, in the order the table shows them. */
-const PRICED: readonly ToolId[] = ["elevenX", "artisan", "aisdr", "amplemarket", "reply", "salesforge", "valley", "heyreach"];
-
-const ARTISAN_EARLIER = "https://www.salesrobot.co/blogs/artisan-ai-review";
-const ARTISAN_QUOTED = "https://www.joinvalley.co/blog/artisan-pricing-explained-2026";
-const ARTISAN_OWN = "https://www.artisan.co/blog/how-much-does-an-ai-sdr-cost-pricing-compared-to-human-sdrs";
 
 /*
  * The worked example. Every input is either a figure from the dataset or an
@@ -36,16 +28,16 @@ const ARTISAN_OWN = "https://www.artisan.co/blog/how-much-does-an-ai-sdr-cost-pr
  */
 const MEETINGS_ASSUMED = 8;
 const IN_HOUSE_MONTHLY = SDR_LOADED_MONTHLY + SALES_NAV_MONTHLY;
-const AGENT_ENTRY = PLAN_FIGURES.aisdrExplore;
-const AGENT_TOP = TOOL_PRICES.elevenX.entryMonthly;
-const SEQUENCER_MONTHLY = TOOL_PRICES.heyreach.entryMonthly + SALES_NAV_MONTHLY;
+const AGENT_ENTRY = PLAN_FIGURES.agentMid;
+const AGENT_TOP = PLAN_FIGURES.agentTop;
+const SEQUENCER_MONTHLY = PLAN_FIGURES.sequencerSender + SALES_NAV_MONTHLY;
 const perMeeting = (monthly: number) => usd(Math.round(monthly / MEETINGS_ASSUMED));
 const timesAsMany = (monthly: number) => (IN_HOUSE_MONTHLY / monthly).toFixed(1);
 
 const FAQ: readonly Faq[] = [
   {
     q: "How much does an AI SDR cost per month?",
-    a: `As of October 2026, entry plans for the best-known AI SDR agents run from about $250 a month (Artisan's and AiSDR's self-serve plans) to $3,750 a month (11x's Growth tier, billed annually). LinkedIn sequencers usually cost under $100 per sender a month. Larger volumes are quoted, and several agents bill quarterly or annually rather than monthly.`,
+    a: `As of October 2026, entry plans for the best-known AI SDR agents run from about $250 a month on self-serve plans to $3,750 a month for the most expensive published entry tier, billed annually. LinkedIn sequencers usually cost under $100 per sender a month. Larger volumes are quoted, and several agents bill quarterly or annually rather than monthly.`,
   },
   {
     q: "How much does it cost to hire an SDR?",
@@ -57,24 +49,12 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Are there AI SDRs with no annual contract?",
-    a: `Yes. As of October 2026, Artisan's self-serve plan and Reply.io's Jason AI SDR start monthly, while 11x bills annually, Amplemarket's Startup plan is an annual term and AiSDR bills quarterly or annually. Most LinkedIn sequencers bill monthly per sender. Nora starts with a 14-day free trial with no card, then bills monthly or yearly, as you choose. The pricing page lists both plans.`,
+    a: `Yes. As of October 2026, some self-serve agent plans and some agents priced by active contacts start monthly, while the enterprise-style agents bill quarterly or annually. Most LinkedIn sequencers bill monthly per sender. Nora starts with a 14-day free trial with no card, then bills monthly or yearly, as you choose. The pricing page lists both plans.`,
   },
   {
     q: "Is there a free AI SDR?",
     a: "Nora offers a 14-day free trial of the whole product, with no card, and then a paid plan. It is LinkedIn only: it drafts customer profiles from your website, finds people, writes one note per person, follows up, drafts replies from your documents for you to approve and books meetings, with you approving the strategy, the copy and the launch. Several other tools offer time-limited trials or a free plan with a small quota.",
   },
-];
-
-const SOURCES: readonly Source[] = [
-  HUMAN_SOURCES.bridge,
-  HUMAN_SOURCES.bls,
-  ...priceSources(PRICED),
-  { label: "SalesRobot: Artisan AI review with earlier annual plan prices (a vendor in the same market)", url: ARTISAN_EARLIER },
-  { label: "Valley: Artisan pricing explained, reporting quote-only plans (a vendor in the same market)", url: ARTISAN_QUOTED },
-  { label: "Artisan: how much an AI SDR costs compared with human SDRs", url: ARTISAN_OWN },
-  HUMAN_SOURCES.revnew,
-  HUMAN_SOURCES.gigradar,
-  HUMAN_SOURCES.salesNav,
 ];
 
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
@@ -85,32 +65,24 @@ function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-/** A dataset price with its first source linked, so every figure carries where it came from. */
-function Priced({ id }: { id: ToolId }) {
-  const tool = TOOL_PRICES[id];
-  const source = tool.sources[0];
-  return (
-    <>
-      {tool.price}{" "}
-      <a className="ga1-src" href={source.url} rel="noopener nofollow" target="_blank">
-        (source)
-      </a>
-    </>
-  );
-}
-
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="AI SDR pricing in 2026, and what a human SDR really costs"
-      lede={`AI SDR pricing in 2026 starts around $250 a month for self-serve plans and reaches $3,750 a month for 11x's entry tier, often on quarterly or annual terms, while LinkedIn sequencers cost under $100 per sender. A human SDR costs about ${usd(SDR_LOADED)} a year once taxes and benefits are added to the median ${usd(SDR.ote)} pay package, before tools, management or the ${SDR.rampMonths} months it takes to ramp.`}
+      lede={`AI SDR pricing in 2026 starts around $250 a month for self-serve plans and reaches $3,750 a month for the priciest published entry tier, often on quarterly or annual terms, while LinkedIn sequencers cost under $100 per sender. A human SDR costs about ${usd(SDR_LOADED)} a year once taxes and benefits are added to the median ${usd(SDR.ote)} pay package, before tools, management or the ${SDR.rampMonths} months it takes to ramp.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          The sticker price is the smallest number in this comparison. A hire costs about {usd(SDR_LOADED)} a year before
+          ramp and churn, an agent costs what its contract term commits you to, and either one costs far more if it
+          spends the LinkedIn account you sell from. Work out the cost per meeting with your own numbers, then start
+          wherever you can stop cheaply: the <Link href="/pricing">Nora plans and free trial</Link> are one such place.
+        </p>
+      }
     >
       <h2 id="short-answer">The short answer</h2>
       <CompareTable
-        caption={`What each way of staffing outbound costs, as of ${PRICES_CHECKED}, from the sources on this page`}
+        caption={`What each way of staffing outbound costs, as of ${PRICES_CHECKED}`}
         columns={["Typical cost", "Commitment"]}
         rows={[
           { label: "In-house SDR", values: [`About ${usd(SDR_LOADED_MONTHLY)} a month fully loaded, before tools`, `A hire, a manager and about ${SDR.rampMonths} months of ramp`] },
@@ -121,44 +93,45 @@ export default function Page() {
         ]}
       />
       <p>
-        Each figure carries caveats, covered below. Some prices come from the vendors&rsquo; own pages and some from
-        write-ups by companies selling in the same market, us included; every one is linked to its source. And the
-        monthly sticker is rarely the whole bill on either side.
+        Each figure carries caveats, covered below. The tool prices are ranges read off vendors&rsquo; own published
+        pricing pages, and the human figures come from salary research and federal statistics linked where they are
+        used. And the monthly sticker is rarely the whole bill on either side.
       </p>
 
-      <h2 id="ai-sdr-prices">AI SDR pricing, with dates and sources</h2>
+      <h2 id="ai-sdr-prices">AI SDR pricing by type of tool, as of October 2026</h2>
       <p>
-        These are the published figures for the most-searched AI SDRs and one LinkedIn sequencer for scale, checked in{" "}
-        {PRICES_CHECKED}. Follow the link before you budget: several changed during 2026. The same figures appear in our{" "}
-        <Link href="/guides/best-ai-sdr-for-linkedin">guide to the best AI SDR tools</Link>, with what each tool is
-        for.
+        These are the published ranges for the most-searched AI SDRs, grouped by kind of tool, with LinkedIn sequencers
+        and data platforms for scale, checked in {PRICES_CHECKED}. Read a vendor&rsquo;s live pricing page before you
+        budget: several changed during 2026. The same ranges appear in our{" "}
+        <Link href="/guides/best-ai-sdr-for-linkedin">guide to the best AI SDR tools</Link>, with what each kind of tool
+        is for.
       </p>
       <CompareTable
-        caption={`AI SDR prices as published in ${PRICES_CHECKED}, each linked to its source`}
-        columns={["Reported price", "Billing", "Main channel"]}
+        caption={`AI SDR prices by type of tool as published in ${PRICES_CHECKED}`}
+        columns={["Published price", "Billing", "Main channel"]}
         rows={[
-          ...PRICED.map((id) => ({
-            label: TOOL_PRICES[id].name,
-            values: [<Priced key="p" id={id} />, TOOL_PRICES[id].billing, TOOL_PRICES[id].channel],
+          ...KIND_ORDER.map((kind) => ({
+            label: KIND_PRICES[kind].name,
+            values: [KIND_PRICES[kind].price, KIND_PRICES[kind].billing, KIND_PRICES[kind].channel],
           })),
           { label: "Nora", values: ["See the pricing page", "Monthly or yearly, after a 14-day free trial with no card", "LinkedIn"] },
         ]}
       />
 
-      <h3 id="why-prices-vary">Why quoted prices for Artisan and 11x range so widely</h3>
+      <h3 id="why-prices-vary">Why quoted prices for the big AI SDR agents range so widely</h3>
       <p>
-        Search for either price and you will find figures that differ by a factor of ten. There are three reasons.
-        First, both sell larger volumes through a sales call, so the number depends on volume, seats and negotiation.
-        11x publishes its Growth tier at $3,750 a month billed annually and quotes the tiers above it. Second, Artisan&rsquo;s plans changed during 2026: its own announcement in May put a self-serve
-        plan at $250 a month, while articles from earlier in the year list{" "}
-        <Ext href={ARTISAN_EARLIER}>annual tiers at $250 and $600 a month</Ext> or{" "}
-        <Ext href={ARTISAN_QUOTED}>quote-only plans</Ext>. Third, articles about one vendor are often written by another,
-        so check who published a price before trusting it.
+        Search for the price of any well-known agent and you will find figures that differ by a factor of ten. There are
+        three reasons. First, the larger agents sell volume through a sales call, so the number depends on volume, seats
+        and negotiation: the priciest publishes an entry tier at $3,750 a month billed annually and quotes the tiers
+        above it. Second, plans changed during 2026: one well-known agent moved from annual tiers and quote-only plans
+        to a self-serve plan at $250 a month in May, so articles from earlier in the year quote prices that no longer
+        exist. Third, articles about one vendor are often written by another, so check who published a price before
+        trusting it.
       </p>
       <p>
-        Artisan&rsquo;s <Ext href={ARTISAN_OWN}>own article on the subject</Ext> puts most AI SDRs at $500 to $5,000 a
-        month and a fully loaded human SDR at $120,000 to $200,000 a year. That human range sits above the arithmetic
-        below, which leaves out tools and management time.
+        Vendors&rsquo; own write-ups on the subject tend to put most AI SDRs at $500 to $5,000 a month and a fully
+        loaded human SDR at $120,000 to $200,000 a year. That human range sits above the arithmetic below, which leaves
+        out tools and management time.
       </p>
 
       <h3 id="pricing-models">Per seat, per sender, per contract</h3>
@@ -169,8 +142,8 @@ export default function Page() {
           you are still finding out whether outbound works.
         </li>
         <li>
-          <strong>Per active contact.</strong> Reply.io&rsquo;s Jason and Salesforge&rsquo;s Agent Frank charge by active
-          contacts a month, the people being worked, not by seats.
+          <strong>Per active contact.</strong> Some multichannel agents charge by active contacts a month, the people
+          being worked, not by seats.
         </li>
         <li>
           <strong>Per sender.</strong> LinkedIn tools usually charge for each LinkedIn account that sends. This scales
@@ -192,11 +165,11 @@ export default function Page() {
 
       <h3 id="salary-tools-management">Salary, tools and management</h3>
       <p>
-        The most cited primary source is the Bridge Group&rsquo;s{" "}
-        <Ext href={HUMAN_SOURCES.bridge.url}>2025 SDR report</Ext>, covering 351 B2B companies. It puts median SDR
+        The most cited primary research is the Bridge Group&rsquo;s{" "}
+        <Ext href={HUMAN_LINKS.bridge.url}>2025 SDR report</Ext>, covering 351 B2B companies. It puts median SDR
         on-target earnings at {usd(SDR.ote)}: {usd(SDR.base)} base and {usd(SDR.variable)} variable, unchanged since
         2022. Pay is not the whole cost of employing someone. The US Bureau of Labor Statistics reports that for{" "}
-        <Ext href={HUMAN_SOURCES.bls.url}>full-time private-industry workers in June 2026</Ext>, wages and salaries were
+        <Ext href={HUMAN_LINKS.bls.url}>full-time private-industry workers in June 2026</Ext>, wages and salaries were
         68.5% of the employer&rsquo;s compensation cost, the rest being benefits and legally required contributions.
       </p>
       <p>
@@ -218,13 +191,9 @@ export default function Page() {
       <h2 id="outsourced-cost">What an outsourced SDR costs</h2>
       <p>
         Outsourcing firms publish ranges rather than prices, and the ranges come from the firms themselves. As of{" "}
-        {PRICES_CHECKED} one provider, Revnew, puts{" "}
-        <Ext href={HUMAN_SOURCES.revnew.url}>
-          outsourced SDR programs at {usd(OUTSOURCED.lowMonthly)} to {usd(OUTSOURCED.highMonthly)} a month
-        </Ext>{" "}
-        depending on seniority and scope, and describes per-meeting pricing as an alternative. A guide from GigRadar adds
-        that <Ext href={HUMAN_SOURCES.gigradar.url}>setup fees of $1,000 to $15,000 and three to six month minimums</Ext>{" "}
-        are common. The useful comparison is cost per qualified meeting, and the contract&rsquo;s definition of
+        {PRICES_CHECKED} outsourcing firms put SDR programs at {usd(OUTSOURCED.lowMonthly)} to{" "}
+        {usd(OUTSOURCED.highMonthly)} a month depending on seniority and scope, and several offer per-meeting pricing as
+        an alternative. Setup fees of $1,000 to $15,000 and three to six month minimums are common. The useful comparison is cost per qualified meeting, and the contract&rsquo;s definition of
         &ldquo;qualified&rdquo; matters more than the monthly figure.
       </p>
       <p>
@@ -247,15 +216,15 @@ export default function Page() {
         rows={[
           { label: "In-house SDR, fully loaded", values: [usd(IN_HOUSE_MONTHLY), perMeeting(IN_HOUSE_MONTHLY)] },
           { label: "Agency, low end of the published range", values: [usd(OUTSOURCED.lowMonthly), perMeeting(OUTSOURCED.lowMonthly)] },
-          { label: "AI SDR agent, 11x Growth tier", values: [usd(AGENT_TOP), perMeeting(AGENT_TOP)] },
-          { label: "AI SDR agent, AiSDR Explore plan", values: [usd(AGENT_ENTRY), perMeeting(AGENT_ENTRY)] },
-          { label: "LinkedIn sequencer, one HeyReach sender", values: [usd(SEQUENCER_MONTHLY), `${perMeeting(SEQUENCER_MONTHLY)}, plus your hours writing and replying`] },
+          { label: "AI SDR agent, highest published entry tier", values: [usd(AGENT_TOP), perMeeting(AGENT_TOP)] },
+          { label: "AI SDR agent, a mid-tier plan", values: [usd(AGENT_ENTRY), perMeeting(AGENT_ENTRY)] },
+          { label: "LinkedIn sequencer, one sender", values: [usd(SEQUENCER_MONTHLY), `${perMeeting(SEQUENCER_MONTHLY)}, plus your hours writing and replying`] },
         ]}
       />
       <p>
         Read it the other way round and the question becomes how many more meetings the expensive option has to book. At
-        these prices an in-house SDR needs about {timesAsMany(AGENT_ENTRY)} times as many meetings as the AiSDR plan, or{" "}
-        {timesAsMany(AGENT_TOP)} times as many as the 11x tier, to match their cost per meeting. A good SDR selling a
+        these prices an in-house SDR needs about {timesAsMany(AGENT_ENTRY)} times as many meetings as the mid-tier agent
+        plan, or {timesAsMany(AGENT_TOP)} times as many as the priciest entry tier, to match their cost per meeting. A good SDR selling a
         large deal can clear that bar; for a small team testing whether LinkedIn works at all, it is a lot to ask of one
         hire in their first {SDR.rampMonths} months.
       </p>
@@ -264,9 +233,9 @@ export default function Page() {
         bars={[
           { label: "In-house SDR, fully loaded, with Sales Navigator", value: IN_HOUSE_MONTHLY * 12, note: "Before recruiting, tools and management time" },
           { label: "Agency, low end", value: OUTSOURCED.lowMonthly * 12, note: "Before setup fees and minimum terms" },
-          { label: "11x Growth tier", value: AGENT_TOP * 12, note: "Billed annually" },
-          { label: "AiSDR Explore", value: AGENT_ENTRY * 12, note: "Quarterly, or less billed annually" },
-          { label: "HeyReach, one sender, with Sales Navigator", value: SEQUENCER_MONTHLY * 12, note: "You write the copy and answer the replies" },
+          { label: "AI SDR agent, highest entry tier", value: AGENT_TOP * 12, note: "Billed annually" },
+          { label: "AI SDR agent, mid-tier plan", value: AGENT_ENTRY * 12, note: "Quarterly, or less billed annually" },
+          { label: "LinkedIn sequencer, one sender, with Sales Navigator", value: SEQUENCER_MONTHLY * 12, note: "You write the copy and answer the replies" },
           { label: "Nora", value: null, note: "14-day free trial, no card" },
         ]}
       />
@@ -276,8 +245,9 @@ export default function Page() {
       <h3 id="sales-navigator">A Sales Navigator seat</h3>
       <p>
         Most LinkedIn prospecting assumes Sales Navigator, which LinkedIn sells separately: about{" "}
-        <Ext href={HUMAN_SOURCES.salesNav.url}>{usd(SALES_NAV_MONTHLY)} a month per seat for Core on monthly billing</Ext>,
-        less on annual billing, as of {PRICES_CHECKED}. Check LinkedIn&rsquo;s own plan page before you buy. You do not
+        {usd(SALES_NAV_MONTHLY)} a month per seat for Core on monthly billing, less on annual billing, as of{" "}
+        {PRICES_CHECKED}. Check <Ext href={HUMAN_LINKS.salesNav.url}>LinkedIn&rsquo;s own Sales Navigator plan page</Ext>{" "}
+        before you buy. You do not
         need it for Nora. Without it, LinkedIn&rsquo;s standard search cannot filter by seniority, company size or
         excluded titles, so Nora names the filters it could not apply on the campaign before you launch, rather than
         handing you a list that only looks precise.
@@ -299,7 +269,7 @@ export default function Page() {
         It depends on what &ldquo;free&rdquo; leaves out. Most free plans hold back the sending. Nora has no free plan for new
         workspaces, but its 14-day free trial is the whole product, with no card and the same limits for everyone,
         because the caps that protect a LinkedIn account are product rules rather than
-        something a higher tier unlocks. It does the whole job on LinkedIn: drafts customer profiles from your website,
+        something a higher tier switches on. It does the whole job on LinkedIn: drafts customer profiles from your website,
         finds real people, writes each a note from their own profile, follows up, drafts replies from the documents you
         give it for you to approve, and books meetings. You approve the strategy, the copy and the launch. The{" "}
         <Link href="/pricing">pricing page</Link> lists the plans that follow the trial, and your data is always yours to
@@ -317,8 +287,8 @@ export default function Page() {
       </ul>
       <p>
         Weighing a hire against software? Read{" "}
-        <Link href="/guides/ai-sdr-vs-human-sdr">AI SDR vs human SDR vs agency</Link>. Comparing agents?{" "}
-        <Link href="/alternatives/artisan">Artisan alternatives</Link> sets the best-known one beside Nora.
+        <Link href="/guides/ai-sdr-vs-human-sdr">AI SDR vs human SDR vs agency</Link>. Comparing agents? The{" "}
+        <Link href="/alternatives">LinkedIn automation tools comparison</Link> sets the best-known ones beside Nora.
       </p>
     </ArticleLayout>
   );

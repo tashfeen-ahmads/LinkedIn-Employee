@@ -19,8 +19,11 @@ import { BRAND, FREE_NOTES_PER_MONTH } from "@le/shared";
  * What separates the plans is how much Nora does on its own, never how much it
  * sends: the caps are product rules (rule 4) and are the same on both.
  */
+/** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
+const TITLE = "Nora pricing: Pro and Autopilot, 14-day free trial";
+
 export const metadata: Metadata = pageMeta({
-  title: "Nora pricing: Pro and Autopilot, 14-day free trial",
+  title: TITLE,
   description:
     "Two plans for an AI SDR on LinkedIn. Approve every message on Pro, or let Autopilot book meetings for you. 14-day free trial, no card.",
   path: "/pricing",
@@ -117,7 +120,7 @@ export default function PricingPage() {
           </p>
         }
       >
-        <h1>Pricing</h1>
+        <h1>{TITLE}</h1>
       </PageHero>
 
       <section className="mk-section pr-section" aria-label="Plans">

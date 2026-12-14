@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HOOK_MAX_CHARS, INVITE_NOTE_MAX_CHARS, MIN_SENDS_TO_COMPARE, PITCH_MAX_CHARS, alwaysHoldsSentence } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
 import { RewritePairs } from "@/components/seo/ga1-diagrams";
 import { LINKEDIN_NOTE_LIMITS } from "@/lib/note-check";
 
@@ -79,30 +79,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "What happens if the AI cannot find anything to say about someone?",
-    a: "It should say so rather than pad. Nora's writer marks a note as having too little to go on and writes a plain, honest one instead of inventing a reason. That flag shows on the review screen, where you can edit the note or remove the person. A note with nothing specific is a signal, not a failure to hide.",
-  },
-];
-
-const SOURCES: readonly Source[] = [
-  {
-    label: "University of Michigan Psychology: People remain 'blissfully ignorant' of AI use in everyday messages (Zhu and Molnar, Computers in Human Behavior, 2026)",
-    url: "https://prod.lsa.umich.edu/psych/news-events/all-news/faculty-news/people-remain--blissfully-ignorant--of-ai-use-in-everyday-messag.html",
-  },
-  {
-    label: "PsyPost: People remain blissfully ignorant of AI use in everyday messages",
-    url: "https://www.psypost.org/people-remain-blissfully-ignorant-of-ai-use-in-everyday-messages-new-research-shows/",
-  },
-  {
-    label: "Gracker: InMail vs connection requests (quotes 9.36% vs 5.44%, attributed to Expandi)",
-    url: "https://gracker.ai/blog/linkedin-inmail-vs-connection-requests",
-  },
-  {
-    label: "Expandi: LinkedIn acceptance rate in 2026 (reports the Belkins 20M+ study)",
-    url: "https://expandi.io/blog/linkedin-acceptance-rate/",
-  },
-  {
-    label: "LinkedIn Help: Prohibited software and extensions",
-    url: "https://www.linkedin.com/help/linkedin/answer/a1341387",
+    a: "It should say so rather than pad. Nora's writer marks a note as having too little to go on and writes a plain one instead of inventing a reason. That flag shows on the review screen, where you can edit the note or remove the person. A note with nothing specific is a signal, not a failure to hide.",
   },
 ];
 
@@ -110,10 +87,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="AI personalized LinkedIn messages: personal you can check, not just claim"
       lede="AI personalized LinkedIn messages work when the model writes each note from that person's own profile and records which details it used, so you can check the note is personal rather than take it on trust. Add a human review before launch and enforce the length and no-link rules in code, and AI writing becomes more personal than any merge-field template."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Personal is something a note can prove, not something a tool can promise. Ask any AI writer to show which
+          of the person&rsquo;s details each note used, read the batch before it goes, and keep the length and
+          no-link rules in code rather than in a prompt. Paste a draft into the{" "}
+          <Link href="/tools/connection-note-checker">free connection note checker</Link> and you will see in
+          seconds whether it would pass.
+        </p>
+      }
     >
       <p>
         Nearly every outreach tool now says its messages are AI-personalized, and most quote a lift in acceptance or
@@ -253,8 +237,15 @@ export default function Page() {
 
       <h2 id="detectable">Is AI personalization detectable?</h2>
       <p>
-        Mostly not by reading, according to the best evidence we found. A 2026 study by researchers at the University
-        of Michigan and Duke, published in <em>Computers in Human Behavior</em>, ran experiments with more than 1,300 US
+        Mostly not by reading, according to the best evidence we found.{" "}
+        <a
+          href="https://prod.lsa.umich.edu/psych/news-events/all-news/faculty-news/people-remain--blissfully-ignorant--of-ai-use-in-everyday-messag.html"
+          rel="nofollow noopener"
+          target="_blank"
+        >
+          A 2026 study by researchers at the University of Michigan and Duke
+        </a>
+        , published in <em>Computers in Human Behavior</em>, ran experiments with more than 1,300 US
         adults across email, social media and text messages. Recipients rarely suspected AI when nothing told them, and
         rated those senders about as warmly as senders of human-written messages. But when people knew a message was
         AI-written, they rated the sender much more negatively, with words like &ldquo;lazy&rdquo; and
@@ -353,8 +344,11 @@ export default function Page() {
       </p>
 
       <p>
-        One caution applies to every tool here, ours included: LinkedIn&rsquo;s user agreement prohibits automated
-        activity, so the pacing matters as much as the words. <Link href="/how-it-works">How Nora works</Link> shows
+        One caution applies to every tool here, ours included:{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">
+          LinkedIn prohibits automated activity
+        </a>{" "}
+        through third party software, so the pacing matters as much as the words. <Link href="/how-it-works">How Nora works</Link> shows
         the caps it sends inside.
       </p>
     </ArticleLayout>

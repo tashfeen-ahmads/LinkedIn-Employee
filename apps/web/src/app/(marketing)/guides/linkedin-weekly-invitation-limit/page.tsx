@@ -62,17 +62,6 @@ const FAQ = [
   },
 ];
 
-const SOURCES = [
-  { label: "LinkedIn Help: Invitation restrictions (reasons, durations, withdrawing)", url: "https://www.linkedin.com/help/linkedin/answer/4800" },
-  { label: "LinkedIn Help: Invitation limit reached", url: "https://www.linkedin.com/help/billing/answer/a550555" },
-  { label: "ContentIn glossary: What is the LinkedIn weekly invitation limit? (rolling window)", url: "https://contentin.io/glossary/weekly-invitation-limit/" },
-  { label: "LinkedIn Help: Withdraw an invitation (the Sent tab)", url: "https://www.linkedin.com/help/linkedin/answer/a568295" },
-  { label: "Snov.io: how to bypass the LinkedIn weekly invitation limit, 2026 (observed ceilings, contact sync)", url: "https://snov.io/blog/linkedin-invitation-limit/" },
-  { label: "Waalaxy: weekly limit on invitations sent on LinkedIn (bypass no longer works)", url: "https://blog.waalaxy.com/en/bypass-linkedin-limit/" },
-  { label: "Evaboot: email invitations by CSV upload no longer available (German)", url: "https://evaboot.com/de/blog/umgehung-des-woechentlichen-einladungslimits" },
-  { label: "LinkedAPI: LinkedIn connection limit 2026 (paid plans and SSI claims)", url: "https://linkedapi.io/guides/linkedin-connection-limit-2026" },
-];
-
 const PUBLISHED = [
   {
     label: "Why invitations get restricted",
@@ -96,10 +85,17 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="LinkedIn weekly invitation limit in 2026, explained"
       lede={`The LinkedIn weekly invitation limit is not published: LinkedIn confirms only that it restricts invitations sent too fast or too often ignored. Third-party reports put the practical ceiling at about 100 a week, and most say it frees up on a rolling seven days rather than on Monday. Nora counts the same way: every account is held to ${PUBLIC_LIMITS.invitesPerWeek} in the last seven days across all its campaigns, because the safe move is to stay under the line rather than find it.`}
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Nobody outside LinkedIn knows the exact weekly number, so the safe plan is to stay well under the one most
+          reports describe and to spread the week rather than spend it on Monday. If you do hit the banner, wait it out,
+          leave the pending list alone and lower the pace before you start again. The{" "}
+          <Link href="/guides/linkedin-acceptance-rate">guide to LinkedIn acceptance rates</Link> shows how to make each of
+          those fewer invitations count for more.
+        </p>
+      }
     >
       <Gb1Summary>
         <ul>
@@ -124,9 +120,11 @@ export default function Page() {
       <h2 id="what-linkedin-says">What the LinkedIn weekly invitation limit is, and what LinkedIn actually says</h2>
       <p>
         The weekly invitation limit is the point at which LinkedIn stops accepting new connection requests from your account for
-        a while. You find out from a banner that says you have reached the weekly invitation limit, or from invitations that
-        quietly fail in a tool. As of October 2026, LinkedIn&rsquo;s help center is clear about causes and durations and silent about
-        numbers.
+        a while. You find out from{" "}
+        <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">a banner that says you have reached the weekly invitation limit</a>, or from
+        invitations that quietly fail in a tool. As of October 2026,{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help center is clear about causes and durations</a> and
+        silent about numbers.
       </p>
       <CompareTable
         caption="What LinkedIn’s help center says about invitation limits, as of October 2026"
@@ -195,7 +193,8 @@ export default function Page() {
           day.
         </li>
         <li>
-          <strong>Do not mass-withdraw.</strong> LinkedIn says withdrawing does not lift the restriction, and it locks you out of
+          <strong>Do not mass-withdraw.</strong> LinkedIn says{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a568295" rel="nofollow noopener" target="_blank">withdrawing an invitation</a> does not lift the restriction, and it locks you out of
           re-inviting those people for up to three weeks. Our guide to{" "}
           <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link> covers when it
           does make sense.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq, type Source } from "@/components/article";
+import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { LINKEDIN_LIMITS } from "@le/shared";
 import { backOff, classifyProviderError } from "@le/linkedin";
@@ -37,29 +37,26 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Automated activity on LinkedIn (prohibited software and extensions)", url: "https://www.linkedin.com/help/linkedin/answer/90586" },
-  { label: "BleepingComputer: LinkedIn secretly scans for 6,000+ Chrome extensions, collects data (April 3, 2026)", url: "https://www.bleepingcomputer.com/news/security/linkedin-secretely-scans-for-6-000-plus-chrome-extensions-collects-data" },
-  { label: "Tom's Hardware: LinkedIn scans visitors' browsers for over 6,000 Chrome extensions", url: "https://www.tomshardware.com/software/browsers/linkedin-scans-visitors-browsers-for-over-6000-chrome-extensions-and-collects-device-data" },
-  { label: "Tom's Guide: what LinkedIn says about scanning browser extensions", url: "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission" },
-  { label: "Computing: LinkedIn accused of covert data collection in BrowserGate report", url: "https://computing.co.uk/news/2026/security/linkedin-accused-of-covert-data-collection-in-browsergate-report" },
-  { label: "Linked Helper support: is it safe to use Linked Helper (a desktop app; checked October 2026)", url: "https://support.linkedhelper.com/hc/en-us/articles/360015454919-Is-it-safe-to-use-Linked-Helper-Is-it-detectable" },
-  { label: "Dux-Soup knowledge base: Meet STACKED, the new Dux-Soup experience (2026)", url: "https://support.dux-soup.com/article/702-meet-stacked-the-new-dux-soup-experience" },
-  { label: "Waalaxy: FAQ on the Waalaxy Cloud and the free plan (checked October 2026)", url: "https://www.waalaxy.com/blog/linkedin-automation-software/waalaxy-faq" },
-  { label: "Waalaxy: Waalaxy runs itself thanks to the Waalaxy Cloud", url: "https://blog.waalaxy.com/en/waalaxy-cloud/" },
-  { label: "Expandi: Expandi vs Dux-Soup, cloud with a dedicated IP per account (Expandi's own page)", url: "https://expandi.io/expandi-vs-dux-soup/" },
-  { label: "HeyReach: LinkedIn connection automation without an extension (HeyReach's own blog)", url: "https://www.heyreach.io/blog/linkedin-connection-automation-tool" },
-  { label: "Dripify: FAQ, runs with your browser closed (checked October 2026)", url: "https://dripify.com/faq/" },
-];
+const LI_AUTOMATION = "https://www.linkedin.com/help/linkedin/answer/90586";
+const BLEEPING = "https://www.bleepingcomputer.com/news/security/linkedin-secretely-scans-for-6-000-plus-chrome-extensions-collects-data";
+const TOMS_GUIDE = "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission";
+const COMPUTING = "https://computing.co.uk/news/2026/security/linkedin-accused-of-covert-data-collection-in-browsergate-report";
 
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      h1="Cloud vs Chrome extension LinkedIn automation: which is safer?"
       lede="Neither cloud nor Chrome extension LinkedIn automation is safe by design. An extension runs in your own browser, where LinkedIn has confirmed it looks for installed extensions; a cloud tool runs your session on a server, which removes that check and asks you to trust the vendor. What decides whether an account gets restricted is behavior: volume, pace, acceptance and what happens after a refusal."
       faq={FAQ}
-      sources={SOURCES}
+      conclusion={
+        <p>
+          Cloud or extension is a smaller decision than it looks: one is visible in your browser, the other asks you to
+          trust a vendor with a session, and both get an account restricted for the same reasons. Pick the architecture that
+          fits how you work, then hold the tool to the things LinkedIn actually reacts to, which are volume, pace and
+          acceptance. Our guide to <Link href="/guides/linkedin-warm-up-schedule">warming up a LinkedIn account</Link> shows
+          what a sensible first month looks like on either.
+        </p>
+      }
     >
       <Callout tone="info">
         <div className="ga1-summary">
@@ -85,7 +82,7 @@ export default function Page() {
       <p>
         Most comparisons of the two are written by vendors arguing for their own architecture, they disagree with each other,
         and the risk percentages some of them quote come with no published method behind them. We run in the cloud ourselves,
-        so weigh this page the same way, and check what we say against the sources at the end.
+        so weigh this page the same way, and check what we say against the reporting linked in the text.
       </p>
 
       <h2 id="architectures">The two architectures in plain words</h2>
@@ -127,44 +124,45 @@ export default function Page() {
       <h3 id="which-tools">Which tools run where, as of October 2026</h3>
       <p>
         The line between the three has blurred, because several tools that began as extensions now run in the cloud. Here is
-        what each vendor says about its own product as of October 2026; check before you buy, since two of them changed
-        during 2026.
+        how the well-known tools fall into groups, from what the vendors say about their own products as of October 2026;
+        check before you buy, since at least two of them changed during 2026.
       </p>
       <CompareTable
-        caption="How named LinkedIn automation tools run, from each vendor's own pages, as of October 2026"
+        caption="How the common types of LinkedIn automation tool run, from vendors' own pages, as of October 2026"
         columns={["Runs as", "Computer must be on?"]}
         rows={[
-          { label: "Linked Helper", values: ["A desktop app with its own built-in browser", "Yes, or a server you rent for it"] },
+          { label: "Desktop apps", values: ["An app with its own built-in browser on your machine", "Yes, or a server you rent for it"] },
           {
-            label: "Dux-Soup",
+            label: "Former extensions",
             values: [
-              "Began as a Chrome extension; in 2026 it moved to a desktop app, in a local and a cloud version, and retired its Chrome extensions",
+              "At least one long-running extension tool moved to a desktop app in 2026, in a local and a cloud version, and retired its Chrome extension",
               "Local version yes, cloud version no",
             ],
           },
           {
-            label: "Waalaxy",
+            label: "Freemium extension tools",
             values: [
-              "A Chrome extension to set up; paid plans run in Waalaxy's cloud",
+              "A Chrome extension to set up; paid plans run in the vendor's cloud",
               "Free plan yes, with a LinkedIn tab open; paid plans no",
             ],
           },
-          { label: "Expandi", values: ["Cloud, no extension, a fixed address per account", "No"] },
-          { label: "HeyReach", values: ["Cloud, no extension", "No"] },
-          { label: "Dripify", values: ["Cloud, no extension", "No"] },
+          { label: "Cloud sequencers", values: ["Cloud, no extension, often a fixed address per account", "No"] },
           { label: "Nora", values: ["Cloud, with a hosted LinkedIn sign-in", "No"] },
         ]}
       />
       <p>
-        Price does not follow architecture either. Linked Helper&apos;s desktop license is among the cheapest options, Waalaxy
-        has a free plan that runs from your browser, and the cloud tools mostly charge per LinkedIn account or per sender.
-        Dated prices for the main tools are in the{" "}
-        <Link href="/guides/best-ai-sdr-for-linkedin#prices">price table in our guide to AI SDR tools</Link>.
+        Price does not follow architecture either. Desktop licenses are among the cheapest options, at least one extension
+        tool has a free plan that runs from your browser, and the cloud tools mostly charge per LinkedIn account or per
+        sender. What each type of tool tends to cost is in our{" "}
+        <Link href="/guides/ai-sdr-pricing">guide to AI SDR pricing</Link>.
       </p>
 
       <h2 id="what-linkedin-sees">What LinkedIn can see from each</h2>
       <p>
-        LinkedIn&apos;s help center says it does not allow third-party software, including bots, browser plug-ins and extensions,
+        <a href={LI_AUTOMATION} rel="nofollow noopener" target="_blank">
+          LinkedIn&apos;s help page on automated activity
+        </a>{" "}
+        says it does not allow third-party software, including bots, browser plug-ins and extensions,
         that scrapes, changes the appearance of, or automates activity on its site. The rule names extensions and covers
         everything else too. What differs is the trail each leaves.
       </p>
@@ -186,15 +184,25 @@ export default function Page() {
 
       <h3 id="scanning-2026">The 2026 extension-scanning reports</h3>
       <p>
-        On April 3, 2026, BleepingComputer reported on a document called BrowserGate, published by Fairlinked, a group describing
+        On April 3, 2026,{" "}
+        <a href={BLEEPING} rel="nofollow noopener" target="_blank">
+          BleepingComputer reported
+        </a>{" "}
+        on a document called BrowserGate, published by Fairlinked, a group describing
         itself as an association of commercial LinkedIn users. BleepingComputer tested the claim and found a script on
         LinkedIn&apos;s site that checks for 6,236 browser extensions by trying to load files belonging to each one, and collects
-        device details such as screen resolution, time zone and memory. LinkedIn confirmed that it scans for extensions, said it
-        does so to find people breaking its terms, and called other claims in the report wrong.
+        device details such as screen resolution, time zone and memory. LinkedIn{" "}
+        <a href={TOMS_GUIDE} rel="nofollow noopener" target="_blank">
+          confirmed that it scans for extensions
+        </a>
+        , said it does so to find people breaking its terms, and called other claims in the report wrong.
       </p>
       <p>
-        The wider allegations, about what the data is used for and whom LinkedIn targets, are disputed and we do not repeat them
-        as fact. Researchers have traced earlier, much shorter versions of the list back years. The narrow, undisputed point is
+        The{" "}
+        <a href={COMPUTING} rel="nofollow noopener" target="_blank">
+          wider allegations in the BrowserGate report
+        </a>
+        , about what the data is used for and whom LinkedIn targets, are disputed and we do not repeat them as fact. Researchers have traced earlier, much shorter versions of the list back years. The narrow, undisputed point is
         the one that matters for choosing a tool: LinkedIn can see installed extensions and says it looks for ones that break its
         rules.
       </p>
@@ -239,7 +247,7 @@ export default function Page() {
           later&quot;? Is acceptance rate watched? Our guide to{" "}
           <Link href="/guides/is-linkedin-automation-safe">whether LinkedIn automation is safe</Link> has a full checklist, and{" "}
           <Link href="/guides/safest-linkedin-automation-tool">eight checks for the safest LinkedIn automation tool</Link> applies
-          them to the main tools.
+          them to the common kinds of tool.
         </p>
       </Callout>
 

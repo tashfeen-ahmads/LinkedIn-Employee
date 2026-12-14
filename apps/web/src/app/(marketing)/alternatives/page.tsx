@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { HubLayout, hubMeta, CompareTable, Callout, type Faq, type Source } from "@/components/article";
+import { HubLayout, hubMeta, CompareTable, Callout, type Faq } from "@/components/article";
 import { FaqSchema } from "@/components/schema";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { formatDate } from "@/lib/format";
@@ -15,21 +15,16 @@ const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 const HEYREACH_LIMITS = "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach";
 const HEYREACH_EXCLUDE = "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign";
-const HEYREACH_PRICE = "https://overloop.com/blog/heyreach-review";
 const WAALAXY_LIMITS = "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/";
 const WAALAXY_CLOUD = "https://intercom.help/waalaxy/en/articles/15587366-waalaxy-is-now-fully-cloud-based";
 const WAALAXY_BLACKLIST = "https://blog.waalaxy.com/en/how-to-create-a-blacklist-with-prospectin/";
-const WAALAXY_PRICE = "https://www.supered.io/blog/waalaxy-pricing/";
 const EXPANDI_LIMITS = "https://help.expandi.io/en/articles/9688856-recommended-limits";
 const EXPANDI_WARMUP = "https://help.expandi.io/en/articles/5405001-account-warm-up";
 const EXPANDI_BLACKLIST = "https://help.expandi.io/en/articles/5405272-blacklists";
-const EXPANDI_PRICE = "https://derrick-app.com/en/pricing-expandi-2/";
 const DRIPIFY_LIMITS = "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account";
 const DRIPIFY_DUPES = "https://help.dripify.com/en/articles/6367147-how-to-avoid-adding-the-same-leads-within-a-team";
-const DRIPIFY_PRICE = "https://leadhaste.com/blog/dripify-pricing-2026";
 const PB_PRICING = "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained";
 const PB_LIMITS = "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/";
-const ARTISAN_PRICE = "https://www.11x.ai/guides/artisan-pricing";
 
 const FAQ: readonly Faq[] = [
   {
@@ -42,7 +37,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "What is the cheapest LinkedIn automation tool?",
-    a: "As of October 2026, Nora starts with a 14-day free trial with no card, and its plans are on the pricing page. Among the other tools in the table, the lowest listed entry prices are Waalaxy's, though sources disagree on its exact figures and on whether its free plan still runs campaigns. Per-seat tools such as Dripify, Expandi and HeyReach run from $59 to $99 a month per user or sender on monthly billing.",
+    a: "As of October 2026, Nora starts with a 14-day free trial with no card, and its plans are on the pricing page. Among the other tools in the table, the lowest listed entry prices are Waalaxy's, though published figures disagree on its exact price and on whether its free plan still runs campaigns. Per-seat tools such as Dripify, Expandi and HeyReach run from $59 to $99 a month per user or sender on monthly billing.",
   },
   {
     q: "Is LinkedIn automation legal?",
@@ -50,40 +45,9 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const SOURCES: readonly Source[] = [
-  { label: "LinkedIn Help: Prohibited software and extensions", url: LI_PROHIBITED },
-  { label: "LinkedIn User Agreement", url: LI_AGREEMENT },
-  { label: "HeyReach help center: how connection request limits work (checked October 2026)", url: HEYREACH_LIMITS },
-  { label: "HeyReach help center: launching a campaign, with exclusion filters", url: HEYREACH_EXCLUDE },
-  { label: "Overloop: HeyReach review 2026, pricing tiers (a competitor, which it discloses)", url: HEYREACH_PRICE },
-  { label: "Waalaxy blog: LinkedIn maximum connections per day", url: WAALAXY_LIMITS },
-  { label: "Waalaxy help center: Waalaxy is now fully cloud-based", url: WAALAXY_CLOUD },
-  { label: "Waalaxy blog: how to create a blacklist", url: WAALAXY_BLACKLIST },
-  { label: "Supered: Waalaxy pricing 2026, reviewed October 2, 2026", url: WAALAXY_PRICE },
-  { label: "Expandi help center: recommended limits", url: EXPANDI_LIMITS },
-  { label: "Expandi help center: account warm-up", url: EXPANDI_WARMUP },
-  { label: "Expandi help center: blacklists", url: EXPANDI_BLACKLIST },
-  { label: "Derrick: Expandi pricing 2026 (a vendor in the same market)", url: EXPANDI_PRICE },
-  { label: "Dripify help center: how daily limits safeguard your account", url: DRIPIFY_LIMITS },
-  { label: "Dripify help center: avoiding the same leads within a team", url: DRIPIFY_DUPES },
-  { label: "LeadHaste: Dripify pricing 2026", url: DRIPIFY_PRICE },
-  { label: "PhantomBuster: pricing explained (2026)", url: PB_PRICING },
-  { label: "PhantomBuster: LinkedIn automation safe limits 2026", url: PB_LIMITS },
-  { label: "11x: Artisan pricing guide (a competitor of Artisan)", url: ARTISAN_PRICE },
-];
-
 function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} rel="noopener nofollow" target="_blank">
-      {children}
-    </a>
-  );
-}
-
-/** A source named inside a table cell: a small tag with a thumb-sized target, not a word of the sentence. */
-function Src({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a className="alt-src" href={href} rel="noopener nofollow" target="_blank">
       {children}
     </a>
   );
@@ -103,11 +67,11 @@ export default function Page() {
             account doing the sending is still working in three months.
           </p>
 
-          <h2 id="how-we-compared">How we compared (and what we could not verify)</h2>
+          <h2 id="how-we-compared">How we compared, and what we could not confirm</h2>
           <p>
             Every figure for another vendor comes from that vendor&rsquo;s own help center or blog,
-            or, for prices we could not read first-hand, from dated third-party reviews, each linked
-            in the sources. We checked all of them on{" "}
+            or, for prices we could not read first-hand, from dated third-party reviews, and each
+            vendor&rsquo;s own page is linked where its figure appears. We checked all of them on{" "}
             <time dateTime={CHECKED}>{formatDate(CHECKED)}</time>. We did not run test campaigns
             through competitors&rsquo; products, so this is a comparison of what each publishes, not
             of what each does under load. &ldquo;Not published&rdquo; means we could not find it, not
@@ -157,14 +121,14 @@ export default function Page() {
                   label: "HeyReach",
                   values: [
                     <>
-                      25 a day by default, up to 40; 200 a week <Src href={HEYREACH_LIMITS}>help center</Src>
+                      25 a day by default, up to 40, and 200 a week, per <Ext href={HEYREACH_LIMITS}>HeyReach&rsquo;s help center</Ext>
                     </>,
                     "Advice to stay at the default; no automatic ramp found",
                     <>
-                      Optional filter to skip leads in other campaigns <Src href={HEYREACH_EXCLUDE}>help center</Src>
+                      An optional <Ext href={HEYREACH_EXCLUDE}>filter to skip leads</Ext> already in other campaigns
                     </>,
                     <>
-                      $79 per sender (Growth); agency bundles vary by source <Src href={HEYREACH_PRICE}>review</Src>
+                      $79 per sender (Growth), as reported; agency bundles vary
                     </>,
                   ],
                 },
@@ -172,14 +136,14 @@ export default function Page() {
                   label: "Waalaxy",
                   values: [
                     <>
-                      80 to 100 a day on top plans; 200 a week <Src href={WAALAXY_LIMITS}>blog</Src>
+                      80 to 100 a day on top plans and 200 a week, per <Ext href={WAALAXY_LIMITS}>Waalaxy&rsquo;s blog</Ext>
                     </>,
                     "Overflow waits for the next week; no ramp found",
                     <>
-                      One list per prospect; a do-not-contact list you keep <Src href={WAALAXY_BLACKLIST}>blog</Src>
+                      One list per prospect, plus a <Ext href={WAALAXY_BLACKLIST}>do-not-contact list</Ext> you keep
                     </>,
                     <>
-                      From about €19 (roughly $22) per user; sources disagree <Src href={WAALAXY_PRICE}>review</Src>
+                      From about €19 (roughly $22) per user, as reported; published figures disagree
                     </>,
                   ],
                 },
@@ -187,16 +151,16 @@ export default function Page() {
                   label: "Expandi",
                   values: [
                     <>
-                      Under 100 a week recommended <Src href={EXPANDI_LIMITS}>help center</Src>
+                      Under 100 a week, as <Ext href={EXPANDI_LIMITS}>Expandi&rsquo;s help center</Ext> recommends
                     </>,
                     <>
-                      Optional ramp: 2 more a day every 1 to 3 days, up to 21 <Src href={EXPANDI_WARMUP}>help center</Src>
+                      An <Ext href={EXPANDI_WARMUP}>optional ramp</Ext>: 2 more a day every 1 to 3 days, up to 21
                     </>,
                     <>
-                      Duplicates blocked across a company&rsquo;s accounts by default; blacklists <Src href={EXPANDI_BLACKLIST}>help center</Src>
+                      Duplicates blocked across a company&rsquo;s accounts by default, plus <Ext href={EXPANDI_BLACKLIST}>blacklists</Ext>
                     </>,
                     <>
-                      $99 per LinkedIn account <Src href={EXPANDI_PRICE}>review</Src>
+                      $99 per LinkedIn account, as reported
                     </>,
                   ],
                 },
@@ -204,14 +168,14 @@ export default function Page() {
                   label: "Dripify",
                   values: [
                     <>
-                      Up to 75 a day, in a random range you set <Src href={DRIPIFY_LIMITS}>help center</Src>
+                      Up to 75 a day, in a random range you set, per <Ext href={DRIPIFY_LIMITS}>Dripify&rsquo;s help center</Ext>
                     </>,
                     "Randomized daily volume; no ramp found",
                     <>
-                      Skip leads in your or teammates&rsquo; campaigns; a blacklist <Src href={DRIPIFY_DUPES}>help center</Src>
+                      <Ext href={DRIPIFY_DUPES}>Skip leads</Ext> in your or teammates&rsquo; campaigns, plus a blacklist
                     </>,
                     <>
-                      $59 to $99 per user; 7-day trial <Src href={DRIPIFY_PRICE}>review</Src>
+                      $59 to $99 per user, as reported; 7-day trial
                     </>,
                   ],
                 },
@@ -219,12 +183,12 @@ export default function Page() {
                   label: "PhantomBuster",
                   values: [
                     <>
-                      15 to 25 a day suggested for accounts over 90 days old <Src href={PB_LIMITS}>blog</Src>
+                      15 to 25 a day for accounts over 90 days old, as <Ext href={PB_LIMITS}>PhantomBuster&rsquo;s blog</Ext> suggests
                     </>,
                     "Scheduling controls; volume is yours to set",
                     "Not published",
                     <>
-                      $69, $159 or $439 a month; a small free plan <Src href={PB_PRICING}>pricing</Src>
+                      <Ext href={PB_PRICING}>$69, $159 or $439 a month</Ext>; a small free plan
                     </>,
                   ],
                 },
@@ -235,7 +199,7 @@ export default function Page() {
                     "Email warm-up only; LinkedIn pacing not published",
                     "Not published",
                     <>
-                      Self-serve plans or a quote; sources disagree <Src href={ARTISAN_PRICE}>guide</Src>
+                      Self-serve plans or a quote; reported figures disagree
                     </>,
                   ],
                 },
@@ -282,7 +246,7 @@ export default function Page() {
 
           <h3 id="price">Price as of the date shown</h3>
           <p>
-            Prices are monthly-billing list prices from the sources linked in the table, checked on{" "}
+            Prices are monthly-billing list prices, from the vendor&rsquo;s own page where the table links one and from dated reviews otherwise, checked on{" "}
             {formatDate(CHECKED)}. Annual billing is cheaper with every paid vendor here. Three pricing
             models are in play: per user (Dripify, Waalaxy), per LinkedIn sender or account
             (HeyReach, Expandi), and per plan with usage credits (PhantomBuster, Artisan). Nora starts
@@ -321,7 +285,7 @@ export default function Page() {
             </li>
             <li>
               <strong>Artisan</strong> suits teams that sell mainly by email at volume and want a
-              contact database bundled with the agent.
+              contact database bundled with the agent (<Link href="/alternatives/artisan">Artisan compared</Link>).
             </li>
           </ul>
           <p>
@@ -332,7 +296,7 @@ export default function Page() {
 
           <p>
             Each card at the top of this page compares one of these tools with Nora in detail: who it
-            suits, its sourced pricing, how it handles limits, and how to switch without contacting
+            suits, its dated pricing, how it handles limits, and how to switch without contacting
             anyone twice. Before you connect an account to any of them, read{" "}
             <Link href="/guides/is-linkedin-automation-legal">whether LinkedIn automation is legal</Link>.
           </p>
@@ -350,19 +314,16 @@ export default function Page() {
           </section>
         </div>
 
-        <div className="hub-body">
-          <section className="article-sources" aria-labelledby="alt-hub-sources-heading">
-            <h2 id="alt-hub-sources-heading">Sources</h2>
-            <ol>
-              {SOURCES.map((source) => (
-                <li key={source.url}>
-                  <a href={source.url} rel="noopener nofollow" target="_blank">
-                    {source.label}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </section>
+        <div className="hub-body article-body">
+          <h2 id="conclusion">Conclusion</h2>
+          <p>
+            Every tool in this table sends invitations; the choice comes down to who sets the limits
+            and who reads the words before they go out. A multi-sender platform, a sequence builder
+            and a scraper each do their own job well, and the right one depends on yours. If you sell
+            from your own profile and want the caps enforced rather than suggested, start with{" "}
+            <Link href="/how-it-works">how Nora runs a campaign</Link> and compare it against the rows
+            above.
+          </p>
         </div>
       </HubLayout>
     </>

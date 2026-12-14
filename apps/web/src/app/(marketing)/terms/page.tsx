@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMeta({
  * Written to be read, and specific to this product. Two things it must never
  * do: promise the service stays free for ever, or promise a LinkedIn account
  * will not be restricted. LinkedIn's User Agreement prohibits automated
- * access, and no tool can honestly say otherwise.
+ * access, and no tool can truthfully say otherwise.
  *
  * No governing law or postal address is stated, because none has been
  * decided; the general section says how to ask.

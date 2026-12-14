@@ -7,8 +7,11 @@ import { NavIcon } from "@/components/icons";
 import { PUBLIC_LIMITS, pageMeta } from "@/lib/site";
 import { BRAND } from "@le/shared";
 
+/** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
+const TITLE = "Is an AI SDR safe for LinkedIn? Security at Nora";
+
 export const metadata: Metadata = pageMeta({
-  title: "Is an AI SDR safe for LinkedIn? Security at Nora",
+  title: TITLE,
   description:
     "Is an AI SDR safe for LinkedIn? Your password never reaches us, tokens are encrypted, tenants are isolated and sending stays inside daily limits.",
   path: "/security",
@@ -116,7 +119,7 @@ export default function SecurityPage() {
           />
         }
       >
-        <h1>Your account, your data, your call.</h1>
+        <h1>{TITLE}</h1>
       </PageHero>
 
       <section className="mk-section mk-section-tight">
@@ -124,7 +127,7 @@ export default function SecurityPage() {
           <div className="fx4-sec-intro">
             <h2 className="mk-h2">Is an AI SDR safe for your LinkedIn account?</h2>
             <p className="fx4-sec-answer">
-              Not unconditionally, and nobody can honestly say otherwise: LinkedIn&rsquo;s User
+              Not unconditionally, and nobody can truthfully say otherwise: LinkedIn&rsquo;s User
               Agreement prohibits automated access.
             </p>
             <p>
@@ -165,7 +168,7 @@ export default function SecurityPage() {
               <h3>What we do not claim</h3>
               <p>
                 We are not SOC 2 audited and we do not say we are. Ask us again when we have a
-                report to hand you; until then, this page is the honest version.
+                report to hand you; until then, this page is the plain version.
               </p>
             </div>
           </div>
