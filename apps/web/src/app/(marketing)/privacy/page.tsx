@@ -3,7 +3,10 @@ import Link from "next/link";
 import { BreadcrumbSchema } from "@/components/schema";
 import { Glance, PageHero } from "@/components/marketing";
 import { LEGAL, LegalDocument, LegalEmail, type LegalSection } from "@/components/legal";
-import { pageMeta } from "@/lib/site";
+import { GA4_ID, pageMeta } from "@/lib/site";
+
+/** This page's own date: the analytics section changed it, the terms did not move. */
+const PRIVACY_UPDATED = "December 14, 2026";
 
 export const metadata: Metadata = pageMeta({
   title: "Privacy Policy: Nora",
@@ -376,12 +379,43 @@ const SECTIONS: ReadonlyArray<LegalSection> = [
           The Nora app uses cookies set by our authentication service to keep you signed in. They are
           necessary for the app to work, so there is no setting to turn them off.
         </p>
-        <p>
-          The marketing website sets no cookies of its own. Neither the website nor the app runs
-          analytics, advertising or tracking scripts, and our fonts are served from our own site. Like
-          any website, the servers that deliver our pages receive your IP address and browser details
-          with each request.
-        </p>
+        {GA4_ID ? (
+          <>
+            <p>
+              <strong>Analytics on the marketing website.</strong> We use Google Analytics 4, a service
+              from Google, to count visits to the marketing website and see which pages people read and
+              how they arrived (for example from a search engine). It collects pages viewed, approximate
+              location (country or city, derived from the IP address, which Google does not store), device
+              and browser type, and the referring site, using first-party cookies (<code>_ga</code> and{" "}
+              <code>_ga_{GA4_ID.replace(/^G-/, "")}</code>) that last up to 2 years. We do not use it for
+              advertising, and we never send it names, email addresses or anything you type. Visitors in
+              the EEA, the UK and Switzerland are asked first, and analytics only runs if they accept; the
+              &ldquo;Cookie settings&rdquo; button in the footer changes that choice at any time, and
+              choosing Reject stops it on the page and deletes the Google Analytics cookies. You can also
+              block it with{" "}
+              <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">
+                Google&rsquo;s opt-out add-on
+              </a>{" "}
+              or your browser&rsquo;s settings, and{" "}
+              <a href="https://policies.google.com/privacy" rel="nofollow noopener" target="_blank">
+                Google&rsquo;s privacy policy
+              </a>{" "}
+              explains its own handling. Data is kept for 14 months.
+            </p>
+            <p>
+              The app itself runs no analytics, advertising or tracking scripts, and our fonts are served
+              from our own site. Like any website, the servers that deliver our pages receive your IP
+              address and browser details with each request.
+            </p>
+          </>
+        ) : (
+          <p>
+            The marketing website sets no cookies of its own. Neither the website nor the app runs
+            analytics, advertising or tracking scripts, and our fonts are served from our own site. Like
+            any website, the servers that deliver our pages receive your IP address and browser details
+            with each request.
+          </p>
+        )}
         <p>
           The app also keeps a few things in your browser&rsquo;s own storage: which navigation
           sections you collapsed, your answers to the setup form until your workspace exists (so a
@@ -487,7 +521,7 @@ export default function PrivacyPage() {
               How Nora handles information about you, and about the people your campaigns contact. In
               plain words, and only what the product actually does.
             </p>
-            <p className="legal-updated">Last updated: {LEGAL.updated}</p>
+            <p className="legal-updated">Last updated: {PRIVACY_UPDATED}</p>
           </>
         }
         aside={
@@ -498,7 +532,7 @@ export default function PrivacyPage() {
               { label: "Sold or used for ads", value: "Never" },
               { label: "Prospect data kept", value: "365 days by default" },
               { label: "Erased prospects", value: "Do-not-contact only" },
-              { label: "Tracking scripts", value: "None" },
+              { label: "Tracking scripts", value: GA4_ID ? "Website analytics, with consent" : "None" },
             ]}
           />
         }

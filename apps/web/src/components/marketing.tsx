@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteMenu, SiteNav } from "./site-nav";
 import { BRAND, FREE_NOTES_PER_MONTH, POWERED_BY, LINKEDIN_LIMITS, RAMP_SENTENCE, alwaysHoldsSentence } from "@le/shared";
-import { SITE } from "@/lib/site";
+import { GA4_ID, SITE } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { Wordmark } from "./logo";
 
@@ -312,6 +312,12 @@ export function SiteFooter() {
                   {link.label}
                 </Link>
               ))}
+              {/* Reopens the analytics choice (public/js/ga-consent.js), next to Privacy. */}
+              {GA4_ID && column.title === "Company" ? (
+                <button type="button" data-consent-open className="footer-link footer-consent">
+                  Cookie settings
+                </button>
+              ) : null}
             </nav>
           ))}
         </div>
