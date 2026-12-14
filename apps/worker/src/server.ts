@@ -13,7 +13,14 @@ import {
   verifyStripeWebhook,
 } from "@le/billing";
 import type { ConnectedAccount } from "@le/linkedin";
-import { MESSAGE_WEBHOOK_BEAT, adminCan, permissionForControl, type LinkedInConnectError } from "@le/shared";
+import {
+  MESSAGE_WEBHOOK_BEAT,
+  adminCan,
+  integrationsConfigured,
+  permissionForControl,
+  type IntegrationProvider,
+  type LinkedInConnectError,
+} from "@le/shared";
 import { decryptJson, encryptJson } from "./crypto.js";
 import { recordBeat } from "./heartbeat.js";
 import type { MiddlewareHandler } from "hono";
@@ -2170,12 +2177,21 @@ interface OAuthIntegration {
 
 function registerOAuthIntegration(app: Hono, ctx: WorkerContext, integration: OAuthIntegration): void {
   const redirectUri = `${ctx.env.WORKER_URL}/auth/${integration.name}/callback`;
-  const back = (query: string) => `${ctx.env.APP_URL}/app/team?${query}`;
+  // The Integrations section is where every one of these is started, so it is
+  // where the answer is said (rule 73). It used to be /app/team, which
+  // forwards to the team section and has never mentioned a calendar.
+  const back = (query: string) => `${ctx.env.APP_URL}${INTEGRATIONS_PATH}?${query}`;
 
   app.post(`/auth/${integration.name}/link`, async (c) => {
     const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "invalid request" }, 400);
     if (!ctx.env.CREDENTIALS_KEY) return c.json({ error: `${integration.name} is not configured` }, 501);
+    // Both halves of the client credentials, not only the id: a missing secret
+    // fails at the callback, after the person has already said yes on the
+    // provider's own page (rule 73).
+    if (!integrationsConfigured(ctx.env as unknown as Record<string, string | undefined>)[integration.name as IntegrationProvider]) {
+      return c.json({ error: `${integration.name} is not configured` }, 501);
+    }
     if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
       return c.json({ error: "not a member of that workspace" }, 403);
     }
@@ -2210,16 +2226,14 @@ function registerOAuthIntegration(app: Hono, ctx: WorkerContext, integration: OA
       // rep re-consent rather than storing something that will silently expire.
       if (!tokens.refreshToken) return c.redirect(back("error=no_refresh_token"));
 
-      await ctx.db.from("integrations").upsert(
-        {
-          workspace_id: claims.workspaceId,
-          user_id: integration.scope === "user" ? claims.userId : null,
-          kind: integration.kind,
-          credentials_encrypted: encryptJson(tokens, ctx.env.CREDENTIALS_KEY),
-          status: "active",
-        },
-        { onConflict: "workspace_id,kind,user_id" },
-      );
+      const saved = await saveIntegration(ctx, {
+        workspaceId: claims.workspaceId,
+        userId: integration.scope === "user" ? claims.userId : null,
+        kind: integration.kind,
+        credentialsEncrypted: encryptJson(tokens, ctx.env.CREDENTIALS_KEY),
+        connectedFlag: integration.connectedFlag,
+      });
+      if (!saved) return c.redirect(back("error=exchange_failed"));
 
       return c.redirect(back(`${integration.connectedFlag}=connected`));
     } catch (error) {
@@ -2227,6 +2241,76 @@ function registerOAuthIntegration(app: Hono, ctx: WorkerContext, integration: OA
       return c.redirect(back("error=exchange_failed"));
     }
   });
+}
+
+/** Where the OAuth callbacks send somebody back to. */
+export const INTEGRATIONS_PATH = "/app/profile/integrations";
+
+/**
+ * Stores a finished consent, one row per connection.
+ *
+ * An upsert on `(workspace_id, kind, user_id)` never conflicted for a CRM:
+ * its `user_id` is null and Postgres counts two nulls as different, so every
+ * reconnect inserted another HubSpot row and `resolveCrm` took whichever came
+ * back first, often the dead one. Found and replaced rather than upserted, so
+ * it holds whichever index the database has (migration 0069 adds the one that
+ * treats nulls as equal). A reconnect clears the last failure with the
+ * failure's cause.
+ *
+ * A rep has one calendar. Connecting Outlook over Google removes the Google
+ * row, because `resolveCalendar` reads the rep's one calendar and two rows
+ * answer that question with an error, which offers nobody any time at all.
+ */
+export async function saveIntegration(
+  ctx: WorkerContext,
+  input: {
+    workspaceId: string;
+    userId: string | null;
+    kind: IntegrationKind;
+    credentialsEncrypted: string;
+    connectedFlag: "calendar" | "crm";
+  },
+): Promise<boolean> {
+  const fields = {
+    credentials_encrypted: input.credentialsEncrypted,
+    status: "active",
+    last_error: null,
+    last_error_at: null,
+  };
+  let existing = ctx.db
+    .from("integrations")
+    .select("id")
+    .eq("workspace_id", input.workspaceId)
+    .eq("kind", input.kind);
+  existing = input.userId ? existing.eq("user_id", input.userId) : existing.is("user_id", null);
+  const { data: rows, error: readError } = await existing;
+  if (readError) return false;
+
+  const [keep, ...spare] = rows ?? [];
+  if (keep) {
+    const { error } = await ctx.db.from("integrations").update(fields).eq("id", keep.id);
+    if (error) return false;
+  } else {
+    const { error } = await ctx.db.from("integrations").insert({
+      workspace_id: input.workspaceId,
+      user_id: input.userId,
+      kind: input.kind,
+      ...fields,
+    });
+    if (error) return false;
+  }
+  if (spare.length) await ctx.db.from("integrations").delete().in("id", spare.map((r) => r.id));
+
+  if (input.connectedFlag === "calendar" && input.userId) {
+    const others = (["google_calendar", "microsoft_calendar"] as const).filter((k) => k !== input.kind);
+    await ctx.db
+      .from("integrations")
+      .delete()
+      .eq("workspace_id", input.workspaceId)
+      .eq("user_id", input.userId)
+      .in("kind", others);
+  }
+  return true;
 }
 
 const OAUTH_INTEGRATIONS: OAuthIntegration[] = [

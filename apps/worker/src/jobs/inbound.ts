@@ -36,6 +36,7 @@ import { ensureConversation, newerInboundExists } from "./linkedin-action.js";
 import { offerSlots, resolveCalendar, type CalendarBinding } from "../calendar.js";
 import { syncConversationToCrm, syncMeetingToCrm } from "../crm.js";
 import { bookAcceptedSlot } from "./booking.js";
+import { bookingPageLink, bookingPagePrefix } from "./book.js";
 import { readCampaignCta } from "../cta.js";
 import { rulesForPlan, workspaceFeatures } from "../billing.js";
 import { loadExclusions } from "../exclusions.js";
@@ -472,9 +473,25 @@ export async function handleInboundMessage(
    * link and the times are taken away here as well as forbidden in the prompt,
    * so a draft that pitches anyway is held by the link check, not trusted.
    */
+  /*
+   * A meeting campaign whose rep has no scheduling link of their own offers
+   * this product's booking page beside the times (rule 73). The page was
+   * reachable only from a follow-up carrying `{{cta_link}}`, and since follow-
+   * ups stopped asking for a call (rule 72) nothing reached it: six links
+   * minted on production, none used, and every "can you send me a link?" was
+   * answered with two times or nothing. Only where the built-in calendar is
+   * the one deciding times anyway (a calendar exists, nothing is held), so it
+   * offers exactly what the slots would.
+   */
+  const ownPage = goal === "meeting" && !bookingUrl && Boolean(calendar) && !bookingHeld;
+  const pagePrefix = bookingPagePrefix(ctx.env.APP_URL);
   const linkAlreadySent = Boolean(
     offeredLink && history.some((turn) => turn.role === "rep" && turn.text.includes(offeredLink)),
   );
+  // Our page already in the conversation is not sent again, but it does not
+  // change the move either: the times it shows are the times the reply
+  // offers, so somebody who asks how it works still hears two of them.
+  const pageAlreadySent = ownPage && history.some((turn) => turn.role === "rep" && turn.text.includes(pagePrefix));
   /*
    * The whole conversation is read before anything is written: what they have
    * told us, the tools they use, and whether the problem the offer solves is
@@ -547,7 +564,17 @@ export async function handleInboundMessage(
     }
     return;
   }
-  const sendableLink = move.link ? offeredLink : null;
+  let sendableLink = move.link ? offeredLink : null;
+  if (!sendableLink && move.link && ownPage && !pageAlreadySent && !bookedMeeting) {
+    // Reused when one is already live, so a held draft re-drafted tomorrow
+    // does not mint a second credential for the same person.
+    sendableLink = await bookingPageLink(ctx, {
+      workspaceId: job.workspaceId,
+      repUserId: account.user_id as string,
+      prospectId: prospect.id,
+      conversationId: conversation.id,
+    });
+  }
 
   let draft;
   try {

@@ -17,6 +17,10 @@ import { workspaceFeatures } from "./billing.js";
 export interface CrmBinding {
   provider: CrmProvider;
   accessToken: string;
+  /** The row this connection is, so its last success and last refusal can be said on screen. */
+  integrationId?: string;
+  /** "HubSpot", "Salesforce": the customer's own CRM, named in the words stored for them. */
+  label?: string;
 }
 
 /**
@@ -44,6 +48,7 @@ export async function resolveCrm(db: Db, env: Env, workspaceId: string): Promise
   const oauthCrms = [
     {
       kind: "hubspot" as const,
+      label: "HubSpot",
       clientId: env.HUBSPOT_CLIENT_ID,
       clientSecret: env.HUBSPOT_CLIENT_SECRET,
       refresh: refreshHubSpotToken,
@@ -51,6 +56,7 @@ export async function resolveCrm(db: Db, env: Env, workspaceId: string): Promise
     },
     {
       kind: "salesforce" as const,
+      label: "Salesforce",
       clientId: env.SALESFORCE_CLIENT_ID,
       clientSecret: env.SALESFORCE_CLIENT_SECRET,
       refresh: (input: { refreshToken: string; clientId: string; clientSecret: string }) =>
@@ -85,13 +91,23 @@ export async function resolveCrm(db: Db, env: Env, workspaceId: string): Promise
     });
     if (!tokens) continue;
 
-    return { provider: crm.build(tokens), accessToken: tokens.accessToken };
+    return {
+      provider: crm.build(tokens),
+      accessToken: tokens.accessToken,
+      integrationId: integration.id,
+      label: crm.label,
+    };
   }
 
   const webhook = integrations?.find((i) => i.kind === "webhook");
   const config = webhook?.config as { url?: string; secret?: string } | null;
   if (config?.url) {
-    return { provider: new WebhookProvider({ url: config.url, secret: config.secret }), accessToken: "" };
+    return {
+      provider: new WebhookProvider({ url: config.url, secret: config.secret }),
+      accessToken: "",
+      integrationId: webhook?.id,
+      label: "your webhook",
+    };
   }
 
   return null;
@@ -116,8 +132,9 @@ export async function syncConversationToCrm(
     occurredAt: string;
   },
 ): Promise<void> {
+  let binding: CrmBinding | null = null;
   try {
-    const binding = await resolveCrm(db, env, input.workspaceId);
+    binding = await resolveCrm(db, env, input.workspaceId);
     if (!binding) return;
 
     const { data: prospect } = await db
@@ -139,8 +156,10 @@ export async function syncConversationToCrm(
         body: input.body,
       },
     });
+    await recordCrmSync(db, binding, null);
   } catch (error) {
     logCrmFailure("conversation", error);
+    await recordCrmSync(db, binding, error);
   }
 }
 
@@ -149,8 +168,9 @@ export async function syncMeetingToCrm(
   env: Env,
   input: { workspaceId: string; meetingId: string },
 ): Promise<void> {
+  let binding: CrmBinding | null = null;
   try {
-    const binding = await resolveCrm(db, env, input.workspaceId);
+    binding = await resolveCrm(db, env, input.workspaceId);
     if (!binding) return;
 
     const { data: meeting } = await db
@@ -183,9 +203,54 @@ export async function syncMeetingToCrm(
     });
 
     await db.from("meetings").update({ crm_event_id: crmEventId }).eq("id", meeting.id);
+    await recordCrmSync(db, binding, null);
   } catch (error) {
     logCrmFailure("meeting", error);
+    await recordCrmSync(db, binding, error);
   }
+}
+
+/**
+ * The CRM's answer, written where the Integrations section reads it (rule 73).
+ *
+ * Every failure here is swallowed, rightly: a CRM outage must never fail the
+ * send that triggered it. But swallowed into a log only, a CRM refusing every
+ * write for a week read as "Connected" on every screen. So the last success
+ * and the last refusal are stamped on the row, the refusal in words a customer
+ * can act on, never the provider's raw body. A refusal of the credentials
+ * themselves marks the connection for reconnecting, exactly as a failed
+ * token refresh does. Never throws: this is a note about the sync.
+ */
+export async function recordCrmSync(db: Db, binding: CrmBinding | null, error: unknown): Promise<void> {
+  if (!binding?.integrationId) return;
+  try {
+    const now = new Date().toISOString();
+    if (!error) {
+      await db.from("integrations").update({ last_synced_at: now }).eq("id", binding.integrationId);
+      return;
+    }
+    const status = error instanceof CrmError ? error.status : null;
+    const unauthorised = status === 401 || status === 403;
+    await db
+      .from("integrations")
+      .update({
+        last_error: crmFailureWords(binding.label ?? "Your CRM", status),
+        last_error_at: now,
+        ...(unauthorised ? { status: "reauth_required" } : {}),
+      })
+      .eq("id", binding.integrationId);
+  } catch (writeError) {
+    console.error("could not record the CRM sync outcome", writeError);
+  }
+}
+
+/** A CRM's refusal as a customer reads it. Never the response body, which can carry anything. */
+export function crmFailureWords(label: string, status: number | null): string {
+  if (status === 401 || status === 403) return `${label} no longer accepts Nora's connection. Connect it again.`;
+  if (status === 429) return `${label} asked Nora to slow down.`;
+  if (status !== null && status >= 500) return `${label} was not answering.`;
+  if (status !== null && status >= 400) return `${label} refused the record Nora sent (error ${status}).`;
+  return `Nora could not reach ${label}.`;
 }
 
 function logCrmFailure(what: string, error: unknown): void {

@@ -7,7 +7,7 @@ import { loadEnv } from "./config.js";
 import { createWorkerContext } from "./context.js";
 import { createConnection, createQueues, QUEUE_NAMES, queueReachable, scheduleRepeatables } from "./queues.js";
 import { recordBeat } from "./heartbeat.js";
-import { BOOT_BEAT } from "@le/shared";
+import { BOOT_BEAT, integrationsConfigured } from "@le/shared";
 import { billingConfigured, trialEnforced } from "@le/billing";
 import type { CampaignTickJob, DigestJob, InboundMessageJob, LinkedInActionJob, StrategyJob, TargetingJob } from "./queues.js";
 import { rescheduleJob, runCampaignTick } from "./jobs/campaign-tick.js";
@@ -87,6 +87,10 @@ await recordBeat(ctx.db, BOOT_BEAT, {
   // or the other way round.
   billingConfigured: billingConfigured(process.env),
   trialEnforced: trialEnforced(process.env),
+  // Which calendars and CRMs this worker can take through consent (rule 73).
+  // Booleans only: the Integrations page offers a Connect button for these and
+  // says "coming soon" for the rest, instead of a button that fails.
+  integrations: integrationsConfigured(process.env),
 });
 
 /*

@@ -59,7 +59,48 @@ export async function createBookingLink(
     console.error("could not create booking link", error);
     return null;
   }
-  return `${ctx.env.APP_URL}/book/${token}`;
+  return `${bookingPagePrefix(ctx.env.APP_URL)}${token}`;
+}
+
+/** How long a reused link must still have to run: a link that dies tomorrow is not worth sending today. */
+const REUSE_MIN_DAYS_LEFT = 3;
+
+/** The address a booking link is served at, for spotting one already in a conversation. */
+export function bookingPagePrefix(appUrl: string): string {
+  return `${appUrl}/book/`;
+}
+
+/**
+ * This prospect's booking page: the one already issued if it can still be
+ * used, otherwise a new one (rule 73).
+ *
+ * `createBookingLink` minted a fresh bearer credential on every call, and its
+ * one caller ran on every attempt at a follow-up: a step held for copy, a
+ * provider asking us to try later, a revival by the pacing loop, each wrote
+ * another row for a message that had not gone. Six links on production, none
+ * used, was what that looks like from the outside. One live link per rep and
+ * prospect is also what makes "was this already sent" answerable.
+ */
+export async function bookingPageLink(
+  ctx: WorkerContext,
+  input: { workspaceId: string; repUserId: string; prospectId: string; conversationId?: string | null },
+): Promise<string | null> {
+  const { data: existing, error } = await ctx.db
+    .from("booking_links")
+    .select("token, expires_at")
+    .eq("workspace_id", input.workspaceId)
+    .eq("rep_user_id", input.repUserId)
+    .eq("prospect_id", input.prospectId)
+    .is("used_at", null)
+    .is("meeting_id", null)
+    .is("revoked_at", null)
+    .order("expires_at", { ascending: false })
+    .limit(1);
+  const live = error ? null : (existing ?? [])[0];
+  if (live && Date.parse(live.expires_at) > Date.now() + REUSE_MIN_DAYS_LEFT * 86_400_000) {
+    return `${bookingPagePrefix(ctx.env.APP_URL)}${live.token}`;
+  }
+  return createBookingLink(ctx, input);
 }
 
 /** What the booking page shows. Never throws: the page has to render something. */
