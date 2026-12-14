@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 /**
  * What a server action leaves behind, said and then got out of the way.
@@ -26,10 +26,17 @@ export function PageNotice({
   error,
   notice,
   dismissAfterMs = 4000,
+  stay = false,
 }: {
   error?: string;
   notice?: string;
   dismissAfterMs?: number;
+  /**
+   * Keep a success on screen until the person leaves. The operator console
+   * uses it: the worker's sentence after a control is the record of what was
+   * done to somebody's account, and four seconds is long enough to miss it.
+   */
+  stay?: boolean;
 }) {
   const [hidden, setHidden] = useState(false);
   /*
@@ -49,25 +56,31 @@ export function PageNotice({
     const frame = requestAnimationFrame(() => setSpoken(message));
     return () => cancelAnimationFrame(frame);
   }, [message]);
-  const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
 
   useEffect(() => {
     // Errors stay until the person navigates away themselves.
-    if (!notice || error) return;
+    if (!notice || error || stay) return;
     setHidden(false);
     const timer = setTimeout(() => {
       setHidden(true);
-      // Taken out of the URL as well, or a refresh re-announces it. `replace`
-      // rather than `push`, so Back does not walk through old confirmations.
+      /*
+       * Taken out of the URL as well, or a refresh re-announces it — by
+       * rewriting the address, never by navigating. A `router.replace` here
+       * was a navigation, and the router could answer it with the copy of
+       * the page it held from before the action: the console's workspace
+       * page went back to "active" four seconds after a disconnect, with the
+       * confirmation gone (audit 14 Dec 2026). `replaceState` rather than
+       * `pushState`, so Back does not walk through old confirmations.
+       */
       const next = new URLSearchParams(search.toString());
       next.delete("notice");
       const query = next.toString();
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      window.history.replaceState(window.history.state, "", query ? `${pathname}?${query}` : pathname);
     }, dismissAfterMs);
     return () => clearTimeout(timer);
-  }, [notice, error, dismissAfterMs, pathname, router, search]);
+  }, [notice, error, stay, dismissAfterMs, pathname, search]);
 
   if (!error && !notice) return null;
   if (hidden && !error) return null;

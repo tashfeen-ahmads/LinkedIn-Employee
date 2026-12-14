@@ -2530,6 +2530,53 @@ tests that were verified by deliberately breaking the code.
     campaign's writers read only its strategy's (`businessForCampaign`),
     never the oldest.
 
+75. **A reply that cannot be delivered is never offered, and a backlog can
+    be cleared in one press.** Read on 14 Dec 2026 (`docs/audit-2026-12-14/`).
+
+    *Some threads take no reply* (migration 0068). 23 of 32 replies reps
+    typed in three weeks went into sponsored messages, InMail adverts and
+    LinkedIn notices; LinkedIn refused each, the thread came straight back
+    as "needs reply", and one workspace typed into it fourteen times. A
+    refusal that is the thread's (`threadRefusesReplies`) stamps
+    `unreplyable_at` (`markUnreplyable`), closes the thread's drafts, and
+    puts `UNREPLYABLE_THREAD` in front of the rep with **Mark handled** and
+    no reply box; it never marks the account restricted, because a 403 into
+    one sponsored chat paused every campaign on it. The chat is asked first
+    where it can be (`getChatInfo`, `chatInfoFrom`): before a send, and when
+    a message arrives in a chat we never wrote in, which is then stored and
+    neither drafted nor held. A lookup that fails sends as before (rule 17).
+    Every refusal reaches the inbox in words (`describeReplyRefusal`), never
+    the provider's sentence (rule 54).
+
+    *What a rep typed is theirs* (`replySourceFor`). A manual reply was
+    stored as `source: 'agent'`, so reports and anything reading "what the
+    agent said" read the rep's sentences as Nora's.
+
+    *Approval is not a backlog.* 140 drafts waited, 124 over three days, and
+    auto-send was on in no workspace. Drafts to somebody interested or asking
+    that have waited a day (`readWarmWaiting`) put the switch where the
+    backlog is: an inbox banner and a Needs you row (`warm_replies_waiting`),
+    one press for owners and admins (`turnOnAutoSend`, the same write as
+    Profile, Replies), only where the plan would let it act. Turning it on
+    touches no draft: what may go on its own is decided when a draft is
+    written (`autoSendAt`), so the screens say the ones waiting still need
+    the rep. The inbox ticks several conversations and approves, dismisses
+    or marks them handled at once (`applyInboxBulk`): each is the one-card
+    act, pending only, scoped to the workspace, never a reply into a thread
+    that takes none, and never a booking hold (rule 10). A machine draft the
+    conversation has moved past (a newer message from them, or a message
+    sent since) expires (`expireSupersededDrafts`, before `sendDueDrafts`);
+    never a reply the rep typed, and never within `SETTLE_MS` of the newer
+    message.
+
+    *A console control ends on the truth.* After Disconnect the workspace
+    page still read "active" and said nothing: the notice's timed clean-up
+    was a navigation, answered from the copy of the page before the press.
+    A control lands on a fresh address (`controlLanding`) after the whole
+    console is revalidated, console pages are always dynamic, the worker's
+    sentence stays on screen (`stay`), and `PageNotice` clears a notice by
+    rewriting the address, never by navigating.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

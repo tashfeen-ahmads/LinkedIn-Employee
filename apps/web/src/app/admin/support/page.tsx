@@ -121,7 +121,7 @@ export default async function AdminSupportPage({ searchParams }: { searchParams:
         lede="The assistant reads every ticket first. What it answered is below; what it was not sure about waits here with its draft."
         actions={<ControlButton op="support-sweep" back="/admin/support" label="Ask the assistant now" pendingLabel="Answering…" />}
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       <Section title="The queue, and this week">
         <div className="kpi-row">

@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase-server";
 import { errorQuery, noticeQuery } from "@/lib/worker";
 import { AUTONOMY_ROLES, setAutonomy } from "@/lib/autonomy";
 import { readWorkspaceEntitlement, replyPlanNote } from "@/lib/entitlement";
-import { alwaysHoldsSentence } from "@le/shared";
+import { alwaysHoldsSentence, AUTO_SEND_WAIT_HOURS } from "@le/shared";
+import { mayChangeAutoSend, setAutoSendWait } from "@/lib/auto-send";
 import { PageNotice, type NoticeParams } from "@/components/page-notice";
 import { SubmitButton } from "@/components/submit-button";
 import { Section } from "@/components/page";
@@ -52,31 +53,22 @@ async function saveReplies(formData: FormData) {
   );
 }
 
-/** Owners and admins: only they may write the workspace row (RLS). */
-const WAIT_ROLES = ["owner", "admin"] as const;
-/** The one wait offered (audit 10 Dec 2026): the same working day, with a real window to step in. */
-const AUTO_SEND_HOURS = 4;
-
 /**
  * A reply waiting for approval goes out on its own after four hours, if the
  * owner says so (`auto_send_after_hours`, migration 0065). Only a reply whose
  * one reason for waiting is approval, to somebody interested or asking a
  * question; the worker decides that (`autoSendAt`), this only switches it.
+ * The same write the inbox banner and Needs you make (`setAutoSendWait`).
  */
 async function saveWaitingReplies(formData: FormData) {
   "use server";
   const session = await requireSession();
-  if (!(WAIT_ROLES as readonly string[]).includes(session.role)) {
+  if (!mayChangeAutoSend(session.role)) {
     redirect(errorQuery(HERE, "Only an owner or admin can change this."));
   }
   const on = formData.get("autoSend") === "on";
-  const supabase = await createClient();
-  const { data: changed, error } = await supabase
-    .from("workspaces")
-    .update({ auto_send_after_hours: on ? AUTO_SEND_HOURS : null })
-    .eq("id", session.workspaceId)
-    .select("id");
-  if (error || !changed?.length) {
+  const saved = await setAutoSendWait(await createClient(), session.workspaceId, on);
+  if (!saved) {
     redirect(errorQuery(HERE, "That could not be saved just now. Nothing changed. Try again."));
   }
   revalidatePath("/app/profile", "layout");
@@ -85,7 +77,7 @@ async function saveWaitingReplies(formData: FormData) {
     noticeQuery(
       HERE,
       on
-        ? `Saved. A clear reply to somebody interested, or to a question, goes out ${AUTO_SEND_HOURS} hours after it starts waiting, unless you send, edit or dismiss it first.`
+        ? `Saved. A clear reply to somebody interested, or to a question, goes out ${AUTO_SEND_WAIT_HOURS} hours after it starts waiting, unless you send, edit or dismiss it first.`
         : "Saved. Replies waiting for you stay in the Inbox until you deal with them.",
     ),
   );
@@ -107,7 +99,7 @@ export default async function RepliesPage({ searchParams }: { searchParams: Noti
   // like it took.
   const planNote = replyPlanNote(entitlement);
   const canChange = (AUTONOMY_ROLES as readonly string[]).includes(session.role);
-  const canChangeWait = (WAIT_ROLES as readonly string[]).includes(session.role);
+  const canChangeWait = mayChangeAutoSend(session.role);
   const autoSendOn = Boolean(wsRow?.auto_send_after_hours);
 
   const choices = [
@@ -168,7 +160,7 @@ export default async function RepliesPage({ searchParams }: { searchParams: Noti
           <label className="profile-choice">
             <input type="checkbox" name="autoSend" defaultChecked={autoSendOn} disabled={!canChangeWait} />
             <span className="profile-choice-text">
-              <strong>Send a waiting reply on its own after {AUTO_SEND_HOURS} hours</strong>
+              <strong>Send a waiting reply on its own after {AUTO_SEND_WAIT_HOURS} hours</strong>
               <span className="small muted">
                 Only a reply to somebody interested or asking a question, that passed every check and was waiting only
                 for your approval. Anything about pricing, a meeting change, a file or a person to talk to still waits

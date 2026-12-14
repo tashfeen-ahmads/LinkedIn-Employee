@@ -1,5 +1,5 @@
 import { APPROVAL_MODE_HOLD } from "@le/agents";
-import type { ReplyIntent } from "@le/shared";
+import { AUTO_SEND_INTENTS, type ReplyIntent } from "@le/shared";
 import { workspaceFeatures } from "../billing.js";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
@@ -24,7 +24,7 @@ import { enqueueOnce, jobId, type Queues } from "../queues.js";
  * approves only a draft that is still pending.
  */
 
-export const AUTO_SEND_INTENTS: readonly ReplyIntent[] = ["interested", "question"];
+export { AUTO_SEND_INTENTS };
 
 /** When a freshly held draft may go out on its own, or null when it never may. Pure. */
 export function autoSendAt(input: {

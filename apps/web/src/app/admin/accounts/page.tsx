@@ -62,7 +62,7 @@ export default async function AdminAccountsPage({ searchParams }: { searchParams
           />
         }
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       <Section
         title="Accounts"

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MockLinkedInProvider } from "@le/linkedin";
-import { MESSAGE_WEBHOOK_BEAT } from "@le/shared";
+import { MockLinkedInProvider, UNREPLYABLE_THREAD } from "@le/linkedin";
+import { MANUAL_PROMPT_VERSION, MESSAGE_WEBHOOK_BEAT } from "@le/shared";
 import { runDiagnostics } from "../src/jobs/diagnostics.js";
 import { formatSlot } from "@le/calendar";
 import { FakeDb } from "./fake-db.js";
@@ -1110,7 +1110,10 @@ describe("an approved reply the provider refuses", () => {
     expect(db.rows("reply_drafts")[0]?.status).toBe("failed");
     expect(conversation(db).needs_human).toBe(true);
     expect(conversation(db).needs_human_kind).toBe("reply");
-    expect(String(conversation(db).needs_human_reason)).toContain("422: Recipient cannot be reached");
+    // Plain words on the inbox (rule 54); the provider's own sentence is kept
+    // on the event for whoever investigates.
+    expect(String(conversation(db).needs_human_reason)).toMatch(/^The reply could not be sent: LinkedIn refused it/);
+    expect(String(conversation(db).needs_human_reason)).not.toContain("422");
     const failed = db.rows("events").find((e) => e.name === "reply.failed");
     expect(JSON.stringify(failed?.payload)).toContain("422: Recipient cannot be reached");
   });
@@ -1122,6 +1125,196 @@ describe("an approved reply the provider refuses", () => {
     await expect(runLinkedInAction(ctx, job)).rejects.toBeInstanceOf(RescheduleError);
     // Still approved, so the retry sends it; nobody was asked to rewrite it.
     expect(db.rows("reply_drafts")[0]?.status).toBe("approved");
+  });
+});
+
+describe("a conversation LinkedIn takes no reply in (audit 14 Dec 2026)", () => {
+  type ReplyJob = { kind: "reply"; workspaceId: string; conversationId: string; draftId: string };
+  const SPONSORED = "Unipile POST /api/v1/chats/chat_1/messages failed with 422: errors/invalid_message";
+
+  /** A held conversation with a reply the rep typed themselves, approved and queued. */
+  async function repTyped(h: ReturnType<typeof harness>, id = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"): Promise<ReplyJob> {
+    if (!h.db.rows("conversations").length) {
+      await handleInboundMessage(h.ctx, h.queues, inboundJob("Sounds interesting"));
+      for (const d of h.db.rows("reply_drafts")) d.status = "dismissed";
+    }
+    h.db.seed("reply_drafts", [
+      {
+        id,
+        workspace_id: WORKSPACE,
+        conversation_id: conversation(h.db).id,
+        body: "Thanks for reaching out, happy to chat.",
+        prompt_version: MANUAL_PROMPT_VERSION,
+        status: "approved",
+        resolved_by: USER,
+        resolved_at: NOW.toISOString(),
+        in_reply_to: null,
+        created_at: NOW.toISOString(),
+      },
+    ]);
+    return { kind: "reply", workspaceId: WORKSPACE, conversationId: conversation(h.db).id as string, draftId: id };
+  }
+
+  it("is marked, said in plain words and never re-held for another reply", async () => {
+    const h = harness();
+    const job = await repTyped(h);
+    // LinkedIn answers a reply into a sponsored message with a 403 the old
+    // code read as the whole account being restricted.
+    (h.linkedin as unknown as { sendMessage: unknown }).sendMessage = async () => ({
+      ok: false,
+      error: SPONSORED,
+      health: "restricted",
+    });
+
+    await runLinkedInAction(h.ctx, job);
+
+    const row = conversation(h.db);
+    expect(row.unreplyable_at).toBeTruthy();
+    expect(row.unreplyable_reason).toBe(UNREPLYABLE_THREAD);
+    expect(row.needs_human).toBe(true);
+    expect(row.needs_human_reason).toBe(UNREPLYABLE_THREAD);
+    expect(String(row.needs_human_reason)).not.toMatch(/unipile|422|invalid_message/i);
+    expect(h.db.find("reply_drafts", { id: job.draftId })?.status).toBe("failed");
+    // The account was not paused over one thread.
+    expect(h.db.find("linkedin_accounts", { id: ACCOUNT })?.status).toBe("active");
+    expect(h.db.rows("events").some((e) => e.name === "conversation.unreplyable")).toBe(true);
+  });
+
+  it("does not call LinkedIn again once marked, and leaves a handled conversation handled", async () => {
+    const h = harness();
+    (h.linkedin as unknown as { sendMessage: unknown }).sendMessage = async () => ({ ok: false, error: SPONSORED });
+    await runLinkedInAction(h.ctx, await repTyped(h));
+    // The rep marks it handled.
+    const row = conversation(h.db);
+    row.needs_human = false;
+    row.needs_human_reason = null;
+    row.needs_human_kind = null;
+
+    let asked = 0;
+    (h.linkedin as unknown as { sendMessage: unknown }).sendMessage = async () => {
+      asked += 1;
+      return { ok: false, error: SPONSORED };
+    };
+    const second = await repTyped(h, "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee");
+    await runLinkedInAction(h.ctx, second);
+
+    expect(asked).toBe(0);
+    expect(h.db.find("reply_drafts", { id: second.draftId })?.status).toBe("failed");
+    expect(conversation(h.db).needs_human).toBe(false);
+  });
+
+  it("is found from the chat itself before a reply is sent", async () => {
+    const h = harness();
+    const job = await repTyped(h);
+    h.linkedin.chatInfo.set("chat_1", { replyable: false, reason: "read_only" });
+
+    await runLinkedInAction(h.ctx, job);
+
+    expect(h.linkedin.sentMessages).toHaveLength(0);
+    expect(conversation(h.db).unreplyable_at).toBeTruthy();
+    expect(conversation(h.db).needs_human_reason).toBe(UNREPLYABLE_THREAD);
+    expect(h.db.find("reply_drafts", { id: job.draftId })?.status).toBe("failed");
+  });
+
+  it("still sends when the chat could not be asked", async () => {
+    // Unknowable is not unreplyable (rule 17).
+    const h = harness();
+    const job = await repTyped(h);
+    h.linkedin.chatInfoError = "503 Service Unavailable";
+
+    await runLinkedInAction(h.ctx, job);
+
+    expect(h.linkedin.sentMessages).toHaveLength(1);
+    expect(conversation(h.db).unreplyable_at).toBeFalsy();
+  });
+
+  it("an ordinary refusal is held in plain words and not marked", async () => {
+    const h = harness();
+    const job = await repTyped(h);
+    (h.linkedin as unknown as { sendMessage: unknown }).sendMessage = async () => ({ ok: false, error: "422: Recipient cannot be reached" });
+
+    await runLinkedInAction(h.ctx, job);
+
+    expect(conversation(h.db).unreplyable_at).toBeFalsy();
+    expect(conversation(h.db).needs_human_reason).toMatch(/^The reply could not be sent/);
+  });
+
+  it("an inbound message in a sponsored chat is stored, not drafted and not held", async () => {
+    const h = harness();
+    h.linkedin.chatInfo.set("chat_1", { replyable: false, reason: "sponsored" });
+
+    await handleInboundMessage(h.ctx, h.queues, inboundJob("Exclusive offer for leaders like you"));
+
+    expect(h.db.rows("messages").filter((m) => m.direction === "inbound")).toHaveLength(1);
+    expect(h.db.rows("reply_drafts")).toHaveLength(0);
+    expect(conversation(h.db).needs_human).not.toBe(true);
+    expect(conversation(h.db).unreplyable_at).toBeTruthy();
+    expect(classifyMock).not.toHaveBeenCalled();
+  });
+
+  it("a later message in a chat already known to take no reply is stored and nothing more", async () => {
+    const h = harness();
+    h.linkedin.chatInfo.set("chat_1", { replyable: false, reason: "sponsored" });
+    await handleInboundMessage(h.ctx, h.queues, inboundJob("Exclusive offer for leaders like you"));
+    // Asked again it would say yes; the stored mark is what decides.
+    h.linkedin.chatInfo.delete("chat_1");
+    classifyMock.mockClear();
+
+    await handleInboundMessage(h.ctx, h.queues, inboundJob("Last chance for this offer", "msg_2"));
+
+    expect(h.db.rows("messages").filter((m) => m.direction === "inbound")).toHaveLength(2);
+    expect(h.db.rows("reply_drafts")).toHaveLength(0);
+    expect(conversation(h.db).needs_human).not.toBe(true);
+    expect(classifyMock).not.toHaveBeenCalled();
+  });
+
+  it("a chat we already wrote in is never asked about", async () => {
+    const h = harness();
+    await handleInboundMessage(h.ctx, h.queues, inboundJob("Sounds interesting"));
+    const spy = vi.spyOn(h.linkedin, "getChatInfo");
+    h.db.seed("messages", [
+      { id: "m-out", workspace_id: WORKSPACE, conversation_id: conversation(h.db).id, direction: "outbound", source: "agent", body: "Hi", created_at: NOW.toISOString() },
+    ]);
+
+    await handleInboundMessage(h.ctx, h.queues, inboundJob("One more thing", "msg_2"));
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe("who wrote a sent reply (audit 14 Dec 2026)", () => {
+  it("stores the rep's own words as theirs and an approved draft as the agent's", async () => {
+    const { db, ctx, queues, log } = harness();
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+    await runLinkedInAction(ctx, replyJobs(log)[0]!.data as never);
+    expect(db.rows("messages").find((m) => m.direction === "outbound")?.source).toBe("agent");
+
+    db.seed("reply_drafts", [
+      {
+        id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+        workspace_id: WORKSPACE,
+        conversation_id: conversation(db).id,
+        body: "Typed by me.",
+        prompt_version: MANUAL_PROMPT_VERSION,
+        status: "approved",
+        resolved_by: USER,
+        in_reply_to: null,
+        created_at: NOW.toISOString(),
+      },
+    ]);
+    // Past the minimum gap between two messages from one account.
+    vi.setSystemTime(new Date(NOW.getTime() + 30 * 60_000));
+    await runLinkedInAction(ctx, {
+      kind: "reply",
+      workspaceId: WORKSPACE,
+      conversationId: conversation(db).id as string,
+      draftId: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    });
+
+    const typed = db.rows("messages").find((m) => m.body === "Typed by me.");
+    expect(typed?.source).toBe("human");
+    expect(typed?.direction).toBe("outbound");
+    expect(typed?.approved_by).toBe(USER);
   });
 });
 

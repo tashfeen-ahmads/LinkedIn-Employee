@@ -1,4 +1,4 @@
-import { accountDisconnected } from "./provider-errors.js";
+import { accountDisconnected, threadRefusesReplies } from "./provider-errors.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { invitationSentAt } from "./invitations.js";
 import type { ProspectCandidate } from "@le/shared";
@@ -13,6 +13,7 @@ import type {
   PublishPostInput,
   HostedAuthLink,
   ChatHistoryMessage,
+  ChatInfo,
   InboundMessage,
   LinkedInProvider,
   ProspectPage,
@@ -25,6 +26,7 @@ import type {
   PostReaction,
   ProviderPost,
 } from "./provider.js";
+import { chatInfoFrom } from "./provider.js";
 import type { ClassicPosition } from "./cursor.js";
 import { decodeClassicCursor, encodeClassicCursor, isClassicCursor } from "./cursor.js";
 
@@ -59,6 +61,7 @@ const ROUTES = {
   userPosts: (id: string) => `/api/v1/users/${encodeURIComponent(id)}/posts`,
   postReaction: "/api/v1/posts/reaction",
   postComments: (id: string) => `/api/v1/posts/${encodeURIComponent(id)}/comments`,
+  chat: (id: string) => `/api/v1/chats/${encodeURIComponent(id)}`,
   chatMessages: (id: string) => `/api/v1/chats/${id}/messages`,
   chatAttendees: (id: string) => `/api/v1/chats/${id}/attendees`,
   messages: "/api/v1/messages",
@@ -911,8 +914,32 @@ export class UnipileProvider implements LinkedInProvider {
       // what the conversation row needs so the next message continues it.
       return { ok: true, providerId: res.message_id, chatId: res.chat_id };
     } catch (err) {
-      return toActionError(err);
+      const refused = toActionError(err);
+      // A thread LinkedIn will not take a reply in says nothing about the
+      // account (`threadRefusesReplies`). Read as a 403 "restricted", one
+      // reply into a sponsored message paused every campaign on the account.
+      if (!refused.ok && err instanceof UnipileError && threadRefusesReplies(`${err.message} ${err.body}`)) {
+        return { ok: false, error: refused.error };
+      }
+      return refused;
     }
+  }
+
+  /**
+   * Whether anybody may reply in this chat, asked before a reply is written
+   * or sent (`threadRefusesReplies` is the same fact learnt the hard way).
+   * Read from the chat's own fields: `read_only`, a `disabledFeatures` list
+   * naming `reply`, or a `sponsored` content type. A lookup that fails
+   * throws: unknowable is not unreplyable, and the caller decides.
+   */
+  async getChatInfo(input: { accountId: string; chatId: string }): Promise<ChatInfo> {
+    const raw = await this.request<{
+      read_only?: number | boolean | null;
+      disabledFeatures?: unknown;
+      disabled_features?: unknown;
+      content_type?: string | null;
+    }>(ROUTES.chat(input.chatId));
+    return chatInfoFrom(raw);
   }
 
   /**

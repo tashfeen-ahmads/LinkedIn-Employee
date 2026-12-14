@@ -164,7 +164,7 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
         title="Overview"
         lede="Everything on the platform, what is waiting on you, and the switches that control it."
       />
-      <PageNotice error={params.error} notice={params.notice} />
+      <PageNotice error={params.error} notice={params.notice} stay />
 
       {/* The same queue the member overview leads with: one panel, one row per
           thing, the sentence and the button that clears it. A pill and a bare

@@ -11,10 +11,13 @@ import { SubmitButton } from "@/components/submit-button";
 import { ConfirmButton } from "@/components/confirm-button";
 import { formatDate, formatDateTime, isoAttr } from "@/lib/format";
 import { label } from "@/lib/labels";
-import { profileHref } from "@le/shared";
+import { AUTO_SEND_WAIT_HOURS, MANUAL_PROMPT_VERSION, profileHref } from "@le/shared";
 import { recordManualBooking } from "@/lib/manual-booking";
 import { inboxStageOf, type InboxStageRow } from "@/lib/inbox-stage";
 import { CAMPAIGN_CTA_COLUMNS, campaignCtas } from "@/lib/campaign-cta";
+import { mayChangeAutoSend, readWarmWaiting, warmWaitingNudge } from "@/lib/auto-send";
+import { readWorkspaceEntitlement } from "@/lib/entitlement";
+import { approveSelected, dismissSelected, markSelectedHandled, turnOnAutoSend } from "./actions";
 
 /** How many invitations the stage tabs read. Said on screen when reached. */
 const FUNNEL_LIMIT = 300;
@@ -42,8 +45,23 @@ const SEND_DELAYED =
  * that nobody was ever shown.
  */
 
-/** No prompt wrote this one; recording a version would be a lie. */
-const MANUAL_PROMPT_VERSION = "manual";
+/**
+ * Whether LinkedIn takes no reply in this conversation (migration 0068), and
+ * the words that say so. Read on its own, so a database without the column
+ * still sends; a read that fails is "not known to refuse" and the send path
+ * learns it from the refusal.
+ */
+async function refusesReplies(conversationId: string, workspaceId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("unreplyable_at, unreplyable_reason")
+    .eq("id", conversationId)
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error || !data?.unreplyable_at) return null;
+  return data.unreplyable_reason ?? "LinkedIn does not allow replies in this conversation.";
+}
 
 async function approveDraft(formData: FormData) {
   "use server";
@@ -56,6 +74,17 @@ async function approveDraft(formData: FormData) {
 
   const session = await requireSession();
   const supabase = await createClient();
+
+  // Nothing typed into a conversation LinkedIn takes no reply in can be
+  // delivered, so it is not approved (migration 0068).
+  const { data: target } = await supabase
+    .from("reply_drafts")
+    .select("conversation_id")
+    .eq("id", draftId)
+    .eq("workspace_id", session.workspaceId)
+    .maybeSingle();
+  const closed = target?.conversation_id ? await refusesReplies(target.conversation_id, session.workspaceId) : null;
+  if (closed) redirect(errorQuery("/app/inbox", `Nothing was sent. ${closed}`));
 
   // The edited body is what gets sent; the worker reads the row, not the form.
   //
@@ -118,6 +147,11 @@ async function sendManualReply(formData: FormData) {
 
   const session = await requireSession();
   const supabase = await createClient();
+
+  // The loop the audit found: a sponsored message, a reply typed, refused,
+  // the box offered again. Refused here before anything is written.
+  const closed = await refusesReplies(conversationId, session.workspaceId);
+  if (closed) redirect(errorQuery("/app/inbox", `Nothing was sent. ${closed}`));
 
   const { data: draft, error: insertError } = await supabase
     .from("reply_drafts")
@@ -317,6 +351,14 @@ export default async function InboxPage({
     supabase.from("campaigns").select(`id, ${CAMPAIGN_CTA_COLUMNS}`).eq("workspace_id", session.workspaceId).limit(500),
   ]);
   const ctaByCampaign = await campaignCtas(supabase, session.workspaceId, goals ?? []);
+  // Replies to warm leads waiting a day with auto-send off, on a plan where
+  // the switch changes something: offered here, where the backlog is.
+  const [warmRead, entitlement] = await Promise.all([
+    readWarmWaiting(supabase, session.workspaceId).catch(() => null),
+    readWorkspaceEntitlement(supabase, session.workspaceId),
+  ]);
+  const warmWaiting = warmWaitingNudge(warmRead, entitlement?.features.autopilotReplies);
+  const canSwitchAutoSend = mayChangeAutoSend(session.role);
   const asksForMeetings = [...ctaByCampaign.values()].some((cta) => cta.kind === "meeting");
   const timezone = me?.timezone ?? null;
   const autonomous =
@@ -349,6 +391,18 @@ export default async function InboxPage({
   const draftByConversation = new Map((drafts ?? []).map((d) => [d.conversation_id, d]));
 
   const heldById = new Map((held ?? []).map((c) => [c.id, c]));
+  // Read on its own so the inbox still lists everything on a database
+  // without migration 0068: unreadable reads as "not known to refuse".
+  const { data: closedRows } = conversationIds.length
+    ? await supabase
+        .from("conversations")
+        .select("id, unreplyable_at, unreplyable_reason")
+        .eq("workspace_id", session.workspaceId)
+        .in("id", conversationIds)
+    : { data: [] as Array<{ id: string; unreplyable_at: string | null; unreplyable_reason: string | null }> };
+  const unreplyableBy = new Map(
+    (closedRows ?? []).filter((c) => c.unreplyable_at).map((c) => [c.id, c.unreplyable_reason ?? "LinkedIn does not allow replies in this conversation."]),
+  );
   const [{ data: conversations }, { data: messages }] = await Promise.all([
     conversationIds.length
       ? supabase.from("conversations").select("id, prospect_id").in("id", conversationIds)
@@ -444,6 +498,55 @@ export default async function InboxPage({
         </p>
       ) : null}
 
+      {stage === "waiting" && warmWaiting ? (
+        <div id="auto-send" className="notice accent cluster between">
+          <p className="small">
+            {warmWaiting === 1 ? "1 reply" : `${warmWaiting} replies`} to somebody interested or asking{" "}
+            {warmWaiting === 1 ? "has" : "have"} waited over a day. With auto-send on, a clear reply like these goes
+            out {AUTO_SEND_WAIT_HOURS} hours after it starts waiting unless you step in first. Anything held for
+            another reason still waits for you, and the replies already here still need you.
+          </p>
+          {canSwitchAutoSend ? (
+            <form action={turnOnAutoSend}>
+              <input type="hidden" name="back" value="/app/inbox" />
+              <SubmitButton className="btn small" pendingLabel="Turning on…">
+                Turn on auto-send after {AUTO_SEND_WAIT_HOURS} hours
+              </SubmitButton>
+            </form>
+          ) : (
+            <p className="small muted">Only an owner or admin can turn it on, on Profile, Replies.</p>
+          )}
+        </div>
+      ) : null}
+
+      {/* Acting on many at once: the boxes on each card belong to this form
+          (`form="inbox-bulk"`), so one press approves, dismisses or marks
+          handled every ticked conversation (`applyInboxBulk`). */}
+      {stage === "waiting" && conversationIds.length > 1 ? (
+        <form id="inbox-bulk" className="cluster" aria-label="Act on the ticked conversations">
+          <span className="small muted">Ticked conversations:</span>
+          <SubmitButton className="btn small" formAction={approveSelected} pendingLabel="Sending…">
+            Approve and send
+          </SubmitButton>
+          <ConfirmButton
+            className="btn small secondary"
+            formAction={dismissSelected}
+            confirmLabel="Discard their drafts"
+            pendingLabel="Dismissing…"
+          >
+            Dismiss
+          </ConfirmButton>
+          <ConfirmButton
+            className="btn small ghost"
+            formAction={markSelectedHandled}
+            confirmLabel="Take them off this list"
+            pendingLabel="Saving…"
+          >
+            Mark handled
+          </ConfirmButton>
+        </form>
+      ) : null}
+
       {stage === "waiting" ? (
         conversationIds.length === 0 ? (
           <Empty title="Nothing is waiting for you.">
@@ -468,10 +571,23 @@ export default async function InboxPage({
           const copy = hold?.needs_human_kind === "copy";
           // The draft's age, or the last message's when there is no draft.
           const waited = waitingFor(draft?.created_at ?? hold?.last_message_at);
+          // LinkedIn takes no reply here (migration 0068): no reply box, the
+          // reason in words, and the one act that finishes it.
+          const closed = unreplyableBy.get(conversationId) ?? null;
 
           return (
             <article key={conversationId} className="card">
               <header className="between">
+                <div className="cluster top">
+                  {conversationIds.length > 1 ? (
+                    <input
+                      type="checkbox"
+                      name="conversationId"
+                      value={conversationId}
+                      form="inbox-bulk"
+                      aria-label={`Select the conversation with ${nameOf(prospect as never)}`}
+                    />
+                  ) : null}
                 <div>
                   <strong>
                     {prospect
@@ -482,11 +598,13 @@ export default async function InboxPage({
                     {[prospect?.title, prospect?.company].filter(Boolean).join(" · ") || "—"}
                   </p>
                 </div>
+                </div>
                 <div className="cluster top">
                   {waited ? <span className={`pill ${waited.tone}`}>{waited.label}</span> : null}
-                  {hold?.needs_human_reason ? (
+                  {hold?.needs_human_reason && !closed ? (
                     <span className={`pill ${booking ? "danger" : "warning"}`}>{hold.needs_human_reason}</span>
                   ) : null}
+                  {closed ? <span className="pill plain">Cannot be answered on LinkedIn</span> : null}
                   {draft?.proposes_meeting ? <span className="pill accent">Proposes a meeting</span> : null}
                   {/* The owner asked for a waiting reply to go on its own (Profile, Replies). */}
                   {draft?.auto_send_at ? (
@@ -530,7 +648,17 @@ export default async function InboxPage({
                 </div>
               ) : null}
 
-              {booking ? (
+              {closed && !booking ? (
+                <>
+                  <p className="small">{closed}</p>
+                  <form action={markSelectedHandled}>
+                    <input type="hidden" name="conversationId" value={conversationId} />
+                    <SubmitButton className="btn small secondary" pendingLabel="Saving…">
+                      Mark handled
+                    </SubmitButton>
+                  </form>
+                </>
+              ) : booking ? (
                 <>
                   <p className="small">
                     They accepted a time and it could not be booked automatically, so this meeting is on

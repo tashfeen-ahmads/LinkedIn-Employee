@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePlatformAdmin } from "@/lib/admin";
-import { callWorker, errorQuery, noticeQuery } from "@/lib/worker";
-import { controlFromForm, safeBack } from "@/lib/admin-control";
+import { callWorker, errorQuery } from "@/lib/worker";
+import { controlFromForm, controlLanding, safeBack } from "@/lib/admin-control";
 
 /**
  * Every button on the operator console posts here.
@@ -27,9 +27,12 @@ export async function adminControl(formData: FormData): Promise<void> {
     { userId: admin.userId, control },
     60_000,
   );
-  revalidatePath(back.split("?")[0] ?? "/admin");
+  // Every console page, not only the one pressed from: a disconnect changes
+  // the workspace page, the accounts list and Issues alike, and a page
+  // rendered before the press must not be the one shown after it.
+  revalidatePath("/admin", "layout");
   const path = back.split("?")[0] ?? "/admin";
-  redirect(result.ok ? noticeQuery(path, result.data?.detail ?? "Done.") : errorQuery(path, result.error));
+  redirect(controlLanding(path, result.ok ? { ok: true, detail: result.data?.detail } : { ok: false, error: result.error }));
 }
 
 /**
@@ -53,6 +56,6 @@ export async function adminTeam(formData: FormData): Promise<void> {
             : null;
   if (!op) redirect(errorQuery(back, "That request is missing something it needs."));
   const result = await callWorker<{ detail?: string }>("/admin/admins", { userId: admin.userId, op }, 15_000);
-  revalidatePath(back);
-  redirect(result.ok ? noticeQuery(back, result.data?.detail ?? "Done.") : errorQuery(back, result.error));
+  revalidatePath("/admin", "layout");
+  redirect(controlLanding(back, result.ok ? { ok: true, detail: result.data?.detail } : { ok: false, error: result.error }));
 }

@@ -9,6 +9,13 @@ import { ADMIN_ROLE_LABELS, POWERED_BY } from "@le/shared";
 /** Behind a sign-in: nothing here belongs in a search index (robots.txt disallows it too). */
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+/*
+ * Every console page is read from the database on every request. A console
+ * showing a cached page is a console telling an operator that a control did
+ * nothing, which is how the disconnect read on 14 Dec 2026.
+ */
+export const dynamic = "force-dynamic";
+
 /**
  * The operator console.
  *

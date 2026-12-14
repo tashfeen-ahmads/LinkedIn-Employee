@@ -597,6 +597,14 @@ export type ConversationRow = {
   held_slot_starts_at: string | null;
   held_slot_ends_at: string | null;
   held_slot_rep_user_id: string | null;
+  /**
+   * LinkedIn will not take a reply in this conversation (migration 0068): a
+   * sponsored message, an InMail advert or a notice. Set on a refusal or from
+   * the chat itself; the inbox explains it and offers "mark handled".
+   */
+  unreplyable_at: string | null;
+  /** Plain words for the inbox (rule 54). */
+  unreplyable_reason: string | null;
   created_at: string;
 };
 

@@ -1,5 +1,6 @@
 import { IDLE_RELEASE_TAGLINE } from "./idle-release.js";
 import { LINKEDIN_LIMITS } from "./constants.js";
+import { AUTO_SEND_WAIT_HOURS } from "./auto-send.js";
 /**
  * What needs a person, as one ordered list.
  *
@@ -110,7 +111,8 @@ export type NeedsYouKind =
   | "plan_needed"
   | "invite_backlog"
   | "campaign_finished"
-  | "campaign_sharing";
+  | "campaign_sharing"
+  | "warm_replies_waiting";
 
 export interface NeedsYouItem {
   kind: NeedsYouKind;
@@ -232,6 +234,13 @@ export interface NeedsYouFacts {
    * campaigns on the same account spend its allowance first.
    */
   campaignsSharing?: number;
+  /**
+   * Replies to somebody interested or asking that have waited longer than
+   * `WARM_WAIT_NUDGE_HOURS` for approval, on a workspace whose plan answers on
+   * its own and where auto-send is off. Null or absent says nothing: the read
+   * failed, auto-send is on, or the plan holds every reply anyway.
+   */
+  warmRepliesWaiting?: number | null;
 }
 
 function plural(n: number, one: string, many = `${one}s`): string {
@@ -362,6 +371,27 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
       action: "Open the inbox",
       tone: "warning",
       count: facts.heldReplies,
+    });
+  }
+
+  /*
+   * The same warm replies, and the one switch that stops the next ones
+   * waiting (audit 14 Dec 2026). Auto-send after four hours shipped on 11 Dec
+   * and was on in none of 18 workspaces three days later, while 64 replies to
+   * warm leads sat in approval. Offered here, where the backlog is, rather
+   * than on a Profile tab. It never changes what counts as a clean reply
+   * (rule 5): only a draft whose one hold was approval qualifies.
+   */
+  if ((facts.warmRepliesWaiting ?? 0) > 0) {
+    const n = facts.warmRepliesWaiting!;
+    items.push({
+      kind: "warm_replies_waiting",
+      title: `${plural(n, "reply", "replies")} to interested people ${n === 1 ? "has" : "have"} waited over a day for you.`,
+      why: `Turn on auto-send and a clear reply to somebody interested or asking goes out ${AUTO_SEND_WAIT_HOURS} hours after it starts waiting, unless you send, edit or dismiss it first. Anything held for another reason still waits for you.`,
+      href: "/app/inbox#auto-send",
+      action: "Turn on auto-send",
+      tone: "warning",
+      count: n,
     });
   }
 

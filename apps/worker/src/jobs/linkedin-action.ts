@@ -22,6 +22,9 @@ import {
   workingMsAhead,
   type AccountHealth,
   type PostReaction,
+  describeReplyRefusal,
+  threadRefusesReplies,
+  UNREPLYABLE_THREAD,
 } from "@le/linkedin";
 import {
   canTransition,
@@ -42,6 +45,7 @@ import {
   missingFields,
   type MergeValues,
   commentPitchProblems,
+  replySourceFor,
 } from "@le/shared";
 import { FIRST_MESSAGE_PROMPT_VERSION } from "@le/agents";
 import { readCampaignCta } from "../cta.js";
@@ -1076,6 +1080,31 @@ async function sendApprovedReply(
     .eq("id", draft.conversation_id)
     .single();
   if (!conversation) return;
+  // Read on its own: a database without migration 0068 still sends replies.
+  const { data: closed } = await db.from("conversations").select("unreplyable_at").eq("id", conversation.id).maybeSingle();
+
+  /*
+   * A conversation LinkedIn will not take a reply in is never sent into again
+   * (migration 0068). The draft is closed without asking the provider, and the
+   * conversation is not held again: it already says why on the inbox, and
+   * re-holding it is the loop that had one rep type fifteen replies into a
+   * sponsored message.
+   */
+  if (closed?.unreplyable_at) {
+    await db
+      .from("reply_drafts")
+      .update({ status: "failed", resolved_at: new Date().toISOString() })
+      .eq("id", draft.id)
+      .eq("status", "approved");
+    await recordEvent(db, {
+      workspaceId: draft.workspace_id,
+      name: "reply.unreplyable",
+      subjectType: "conversation",
+      subjectId: conversation.id,
+      payload: { draftId: draft.id, known: true },
+    });
+    return;
+  }
 
   const { data: account } = await db
     .from("linkedin_accounts")
@@ -1142,6 +1171,28 @@ async function sendApprovedReply(
    * press, both read `approved` and both sent: the prospect got the same reply
    * twice. Only the job that moves it to `sending` sends.
    */
+  /*
+   * Asked before sending, where the provider can say: a chat that is read
+   * only, has replies switched off or is sponsored refuses every message, and
+   * learning that from the refusal costs the rep the reply they wrote. A
+   * lookup that fails sends as before, because unknowable is not unreplyable
+   * and the refusal below still catches it (rule 17).
+   */
+  if (conversation.provider_chat_id && ctx.linkedin.getChatInfo) {
+    const info = await ctx.linkedin
+      .getChatInfo({ accountId: account.provider_account_id, chatId: conversation.provider_chat_id })
+      .catch(() => null);
+    if (info && !info.replyable) {
+      await db
+        .from("reply_drafts")
+        .update({ status: "failed", resolved_at: new Date().toISOString() })
+        .eq("id", draft.id)
+        .eq("status", "approved");
+      await markUnreplyable(ctx, { workspaceId: draft.workspace_id, conversationId: conversation.id, why: info.reason ?? "chat" });
+      return;
+    }
+  }
+
   const { data: claimed } = await db
     .from("reply_drafts")
     .update({ status: "sending", sending_at: new Date().toISOString() })
@@ -1164,7 +1215,11 @@ async function sendApprovedReply(
     await db.from("reply_drafts").update({ status: "approved" }).eq("id", draft.id).eq("status", "sending");
     throw err;
   }
-  if (result.health) await applyHealth(db, account, result.health, { email: ctx.email, appUrl: ctx.env.APP_URL });
+  // A refusal about the thread says nothing about the account: read as
+  // "restricted", one reply into a sponsored message paused every campaign.
+  if (result.health && !(!result.ok && threadRefusesReplies(result.error))) {
+    await applyHealth(db, account, result.health, { email: ctx.email, appUrl: ctx.env.APP_URL });
+  }
   if (!result.ok) {
     /*
      * A reply the provider would not send is never finished as if it were.
@@ -1190,7 +1245,6 @@ async function sendApprovedReply(
       .update({ status: "failed", resolved_at: new Date().toISOString() })
       .eq("id", draft.id)
       .eq("status", "sending");
-    await flagForHuman(db, conversation.id, `The reply could not be sent: ${words}`, "reply");
     await recordEvent(db, {
       workspaceId: draft.workspace_id,
       name: "reply.failed",
@@ -1198,6 +1252,19 @@ async function sendApprovedReply(
       subjectId: conversation.id,
       payload: { draftId: draft.id, provider: words },
     });
+    /*
+     * A thread that refuses every reply is marked so, said in plain words, and
+     * offered "mark handled" instead of a reply box (migration 0068). Held as
+     * an ordinary failure, the rep was handed the same box to type into again,
+     * and 23 of 32 replies reps typed in three weeks went into those threads.
+     */
+    if (threadRefusesReplies(result.error)) {
+      await markUnreplyable(ctx, { workspaceId: draft.workspace_id, conversationId: conversation.id, why: "refused" });
+      return;
+    }
+    // The provider's sentence names our supplier and a route (rule 54); the
+    // inbox gets what it means, the event keeps the words.
+    await flagForHuman(db, conversation.id, describeReplyRefusal(result.error), "reply");
     return;
   }
 
@@ -1210,7 +1277,9 @@ async function sendApprovedReply(
     workspace_id: draft.workspace_id,
     conversation_id: conversation.id,
     direction: "outbound",
-    source: "agent",
+    // The rep's own words are the rep's (audit 14 Dec 2026): stored as the
+    // agent's, reports and every reader of "what Nora said" counted them.
+    source: replySourceFor(draft.prompt_version),
     body: draft.body,
     provider_message_id: result.providerId ?? null,
     prompt_version: draft.prompt_version,
@@ -1236,8 +1305,51 @@ async function sendApprovedReply(
     prospectId: prospect.id,
     body: draft.body,
     direction: "outbound",
-    authoredBy: "agent",
+    authoredBy: replySourceFor(draft.prompt_version),
     occurredAt: new Date().toISOString(),
+  });
+}
+
+/**
+ * Marks a conversation as one LinkedIn takes no reply in, and holds it once
+ * with that sentence so the rep sees why and can mark it handled.
+ *
+ * Stamped only where nothing was stamped yet, so a second refusal or a
+ * second lookup neither moves the date nor re-holds a conversation the rep
+ * already marked handled. That re-hold is the whole loop this exists to stop.
+ */
+export async function markUnreplyable(
+  ctx: WorkerContext,
+  input: { workspaceId: string; conversationId: string; why: string; hold?: boolean },
+): Promise<void> {
+  const { db } = ctx;
+  const { data: stamped, error } = await db
+    .from("conversations")
+    .update({ unreplyable_at: new Date().toISOString(), unreplyable_reason: UNREPLYABLE_THREAD })
+    .eq("id", input.conversationId)
+    .eq("workspace_id", input.workspaceId)
+    .is("unreplyable_at", null)
+    .select("id");
+  if (error) {
+    // Not stamped (a database before migration 0068): the rep is still told
+    // why, in words, rather than left with a reply box that cannot deliver.
+    if (input.hold !== false) await flagForHuman(db, input.conversationId, UNREPLYABLE_THREAD, "reply");
+    return;
+  }
+  if (!stamped?.length) return;
+  // Drafts waiting on it can never be delivered.
+  await db
+    .from("reply_drafts")
+    .update({ status: "superseded", resolved_at: new Date().toISOString() })
+    .eq("conversation_id", input.conversationId)
+    .eq("status", "pending");
+  if (input.hold !== false) await flagForHuman(db, input.conversationId, UNREPLYABLE_THREAD, "reply");
+  await recordEvent(db, {
+    workspaceId: input.workspaceId,
+    name: "conversation.unreplyable",
+    subjectType: "conversation",
+    subjectId: input.conversationId,
+    payload: { why: input.why },
   });
 }
 

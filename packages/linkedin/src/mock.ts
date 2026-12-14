@@ -6,6 +6,7 @@ import type {
   PendingInvitation,
   HostedAuthLink,
   ChatHistoryMessage,
+  ChatInfo,
   InboundMessage,
   LinkedInProvider,
   ProspectPage,
@@ -296,6 +297,16 @@ export class MockLinkedInProvider implements LinkedInProvider {
 
   async countChatOthers(input: { chatId: string }): Promise<number> {
     return this.chatOthers.get(input.chatId) ?? 1;
+  }
+
+  /** Chats a test marked as refusing replies; every other chat is replyable. */
+  chatInfo = new Map<string, ChatInfo>();
+  /** Set to make `getChatInfo` throw, as a provider that could not be asked. */
+  chatInfoError: string | null = null;
+
+  async getChatInfo(input: { chatId: string }): Promise<ChatInfo> {
+    if (this.chatInfoError) throw new Error(this.chatInfoError);
+    return this.chatInfo.get(input.chatId) ?? { replyable: true, reason: null };
   }
 
   async getChatHistory(input: { chatId: string }): Promise<ChatHistoryMessage[]> {
