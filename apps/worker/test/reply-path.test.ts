@@ -1492,6 +1492,45 @@ describe("somebody who wrote to the rep first (16 Nov 2026)", () => {
     expect(sent.some((m) => m.to === "rep@acme.test" && m.subject.startsWith("New LinkedIn message from"))).toBe(true);
   });
 
+  it("leaves a recruiter who wrote first: no draft, no hold, no email (rule 77, New York Life)", async () => {
+    const { db, ctx, queues, log, linkedin } = harness();
+    launch(db);
+    const sent: Array<{ to: string }> = [];
+    (ctx as unknown as { email: unknown }).email = { send: async (m: { to: string }) => { sent.push(m); return { id: "e1" }; } };
+    const opening = "Hi Anita, I came across your profile and think you'd be a good match for our team. We have some career opportunities.";
+    linkedin.chatHistory.set("chat_new", [{ providerMessageId: "msg_new", fromMe: false, text: opening, sentAt: NOW.toISOString() }]);
+    classifyMock.mockResolvedValue(classification({ intent: "interested" }));
+    await handleInboundMessage(ctx, queues, job(opening));
+    expect(draftMock).not.toHaveBeenCalled();
+    expect(replyJobs(log)).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+    expect(db.rows("events").some((e) => e.name === "reply.solicitation_left")).toBe(true);
+  });
+
+  it("leaves a stranger the classifier calls a solicitation, whatever its words", async () => {
+    const { db, ctx, queues, log, linkedin } = harness();
+    launch(db);
+    const sent: Array<{ to: string }> = [];
+    (ctx as unknown as { email: unknown }).email = { send: async (m: { to: string }) => { sent.push(m); return { id: "e1" }; } };
+    linkedin.chatHistory.set("chat_new", [{ providerMessageId: "msg_new", fromMe: false, text: "Hows Friday looking, Anita?", sentAt: NOW.toISOString() }]);
+    classifyMock.mockResolvedValue({ ...classification({ intent: "interested" }), solicitation: true });
+    await handleInboundMessage(ctx, queues, job("Hows Friday looking, Anita?"));
+    expect(draftMock).not.toHaveBeenCalled();
+    expect(replyJobs(log)).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("leaves a stranger whose read says they are selling to the rep", async () => {
+    const { db, ctx, queues, log, linkedin } = harness();
+    launch(db);
+    linkedin.chatHistory.set("chat_new", [{ providerMessageId: "msg_new", fromMe: false, text: "Quick call this week?", sentAt: NOW.toISOString() }]);
+    readMock.mockResolvedValue(read({ theirAgenda: "selling_to_us" }));
+    await handleInboundMessage(ctx, queues, job("Quick call this week?"));
+    expect(draftMock).not.toHaveBeenCalled();
+    expect(replyJobs(log)).toHaveLength(0);
+    expect(db.rows("reply_drafts")).toHaveLength(0);
+  });
+
   it("takes on a new conversation, writes the person down and answers on autopilot", async () => {
     const { db, ctx, queues, log, linkedin } = harness();
     launch(db);

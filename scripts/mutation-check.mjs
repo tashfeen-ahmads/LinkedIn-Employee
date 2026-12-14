@@ -6101,8 +6101,8 @@ const MUTATIONS = [
     id: "voice/not-ready-gets-no-link",
     rule: "Rule 66: somebody who is not ready is not handed the link",
     file: "apps/worker/src/jobs/inbound.ts",
-    from: "  const sendableLink = move.link ? offeredLink : null;",
-    to: "  const sendableLink = offeredLink;",
+    from: "  let sendableLink = move.link ? offeredLink : null;",
+    to: "  let sendableLink = offeredLink;",
     pkg: "@le/worker",
   },
   {
@@ -6947,6 +6947,10 @@ const MUTATIONS = [
     to: "",
     pkg: "@le/web",
   },
+  { id: "solicitation/stranger-pitch-is-left", rule: "Rule 77: a stranger selling to the rep gets no draft and no email", file: "apps/worker/src/jobs/inbound.ts", from: "  if (!campaign && !classification.optOut) {", to: "  if (false) {", pkg: "@le/worker" },
+  { id: "solicitation/agenda-is-left", rule: "Rule 77: a stranger whose read says they are selling is left", file: "apps/worker/src/jobs/inbound.ts", from: "  if (!campaign && read?.theirAgenda && SOLICITING_AGENDAS.has(read.theirAgenda)) {", to: "  if (false) {", pkg: "@le/worker" },
+  { id: "solicitation/opening-judges-the-thread", rule: "Rule 77: a later warm message is judged by the thread's opening pitch", file: "packages/shared/src/solicitation.ts", from: "  return readsAsSolicitation(input.opening) || readsAsSolicitation(input.latest);", to: "  return readsAsSolicitation(input.latest);", pkg: "@le/shared" },
+  { id: "solicitation/recruiters-read", rule: "Rule 77: a career-opportunity message reads as a solicitation", file: "packages/shared/src/solicitation.ts", from: "  /\\bcareer opportunit/i,\n", to: "", pkg: "@le/shared" },
 ];
 
 /**

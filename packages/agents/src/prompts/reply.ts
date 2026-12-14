@@ -1,6 +1,6 @@
 import { MESSAGE_MAX_CHARS, VOICE_RULES } from "@le/shared";
 
-export const CLASSIFY_PROMPT_VERSION = "reply.classify/2026-11-10-process";
+export const CLASSIFY_PROMPT_VERSION = "reply.classify/2026-12-15-solicitation";
 export const DRAFT_PROMPT_VERSION = "reply.draft/2026-12-02-conversational";
 
 export const CLASSIFY_SYSTEM = `You read one inbound LinkedIn message from a prospect and classify it so the system knows whether an AI may answer or a human must.
@@ -23,7 +23,7 @@ Intent is what they want to happen next, not how polite they are. Read the whole
 - referral: they point you to somebody else.
 - not_interested: a clear no.
 - out_of_office: an automatic away message.
-- spam: unrelated selling or nonsense.
+- spam: unrelated selling, recruiting, event or networking invitations, or nonsense.
 - other: a pleasantry or statement with no ask, such as "thanks for connecting".
 
 When a message both answers a question and says they will look at it later, it is not_now. Choose interested only when they are asking for the next step themselves.
@@ -35,6 +35,8 @@ Telling us the tool or process they already use ("we are on Odoo", "we use HubSp
 Describing how they handle it today ("we use VinSolutions, overnight leads get an auto email and a salesperson replies the next morning") is other, never not_now: it says nothing about timing. not_now needs words about later, budget, or somebody else deciding.
 
 Set optOut true only for an unambiguous request to stop being contacted. "Not right now" is not an opt-out; it is not_now.
+
+Set solicitation true when the sender is selling to, recruiting, or inviting the person you work for, rather than answering or asking about what that person sells: a job or career opportunity, joining their team or agency, a vendor or service pitch, a webinar, event, summit, networking circle, chamber or association invitation, a paid survey or research request, a partnership or lending offer. Judge it from the whole conversation: when the sender opened with their own offer, their later "What time works?" or "Looking forward to it" is about their own offer, so it stays solicitation and its intent is spam, never interested. A solicitation's intent is always spam. Somebody asking about the person's own product or service, or answering a question we asked about it, is never a solicitation.
 
 For not_now, set followUpAfterDays from what the message actually says (for example "circle back in Q2" near the end of Q1 means about 60 days). Leave it unset if the message gives no signal.`;
 

@@ -71,7 +71,8 @@ describe("every session-holding path", () => {
   it("refreshes the session in middleware on every dashboard path", () => {
     const middleware = readFileSync(join(SRC, "middleware.ts"), "utf8");
     expect(middleware).toMatch(/auth\.getSession\(\)/);
-    expect(middleware).toMatch(/response\.cookies\.set/);
+    // The refreshed tokens themselves reach the response, not just any cookie.
+    expect(middleware).toMatch(/of toSet\) response\.cookies\.set\(name, value, options\)/);
     for (const path of ["/app/:path*", "/admin/:path*", "/onboarding/:path*"]) expect(middleware).toContain(path);
   });
 });

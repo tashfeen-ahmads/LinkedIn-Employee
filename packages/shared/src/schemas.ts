@@ -458,6 +458,14 @@ export const ReplyClassificationSchema = z.object({
   referralName: z.string().nullable(),
   followUpAfterDays: z.number().int().min(1).max(180).nullable(),
   confidence: z.number().min(0).max(1),
+  /**
+   * The sender is selling to the rep, not buying from them: a job or
+   * recruiting offer, a vendor pitch, an event, webinar, networking group or
+   * chamber invitation, a paid-research request (rule 77). Required, because
+   * a model-facing schema has no optional keys; a stored classification from
+   * before it lacks the key and reads as false.
+   */
+  solicitation: z.boolean(),
 });
 export type ReplyClassification = z.infer<typeof ReplyClassificationSchema>;
 

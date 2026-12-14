@@ -20,6 +20,7 @@ import {
   matchExclusion,
   prospectSaysBooked,
   replyMove,
+  strangerIsSoliciting,
   type CampaignProspectStatus,
   type ReplyClassification,
 } from "@le/shared";
@@ -30,7 +31,7 @@ import { knowledgeFor } from "../knowledge.js";
 import { loadResearch } from "../research.js";
 import { businessForCampaign, sellerFor } from "../brand.js";
 import { recordEvent } from "../context.js";
-import { flagForHuman } from "../holds.js";
+import { clearHold, flagForHuman } from "../holds.js";
 import { autoSendAt } from "./auto-send.js";
 import { enqueueOnce, jobId } from "../queues.js";
 import type { InboundMessageJob, Queues } from "../queues.js";
@@ -354,6 +355,21 @@ export async function handleInboundMessage(
 
   await db.from("messages").update({ classification: classification as never }).eq("id", inbound.id);
 
+  // Somebody outside every campaign selling to the rep is not a lead (rule 77).
+  if (!campaign && !classification.optOut) {
+    const opening = history[0]?.role === "prospect" ? history[0].text : null;
+    if (strangerIsSoliciting({ modelSaysSolicitation: classification.solicitation === true, opening, latest: job.text })) {
+      await leaveSolicitation(ctx, {
+        workspaceId: job.workspaceId,
+        conversationId: conversation.id,
+        messageId: inbound.id as string,
+        classification,
+        by: classification.solicitation === true ? "classifier" : "words",
+      });
+      return;
+    }
+  }
+
   const decision = applyRules(classification, rules);
 
   if (decision.action === "stop_sequence") {
@@ -563,6 +579,17 @@ export async function handleInboundMessage(
     agenda: read?.theirAgenda,
     fromCampaign: Boolean(campaign),
   };
+  // The read says whose agenda this is; outside a campaign, theirs is not a lead (rule 77).
+  if (!campaign && read?.theirAgenda && SOLICITING_AGENDAS.has(read.theirAgenda)) {
+    await leaveSolicitation(ctx, {
+      workspaceId: job.workspaceId,
+      conversationId: conversation.id,
+      messageId: inbound.id as string,
+      classification,
+      by: `agenda:${read.theirAgenda}`,
+    });
+    return;
+  }
   // The words win over a warm misreading: "when I can convince the owner" is
   // not a yes, whatever the classifier said, and "Yes" answers our question.
   /*
@@ -590,8 +617,9 @@ export async function handleInboundMessage(
       subjectId: conversation.id,
       payload: { intent: classification.intent },
     });
-    // A thumbs-up or a closing "thanks" is not worth an email either.
-    if (!move.quiet) {
+    // A thumbs-up or a closing "thanks" is not worth an email either, and
+    // nor is spam from somebody no campaign wrote to (rule 77).
+    if (!move.quiet && (campaign || intent !== "spam")) {
       await notifyOwnerOfMessage(ctx, {
         ownerUserId: account.user_id as string,
         conversationId: conversation.id,
@@ -1590,6 +1618,51 @@ async function reopenCompletedSequence(
   // it is context only: nothing below may write to a row it did not reopen.
   if (!moved?.length) return null;
   return { id: done.id, campaign_id: done.campaign_id, variant_id: done.variant_id ?? null };
+}
+
+/**
+ * Who wrote first with their own offer: a recruiter, a vendor, an event or a
+ * networking circle. Outside a campaign none of them is a lead (rule 77).
+ */
+const SOLICITING_AGENDAS: ReadonlySet<string> = new Set(["selling_to_us", "hiring_us", "networking"]);
+
+/**
+ * A stranger's own offer is stored, marked and left: no draft, no hold, no
+ * email to the owner (rule 77). Anita at New York Life was emailed recruiters,
+ * webinar hosts and a chamber of commerce as leads, and drafts to them were
+ * approved, so the invitations kept coming. The message stays in the inbox's
+ * history; the conversation stops asking for anybody's time, and a draft
+ * written for an earlier message in it is withdrawn unless a person wrote it.
+ */
+async function leaveSolicitation(
+  ctx: WorkerContext,
+  input: {
+    workspaceId: string;
+    conversationId: string;
+    messageId: string;
+    classification: ReplyClassification;
+    by: string;
+  },
+): Promise<void> {
+  const { db } = ctx;
+  await db
+    .from("messages")
+    .update({ classification: { ...input.classification, intent: "spam", solicitation: true } as never })
+    .eq("id", input.messageId);
+  await db
+    .from("reply_drafts")
+    .update({ status: "superseded", resolved_at: new Date().toISOString() })
+    .eq("conversation_id", input.conversationId)
+    .eq("status", "pending")
+    .neq("prompt_version", "manual");
+  await clearHold(db, input.conversationId, "reply");
+  await recordEvent(db, {
+    workspaceId: input.workspaceId,
+    name: "reply.solicitation_left",
+    subjectType: "conversation",
+    subjectId: input.conversationId,
+    payload: { by: input.by },
+  });
 }
 
 async function loadHistory(

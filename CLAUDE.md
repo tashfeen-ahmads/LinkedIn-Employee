@@ -2635,6 +2635,27 @@ tests that were verified by deliberately breaking the code.
     listed on Meetings under "Booked elsewhere", from the event and never as
     a `meetings` row.
 
+77. **Somebody selling to the rep is not a lead.** Nora reads the rep's whole
+    LinkedIn inbox, so recruiters, vendors, webinar hosts, chambers and
+    networking circles arrive beside real prospects. They were classified on
+    politeness: a recruiter's "How's Friday looking, Anita?" read as
+    interested, a reply was drafted and approved, and the rep was emailed it
+    as a lead, so the invitations kept coming (New York Life, 15 Dec 2026:
+    185 such "interested" messages across seven workspaces since 1 Nov).
+
+    Outside a campaign, a conversation is left when the classifier says
+    `solicitation`, when the thread's opening or the latest message reads as
+    one (`strangerIsSoliciting`, `packages/shared/src/solicitation.ts`, the
+    deterministic floor, as rule 7's), or when the conversation read says
+    `selling_to_us`, `hiring_us` or `networking`. Left means stored as spam
+    with `solicitation: true`, a machine draft from an earlier message
+    withdrawn, the reply hold cleared and `reply.solicitation_left` recorded:
+    no draft, no hold, no email (`leaveSolicitation`). Spam from somebody no
+    campaign wrote to is not emailed either; spam on a campaign still is
+    (rule 71). An opt-out is handled first. On a campaign nothing changes: a
+    prospect we wrote to who answers with their own offer is still our
+    conversation, and a hiring enquiry there is often the sale.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the
