@@ -2,6 +2,22 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-15: Keyword research, batch 1 article upgrades, Learn-your-business onboarding
+
+**Keyword research** (owner choice: SERP + autocomplete only, no Semrush): 163 rows (about 487 phrases with variants) in `docs/seo/keywords/2026-12-15-keywords.csv`, cluster map, 10 ranked new-page candidates and H2 gaps per existing page in `docs/seo/keywords/2026-12-15-clusters.md`. No volume or KD numbers (none invented). Bing autosuggest returned nothing on the day.
+
+**Batch 1** (owner pace: 5 pages per batch, deploy each). Body-only; no URL, title, H1, meta or existing H2 changed. Writer, then a fresh cold rater + fact checker, then gatekeeper:
+- `/linkedin-automation-limits`: gap H2s (per month, plan table, messages, InMail, 30,000 cap); accuracy fixes (no LinkedIn weekly figure is published; commercial use limit wording). Rater: body 91 to 95. **Owner item:** description is 159 chars (rule 155, pre-existing); proposed 147-char text in `docs/seo/pages/linkedin-automation-limits/05-rater.md`.
+- `/guides/linkedin-weekly-invitation-limit`: PASS (92 to 94).
+- `/guides/withdraw-pending-linkedin-invitations`: PASS (91 to 95).
+- `/guides/linkedin-connection-request-templates`: 3 new H2s (business owners and founders, after a profile view or engagement, etiquette), 6 new notes, 3,120 to 4,041 words. PASS (91 to 93).
+- `/guides/linkedin-account-restricted`: writer failed on an API timeout; moves to batch 2.
+- `updated` moved to 2026-12-15 on those four.
+
+**Product (same deploy):** onboarding step 1 is "Teach Nora your business" (website + LinkedIn company page + own words, one button); the LinkedIn page is read through the rep's account once LinkedIn connects (rule 78); What Nora learned is a brief with each fact's source. `/how-it-works` should gain a section on this (next batch, through the agents).
+
+**Batch 2 queue:** account-restricted, is-linkedin-automation-safe, connection-note-character-limit, acceptance-rate, book-meetings-from-linkedin (H2 gaps listed in the clusters file).
+
 ## 2026-12-14: Phase 5, the rulebook applied and made a build gate (branch `phase5-seo`, not deployed)
 
 **Done (code, on the branch; nothing pushed, deployed or submitted):**
