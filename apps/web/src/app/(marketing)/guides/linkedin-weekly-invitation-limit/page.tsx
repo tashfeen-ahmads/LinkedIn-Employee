@@ -57,8 +57,12 @@ const FAQ = [
     a: "No. LinkedIn’s help center says withdrawing pending invitations will not remove an invitation restriction, and after withdrawing you cannot invite the same person again for up to three weeks. Withdrawing very old invitations is still worth doing for the account’s health, because invitations left pending are one of the reasons LinkedIn gives for restrictions.",
   },
   {
+    q: "Can LinkedIn support remove an invitation restriction?",
+    a: "No. As of December 2026 LinkedIn’s help center says it will not remove an invitation restriction on request and cannot shorten the wait, and that support cannot share more about why the restriction was applied. Most lift on their own within a week, so the useful work while you wait is on the list and the notes, not on a ticket.",
+  },
+  {
     q: "Does a higher SSI let you send more invitations?",
-    a: "Not as far as anyone can show. LinkedIn’s Social Selling Index measures how you use the platform, and LinkedIn has never said it changes the invitation limit. Vendor guides that tie a score of 70 or more to a higher allowance cite no source. A strong acceptance rate plausibly matters more, because ignored invitations are a trigger LinkedIn does name.",
+    a: "Not as far as anyone can show. LinkedIn’s Social Selling Index measures how you use the platform, and LinkedIn has never said it changes the invitation limit, and as of December 2026 its own page on the score says it no longer reflects how selling works today. Vendor guides that tie a score of 70 or more to a higher allowance cite no source. A strong acceptance rate plausibly matters more, because ignored invitations are a trigger LinkedIn does name.",
   },
 ];
 
@@ -79,6 +83,33 @@ const PUBLISHED = [
   { label: "A weekly number", values: ["Not published", "Third-party reports cluster around 100 a week and range higher."] },
   { label: "When the week resets", values: ["Not published", "Most reports describe a rolling seven-day window. Unconfirmed."] },
   { label: "Whether paid plans or SSI get more", values: ["Not published", "Reports conflict, and none cite LinkedIn."] },
+];
+
+/* Invitation restriction against account restriction, from LinkedIn Help 4800, a550555 and 90586. */
+const RESTRICTION_KINDS = [
+  {
+    label: "What stops",
+    values: ["New connection requests only", "Some or all of the account, as the notice describes"],
+  },
+  {
+    label: "What still works",
+    values: ["Messages, replies, posts and accepting invitations", "Only what the notice leaves open"],
+  },
+  {
+    label: "Usual cause",
+    values: [
+      "Many invitations in a short time, or many ignored, left pending or marked as spam",
+      "Suspected automation, or other behavior LinkedIn treats as harmful",
+    ],
+  },
+  {
+    label: "How it ends",
+    values: ["Most lift on their own within a week; too many pending can mean a month", "At the time given in the notice"],
+  },
+  {
+    label: "What to do",
+    values: ["Stop inviting and wait; support cannot lift it", "Turn off the tool or extension, then wait for that time"],
+  },
 ];
 
 export default function Page() {
@@ -213,14 +244,32 @@ export default function Page() {
       </p>
       <h3 id="check-sent">How to check what you have sent in the last seven days</h3>
       <p>
-        On desktop, open <strong>My Network</strong>, choose <strong>Manage</strong> next to Invitations, then the{" "}
+        LinkedIn shows no counter of invitations left for the week, and its help center describes none, so the only way to
+        know is to count. On desktop, open <strong>My Network</strong>, choose <strong>Manage</strong> next to Invitations, then the{" "}
         <strong>Sent</strong> tab (on the app: My Network, Invitations, Sent). It lists only the invitations still waiting for
         an answer, so it undercounts: anyone who accepted since has left that list and joined your connections. To count the
         week, add the pending invitations sent in the last seven days to the people who connected with you in the same days. A
         tool&rsquo;s own log is the fuller record, but only for what that tool sent.
       </p>
+
+      <h2 id="invitation-vs-account">Invitation restriction vs account restriction</h2>
       <p>
-        If what you see is a restriction notice rather than the weekly banner, our{" "}
+        People use &ldquo;restricted&rdquo; for two different things, and the fix depends on which one you have. The weekly
+        banner and an invitation restriction only stop new connection requests. An account restriction reaches further, and the
+        notice usually says so in its first line. As of December 2026, LinkedIn&rsquo;s page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity on LinkedIn</a>{" "}
+        tells you to turn off the tool or browser extension involved, and says the account comes back on its own at the time
+        given in the notice.
+      </p>
+      <CompareTable
+        caption="How an invitation restriction differs from an account restriction, from LinkedIn’s help center as of December 2026"
+        columns={["Invitation restriction", "Account restriction"]}
+        rows={RESTRICTION_KINDS}
+      />
+      <p>
+        The weekly limit sits on the left of that table, and it stays there if you stop when the banner appears. The usual way
+        to cross to the right is to keep a tool pushing invitations into a refused account, or to hit the limit week after week.
+        If your notice is the right-hand kind, our{" "}
         <Link href="/guides/linkedin-account-restricted">plan for a restricted LinkedIn account</Link> has the first 48 hours.
       </p>
 
@@ -262,8 +311,19 @@ export default function Page() {
         Navigator accounts with a strong Social Selling Index. None cite LinkedIn.
       </p>
       <p>
+        LinkedIn itself points the other way. As of December 2026, its help page on{" "}
+        <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">what happens when you reach the invitation limit</a>{" "}
+        says the limits apply to all members, Basic and Premium alike, and that you cannot buy more invitations while you are
+        restricted. What Premium does change, on the same page, is the note: free members can add a personal message to five
+        connection requests a month, and Premium members can add one to every request. That changes how each invitation reads,
+        not how many you can send.
+      </p>
+      <p>
         The SSI version is the most repeated and the least supported. SSI is LinkedIn&rsquo;s score for how you use the platform; we
-        found no LinkedIn statement linking it to the invitation limit. The likelier explanation for the anecdotes is that people
+        found no LinkedIn statement linking it to the invitation limit. As of December 2026, LinkedIn&rsquo;s own{" "}
+        <a href="https://business.linkedin.com/sell/resources/SSI" rel="nofollow noopener" target="_blank">page about the Social Selling Index</a>{" "}
+        goes further and says the score no longer reflects how selling works today and does not always match sales results. A
+        score LinkedIn steps back from is a poor key to a hidden allowance. The likelier explanation for the anecdotes is that people
         with high scores also tend to have high acceptance rates, and acceptance is a factor LinkedIn does name. Nora applies the
         same weekly ceiling to every account, paid or not. Where a paid plan does matter is search: Sales Navigator filters find
         better-fit people, and better-fit people accept.
