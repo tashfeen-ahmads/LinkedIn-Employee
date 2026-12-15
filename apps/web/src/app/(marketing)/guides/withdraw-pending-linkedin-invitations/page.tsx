@@ -25,6 +25,7 @@ const PILE_WITH_RULE = Math.round((WEEKLY * WITHDRAW_DAYS) / 7);
 const PILE_IF_LEFT = WEEKLY * EXPIRY_WEEKS;
 const TIMES_LONGER = Math.round((EXPIRY_WEEKS * 7) / WITHDRAW_DAYS);
 const PILE_WARN = LINKEDIN_LIMITS.pendingInvitesWarn;
+const REINVITE_BLOCK = LINKEDIN_LIMITS.reinviteBlockDays;
 const PER_EVENING = LINKEDIN_LIMITS.withdrawPerDayEvening;
 const PER_DAY_OFF = LINKEDIN_LIMITS.withdrawPerDayDayOff;
 /** A Monday to Friday account: five evenings and two days off. */
@@ -69,11 +70,11 @@ const FAQ = [
   },
   {
     q: "How many pending invitations can you have on LinkedIn?",
-    a: "LinkedIn does not publish a number. It says too many outstanding invitations can restrict an account for up to a month. Third-party guides quote different ceilings, and none cites LinkedIn; one vendor’s help center advises staying under 800. A safer target than any ceiling is a pile that never holds more than a few weeks of sending.",
+    a: "LinkedIn does not publish a number. It says too many outstanding invitations can restrict an account for up to a month. Figures quoted around the web differ widely, and none of them comes from LinkedIn. A safer target than any ceiling is a pile that never holds more than a few weeks of sending.",
   },
   {
     q: "Does withdrawing restore the weekly limit?",
-    a: "There is no sign that it does. LinkedIn says withdrawing does not lift an invitation restriction, and it publishes nothing suggesting a withdrawn invitation stops counting toward a weekly allowance. Third-party guides say withdrawn invitations still count. Plan as if every invitation you send is spent the moment it goes.",
+    a: "There is no sign that it does. LinkedIn’s page on reaching the invitation limit says withdrawing pending invitations will not remove the restriction, and it publishes nothing suggesting a withdrawn invitation stops counting toward a weekly allowance. Plan as if every invitation you send is spent the moment it goes.",
   },
   {
     q: "Can you withdraw an invitation to a LinkedIn Page or event?",
@@ -87,7 +88,7 @@ const KNOWN = [
   { label: "Does the recipient get notified of a withdrawal?", values: ["Published", "No."] },
   { label: "Can you re-invite someone you withdrew?", values: ["Published", "Not for up to three weeks."] },
   { label: "Do unanswered invitations expire?", values: ["Published", "Yes, after six months, with up to two reminders first."] },
-  { label: "How many pending invitations are too many?", values: ["Not published", "Vendor figures differ; one advises under 800."] },
+  { label: "How many pending invitations are too many?", values: ["Not published", "Figures quoted elsewhere differ, and none comes from LinkedIn."] },
   { label: "Can you withdraw in bulk on LinkedIn?", values: ["Published", "No. LinkedIn’s help center says there is no bulk option."] },
 ];
 
@@ -131,11 +132,8 @@ export default function Page() {
       <h2 id="sent-invitations">Where to find your sent LinkedIn invitations</h2>
       <p>
         Every invitation you have sent that nobody has answered yet lives in one place: the <strong>Sent</strong> tab of
-        LinkedIn&rsquo;s invitation manager. On desktop, open <strong>My Network</strong>, click <strong>Manage</strong> (or{" "}
-        <strong>Show all</strong> when you have invitations waiting for you), then <strong>Sent</strong>. In the app, tap{" "}
-        <strong>My Network</strong>, then <strong>Invitations</strong>, then <strong>Sent</strong>. Those are the paths{" "}
-        <a href={LI_WITHDRAW} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s withdrawal help page</a> gives as
-        of December 2026.
+        LinkedIn&rsquo;s invitation manager, under <strong>My Network</strong>. The click by click route for desktop and
+        the app is in the next section.
       </p>
       <p>
         The list holds three kinds of invitation: to connect with a person, to follow a LinkedIn Page and to join an Event.
@@ -151,14 +149,14 @@ export default function Page() {
         {PILE_WITH_RULE}, and every acceptance makes it smaller. The same sending with nothing withdrawn can build to{" "}
         {PILE_IF_LEFT.toLocaleString("en-US")} before the first ones expire. If your Sent tab is much longer than two weeks of
         your own sending, you have a backlog, most likely from months ago. Nora reads that number for every connected account
-        and tells the owner once it passes {PILE_WARN}, unless cleanup of older invitations is already switched on.
+        and tells the owner once it reaches {PILE_WARN}, unless cleanup of older invitations is already switched on.
       </p>
 
       <h2 id="how-to">How to withdraw pending LinkedIn invitations, on desktop and mobile</h2>
       <h3 id="desktop">On desktop</h3>
       <p>
-        As <a href={LI_WITHDRAW} rel="noopener nofollow" target="_blank">LinkedIn&rsquo;s help center</a> describes it as of
-        October 2026:
+        As <a href={LI_WITHDRAW} rel="noopener nofollow" target="_blank">LinkedIn&rsquo;s withdrawal help page</a> describes it as of
+        December 2026:
       </p>
       <ol>
         <li>
@@ -187,14 +185,13 @@ export default function Page() {
           Tap <strong>My Network</strong> in the bottom bar.
         </li>
         <li>
-          Tap <strong>Invitations</strong> at the top of the screen (on some versions, <strong>Manage</strong>).
+          Tap <strong>Invitations</strong> at the top of the screen.
         </li>
         <li>
           Tap the <strong>Sent</strong> tab.
         </li>
         <li>
-          Tap <strong>Withdraw</strong> next to the invitation and confirm. On some app versions it sits behind the three-dot
-          menu beside the name.
+          Tap <strong>Withdraw</strong> next to the invitation, then confirm in the pop-up.
         </li>
       </ol>
       <p>
@@ -246,10 +243,10 @@ export default function Page() {
       <h2 id="how-many">How many pending invitations is too many? What is known and what is not</h2>
       <p>
         This is where most guides state a number with confidence. LinkedIn does not publish one. Here is
-        what LinkedIn and others actually say as of October 2026.
+        what is published and what is not, as of December 2026.
       </p>
       <CompareTable
-        caption="What is known about pending LinkedIn invitations, as of October 2026"
+        caption="What is known about pending LinkedIn invitations, as of December 2026"
         columns={["Status", "What is known"]}
         rows={KNOWN}
       />
@@ -276,9 +273,8 @@ export default function Page() {
       <p>
         Withdrawing is sometimes sold as a way to send more. LinkedIn&rsquo;s page on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a550555" rel="nofollow noopener" target="_blank">reaching the invitation limit</a> says nothing that
-        supports it:
-        an invitation is counted when it is sent, and third-party guides report that withdrawn invitations
-        still count toward the week. Withdrawing a hundred invitations on Monday morning does not turn into
+        supports it. Nothing LinkedIn publishes suggests a withdrawn invitation stops counting, so treat each one as spent
+        the moment it is sent. Withdrawing a hundred invitations on Monday morning does not turn into
         a hundred more to send on Monday afternoon. How the week is counted, and why it binds before the
         daily number, is in our guide to the{" "}
         <Link href="/guides/linkedin-weekly-invitation-limit">LinkedIn weekly invitation limit</Link>.
@@ -299,9 +295,11 @@ export default function Page() {
 
       <h3 id="restriction">It does not lift a restriction</h3>
       <p>
-        If LinkedIn has already stopped you sending invitations, withdrawing pending ones will not lift it;
-        LinkedIn&rsquo;s help page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says so plainly, and says its support team will not lift one on request.
+        If LinkedIn has already stopped you sending invitations, withdrawing pending ones will not lift it. The same
+        invitation limit page says withdrawing &ldquo;will not remove the restriction,&rdquo; and LinkedIn&rsquo;s help
+        page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> adds that its support team cannot remove one on request. For too many outstanding
+        invitations, that page says to wait up to a month.
         Withdrawing still helps the next week, because the outstanding pile is one of the named causes. What
         to do while you wait is in{" "}
         <Link href="/guides/linkedin-account-restricted">what to do when your LinkedIn account is restricted</Link>.
@@ -341,19 +339,19 @@ export default function Page() {
         weak, the fix is a better first note to the next person, not a second note to this one.
       </p>
       <p>
-        Nora takes the stricter line: once somebody has been sent an invitation from a workspace, no campaign
-        in that workspace sends them another, ever. A person whose invitation Nora withdraws is closed and marked
-        as not accepted, and they are not picked up again by a later search. The three-week lockout
-        never comes into play.
+        Nora takes the stricter line. A person Nora has invited from a workspace is never invited again by any campaign
+        there, so when Nora withdraws one of its own invitations, that person is closed as not accepted and the three-week
+        lockout never comes into play. When cleanup withdraws one of your older invitations, the person is kept out of
+        Nora&rsquo;s searches for {REINVITE_BLOCK} days, past LinkedIn&rsquo;s three weeks.
       </p>
 
       <h2 id="rule">A conservative housekeeping rule</h2>
       <p>If you want one rule to follow, by hand or with any tool, this is ours:</p>
       <ul>
         <li>
-          <strong>Withdraw anything still pending after {WITHDRAW_DAYS} days.</strong> In one published study of
-          16,492 requests, 88% of acceptances arrived within a week. An
-          invitation still waiting after {WITHDRAW_DAYS} days is unlikely to turn.
+          <strong>Withdraw anything still pending after {WITHDRAW_DAYS} days.</strong> Two weeks is time enough for
+          the person to see it, and people who mean to accept usually do so soon after they see it. An invitation still
+          waiting after {WITHDRAW_DAYS} days is unlikely to turn.
         </li>
         <li>
           <strong>Do it regularly and in small batches,</strong> oldest first, rather than hundreds in one
@@ -380,8 +378,8 @@ export default function Page() {
         never overnight, and nothing sent in the last week is ever touched. That sits alongside the daily
         and weekly caps on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits page</Link>. LinkedIn&rsquo;s user
-        agreement prohibits automated activity, so no tool can promise an account will never be restricted;
-        keeping the pending pile small removes one of the reasons LinkedIn names. See{" "}
+        agreement prohibits automated activity, so restriction is always possible with any tool; keeping the pending pile
+        small removes one of the reasons LinkedIn names. See{" "}
         <Link href="/how-it-works">how Nora handles withdrawals for you</Link>, or browse more{" "}
         <Link href="/guides">LinkedIn outreach guides</Link>.
       </p>
