@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FREE_NOTES_PER_MONTH, INVITE_NOTE_MAX_CHARS } from "@le/shared";
 import { ArticleLayout, CompareTable, articleMeta, type Faq } from "@/components/article";
-import { Gb1Pairs, Gb1Summary, NOTE_AIM } from "@/components/seo/gb1-visuals";
+import { Gb1Pairs, Gb1Summary } from "@/components/seo/gb1-visuals";
 import {
   ENGAGEMENT_TEMPLATES,
   RECIPIENT_TEMPLATES,
@@ -21,6 +21,10 @@ const PATH = "/guides/linkedin-connection-request-templates";
 export const metadata: Metadata = articleMeta(PATH);
 
 const COUNT = everyTemplate().length;
+/** The shortest and longest note on the page, counted from the notes themselves. */
+const LENGTHS = everyTemplate().map((t) => noteLength(templateText(t)));
+const SHORTEST = Math.min(...LENGTHS);
+const LONGEST = Math.max(...LENGTHS);
 
 /*
  * Generic notes and their rewrites. The rewrites' counts are computed, so the
@@ -64,7 +68,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How long can a LinkedIn connection note be?",
-    a: `LinkedIn’s help pages, as found in October 2026, give ${LINKEDIN_NOTE_LIMITS.free} characters for a note from a free account, and guides list ${LINKEDIN_NOTE_LIMITS.premium} for Premium. Aim for about ${NOTE_AIM.low} to ${NOTE_AIM.high} characters and treat ${INVITE_NOTE_MAX_CHARS} as the hard stop: that works on every account, and it is the cap Nora enforces.`,
+    a: `Write to ${INVITE_NOTE_MAX_CHARS} characters. LinkedIn’s help page on personalized invitations states ${LINKEDIN_NOTE_LIMITS.free} and names no higher figure for Premium, though some guides list ${LINKEDIN_NOTE_LIMITS.premium} (checked December 2026). A note this size fits on any account and is the cap Nora holds every note to. The ${COUNT} notes on this page run from ${SHORTEST} to ${LONGEST} characters, which is room for one real detail and a short close.`,
   },
   {
     q: "Should I add a note to a LinkedIn connection request?",
@@ -142,7 +146,7 @@ export default function Page() {
 
       <h2 id="shapes">Templates are shapes, not text</h2>
       <p>
-        Many template collections we read in October 2026 hand you finished sentences with a{" "}
+        Most template collections hand you finished sentences with a{" "}
         <code>{"{first_name}"}</code> gap. That is a fine place to start, but a finished sentence is
         easy to spot, because the reader may already have received it, word for word, from somebody
         else.
@@ -187,10 +191,10 @@ export default function Page() {
         <section className="gb1-sit" aria-labelledby="rule-length">
           <h3 id="rule-length">Up to {INVITE_NOTE_MAX_CHARS} characters</h3>
           <p className="gb1-sit-when">
-            <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help pages</a> give {LINKEDIN_NOTE_LIMITS.free} on a free account and guides list{" "}
-            {LINKEDIN_NOTE_LIMITS.premium} for Premium (October 2026). Aim for {NOTE_AIM.low} to {NOTE_AIM.high} and
-            stop at {INVITE_NOTE_MAX_CHARS}: over it, LinkedIn can refuse the whole invitation. Every template here
-            leaves {TEMPLATE_HEADROOM} or more spare.{" "}
+            <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page</a> caps a note at {LINKEDIN_NOTE_LIMITS.free} characters
+            and gives Premium no higher figure, though some guides list {LINKEDIN_NOTE_LIMITS.premium} (checked December
+            2026). Stay at {INVITE_NOTE_MAX_CHARS} or under: a longer note can get the whole invitation refused. The notes
+            below run {SHORTEST} to {LONGEST}, so each leaves at least {TEMPLATE_HEADROOM} spare for a longer name.{" "}
             <Link href="/guides/linkedin-connection-note-character-limit">Why the published figures disagree</Link>.
           </p>
         </section>
@@ -335,8 +339,8 @@ export default function Page() {
         <li>
           <strong>Mass sending to people you do not know.</strong>{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s own help pages</a>
-          say invitations can be restricted when too many recipients say they do not know you.
-          Notes that land with the right people protect the account as well as the acceptance rate,
+          name sending too many invitations to people you do not know as the most common reason
+          invitations get restricted. Notes that land with the right people protect the account as well as the acceptance rate,
           which our <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rate guide</Link>{" "}
           explains.
         </li>
@@ -365,7 +369,7 @@ export default function Page() {
         <li>
           <strong>Do not resend to get a better note in.</strong>{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/62008" rel="nofollow noopener" target="_blank">After you withdraw an invitation</a>,
-          LinkedIn says you cannot invite that person again for up to three weeks. Clear out old ones
+          LinkedIn blocks a fresh invitation to the same member for as long as three weeks. Clear out old ones
           on a schedule instead, as our guide on{" "}
           <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link>{" "}
           explains.
@@ -388,8 +392,8 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>One note per prospect, with its details shown.</strong> Each note is written from
-          that person&rsquo;s own profile, and the details it used are listed beside it, like the
+          <strong>One note per prospect, with its details shown.</strong> Nora reads each
+          prospect&rsquo;s headline, role and company before writing, and the details it used are listed beside it, like the
           &ldquo;Uses&rdquo; line on every template above. A note with nothing specific to stand on is
           flagged for you rather than passed off as personal.
         </li>

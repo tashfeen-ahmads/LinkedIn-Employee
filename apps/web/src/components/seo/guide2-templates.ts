@@ -450,11 +450,11 @@ export const ENGAGEMENT_TEMPLATES: readonly NoteTemplate[] = [
     parts: [
       "Hi ",
       { slot: "first name", fill: "Mia" },
-      ", glad the post on ",
-      { slot: "post topic", fill: "quoting jobs by phone" },
-      " landed. You run ",
+      ", you run ",
       { slot: "their role", fill: "estimating at Crestline" },
-      ", so I would like to hear how you handle it. Glad to connect.",
+      ", and ",
+      { slot: "post topic", fill: "quoting jobs by phone" },
+      " is the part of that job I write about most. Would like to hear how you handle it. Glad to connect.",
     ],
   },
 ];
