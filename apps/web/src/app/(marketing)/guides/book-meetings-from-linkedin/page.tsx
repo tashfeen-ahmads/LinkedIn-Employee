@@ -49,6 +49,10 @@ const FAQ = [
     a: "Do not argue or ask why. If you reply at all, one line is enough: thank them and confirm you will not follow up. Then make sure no sequence, colleague or second campaign writes to them again. Nora treats 'not interested' as an opt-out: it sends nothing further and marks the person do-not-contact across the workspace.",
   },
   {
+    q: "What is the best LinkedIn message to get a meeting?",
+    a: "The one sent after they reply, not before. It answers their question in a sentence or two, says in one line what the call would cover for them, and offers two or three exact times with a length and a time zone. Under 60 words is plenty. A first message that asks for a meeting before any conversation is the one most often ignored.",
+  },
+  {
     q: "Can an AI book meetings from LinkedIn?",
     a: "Yes, within limits. Nora drafts replies, offers times worked out from the availability the rep sets, and books a time the prospect accepts after checking it is still free. The model never invents a time or a link. By default a person approves each reply before it sends, and pricing, legal and negative messages wait for a person.",
   },
@@ -84,6 +88,52 @@ const PATH_ROWS = [
   {
     label: "Booking",
     values: ["Confirm in the thread and send the invitation at once.", "Booking a time nobody offered, or one already taken."],
+  },
+];
+
+/* Replies that are not yet a yes or a no, and the answer that keeps the meeting in reach. */
+const OBJECTION_ROWS = [
+  {
+    label: "\"Send me some info\"",
+    values: [
+      "Often a polite way out, sometimes a real request from someone who reads before they meet.",
+      "Two or three lines in the thread, not a deck. Then one offer: a short call if the lines raise questions.",
+    ],
+  },
+  {
+    label: "\"How much does it cost?\"",
+    values: [
+      "Interest. Nobody asks the price of something they have ruled out.",
+      "Answer with what you can say plainly, such as how pricing is worked out or where it starts. Offer the call for their exact setup.",
+    ],
+  },
+  {
+    label: "\"We already use something for this\"",
+    values: [
+      "They have the problem and have paid to solve it once.",
+      "Ask one question about what still annoys them about it. If nothing does, thank them and stop.",
+    ],
+  },
+  {
+    label: "\"Talk to my colleague\"",
+    values: [
+      "A referral, which is better than a yes from the wrong person.",
+      "Ask whether you may mention their name, then write to the colleague once, saying who sent you.",
+    ],
+  },
+  {
+    label: "\"How did you find me?\"",
+    values: [
+      "Caution, not hostility.",
+      "Tell them plainly: the search, the post or the shared group that led you to them, and why it fit.",
+    ],
+  },
+  {
+    label: "\"Is this message automated?\"",
+    values: [
+      "A test of whether the rest of the thread can be trusted.",
+      "Tell the truth about how it was written and who reads the replies. A dodge here ends the conversation.",
+    ],
   },
 ];
 
@@ -135,8 +185,8 @@ export default function Page() {
         </ul>
       </Callout>
       <p>
-        This guide is written from the rules Nora follows when it answers replies and books meetings. Where a rule is ours
-        rather than LinkedIn&apos;s, it says so.
+        This guide is written from the rules that <Link href="/">Nora, an AI SDR for LinkedIn</Link>, follows when it
+        answers replies and books meetings. Where a rule is ours rather than LinkedIn&apos;s, it says so.
       </p>
 
       <h2 id="path">The path from acceptance to meeting</h2>
@@ -167,10 +217,10 @@ export default function Page() {
       </p>
       <p>
         So the order is: connect, open a conversation, and make the offer when they answer. In Nora this
-        is a written rule rather than a style tip. The connection note carries no pitch and no link. Nora
-        checks for acceptances every hour and sends the first message {FOLLOW_UP_MIN} to {FOLLOW_UP_MAX}{" "}
-        minutes after it notices one, inside working hours, so usually within a couple of hours of the
-        acceptance. That message only starts a conversation. The pitch, a single line of at most{" "}
+        is a written rule rather than a style tip. The connection note carries no pitch and no link. An
+        hourly check spots each new connection, and the opening message follows {FOLLOW_UP_MIN} to{" "}
+        {FOLLOW_UP_MAX} minutes later, never outside the account&apos;s working hours. That opener only
+        starts a conversation. The pitch, a single line of at most{" "}
         {PITCH_MAX_CHARS} characters that a person on your team approved, is sent when they reply, adapted to
         what they actually said.
       </p>
@@ -193,8 +243,54 @@ export default function Page() {
         A reply that is only polite (&quot;Thanks for connecting!&quot;) is not yet a reason to ask for time. Ask
         one question about their side of the problem first. If you need a fuller picture of the messages
         between acceptance and reply, the{" "}
-        <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence guide</Link> covers
-        how many to send and how far apart.
+        <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence guide</Link> sets out
+        the count and the spacing.
+      </p>
+
+      <h2 id="positive-reply">How to respond to a positive reply on LinkedIn</h2>
+      <p>
+        A positive reply is the most valuable message in the whole campaign, and the easiest one to waste. The person is
+        in the app, thinking about your note, right now. Tomorrow they are thinking about something else.
+      </p>
+      <p>
+        <strong>Answer the same working day.</strong> A few hours is fine. Next week is a reply to somebody who has moved
+        on. When Nora answers a reply, it does not wait for the account&apos;s sending hours, because an answer to a person
+        who wrote to you is not outreach. The daily message cap still applies.
+      </p>
+      <p>
+        <strong>Keep it to three parts.</strong> Answer what they asked in one or two sentences. Say in one line what a
+        short call would give them. Then offer two or three exact times. Leave out the deck, the case study and the list
+        of features: every extra line is one more thing to read before they can say yes.
+      </p>
+      <p>Here is a reply and an answer that does all three:</p>
+      <blockquote>
+        <p>
+          <strong>Them:</strong> Interesting. Does this work for a team of five, or is it built for bigger companies?
+        </p>
+        <p>
+          <strong>You:</strong> Yes, it works for a team of five. Easier to show
+          you on your own numbers than to type it. Tue 10 a.m. or Thu 9:30 a.m. ET, 20 minutes?
+        </p>
+      </blockquote>
+      <p>
+        <strong>Stay in the thread.</strong> Keep the conversation on LinkedIn unless they move it. Ask for an email
+        address only once a time is agreed, and only to send the invitation.
+      </p>
+
+      <h3 id="gone-quiet">If they go quiet after saying yes</h3>
+      <p>
+        Silence after a warm reply is usually a busy day, not a change of mind. Before you read anything into it, know
+        what LinkedIn shows you. As of December 2026, LinkedIn&apos;s help center says a{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/71013" rel="nofollow noopener" target="_blank">small profile photo appears next to a message</a>{" "}
+        once the other person has read it, and that if read receipts are turned off, nobody in the conversation can see
+        whether messages were read. A message that still says{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a569649" rel="nofollow noopener" target="_blank">&quot;Sent&quot; in LinkedIn&apos;s message indicators</a>{" "}
+        may have been read by somebody who switched them off.
+      </p>
+      <p>
+        So wait two or three working days, then send one short nudge with a fresh pair of times. If that gets nothing,
+        treat it as a &quot;not now&quot; and use the timing reply further down this page, rather than writing a third time
+        that week.
       </p>
 
       <h2 id="offer-times">Offer real times, not &quot;a quick call sometime&quot;</h2>
@@ -326,8 +422,7 @@ export default function Page() {
       <p>
         A booking link is the right tool at the right moment: when somebody asks for one, when none of the
         times you offered suit, or once the conversation is warm enough that sending your calendar is a
-        convenience rather than a demand. Even Calendly&apos;s own advice is to suggest a meeting once you have
-        a rapport going and then share the link. The common mistake is using the link as the opener.
+        convenience rather than a demand. The common mistake is using the link as the opener.
       </p>
       <p>As of October 2026, there are three ways people share one on LinkedIn:</p>
       <ul>
@@ -340,8 +435,8 @@ export default function Page() {
           <strong>Put it on your profile.</strong> LinkedIn&apos;s help center describes a{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/a1484520" rel="nofollow noopener" target="_blank">custom profile button</a> for Premium Business, Sales Navigator and Recruiter Lite subscribers, with &quot;Book an appointment&quot;
           among the presets. Calendly{" "}
-          <a href="https://www.socialmediatoday.com/news/linkedin-adds-calendly-integration-custom-profile-cta-buttons/743152/" rel="nofollow noopener" target="_blank">announced an integration with that button</a>{" "}
-          in March 2025 and said
+          <a href="https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client" rel="nofollow noopener" target="_blank">announced an integration with that button</a>{" "}
+          on 20 March 2025 and said
           more than 165,000 LinkedIn users already featured a Calendly link on their profile.
         </li>
         <li>
@@ -353,13 +448,19 @@ export default function Page() {
 
       <h3 id="not-in-the-request">Never in the connection request</h3>
       <p>
-        A connection note has {INVITE_NOTE_MAX_CHARS} characters on a free LinkedIn account (more on
-        Premium, which is why Nora writes to the lower number) and one job: a reason
-        to accept. A URL from a stranger is what spam looks like, and it spends characters that should be
+        As of December 2026, LinkedIn&apos;s help center caps a{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">personalized invitation message</a>{" "}
+        at {INVITE_NOTE_MAX_CHARS} characters, and the note has one job: a reason to accept. A URL from a stranger is what spam looks like, and it spends characters that should be
         about the person. Nora checks every note for a link in code, not just in the writing instructions.
         A note such as &quot;{LINK_NOTE_EXAMPLE}&quot; {LINK_NOTE_BLOCKED ? "is caught by that check" : "is the kind it looks for"}, and
         a note that is caught is sent with no note at all rather than with the address cut out of the
         middle of a sentence. A request with no note is ordinary on LinkedIn; a broken one is not.
+      </p>
+      <p>
+        LinkedIn&apos;s own rules point the same way. As of December 2026, its{" "}
+        <a href="https://www.linkedin.com/legal/professional-community-policies" rel="nofollow noopener" target="_blank">Professional Community Policies</a>{" "}
+        say not to use the invitation feature to send promotional messages to people you don&apos;t know. A meeting ask in
+        a connection note is exactly that.
       </p>
 
       <h3 id="reporting">What you lose in reporting</h3>
@@ -369,6 +470,29 @@ export default function Page() {
         their availability, buffers and reminders there, but your numbers will undercount meetings. Nora allows a rep&apos;s
         own scheduling link and says on screen that meetings booked through it are not counted automatically. Meetings
         booked by accepting an offered time, or through Nora&apos;s own booking page, are counted.
+      </p>
+
+      <h2 id="objections">Answering objections before the meeting</h2>
+      <p>
+        Between yes and no sits the reply that is neither: a question, a doubt, a pointer to somebody else. These are not
+        refusals, and treating them as one loses meetings. Treating them as a yes loses more, because pushing for a call
+        over a doubt nobody answered reads as not listening.
+      </p>
+      <p>
+        The rule that covers all of them: answer the objection first, in the thread, and only then decide whether a call
+        still makes sense. Nora works the same way. When a reply is an objection or a referral, its draft carries no
+        pitch, no link and no meeting times; it answers what was said.
+      </p>
+      <CompareTable
+        caption="Common LinkedIn replies that are not yet a yes, what they usually mean, and how to answer"
+        columns={["What it usually means", "How to answer"]}
+        rows={OBJECTION_ROWS}
+      />
+      <p>
+        Price is the one to watch. Hiding it behind &quot;let&apos;s jump on a call&quot; makes the call feel like a trap. If
+        you can say how pricing works in a line, say it, and offer the call for the parts that depend on their setup. In
+        Nora, a reply that mentions price waits for a person by default, because a wrong number sent fast is worse than a
+        right one sent an hour later.
       </p>
 
       <h2 id="when-no">When the answer is no</h2>
@@ -410,8 +534,9 @@ export default function Page() {
       <p>
         An opt-out has to stop more than the current sequence. It has to stop the colleague who was about
         to invite the same person from another campaign, and the campaign you build next month from a
-        similar list. In the EU and UK, a person&apos;s objection to direct marketing is absolute under{" "}
-        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">GDPR Article 21</a>: once they object, their data may no longer be used for it.
+        similar list. In the EU and UK,{" "}
+        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">GDPR Article 21</a> makes an
+        objection to direct marketing final: after it, that person&apos;s data cannot be processed for marketing at all.
       </p>
       <Callout tone="safety">
         <p>
@@ -445,9 +570,9 @@ export default function Page() {
         The goal changes what the replies do, not just the report. A campaign sending people to a page is
         given no meeting times to offer, and a campaign that only wants a conversation is given no link at
         all, not even the rep&apos;s own. One limit applies to every link campaign, ours included: LinkedIn
-        does not report clicks, and Nora will not wrap your link in a redirect to count them, because a
-        redirect through another domain breaks tracking parameters and reads as spam. The last thing it
-        can measure is the link being sent.
+        does not report clicks. Nora could count them only by routing your link through a domain of its own,
+        which strips the tracking tags on your URL and looks like spam to the reader, so it does not. For a
+        link campaign, a sent link is the final step Nora can see.
       </p>
 
       <h2 id="how-nora-books">How Nora answers replies and books meetings from LinkedIn</h2>
@@ -477,12 +602,15 @@ export default function Page() {
         </li>
         <li>
           <strong>Everything sends inside the account&apos;s limits:</strong> replies and follow-ups share a cap
-          of {PUBLIC_LIMITS.messagesPerDay} messages a day, inside working hours. The{" "}
+          of {PUBLIC_LIMITS.messagesPerDay} messages a day. Follow-ups wait for working hours; answers to a
+          reply do not. The{" "}
           <Link href="/linkedin-automation-limits">LinkedIn automation limits page</Link> lists every cap.
         </li>
       </ul>
       <p>
-        None of this makes automating a LinkedIn account risk-free, since LinkedIn&apos;s user agreement prohibits it.
+        None of this makes automating a LinkedIn account risk-free: as of December 2026, LinkedIn&apos;s{" "}
+        <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">User Agreement</a>{" "}
+        rules out using bots or other unauthorized automated methods on the service.
         It keeps the conversation truthful: real times, real links, and a stop that means stop.
       </p>
     </ArticleLayout>
