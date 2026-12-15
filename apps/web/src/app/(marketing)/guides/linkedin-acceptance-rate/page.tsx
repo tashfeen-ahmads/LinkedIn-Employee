@@ -87,7 +87,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How many people do you need for a LinkedIn A/B test?",
-    a: `More than most people use. At typical acceptance rates it takes about 200 invitations per version before a 15-point difference, such as 25% against 40%, separates from noise, and Nora will not compare two angles until each has at least ${MIN_SENDS_TO_COMPARE} sends. Assign people to versions in rotation, not by hand.`,
+    a: `More than most people use. At typical acceptance rates it takes roughly 150 to 200 invitations per version before a 15-point difference, such as 25% against 40%, separates from noise, and Nora will not compare two angles until each has at least ${MIN_SENDS_TO_COMPARE} sends. Assign people to versions in rotation, not by hand.`,
   },
 ];
 
@@ -156,7 +156,7 @@ export default function Page() {
             values: ["28.5% average", "13,218,869 requests from 13,302 accounts, May 2025 to April 2026"],
           },
           { label: "The same vendor's guidance", values: ["30% to 45% is good", "Below 20% described as a restriction risk"] },
-          { label: "An earlier figure from the same vendor", values: ["About 29.6%", "Quoted secondhand by other vendors' blogs"] },
+          { label: "An earlier figure from the same vendor", values: ["About 29.6%", "An older dataset of 70,000+ campaigns, still quoted widely"] },
           { label: "Nora's health threshold", values: [`${HEALTHY}%`, "Below this, an account is flagged for review by the nightly check"] },
         ]}
       />
@@ -229,8 +229,8 @@ export default function Page() {
       />
       <p>
         Look at the first two pairs. B is ahead on the raw rate both times, and you still cannot say it is
-        better. Only at 200 invitations each does a 15-point gap, 25% against 40%, come apart from the noise. A smaller
-        gap needs more.
+        better. Of the three sizes shown, only 200 invitations each pulls a 15-point gap, 25% against 40%, clear of the
+        noise; the two ranges first stop touching at about 150. A smaller gap needs more.
       </p>
 
       <h2 id="safety">Why low acceptance is a safety problem too</h2>
@@ -274,10 +274,9 @@ export default function Page() {
 
       <h3 id="peers">Targeting peers or competitors by mistake</h3>
       <p>
-        The most expensive cause, and the hardest to see. A competitor matches your ideal customer profile
-        almost perfectly: same titles, same industry, same company size, often the same words in their
-        headline. On paper they are your best prospects. In practice they ignore or decline you, and every
-        decline drags your rate down. Nora checks each segment against the company&rsquo;s named competitors on
+        The most expensive cause, and the hardest to see. A filter built on job title, industry and company
+        size cannot tell a buyer from a rival who sells the same thing, so a list can fill with people who look
+        ideal and have no reason to say yes. They ignore you, and each ignore pulls your rate down. Nora checks each segment against the company&rsquo;s named competitors on
         the approval screen. The{" "}
         <Link href="/guides/ideal-customer-profile-for-linkedin">guide to an ideal customer profile for LinkedIn</Link>{" "}
         explains how to define buyers by what they would pay for rather than what they resemble.
@@ -325,8 +324,8 @@ export default function Page() {
         <a href={LI_INVITE_FAQ} rel="nofollow noopener" target="_blank">
           LinkedIn&rsquo;s connections and invitations FAQ
         </a>{" "}
-        says invitations expire after six months, with up to two reminders to the recipient first, and that you can
-        send a new one once it has expired.
+        says an unanswered invitation expires at six months, that the recipient gets no more than two reminders
+        along the way, and that an expired invitation can be sent again.
       </p>
       <CompareTable
         caption="What each outcome of a LinkedIn invitation means, and how it counts in your acceptance rate (LinkedIn Help, December 2026)"
