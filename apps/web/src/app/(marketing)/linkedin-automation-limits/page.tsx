@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { BRAND, LINKEDIN_LIMITS } from "@le/shared";
 
 const DESCRIPTION =
-  "The LinkedIn connection request limit per day and per week, why acceptance rate matters more than volume, and the warning signs that come before a restriction.";
+  "The LinkedIn connection request limit per day and per week, why acceptance rate beats volume, and the warning signs that come before a restriction.";
 const PATH = "/linkedin-automation-limits";
 const PUBLISHED = "2026-09-10";
 /** The sitemap's date for this page, so the schema and the sitemap never disagree. */
