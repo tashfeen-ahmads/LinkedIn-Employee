@@ -315,7 +315,7 @@ export default function HowItWorksPage() {
           </ol>
           <div className="mk-prose">
             <p>
-              LinkedIn&rsquo;s help center asks every Page admin to fill in the industry, company
+              LinkedIn&rsquo;s help center recommends that every Page list its industry, company
               size, description and website URL, as of December 2026, in its guide to{" "}
               <a
                 href="https://www.linkedin.com/help/linkedin/answer/a553372/"
@@ -324,8 +324,8 @@ export default function HowItWorksPage() {
               >
                 completing a LinkedIn Page
               </a>
-              . Those are the fields {BRAND.name} reads, together with your specialties, so a page you
-              keep up to date can fill gaps your website leaves.
+              . {BRAND.name} reads those four fields plus your specialties, so a page you keep up to
+              date can fill gaps your website leaves.
             </p>
             <h3>What it writes down</h3>
             <p>
@@ -337,7 +337,7 @@ export default function HowItWorksPage() {
             </p>
             <p>
               Every fact carries a link to the page it came from. If the model names a page that was
-              never read, the fact is dropped, because a fact with a made up page is worse than no fact
+              never read, the fact is dropped, because a fact with a made-up page is worse than no fact
               at all.
             </p>
             <h3>You confirm before any message uses it</h3>
@@ -351,7 +351,7 @@ export default function HowItWorksPage() {
             <p>
               The list of who you serve deserves the most care, because an{" "}
               <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile for LinkedIn</Link>{" "}
-              starts from it. Once confirmed, the facts go to every writer. Each note, follow up and
+              starts from it. Once confirmed, the facts go to every writer. Each note, follow-up and
               reply is written from your facts and from what {BRAND.name} read about the person it is
               for, which is how{" "}
               <Link href="/guides/ai-personalized-linkedin-messages">AI personalized LinkedIn messages</Link>{" "}
