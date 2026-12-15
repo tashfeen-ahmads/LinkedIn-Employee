@@ -291,10 +291,7 @@ export function LinkedInForm({
       <input type="hidden" name="action" value="linkedin-connect" />
       <fieldset className="field-group">
         <legend>Which LinkedIn plan does this account have?</legend>
-        <span className="tiny subtle hint">
-          It decides how precisely {NORA} can search and whether invitations carry a note. Once you connect,{" "}
-          {NORA} also checks with LinkedIn.
-        </span>
+        <span className="tiny subtle hint">It sets how precisely {NORA} searches and whether invitations carry a note.</span>
         {PLANS.map((option) => (
           <label key={option.value} className="small check">
             <input type="radio" name="linkedinPlan" value={option.value} required defaultChecked={plan === option.value} />
@@ -400,10 +397,7 @@ export function HoursForm({
       */}
       <fieldset className="field-group">
         <legend>When prospects can book a call with you</legend>
-        <p className="small muted">
-          {NORA} only ever offers times inside these hours, in the timezone above, and never two calls on top of each
-          other.
-        </p>
+        <p className="small muted">{NORA} only offers times inside these hours, and never two calls at once.</p>
         <div className="form-row">
           <label className="field compact">
             <span>From</span>
@@ -512,10 +506,7 @@ export function CtaForm({
       <input type="hidden" name="action" value="cta" />
       <fieldset className="field-group">
         <legend>What should your campaigns ask people for?</legend>
-        <span className="tiny subtle hint">
-          The messages are written toward this, so choose it before the first campaign is built. Each strategy can
-          have its own later.
-        </span>
+        <span className="tiny subtle hint">Every message is written toward it. Each strategy can change it later.</span>
         {CTA_KINDS.map((option) => (
           <label key={option} className="small check">
             <input type="radio" name="ctaKind" value={option} required defaultChecked={kind === option} />
@@ -526,7 +517,7 @@ export function CtaForm({
           </label>
         ))}
       </fieldset>
-      <label className="field">
+      <label className="field cta-link-only">
         <span>Link · for &ldquo;{CTA_DEFINITIONS.link.label}&rdquo;</span>
         <input
           name="ctaUrl"
@@ -538,15 +529,17 @@ export function CtaForm({
           defaultValue={cta?.url ?? ""}
           placeholder="yoursite.com/free-audit"
         />
-        <span className="hint">
-          Never put in a connection request, only in the messages after one is accepted. {CLICKS_ARE_INVISIBLE}
-        </span>
+        <span className="hint">Never put in a connection request, only in messages after one is accepted.</span>
+        <details className="why">
+          <summary>Why?</summary>
+          {CLICKS_ARE_INVISIBLE}
+        </details>
       </label>
-      <label className="field">
+      <label className="field cta-link-only">
         <span>What the link is · optional</span>
         <input name="ctaLabel" defaultValue={cta?.label ?? ""} placeholder="A free 15-minute audit" />
       </label>
-      <label className="field">
+      <label className="field cta-meeting-only">
         <span>Your scheduling link · optional, for &ldquo;{CTA_DEFINITIONS.meeting.label}&rdquo;</span>
         <input
           name="bookingUrl"
@@ -558,9 +551,11 @@ export function CtaForm({
           defaultValue={bookingUrl ?? ""}
           placeholder="calendly.com/you/intro"
         />
-        <span className="hint">
-          Leave it blank to offer times from {NORA}&rsquo;s own booking page. {EXTERNAL_BOOKINGS_UNCOUNTED}
-        </span>
+        <span className="hint">Leave it blank to offer times from {NORA}&rsquo;s own booking page.</span>
+        <details className="why">
+          <summary>What changes with my own link?</summary>
+          {EXTERNAL_BOOKINGS_UNCOUNTED}
+        </details>
       </label>
       <PostButton className="btn block" pendingLabel="Saving…">
         Confirm and continue

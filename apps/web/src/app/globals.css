@@ -7534,9 +7534,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .btn.lg { padding: 0.85rem 1.2rem; font-size: 1.0625rem; border-radius: var(--radius); }
 .center { text-align: center; }
 
-.learn-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.learn-form { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
 .learn-sources { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.learn-form { container-type: inline-size; }
 @container (min-width: 38rem) {
   .learn-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .learn-source-wide { grid-column: 1 / -1; }
@@ -7594,9 +7593,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .learning-steps li.is-on { color: var(--text); }
 .learning-steps li.is-on::before { content: "● "; color: var(--accent); }
 
-.learned-brief { display: flex; flex-direction: column; gap: var(--space-4); }
+.learned-brief { display: flex; flex-direction: column; gap: var(--space-4); container-type: inline-size; }
 .brief-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
-.learned-brief { container-type: inline-size; }
 @container (min-width: 34rem) {
   .brief-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brief-wide { grid-column: 1 / -1; }
@@ -7646,3 +7644,27 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 @media (max-width: 59.99em) { .auth-split { grid-template-columns: minmax(0, 1fr); } }
 .auth-split > .auth-page { min-width: 0; }
 @media (min-width: 60em) { .auth-split > .auth-page.wide.wz-page { width: min(44rem, 100%); } }
+
+/* Setup choices as cards, and days as pills (Dec 2026 redesign, setup only). */
+.wz-page .field-group > label.check {
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-raised); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+}
+.wz-page .field-group > label.check:hover { border-color: var(--border-strong); }
+.wz-page .field-group > label.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.wz-page .field-group > label.check input { accent-color: var(--accent); }
+.wz-page .cluster-3:has(> label.check input[name^="day-"]),
+.wz-page .cluster-3:has(> label.check input[name^="meetDay-"]) { gap: var(--space-2); }
+.wz-page .cluster-3 > label.check:has(input[type="checkbox"]) {
+  position: relative; align-items: center; padding: 0.4rem 0.85rem; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong); background: var(--surface-raised); cursor: pointer; user-select: none;
+}
+.wz-page .cluster-3 > label.check:has(input[type="checkbox"]) input { position: absolute; opacity: 0; pointer-events: none; }
+.wz-page .cluster-3 > label.check:has(input[type="checkbox"]:checked) { background: var(--accent); border-color: var(--accent); color: var(--text-inverse); font-weight: 600; }
+.wz-page .cluster-3 > label.check:has(input[type="checkbox"]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Link fields only for the call to action that uses them. */
+.wz-page form:has(input[name="ctaKind"]):not(:has(input[name="ctaKind"][value="link"]:checked)) .cta-link-only { display: none; }
+.wz-page form:has(input[name="ctaKind"]):not(:has(input[name="ctaKind"][value="meeting"]:checked)) .cta-meeting-only { display: none; }
+.why { font-size: 0.8125rem; color: var(--text-subtle); }
+.why > summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.why[open] > summary { margin-bottom: var(--space-1); }
