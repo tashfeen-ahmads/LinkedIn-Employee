@@ -10,7 +10,7 @@ import { PUBLIC_LIMITS, SITE, pageMeta } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { TOUR_STAGES, YOUR_DECISIONS } from "@le/shared";
 import { TEAM_MEMBER, type MemberKey } from "@/lib/team";
-import { BRAND } from "@le/shared";
+import { BRAND, MAX_SITE_PAGES } from "@le/shared";
 
 /** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
 const TITLE = "How an AI SDR works: LinkedIn automation with your approval";
@@ -92,6 +92,32 @@ const AGENTS: ReadonlyArray<{
   },
 ];
 
+/*
+ * Where Nora learns a business, in the order a research run reads them
+ * (rules 74 and 78). Every number is the crawler's own constant.
+ */
+const LEARN_SOURCES: ReadonlyArray<{ title: string; detail: string; fallback: string }> = [
+  {
+    title: `Your website, up to ${MAX_SITE_PAGES} pages`,
+    detail:
+      "It starts at the address you give and reads the site's robots.txt first, skipping any page the site asks bots to leave alone. Then it follows your sitemap and your own links, stays on your site, and reads the pages most likely to say what you sell before the rest. Menus and footers are kept, because that is where many small businesses list their services.",
+    fallback:
+      "A site drawn in the browser with JavaScript returns almost no text, and it tells you so and asks you to add what is missing. If no page can be read at all, a few sentences in your own words are enough to start.",
+  },
+  {
+    title: "Your LinkedIn company page, once LinkedIn is connected",
+    detail: `A company page cannot be read like a website, so ${BRAND.name} asks for it through your own connected account: the description, industry, company size, specialties and website. It is read automatically once, soon after you connect, in a fresh run together with your website, and the facts it adds wait for your check like the rest. Reading a company page notifies nobody, so it does not count against the profile views ${BRAND.name} allows itself each day.`,
+    fallback:
+      "If the page cannot be read, the run carries on with your website alone. With no website at all, the company page can start a run on its own once LinkedIn is connected.",
+  },
+  {
+    title: "Your own words",
+    detail:
+      "A box for who you sell to, what you charge and what makes you different. It is optional when you gave a website, and it is the place for anything your site does not say, such as pricing that sits behind a login.",
+    fallback: "A website or a few sentences is needed to start. Nothing is sent to anyone until you launch.",
+  },
+];
+
 /** The stage's own word for whose it is. */
 function ownerLabel(owner: (typeof TOUR_STAGES)[number]["owner"]): string {
   if (owner === "agent") return "Runs by itself";
@@ -126,7 +152,8 @@ export default function HowItWorksPage() {
             <h1>{TITLE}</h1>
             <div className="mk-page-lede">
               <p>
-                You approve a strategy, the words and the launch. {BRAND.name}&rsquo;s team does the
+                {BRAND.name} is an <Link href="/">AI SDR for LinkedIn</Link> that works under your own
+                name. You approve a strategy, the words and the launch. {BRAND.name}&rsquo;s team does the
                 rest, inside daily limits nobody can raise.
               </p>
             </div>
@@ -251,6 +278,86 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+
+      {/*
+        The learn-your-business step (rules 74 and 78), said as the code does
+        it: apps/worker/src/jobs/site-research.ts reads the site and the
+        company page, packages/shared/src/site-facts.ts keeps only facts whose
+        page was read, and nothing reaches a writer until the owner confirms.
+      */}
+      <section className="mk-section">
+        <div className="container mk-stack">
+          <header className="mk-head">
+            <h2 className="mk-h2">{BRAND.name} reads your website and LinkedIn page first</h2>
+            <p className="mk-lede">
+              Before it writes a word, {BRAND.name} learns what you sell from what you have already
+              published. You check what it found, and none of it reaches a message until you confirm it.
+            </p>
+          </header>
+          <ol className="mk-index">
+            {LEARN_SOURCES.map((source, index) => (
+              <li key={source.title}>
+                <span className="mk-index-n mk-num" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="mk-index-main">
+                  <h3>{source.title}</h3>
+                  <p>{source.detail}</p>
+                </div>
+                <p className="mk-index-why">
+                  <strong>When it cannot.</strong> {source.fallback}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="mk-prose">
+            <p>
+              LinkedIn&rsquo;s help center recommends that every Page list its industry, company
+              size, description and website URL, as of December 2026, in its guide to{" "}
+              <a
+                href="https://www.linkedin.com/help/linkedin/answer/a553372/"
+                rel="nofollow noopener"
+                target="_blank"
+              >
+                completing a LinkedIn Page
+              </a>
+              . {BRAND.name} reads those four fields plus your specialties, so a page you keep up to
+              date can fill gaps your website leaves.
+            </p>
+            <h3>What it writes down</h3>
+            <p>
+              From those pages {BRAND.name} writes down six things: the services you offer, how you
+              charge, who you serve, your proof (case studies, testimonials, named clients, results and
+              awards, with quotes kept word for word), what makes you different, and how you sound, with
+              up to three sentences copied from your own site. A price is written down only when a page
+              states one. If none does, pricing reads &ldquo;Not published&rdquo; rather than a guess.
+            </p>
+            <p>
+              Every fact carries a link to the page it came from. If the model names a page that was
+              never read, the fact is dropped, because a fact with a made-up page is worse than no fact
+              at all.
+            </p>
+            <h3>You confirm before any message uses it</h3>
+            <p>
+              The facts arrive as a draft, each with its page linked so you can check it. Correct
+              anything wrong, tick Remove on anything you do not want said, then confirm. That press is
+              the only thing that marks your business profile approved, and until then no writer
+              receives anything taken from your pages. It is part of setup rather than one of the three decisions above,
+              and you can read your site again and correct the facts later from your company profile.
+            </p>
+            <p>
+              The list of who you serve deserves the most care, because an{" "}
+              <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile for LinkedIn</Link>{" "}
+              starts from it. Once confirmed, the facts go to every writer. Each note, follow-up and
+              reply is written from your facts and from what {BRAND.name} read about the person it is
+              for, which is how{" "}
+              <Link href="/guides/ai-personalized-linkedin-messages">AI personalized LinkedIn messages</Link>{" "}
+              connect their business to yours instead of repeating their headline.
+            </p>
+          </div>
         </div>
       </section>
 
