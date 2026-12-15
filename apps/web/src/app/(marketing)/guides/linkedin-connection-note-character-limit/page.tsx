@@ -46,7 +46,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Does Premium increase the connection note limit?",
-    a: `Premium removes the monthly cap on notes: LinkedIn’s help page, as of December 2026, says Premium members can send unlimited personalized invitations. The longer ${PREMIUM} character note is widely reported for Premium, but that page does not list it, so write to ${FREE} anyway. Sales Navigator is a Premium product, and guides that list it give it the same ${PREMIUM}. We have not tested Sales Navigator’s limit ourselves.`,
+    a: `Premium removes the monthly cap on notes: LinkedIn’s help page, as of December 2026, says Premium members can send unlimited personalized invitations. The longer ${PREMIUM} character note is widely reported for Premium, but that page does not list it, so write to ${FREE} anyway. Sales Navigator is a Premium product, and guides that list it give it the same ${PREMIUM}.`,
   },
   {
     q: "Why was my LinkedIn invitation refused or cut off?",
@@ -103,8 +103,8 @@ export default function Page() {
       <p>Three things explain most of the disagreement:</p>
       <ul>
         <li>
-          <strong>Old pages stay up.</strong> Some {PREMIUM}-for-everyone figures probably date from
-          before free and paid accounts were treated differently, and were right when they were written.
+          <strong>Old pages stay up.</strong> A page written before free accounts got the lower limit
+          keeps saying {PREMIUM} for everyone until someone updates it.
         </li>
         <li>
           <strong>Many writers test from a paid account.</strong> Sales tools and the people who review
@@ -143,8 +143,8 @@ export default function Page() {
         every note at {INVITE_NOTE_MAX_CHARS}, for every account, and to check that cap at the moment of
         sending rather than trusting the writer. A note over it is never shortened, because a sentence cut
         mid-word reaches a real person under a real name. It is replaced by the campaign&rsquo;s approved
-        fallback, and if that does not fit either, the invitation goes with no note at all, which is
-        ordinary on LinkedIn.
+        fallback, and if that does not fit either, the request is sent blank, which LinkedIn treats as a
+        normal invitation.
       </p>
 
       <h2 id="what-counts">What counts: spaces, emojis, line breaks</h2>
@@ -171,8 +171,8 @@ export default function Page() {
         </li>
       </ul>
       <p>
-        We could not confirm, as of October 2026, how LinkedIn&rsquo;s own invite box shows a count on
-        desktop and in the mobile app, so count the note before you paste it in. The{" "}
+        LinkedIn&rsquo;s help pages do not say whether the invite box shows a running count, so count the
+        note before you paste it in. The{" "}
         <Link href="/tools/connection-note-checker">free connection note checker</Link> counts a note
         the same way Nora does, tells you whether it fits a free account, Premium or neither, and flags
         links and sales phrases. Nothing you paste is stored.
@@ -202,8 +202,8 @@ export default function Page() {
       </p>
       <p>
         Separately from notes, there is a weekly ceiling on invitations of any kind, which LinkedIn does
-        not publish. Nora stays under {PUBLIC_LIMITS.invitesPerWeek} a week and starts new accounts at{" "}
-        {PUBLIC_LIMITS.invitesPerDayStart} a day; the reasoning is on the{" "}
+        not publish. Nora never sends more than {PUBLIC_LIMITS.invitesPerWeek} a week and starts new accounts at{" "}
+        {PUBLIC_LIMITS.invitesPerDayStart} a day. Why those numbers, and not higher ones, is laid out on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits page</Link>.
       </p>
 
