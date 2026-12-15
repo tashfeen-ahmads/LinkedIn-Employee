@@ -47,19 +47,19 @@ const FAQ = [
   },
   {
     q: "What is the weekly connection request limit?",
-    a: `LinkedIn's own weekly ceiling sits around 100 to 200 depending on the account. We hold every account to ${PUBLIC_LIMITS.invitesPerWeek} a week, which is the bottom of that range, because the weekly figure is the one that catches people who spread a large daily number across a few days.`,
+    a: `LinkedIn does not publish one. Most guidance puts the weekly ceiling at 100 to 200, depending on the account. We hold every account to ${PUBLIC_LIMITS.invitesPerWeek} a week, the bottom of that range, because the weekly figure is the one that catches people who spread a large daily number across a few days.`,
   },
   {
     q: "Does acceptance rate matter more than volume?",
-    a: `Yes, and it is the part most people miss. Above roughly 30% acceptance an account reads as a person doing their job. Below about 15% it reads as a spammer regardless of how few invitations were sent. Volume is what people watch; acceptance is what LinkedIn watches.`,
+    a: `Yes, and it is the part most people miss. LinkedIn's help center lists invitations that go ignored or get marked as spam among the reasons it restricts an account, and it names no plan or volume that is exempt. A common rule of thumb treats 30% acceptance or better as healthy and a rate sliding toward 15% as a warning, whatever the volume.`,
   },
   {
     q: "Will LinkedIn restrict my account without warning?",
-    a: "Rarely. There is usually a two to three day window where the account starts behaving oddly: search results thinning, invitations silently failing, an unexpected verification screen. That window is the chance to stop. An account that keeps sending through it is the one that gets restricted.",
+    a: "It can, but there is often a short window first where the account behaves oddly: search results thinning, invitations silently failing, an unexpected verification screen. LinkedIn does not publish these signs, so treat any of them as the cue to stop sending for a few days.",
   },
   {
     q: "Is LinkedIn automation against the terms of service?",
-    a: "LinkedIn's user agreement prohibits automated access, and no tool can promise zero risk. What a tool can do is stay far enough under the thresholds that the behavior is indistinguishable from a person working their network, and stop the moment the platform pushes back. Anyone promising unlimited safe sending is selling you a restriction.",
+    a: "LinkedIn's user agreement prohibits automated access, and no tool can promise zero risk. What a tool can do is stay far enough under the thresholds that the behavior is indistinguishable from a person working their network, and stop the moment the platform pushes back. A tool that promises unlimited safe sending is promising something it cannot control.",
   },
   {
     q: "How many connection requests can I send per month?",
@@ -103,7 +103,7 @@ const PLAN_ROWS = [
 const SIGNS = [
   {
     sign: "Invitations stop being accepted at the usual rate",
-    why: "The first thing to move, and the metric LinkedIn weighs most heavily. A rate sliding toward 15% is a targeting or copy problem that becomes a safety problem.",
+    why: "Usually the first thing to move, and the one closest to LinkedIn's own list of restriction causes: invitations ignored or marked as spam. A rate sliding toward 15% is a targeting or copy problem that becomes a safety problem.",
   },
   {
     sign: "Search returns fewer results than it did",
@@ -111,7 +111,7 @@ const SIGNS = [
   },
   {
     sign: "An unexpected verification or captcha screen",
-    why: "The platform is checking whether a human is present. Continuing to send after one of these is the single most reliable way to lose the account.",
+    why: "The platform is checking whether a human is present. Sending on after one of these is the quickest way to turn a check into a restriction.",
   },
   {
     sign: "Invitations appear sent but never arrive",
@@ -139,9 +139,9 @@ export default function LimitsPage() {
               LinkedIn does not publish a daily connection request limit. Most guidance puts a safe
               pace at 20 to 25 requests a day and 100 to 200 a week, with new accounts starting lower.
               Below are those numbers, how free and paid plans differ, the message and profile view
-              limits, and the signs that come before a restriction. The daily, weekly and warm-up caps
-              are also the ones {BRAND.name}, an <Link href="/">AI SDR for LinkedIn</Link>, refuses to
-              exceed.
+              limits, and the signs that come before a restriction. Beside each
+              figure is the cap {BRAND.name}, an <Link href="/">AI SDR for LinkedIn</Link>, enforces for
+              every account.
             </p>
             <p className="mk-caption">
               Published {formatDate(PUBLISHED)}. Updated <time dateTime={UPDATED}>{formatDate(UPDATED)}</time>
@@ -274,8 +274,8 @@ export default function LimitsPage() {
               . On a free account, LinkedIn counts profile searches and some profile browsing each
               calendar month. Past a number it does not disclose, search is limited until midnight
               Pacific time on the first of the next month. Searching by name and browsing your own
-              first-degree connections do not count. Premium Business, Sales Navigator and Recruiter
-              Lite raise the allowance; they do not remove it.
+              first-degree connections do not count. LinkedIn&rsquo;s own fix is an upgrade: the same page
+              points members who hit the limit to Premium Business, Sales Navigator or Recruiter Lite.
             </p>
             <p>
               The figure most often quoted for safe profile views is 80 to 150 a day. {BRAND.name}{" "}
@@ -317,14 +317,14 @@ export default function LimitsPage() {
             <p>
               Volume is what operators watch. Acceptance is what LinkedIn watches. An account sending
               fifteen invitations a day at 12% acceptance is in more danger than one sending thirty at
-              40%, because the first is demonstrably contacting people who do not want to hear from it
-              and the second is demonstrably not.
+              40%, because the first keeps reaching people who do not want to hear from it and the
+              second does not. LinkedIn&rsquo;s invitation page names ignored and spam-marked
+              invitations as a cause of restriction; it says nothing about a safe volume.
             </p>
             <p>
               This is why targeting and copy are safety features rather than performance features. A
               vague ideal customer profile produces a list of near-misses, a list of near-misses
-              produces a low acceptance rate, and a low acceptance rate produces a restriction. The
-              chain runs in that order every time.
+              produces a low acceptance rate, and a low acceptance rate produces a restriction.
             </p>
             <p className="fx4-rule">
               <strong>What we do about it.</strong> Acceptance is checked every night for each
@@ -347,9 +347,9 @@ export default function LimitsPage() {
           <section className="mk-article-block">
             <h2 className="mk-h2-sm">The two or three days before a restriction</h2>
             <p>
-              LinkedIn rarely restricts an account with no signal beforehand. There is almost always a
-              window where things behave oddly first, and it is a window most tools sail straight
-              through, because they are counting sends rather than watching outcomes.
+              LinkedIn does not publish a warning sequence, but a restriction often follows a few days
+              of odd behavior. Most tools send straight through that window, because they count sends
+              rather than watch outcomes. These are the four signs to watch for.
             </p>
           </section>
           <ol className="mk-signs is-wide">
@@ -373,8 +373,8 @@ export default function LimitsPage() {
             <h2 className="mk-h2-sm">What no tool can promise</h2>
             <p>
               LinkedIn&rsquo;s user agreement prohibits automated access. That is a fact about the
-              platform, not a detail a vendor can engineer away, and any tool claiming unlimited safe
-              sending is selling you a restriction with extra steps.
+              platform, not a detail a vendor can engineer away, and a tool that claims unlimited safe
+              sending is making a promise it has no power to keep.
             </p>
             <p>
               What a tool can offer is this: stay far enough under the thresholds that the
