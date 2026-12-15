@@ -294,8 +294,7 @@ export default function Page() {
       <h3 id="bursts">Bursty sending</h3>
       <p>
         A daily cap is not a pace. Ten invitations sent in one sitting look like a machine emptying a queue, however
-        small the cap; the{" "}
-        <Link href="/guides/is-linkedin-automation-safe#incident">first account Nora ever ran learned that the hard way</Link>.
+        small the cap; the first account Nora ever ran learned that the hard way.
         Nora now spreads each day&rsquo;s allowance across your working hours, never closer than {MIN_GAP_MIN} minutes apart.
       </p>
 

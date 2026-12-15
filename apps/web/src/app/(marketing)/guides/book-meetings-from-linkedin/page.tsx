@@ -204,8 +204,7 @@ export default function Page() {
       <p>
         The first two steps are covered in depth elsewhere: our{" "}
         <Link href="/guides/linkedin-connection-request-templates">LinkedIn connection request templates</Link>{" "}
-        and the guide to the{" "}
-        <Link href="/guides/linkedin-follow-up-after-connection">follow-up message after a connection is accepted</Link>.
+        and the guide to the follow-up message after a connection is accepted.
         This page starts where those stop, at the reply.
       </p>
 

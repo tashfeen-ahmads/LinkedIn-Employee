@@ -172,8 +172,7 @@ export default function Page() {
       </ul>
       <p>
         LinkedIn&rsquo;s help pages do not say whether the invite box shows a running count, so count the
-        note before you paste it in. The{" "}
-        <Link href="/tools/connection-note-checker">free connection note checker</Link> counts a note
+        note before you paste it in. The free connection note checker counts a note
         the same way Nora does, tells you whether it fits a free account, Premium or neither, and flags
         links and sales phrases. Nothing you paste is stored.
       </p>
