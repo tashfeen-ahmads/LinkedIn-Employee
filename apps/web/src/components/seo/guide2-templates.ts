@@ -368,6 +368,102 @@ export const TEMPLATE_GROUPS: readonly TemplateGroup[] = [
   },
 ];
 
+/**
+ * Notes for selling to the person who signs: owners, founders and team leads.
+ * Kept out of TEMPLATE_GROUPS so the situation list stays a list of
+ * situations; the page shows these under their own heading, and the test
+ * holds them to the same limit, headroom and no-link rules.
+ */
+export const RECIPIENT_TEMPLATES: readonly NoteTemplate[] = [
+  {
+    id: "owner-change",
+    grounding: "Their own business, and one public change to it",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Maria" },
+      ", saw ",
+      { slot: "their business", fill: "Harbor Dental" },
+      " just opened ",
+      { slot: "the change", fill: "a second clinic in Bayview" },
+      ". Running two sites is a different job from running one. Would be good to connect.",
+    ],
+  },
+  {
+    id: "owner-peer",
+    grounding: "The role you share, plus a post of theirs",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Priya" },
+      ", fellow ",
+      { slot: "shared role", fill: "agency owner" },
+      " here. Your post on ",
+      { slot: "their post", fill: "turning down short retainers" },
+      " is a rule I wish I had made sooner. Would be good to connect.",
+    ],
+  },
+  {
+    id: "founder-launch",
+    grounding: "A launch from their company page, and one choice in it",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Tom" },
+      ", congrats on launching ",
+      { slot: "the launch", fill: "the self-serve plan at Ledgerly" },
+      ". Pricing it ",
+      { slot: "one choice", fill: "per entity, not per seat," },
+      " was a bold call. Glad to connect.",
+    ],
+  },
+  {
+    id: "lead-team",
+    grounding: "A team they run, and a public sign it is changing",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Leo" },
+      ", I see you run ",
+      { slot: "their team", fill: "customer success at Fieldwise" },
+      " and just moved ",
+      { slot: "the change", fill: "onboarding in house" },
+      ". Curious how the first quarter goes. Would be good to connect.",
+    ],
+  },
+];
+
+/** Notes for someone who engaged with your post, strongest signal first. */
+export const ENGAGEMENT_TEMPLATES: readonly NoteTemplate[] = [
+  {
+    id: "engaged-comment",
+    grounding: "The comment they left on your post, in their words",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Owen" },
+      ", your comment on my post about ",
+      { slot: "post topic", fill: "no-show fees" },
+      " made a point I had missed: ",
+      { slot: "their point", fill: "deposits work better than fees" },
+      ". Would be glad to connect.",
+    ],
+  },
+  {
+    id: "engaged-reaction",
+    grounding: "The post they reacted to, plus their current role",
+    parts: [
+      "Hi ",
+      { slot: "first name", fill: "Mia" },
+      ", glad the post on ",
+      { slot: "post topic", fill: "quoting jobs by phone" },
+      " landed. You run ",
+      { slot: "their role", fill: "estimating at Crestline" },
+      ", so I would like to hear how you handle it. Glad to connect.",
+    ],
+  },
+];
+
+/** Every template on the page, the situation groups and the two extra sets. */
+export function everyTemplate(): NoteTemplate[] {
+  return [...allTemplates(), ...RECIPIENT_TEMPLATES, ...ENGAGEMENT_TEMPLATES];
+}
+
 export function templateText(template: NoteTemplate): string {
   return template.parts.map((part) => (typeof part === "string" ? part : part.fill)).join("");
 }

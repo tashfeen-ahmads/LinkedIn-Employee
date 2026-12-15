@@ -1,13 +1,15 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
+import { FREE_NOTES_PER_MONTH, INVITE_NOTE_MAX_CHARS } from "@le/shared";
+import { ArticleLayout, CompareTable, articleMeta, type Faq } from "@/components/article";
 import { Gb1Pairs, Gb1Summary, NOTE_AIM } from "@/components/seo/gb1-visuals";
 import {
+  ENGAGEMENT_TEMPLATES,
+  RECIPIENT_TEMPLATES,
   TEMPLATE_GROUPS,
   TEMPLATE_HEADROOM,
-  allTemplates,
+  everyTemplate,
   noteLength,
   templateText,
   type NoteTemplate,
@@ -18,7 +20,7 @@ const PATH = "/guides/linkedin-connection-request-templates";
 
 export const metadata: Metadata = articleMeta(PATH);
 
-const COUNT = allTemplates().length;
+const COUNT = everyTemplate().length;
 
 /*
  * Generic notes and their rewrites. The rewrites' counts are computed, so the
@@ -66,7 +68,11 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Should I add a note to a LinkedIn connection request?",
-    a: "Add one when you have something specific and true to say. A blank request is ordinary on LinkedIn and beats a generic note, which tells the reader you are running a script. Free accounts can only add a note to a small number of requests each month, so spend them where you have a real reason.",
+    a: `Add one when you have something specific and true to say. A blank request is ordinary on LinkedIn and beats a generic note, which tells the reader you are running a script. A free account can add a note to only ${FREE_NOTES_PER_MONTH} requests a month, so spend them where you have a real reason.`,
+  },
+  {
+    q: "What is the best LinkedIn connection request message for sales?",
+    a: "The one that reads like it came from a peer, not a seller. Name one public fact about the buyer or their company, add a short reaction to it, and close without an ask. The pitch, the link and the meeting request all wait until they accept and reply, when you can see whether the offer fits.",
   },
   {
     q: "Can I use the same template for everyone?",
@@ -101,7 +107,7 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one true, every one annotated with the profile detail it uses and its character count.`}
+      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one true or by who you are writing to, every one annotated with the profile detail it uses and its character count.`}
       faq={FAQ}
       conclusion={
         <p>
@@ -146,6 +152,8 @@ export default function Page() {
         on: the post, the role change, the company news. That detail is the note; the words around it
         are scaffolding. The highlighted words are the parts you replace, and if you cannot fill them
         with something true about the person in front of you, pick another template or send no note.
+        It is the same rule <Link href="/">Nora, the AI SDR for LinkedIn</Link>, follows when it
+        writes a note for you.
       </p>
 
       <h2 id="rules">Four rules every note follows</h2>
@@ -215,6 +223,71 @@ export default function Page() {
         </section>
       ))}
 
+      <h2 id="for-sales">Templates for sales outreach to business owners and founders</h2>
+      <p>
+        Selling changes who reads the note. An owner, a founder or a team lead gets more pitches
+        than anybody else on LinkedIn, so a note that sounds like the start of one is declined on
+        sight. What works is a note from a peer who noticed something: their business, their launch,
+        the team they run. The table shows what each reader is used to and what to build on instead.
+      </p>
+      <CompareTable
+        caption="What each buyer receives, and what to write from"
+        columns={["What fills their inbox", "Build the note on"]}
+        rows={[
+          {
+            label: "Small business owner",
+            values: [
+              "Agencies and software offering more leads or customers",
+              "A new location, a new service, a hire, or a post they wrote",
+            ],
+          },
+          {
+            label: "Founder",
+            values: [
+              "Investors, recruiters and vendors asking for a call",
+              "A launch or a pricing choice on their company page",
+            ],
+          },
+          {
+            label: "Team lead or department head",
+            values: [
+              "Tools for their function, often several a week",
+              "A change in how their team works, from their posts or job ads",
+            ],
+          },
+        ]}
+      />
+      <p>
+        Each template below names the owner or leader&rsquo;s own business, not yours. None mentions
+        a product, a result or a call, because those belong in the conversation after they accept.
+      </p>
+      <ul className="guide2-notes">
+        {RECIPIENT_TEMPLATES.map((template) => (
+          <NoteCard key={template.id} template={template} />
+        ))}
+      </ul>
+
+      <h2 id="engagement">After a profile view or post engagement</h2>
+      <p>
+        Someone who engaged with your post has already shown interest, which makes them the warmest
+        people to invite. The signals are not equal, though. A comment is the strongest, because it
+        gives you their own words to answer. A reaction is weaker: one click tells you the topic
+        caught them, nothing more. A profile view is the weakest, since you cannot see why they
+        looked, which is why the{" "}
+        <a href="#viewed-profile">template for a profile view</a> above leads with their role rather
+        than the visit.
+      </p>
+      <p>
+        For a comment, quote the point they made, not the fact that they commented. For a reaction,
+        name the post&rsquo;s topic and tie it to their job, and leave the reaction itself unsaid.
+        Send soon, while the post is still fresh for both of you.
+      </p>
+      <ul className="guide2-notes">
+        {ENGAGEMENT_TEMPLATES.map((template) => (
+          <NoteCard key={template.id} template={template} />
+        ))}
+      </ul>
+
       <h2 id="before-after">Before and after: generic notes rewritten</h2>
       <p>
         Each pair below starts from a note that gets sent thousands of times a day and ends with one
@@ -266,6 +339,44 @@ export default function Page() {
           Notes that land with the right people protect the account as well as the acceptance rate,
           which our <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rate guide</Link>{" "}
           explains.
+        </li>
+      </ul>
+
+      <h2 id="etiquette">LinkedIn connection request best practices and etiquette</h2>
+      <p>The wording is half of it. These habits decide whether a good note gets read at all.</p>
+      <ul>
+        <li>
+          <strong>Fix your own profile first.</strong> Before accepting, many people click through
+          to see who you are. A headline that says what you do, and a photo, answer that in a second.
+        </li>
+        <li>
+          <strong>Spend notes where they count.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page on personalized invitations</a>{" "}
+          says a free account can add a note to up to {FREE_NOTES_PER_MONTH} requests a month, while
+          Premium members can add one to every request (checked December 2026). On a free account,
+          save them for the people where you have the best detail.
+        </li>
+        <li>
+          <strong>Send at a steady pace.</strong> A handful spread through the working day reads like
+          a person; fifty at nine in the morning does not. Our guide to the{" "}
+          <Link href="/guides/best-time-to-send-linkedin-connection-requests">best time to send LinkedIn connection requests</Link>{" "}
+          covers spreading them out.
+        </li>
+        <li>
+          <strong>Do not resend to get a better note in.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/62008" rel="nofollow noopener" target="_blank">After you withdraw an invitation</a>,
+          LinkedIn says you cannot invite that person again for up to three weeks. Clear out old ones
+          on a schedule instead, as our guide on{" "}
+          <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link>{" "}
+          explains.
+        </li>
+        <li>
+          <strong>Accept silence.</strong> A request left unanswered is an answer. Do not chase it
+          with an InMail or an email the same week.
+        </li>
+        <li>
+          <strong>Reply when they accept.</strong> The note promised a conversation, so start it
+          within a few hours while they still remember why they said yes.
         </li>
       </ul>
 
