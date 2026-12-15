@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { MAX_SITE_PAGES } from "@le/shared";
 import { fetchVetted } from "./vetted-fetch.js";
 
 /**
@@ -17,7 +18,7 @@ import { fetchVetted } from "./vetted-fetch.js";
  * The fetcher is injected so the whole walk is testable without a network.
  */
 
-export const MAX_SITE_PAGES = 20;
+export { MAX_SITE_PAGES };
 /** Most a single page contributes, so one long blog post cannot crowd out the services page. */
 export const PAGE_TEXT_MAX = 8_000;
 /** Most a response body may be before it is not read: nobody's services page is ten megabytes. */

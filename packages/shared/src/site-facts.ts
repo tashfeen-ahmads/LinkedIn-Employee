@@ -15,6 +15,12 @@ import { z } from "zod";
  * Model-facing, so every optional value is `.nullable()` (structured outputs
  * reject optional keys).
  */
+/**
+ * Most pages of one site a research run reads (rule 74). Shared so the crawler
+ * and the public pages that describe it say the same number.
+ */
+export const MAX_SITE_PAGES = 20;
+
 const Sourced = z.object({
   text: z.string().describe("The fact, in plain words, as the site says it."),
   sourceUrl: z.string().describe("The exact URL of the page it came from, copied from the page list."),
