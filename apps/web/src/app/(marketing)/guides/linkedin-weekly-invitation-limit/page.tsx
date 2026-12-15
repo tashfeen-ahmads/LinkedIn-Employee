@@ -164,8 +164,8 @@ export default function Page() {
       <p>
         So &ldquo;100 a week&rdquo; is not a LinkedIn rule. It is what people running outreach have observed, and LinkedIn&rsquo;s own triggers
         suggest why it varies: an account whose invitations are mostly accepted gives a different picture from one whose
-        invitations are mostly ignored, at the same volume. Treat any number, including ours, as a ceiling to stay under rather
-        than a quota to fill.
+        invitations are mostly ignored, at the same volume. Treat any number, including the caps{" "}
+        <Link href="/">Nora, our AI SDR for LinkedIn</Link>, works within, as a ceiling to stay under rather than a quota to fill.
       </p>
 
       <h2 id="reset">When it resets: rolling seven days or a fixed day?</h2>

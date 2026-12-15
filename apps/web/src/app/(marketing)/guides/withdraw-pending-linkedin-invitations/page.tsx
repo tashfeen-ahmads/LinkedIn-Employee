@@ -148,7 +148,7 @@ export default function Page() {
         {WEEKLY} invitations a week, a pile cleared at {WITHDRAW_DAYS} days can never hold more than about{" "}
         {PILE_WITH_RULE}, and every acceptance makes it smaller. The same sending with nothing withdrawn can build to{" "}
         {PILE_IF_LEFT.toLocaleString("en-US")} before the first ones expire. If your Sent tab is much longer than two weeks of
-        your own sending, you have a backlog, most likely from months ago. Nora reads that number for every connected account
+        your own sending, you have a backlog, most likely from months ago. <Link href="/">Nora</Link> reads that number for every connected account
         and tells the owner once it reaches {PILE_WARN}, unless cleanup of older invitations is already switched on.
       </p>
 

@@ -45,4 +45,8 @@ Round 2: 94, 92, 94, 91, 92, 93, 95. PASS (90+ on every dimension).
 
 Nothing deploys until the owner says "deploy".
 
-STATUS: BLOCKED — no in-sentence home page link in the first 30% of the body
+
+## Recheck 2026-12-15
+Blocker fixed: in-sentence home link added in the body at 18% of the rendered article text (breadcrumb not counted). Rebuild: SEO gate 18 passed, 0 failed; web tests 778 passed. Every other item unchanged from the check above.
+
+STATUS: READY TO DEPLOY
