@@ -4,6 +4,7 @@ import {
   TEMPLATE_GROUPS,
   TEMPLATE_HEADROOM,
   allTemplates,
+  everyTemplate,
   noteLength,
   templateText,
 } from "../src/components/seo/guide2-templates";
@@ -25,7 +26,15 @@ describe("connection request templates", () => {
     expect(new Set(templates.map((t) => t.id)).size).toBe(templates.length);
   });
 
-  it.each(templates.map((t) => [t.id, templateText(t)] as const))(
+  // The situation groups are capped above; every template on the page,
+  // including the recipient and engagement sets, is held to the same rules.
+  const onPage = everyTemplate();
+
+  it("never repeats a template id across the page", () => {
+    expect(new Set(onPage.map((t) => t.id)).size).toBe(onPage.length);
+  });
+
+  it.each(onPage.map((t) => [t.id, templateText(t)] as const))(
     "%s fits under the invite note limit with room for a longer name",
     (_id, text) => {
       expect(noteLength(text)).toBeLessThanOrEqual(INVITE_NOTE_MAX_CHARS);
@@ -33,12 +42,12 @@ describe("connection request templates", () => {
     },
   );
 
-  it.each(templates.map((t) => [t.id, templateText(t)] as const))("%s carries no link", (_id, text) => {
+  it.each(onPage.map((t) => [t.id, templateText(t)] as const))("%s carries no link", (_id, text) => {
     expect(containsLink(text)).toBe(false);
   });
 
   it("every template has something to swap, and no dashes the brief bans", () => {
-    for (const t of templates) {
+    for (const t of onPage) {
       expect(t.parts.some((p) => typeof p !== "string"), t.id).toBe(true);
       expect(templateText(t), t.id).not.toMatch(/[–—]/);
     }

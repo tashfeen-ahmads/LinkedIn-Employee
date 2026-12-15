@@ -1,13 +1,15 @@
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
-import { ArticleLayout, articleMeta, type Faq } from "@/components/article";
-import { Gb1Pairs, Gb1Summary, NOTE_AIM } from "@/components/seo/gb1-visuals";
+import { FREE_NOTES_PER_MONTH, INVITE_NOTE_MAX_CHARS } from "@le/shared";
+import { ArticleLayout, CompareTable, articleMeta, type Faq } from "@/components/article";
+import { Gb1Pairs, Gb1Summary } from "@/components/seo/gb1-visuals";
 import {
+  ENGAGEMENT_TEMPLATES,
+  RECIPIENT_TEMPLATES,
   TEMPLATE_GROUPS,
   TEMPLATE_HEADROOM,
-  allTemplates,
+  everyTemplate,
   noteLength,
   templateText,
   type NoteTemplate,
@@ -18,7 +20,11 @@ const PATH = "/guides/linkedin-connection-request-templates";
 
 export const metadata: Metadata = articleMeta(PATH);
 
-const COUNT = allTemplates().length;
+const COUNT = everyTemplate().length;
+/** The shortest and longest note on the page, counted from the notes themselves. */
+const LENGTHS = everyTemplate().map((t) => noteLength(templateText(t)));
+const SHORTEST = Math.min(...LENGTHS);
+const LONGEST = Math.max(...LENGTHS);
 
 /*
  * Generic notes and their rewrites. The rewrites' counts are computed, so the
@@ -62,11 +68,15 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How long can a LinkedIn connection note be?",
-    a: `LinkedIn’s help pages, as found in October 2026, give ${LINKEDIN_NOTE_LIMITS.free} characters for a note from a free account, and guides list ${LINKEDIN_NOTE_LIMITS.premium} for Premium. Aim for about ${NOTE_AIM.low} to ${NOTE_AIM.high} characters and treat ${INVITE_NOTE_MAX_CHARS} as the hard stop: that works on every account, and it is the cap Nora enforces.`,
+    a: `Write to ${INVITE_NOTE_MAX_CHARS} characters. LinkedIn’s help page on personalized invitations states ${LINKEDIN_NOTE_LIMITS.free} and names no higher figure for Premium, though some guides list ${LINKEDIN_NOTE_LIMITS.premium} (checked December 2026). A note this size fits on any account and is the cap Nora holds every note to. The ${COUNT} notes on this page run from ${SHORTEST} to ${LONGEST} characters, which is room for one real detail and a short close.`,
   },
   {
     q: "Should I add a note to a LinkedIn connection request?",
-    a: "Add one when you have something specific and true to say. A blank request is ordinary on LinkedIn and beats a generic note, which tells the reader you are running a script. Free accounts can only add a note to a small number of requests each month, so spend them where you have a real reason.",
+    a: `Add one when you have something specific and true to say. A blank request is ordinary on LinkedIn and beats a generic note, which tells the reader you are running a script. A free account can add a note to only ${FREE_NOTES_PER_MONTH} requests a month, so spend them where you have a real reason.`,
+  },
+  {
+    q: "What is the best LinkedIn connection request message for sales?",
+    a: "The one that reads like it came from a peer, not a seller. Name one public fact about the buyer or their company, add a short reaction to it, and close without an ask. The pitch, the link and the meeting request all wait until they accept and reply, when you can see whether the offer fits.",
   },
   {
     q: "Can I use the same template for everyone?",
@@ -101,7 +111,7 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one true, every one annotated with the profile detail it uses and its character count.`}
+      lede={`The LinkedIn connection request templates that get accepted name one specific, true thing about the person, ask for nothing, and fit in ${INVITE_NOTE_MAX_CHARS} characters. Below are ${COUNT} of them, grouped by the situation that makes each one true or by who you are writing to, every one annotated with the profile detail it uses and its character count.`}
       faq={FAQ}
       conclusion={
         <p>
@@ -136,7 +146,7 @@ export default function Page() {
 
       <h2 id="shapes">Templates are shapes, not text</h2>
       <p>
-        Many template collections we read in October 2026 hand you finished sentences with a{" "}
+        Most template collections hand you finished sentences with a{" "}
         <code>{"{first_name}"}</code> gap. That is a fine place to start, but a finished sentence is
         easy to spot, because the reader may already have received it, word for word, from somebody
         else.
@@ -146,6 +156,8 @@ export default function Page() {
         on: the post, the role change, the company news. That detail is the note; the words around it
         are scaffolding. The highlighted words are the parts you replace, and if you cannot fill them
         with something true about the person in front of you, pick another template or send no note.
+        It is the same rule <Link href="/">Nora, the AI SDR for LinkedIn</Link>, follows when it
+        writes a note for you.
       </p>
 
       <h2 id="rules">Four rules every note follows</h2>
@@ -179,10 +191,10 @@ export default function Page() {
         <section className="gb1-sit" aria-labelledby="rule-length">
           <h3 id="rule-length">Up to {INVITE_NOTE_MAX_CHARS} characters</h3>
           <p className="gb1-sit-when">
-            <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help pages</a> give {LINKEDIN_NOTE_LIMITS.free} on a free account and guides list{" "}
-            {LINKEDIN_NOTE_LIMITS.premium} for Premium (October 2026). Aim for {NOTE_AIM.low} to {NOTE_AIM.high} and
-            stop at {INVITE_NOTE_MAX_CHARS}: over it, LinkedIn can refuse the whole invitation. Every template here
-            leaves {TEMPLATE_HEADROOM} or more spare.{" "}
+            <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page</a> caps a note at {LINKEDIN_NOTE_LIMITS.free} characters
+            and gives Premium no higher figure, though some guides list {LINKEDIN_NOTE_LIMITS.premium} (checked December
+            2026). Stay at {INVITE_NOTE_MAX_CHARS} or under: a longer note can get the whole invitation refused. The notes
+            below run {SHORTEST} to {LONGEST}, so each leaves at least {TEMPLATE_HEADROOM} spare for a longer name.{" "}
             <Link href="/guides/linkedin-connection-note-character-limit">Why the published figures disagree</Link>.
           </p>
         </section>
@@ -214,6 +226,71 @@ export default function Page() {
           </ul>
         </section>
       ))}
+
+      <h2 id="for-sales">Templates for sales outreach to business owners and founders</h2>
+      <p>
+        Selling changes who reads the note. An owner, a founder or a team lead gets more pitches
+        than anybody else on LinkedIn, so a note that sounds like the start of one is declined on
+        sight. What works is a note from a peer who noticed something: their business, their launch,
+        the team they run. The table shows what each reader is used to and what to build on instead.
+      </p>
+      <CompareTable
+        caption="What each buyer receives, and what to write from"
+        columns={["What fills their inbox", "Build the note on"]}
+        rows={[
+          {
+            label: "Small business owner",
+            values: [
+              "Agencies and software offering more leads or customers",
+              "A new location, a new service, a hire, or a post they wrote",
+            ],
+          },
+          {
+            label: "Founder",
+            values: [
+              "Investors, recruiters and vendors asking for a call",
+              "A launch or a pricing choice on their company page",
+            ],
+          },
+          {
+            label: "Team lead or department head",
+            values: [
+              "Tools for their function, often several a week",
+              "A change in how their team works, from their posts or job ads",
+            ],
+          },
+        ]}
+      />
+      <p>
+        Each template below names the owner or leader&rsquo;s own business, not yours. None mentions
+        a product, a result or a call, because those belong in the conversation after they accept.
+      </p>
+      <ul className="guide2-notes">
+        {RECIPIENT_TEMPLATES.map((template) => (
+          <NoteCard key={template.id} template={template} />
+        ))}
+      </ul>
+
+      <h2 id="engagement">After a profile view or post engagement</h2>
+      <p>
+        Someone who engaged with your post has already shown interest, which makes them the warmest
+        people to invite. The signals are not equal, though. A comment is the strongest, because it
+        gives you their own words to answer. A reaction is weaker: one click tells you the topic
+        caught them, nothing more. A profile view is the weakest, since you cannot see why they
+        looked, which is why the{" "}
+        <a href="#viewed-profile">template for a profile view</a> above leads with their role rather
+        than the visit.
+      </p>
+      <p>
+        For a comment, quote the point they made, not the fact that they commented. For a reaction,
+        name the post&rsquo;s topic and tie it to their job, and leave the reaction itself unsaid.
+        Send soon, while the post is still fresh for both of you.
+      </p>
+      <ul className="guide2-notes">
+        {ENGAGEMENT_TEMPLATES.map((template) => (
+          <NoteCard key={template.id} template={template} />
+        ))}
+      </ul>
 
       <h2 id="before-after">Before and after: generic notes rewritten</h2>
       <p>
@@ -262,10 +339,48 @@ export default function Page() {
         <li>
           <strong>Mass sending to people you do not know.</strong>{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s own help pages</a>
-          say invitations can be restricted when too many recipients say they do not know you.
-          Notes that land with the right people protect the account as well as the acceptance rate,
+          name sending too many invitations to people you do not know as the most common reason
+          invitations get restricted. Notes that land with the right people protect the account as well as the acceptance rate,
           which our <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rate guide</Link>{" "}
           explains.
+        </li>
+      </ul>
+
+      <h2 id="etiquette">LinkedIn connection request best practices and etiquette</h2>
+      <p>The wording is half of it. These habits decide whether a good note gets read at all.</p>
+      <ul>
+        <li>
+          <strong>Fix your own profile first.</strong> Before accepting, many people click through
+          to see who you are. A headline that says what you do, and a photo, answer that in a second.
+        </li>
+        <li>
+          <strong>Spend notes where they count.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page on personalized invitations</a>{" "}
+          says a free account can add a note to up to {FREE_NOTES_PER_MONTH} requests a month, while
+          Premium members can add one to every request (checked December 2026). On a free account,
+          save them for the people where you have the best detail.
+        </li>
+        <li>
+          <strong>Send at a steady pace.</strong> A handful spread through the working day reads like
+          a person; fifty at nine in the morning does not. Our guide to the{" "}
+          <Link href="/guides/best-time-to-send-linkedin-connection-requests">best time to send LinkedIn connection requests</Link>{" "}
+          covers spreading them out.
+        </li>
+        <li>
+          <strong>Do not resend to get a better note in.</strong>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/62008" rel="nofollow noopener" target="_blank">After you withdraw an invitation</a>,
+          LinkedIn blocks a fresh invitation to the same member for as long as three weeks. Clear out old ones
+          on a schedule instead, as our guide on{" "}
+          <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link>{" "}
+          explains.
+        </li>
+        <li>
+          <strong>Accept silence.</strong> A request left unanswered is an answer. Do not chase it
+          with an InMail or an email the same week.
+        </li>
+        <li>
+          <strong>Reply when they accept.</strong> The note promised a conversation, so start it
+          within a few hours while they still remember why they said yes.
         </li>
       </ul>
 
@@ -277,8 +392,8 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>One note per prospect, with its details shown.</strong> Each note is written from
-          that person&rsquo;s own profile, and the details it used are listed beside it, like the
+          <strong>One note per prospect, with its details shown.</strong> Nora reads each
+          prospect&rsquo;s headline, role and company before writing, and the details it used are listed beside it, like the
           &ldquo;Uses&rdquo; line on every template above. A note with nothing specific to stand on is
           flagged for you rather than passed off as personal.
         </li>
