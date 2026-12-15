@@ -16,6 +16,8 @@ Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keywo
 
 **Product (same deploy):** onboarding step 1 is "Teach Nora your business" (website + LinkedIn company page + own words, one button); the LinkedIn page is read through the rep's account once LinkedIn connects (rule 78); What Nora learned is a brief with each fact's source. `/how-it-works` should gain a section on this (next batch, through the agents).
 
+**Deployed 2026-12-15 (a8b8d18):** Netlify live in about 2 minutes; Render worker booted on a8b8d18 (worker-boot beat). Live check: the 4 pages 200, self canonical, index/follow, in sitemap, edge cache hit; app.norasdr.com/pricing 301 to norasdr.com. IndexNow 202 for the 4 URLs. GSC and Bing not submitted: the site is still not verified in either (owner action from 12-14). Re-check impressions on 12-22 once GSC exists.
+
 **Batch 2 queue:** account-restricted, is-linkedin-automation-safe, connection-note-character-limit, acceptance-rate, book-meetings-from-linkedin (H2 gaps listed in the clusters file).
 
 ## 2026-12-14: Phase 5, the rulebook applied and made a build gate (branch `phase5-seo`, not deployed)
