@@ -34,8 +34,8 @@ const FIRST_DAY_PACE_MIN = Math.round((invitePaceMs({ remaining: PUBLIC_LIMITS.i
 
 const FAQ = [
   {
-    q: "Can LinkedIn ban you for using automation?",
-    a: "Yes. As of October 2026 LinkedIn's User Agreement prohibits bots and other unauthorized automated methods for adding contacts or sending messages, and its help center says automated activity can lead to a restriction. Most restrictions it describes are temporary: an automated-activity restriction ends at the time in the notice once the software is disabled. Repeated or ignored warnings are what turn temporary into something longer.",
+    q: "Does LinkedIn Premium or Sales Navigator make automation allowed?",
+    a: "No. The User Agreement applies to every member whatever they pay, and as of December 2026 LinkedIn's help center says all members, Basic and Premium, are subject to the same invitation limits. A paid plan adds search and messaging features. It does not give a tool permission to send for you or raise the limits a tool works under.",
   },
   {
     q: "How many connection requests per day is safe?",
@@ -56,6 +56,37 @@ const FAQ = [
   {
     q: "What percentage of automation users get restricted?",
     a: "Nobody knows, and the figures you will see are not measurements of the whole market. The 23% figure traces to one vendor's in-house test of 50 accounts, the 83% figure to another vendor's post about its own users, and we could not trace a 40% figure to any study. LinkedIn does not publish a rate. Treat any single number as marketing.",
+  },
+];
+
+const ENFORCEMENT = [
+  {
+    label: "Degraded experience or restricted features",
+    values: [
+      "A possible result of using an unauthorized tool, named on the automated activity page.",
+      "Treat it as the first warning: turn the tool off and look at your volume and acceptance rate.",
+    ],
+  },
+  {
+    label: "Account restricted for automated activity",
+    values: [
+      "Turned back on automatically at the time in the notice, once the software is disabled.",
+      "Disable the tool, change your password, and wait out the time in the notice before sending again.",
+    ],
+  },
+  {
+    label: "Invitation restriction",
+    values: [
+      "Most lift within a week. Support will not remove one on request.",
+      "Stop inviting, withdraw old pending invitations, and fix the targeting before you restart.",
+    ],
+  },
+  {
+    label: "Suspension or termination",
+    values: [
+      "Reserved in User Agreement section 3.4 for breaches of the agreement and misuse of the service.",
+      "Contact LinkedIn through its help center. It does not publish when it takes this step.",
+    ],
   },
 ];
 
@@ -121,7 +152,7 @@ export default function Page() {
           <strong>It is against the rules.</strong>{" "}
           <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">LinkedIn&apos;s User Agreement</a>, as of October 2026, lists using bots or other
           unauthorized automated methods to add contacts or send messages among the things members agree not to do. Any tool that
-          sends for you, Nora included, operates against that.
+          sends for you, including <Link href="/">Nora, our AI SDR for LinkedIn</Link>, operates against that.
         </li>
         <li>
           <strong>Most consequences are temporary.</strong>{" "}
@@ -140,6 +171,35 @@ export default function Page() {
         The specific numbers (how many invitations a day and a week) have their own page:{" "}
         <Link href="/linkedin-automation-limits">LinkedIn connection request limits in 2026</Link>. This one is about what gets
         accounts restricted and why.
+      </p>
+
+      <h2 id="does-linkedin-ban-automation">Does LinkedIn ban automation?</h2>
+      <p>
+        It can, and its own documents say so. Section 3.4 of{" "}
+        <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">the User Agreement</a>, in the
+        version effective November 3, 2025 and still in force as of December 2026, says LinkedIn may restrict, suspend or terminate
+        an account that breaches the agreement or misuses the service. Using bots to add contacts or send messages is one of the
+        breaches section 8.2 lists.
+      </p>
+      <p>
+        A ban is rarely the first step, though. As of December 2026,{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">LinkedIn&apos;s page on automated activity</a>{" "}
+        says unauthorized tools may lead to a degraded experience, restricted features or an account restriction, and that a
+        restriction is more likely when it sees more harmful behavior. Once you disable the software, the account is turned back
+        on at the time shown in the notice, and you can ask LinkedIn to take a second look.
+      </p>
+      <CompareTable
+        caption="What LinkedIn's own documents say can happen to an account that uses automation, as of December 2026"
+        columns={["What LinkedIn says", "What to do"]}
+        rows={ENFORCEMENT}
+      />
+      <p>
+        One recent change is worth knowing. As of December 2026,{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">LinkedIn&apos;s prohibited software page</a>{" "}
+        says approved third-party software, including official APIs and authorized agentic tools, is allowed when used in line
+        with its terms. The page does not list which tools are authorized or say how a tool qualifies. Unless a vendor can show
+        that LinkedIn approved it, assume the ban covers its tool and judge it by the behavior the rest of this page describes.
+        Nora sends through your own account, so the same rules apply to it.
       </p>
 
       <h2 id="what-linkedin-observes">What LinkedIn can observe</h2>
