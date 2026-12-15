@@ -2,6 +2,23 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-15 (later): Batch 2, meta fix, LinkedIn profile reading (deployed 42eaf46)
+
+**Batch 2** (owner said "deploy all", then chose batch 2 + meta fix). Body-only, writer, fresh cold rater, gatekeeper; every rater dimension 90+ and every gatekeeper READY:
+- `/guides/linkedin-account-restricted`: two wrong citations fixed (a550555 does not say messages still work during the weekly limit; the work-email route is a separate help check). 93 to 95.
+- `/guides/is-linkedin-automation-safe`: prohibited-software page (a1341387) does give a test; eight sentences that copied other Nora pages rewritten. 91 to 94.
+- `/guides/linkedin-connection-note-character-limit`: other LinkedIn message limits added (InMail 200/2,000, Sales Navigator InMail 1,900, message ads 60/1,500), so this page is the one home for every character limit. 91 to 95.
+- `/guides/linkedin-acceptance-rate` and `/guides/book-meetings-from-linkedin`: PASS after one round each.
+- `/how-it-works`: new section on Nora learning the business first (website, then the LinkedIn page and the rep's profile once connected).
+- Gatekeeper fixes: three duplicate internal links removed (each URL once).
+- `/linkedin-automation-limits` description 159 to 147 chars (owner approved). `updated` not moved (no visible body change).
+
+**Live check:** 7 pages 200, self canonical, index/follow, in sitemap; app.norasdr.com/pricing 301. IndexNow 200 for 7 URLs. GSC and Bing still unverified.
+
+**Product finding:** 14 of 16 workspaces typed a personal profile (linkedin.com/in/...) in the company page field, so rule 78 as first shipped read nothing for any connected account. Fixed in the same deploy: every run also reads the rep's own profile, and with no company page the company read is the rep's current one from that profile (rule 78 updated).
+
+**Batch 3 queue:** linkedin-prospecting, linkedin-prospecting-without-sales-navigator, best-ai-sdr-for-linkedin, ai-sdr-pricing, ai-sdr-vs-human-sdr (H2 gaps in the clusters file).
+
 ## 2026-12-15: Keyword research, batch 1 article upgrades, Learn-your-business onboarding
 
 **Keyword research** (owner choice: SERP + autocomplete only, no Semrush): 163 rows (about 487 phrases with variants) in `docs/seo/keywords/2026-12-15-keywords.csv`, cluster map, 10 ranked new-page candidates and H2 gaps per existing page in `docs/seo/keywords/2026-12-15-clusters.md`. No volume or KD numbers (none invented). Bing autosuggest returned nothing on the day.
