@@ -217,10 +217,10 @@ export default function Page() {
       </p>
       <p>
         So the order is: connect, open a conversation, and make the offer when they answer. In Nora this
-        is a written rule rather than a style tip. The connection note carries no pitch and no link. Nora
-        checks for acceptances every hour and sends the first message {FOLLOW_UP_MIN} to {FOLLOW_UP_MAX}{" "}
-        minutes after it notices one, inside working hours, so usually within a couple of hours of the
-        acceptance. That message only starts a conversation. The pitch, a single line of at most{" "}
+        is a written rule rather than a style tip. The connection note carries no pitch and no link. An
+        hourly check spots each new connection, and the opening message follows {FOLLOW_UP_MIN} to{" "}
+        {FOLLOW_UP_MAX} minutes later, never outside the account&apos;s working hours. That opener only
+        starts a conversation. The pitch, a single line of at most{" "}
         {PITCH_MAX_CHARS} characters that a person on your team approved, is sent when they reply, adapted to
         what they actually said.
       </p>
@@ -243,8 +243,8 @@ export default function Page() {
         A reply that is only polite (&quot;Thanks for connecting!&quot;) is not yet a reason to ask for time. Ask
         one question about their side of the problem first. If you need a fuller picture of the messages
         between acceptance and reply, the{" "}
-        <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence guide</Link> covers
-        how many to send and how far apart.
+        <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence guide</Link> sets out
+        the count and the spacing.
       </p>
 
       <h2 id="positive-reply">How to respond to a positive reply on LinkedIn</h2>
@@ -422,8 +422,7 @@ export default function Page() {
       <p>
         A booking link is the right tool at the right moment: when somebody asks for one, when none of the
         times you offered suit, or once the conversation is warm enough that sending your calendar is a
-        convenience rather than a demand. Even Calendly&apos;s own advice is to suggest a meeting once you have
-        a rapport going and then share the link. The common mistake is using the link as the opener.
+        convenience rather than a demand. The common mistake is using the link as the opener.
       </p>
       <p>As of October 2026, there are three ways people share one on LinkedIn:</p>
       <ul>
@@ -436,8 +435,8 @@ export default function Page() {
           <strong>Put it on your profile.</strong> LinkedIn&apos;s help center describes a{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/a1484520" rel="nofollow noopener" target="_blank">custom profile button</a> for Premium Business, Sales Navigator and Recruiter Lite subscribers, with &quot;Book an appointment&quot;
           among the presets. Calendly{" "}
-          <a href="https://www.socialmediatoday.com/news/linkedin-adds-calendly-integration-custom-profile-cta-buttons/743152/" rel="nofollow noopener" target="_blank">announced an integration with that button</a>{" "}
-          in March 2025 and said
+          <a href="https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client" rel="nofollow noopener" target="_blank">announced an integration with that button</a>{" "}
+          on 20 March 2025 and said
           more than 165,000 LinkedIn users already featured a Calendly link on their profile.
         </li>
         <li>
@@ -449,9 +448,9 @@ export default function Page() {
 
       <h3 id="not-in-the-request">Never in the connection request</h3>
       <p>
-        A connection note has {INVITE_NOTE_MAX_CHARS} characters on a free LinkedIn account (more on
-        Premium, which is why Nora writes to the lower number) and one job: a reason
-        to accept. A URL from a stranger is what spam looks like, and it spends characters that should be
+        As of December 2026, LinkedIn&apos;s help center caps a{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">personalized invitation message</a>{" "}
+        at {INVITE_NOTE_MAX_CHARS} characters, and the note has one job: a reason to accept. A URL from a stranger is what spam looks like, and it spends characters that should be
         about the person. Nora checks every note for a link in code, not just in the writing instructions.
         A note such as &quot;{LINK_NOTE_EXAMPLE}&quot; {LINK_NOTE_BLOCKED ? "is caught by that check" : "is the kind it looks for"}, and
         a note that is caught is sent with no note at all rather than with the address cut out of the
@@ -535,8 +534,9 @@ export default function Page() {
       <p>
         An opt-out has to stop more than the current sequence. It has to stop the colleague who was about
         to invite the same person from another campaign, and the campaign you build next month from a
-        similar list. In the EU and UK, a person&apos;s objection to direct marketing is absolute under{" "}
-        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">GDPR Article 21</a>: once they object, their data may no longer be used for it.
+        similar list. In the EU and UK,{" "}
+        <a href="https://gdpr-info.eu/art-21-gdpr/" rel="nofollow noopener" target="_blank">GDPR Article 21</a> makes an
+        objection to direct marketing final: after it, that person&apos;s data cannot be processed for marketing at all.
       </p>
       <Callout tone="safety">
         <p>
@@ -570,9 +570,9 @@ export default function Page() {
         The goal changes what the replies do, not just the report. A campaign sending people to a page is
         given no meeting times to offer, and a campaign that only wants a conversation is given no link at
         all, not even the rep&apos;s own. One limit applies to every link campaign, ours included: LinkedIn
-        does not report clicks, and Nora will not wrap your link in a redirect to count them, because a
-        redirect through another domain breaks tracking parameters and reads as spam. The last thing it
-        can measure is the link being sent.
+        does not report clicks. Nora could count them only by routing your link through a domain of its own,
+        which strips the tracking tags on your URL and looks like spam to the reader, so it does not. For a
+        link campaign, a sent link is the final step Nora can see.
       </p>
 
       <h2 id="how-nora-books">How Nora answers replies and books meetings from LinkedIn</h2>
@@ -602,12 +602,15 @@ export default function Page() {
         </li>
         <li>
           <strong>Everything sends inside the account&apos;s limits:</strong> replies and follow-ups share a cap
-          of {PUBLIC_LIMITS.messagesPerDay} messages a day, inside working hours. The{" "}
+          of {PUBLIC_LIMITS.messagesPerDay} messages a day. Follow-ups wait for working hours; answers to a
+          reply do not. The{" "}
           <Link href="/linkedin-automation-limits">LinkedIn automation limits page</Link> lists every cap.
         </li>
       </ul>
       <p>
-        None of this makes automating a LinkedIn account risk-free, since LinkedIn&apos;s user agreement prohibits it.
+        None of this makes automating a LinkedIn account risk-free: as of December 2026, LinkedIn&apos;s{" "}
+        <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">User Agreement</a>{" "}
+        rules out using bots or other unauthorized automated methods on the service.
         It keeps the conversation truthful: real times, real links, and a stop that means stop.
       </p>
     </ArticleLayout>
