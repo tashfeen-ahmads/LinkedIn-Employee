@@ -60,9 +60,9 @@ const DECISION = [
   {
     label: "\"You've reached the weekly invitation limit\"",
     values: [
-      "Weekly invitation limit, not a restriction",
+      "Weekly invitation limit, on invitations only",
       "Stop inviting. Messages, posts and replies still work.",
-      "Until the week's limit clears",
+      "Typically one week",
     ],
   },
   {
@@ -227,7 +227,7 @@ export default function Page() {
         <ul className="ga2-callout-list">
           <li>
             <strong>Invitation restriction</strong> (the common one): the rest of the account works. Wait. LinkedIn says most
-            lift within a week and support will not remove them on request.
+            lift within a week, and support cannot lift one early.
           </li>
           <li>
             <strong>Automated activity</strong>: disable the tool. The account comes back at the time printed in the notice.
@@ -259,10 +259,11 @@ export default function Page() {
 
       <h3 id="weekly-limit-notice">&quot;You&apos;ve reached the weekly invitation limit&quot;</h3>
       <p>
-        This is not a restriction on the account. It is a ceiling on invitations for the week, and everything else (messages,
-        posts, replies, accepting invitations) keeps working, as LinkedIn&apos;s own page on{" "}
+        This one stops invitations and nothing else, so you can still message, post, reply and accept invitations people send
+        you. As of December 2026, LinkedIn&apos;s own page on{" "}
         <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">reaching the invitation limit</a>{" "}
-        explains. LinkedIn does not publish the number. Our{" "}
+        says it typically lasts one week and that withdrawing pending invitations will not remove it. LinkedIn does not publish
+        the number. Our{" "}
         <Link href="/guides/linkedin-weekly-invitation-limit">guide to the weekly invitation limit</Link> covers when it resets and
         how to plan a week so you do not meet it. The fix is simply to stop inviting until it clears.
       </p>
@@ -272,8 +273,8 @@ export default function Page() {
         This one has two common shapes. If you can still use LinkedIn but invitations fail, it is an <strong>invitation
         restriction</strong>. LinkedIn&apos;s help page on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> gives three reasons for
-        those, as of October 2026: many invitations sent in
-        a short time, many invitations ignored, left pending or marked as spam, and suspected use of automation tools. LinkedIn
+        those, as of October 2026: too many invitations sent too fast, invitations that people ignore, leave pending or flag
+        as spam, and suspected automation. LinkedIn
         says it cannot share more about the specific reason.
       </p>
       <p>
@@ -281,7 +282,7 @@ export default function Page() {
         restriction</strong>. LinkedIn&apos;s instruction on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity</a> is to review the software,
         disable it, and wait: the account is
-        re-enabled automatically at the time given in the notice.
+        re-enabled automatically at the time the notice states.
       </p>
 
       <h3 id="id-verification">ID verification requested</h3>
@@ -333,7 +334,7 @@ export default function Page() {
       <h3 id="do-not-withdraw">Do not withdraw invitations in bulk</h3>
       <p>
         Mass-withdrawing pending invitations is the most common panic move, and it does not work. LinkedIn&apos;s help center says
-        withdrawing does not remove an active restriction, and each withdrawal stops you inviting that person again for up to
+        withdrawing will not remove the restriction, and each withdrawal stops you inviting that person again for up to
         three weeks. The pile still matters, because LinkedIn names ignored and pending invitations as a reason for restrictions,
         so clear the oldest ones later, a few at a time, once you are sending again. Our guide to{" "}
         <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link> has a simple
@@ -421,8 +422,8 @@ export default function Page() {
         rows={ID_CHECKS}
       />
       <p>
-        If you cannot or will not upload an ID, the same help page lists two other routes. Some members are offered a check
-        through a work email at the employer on their profile. People in Canada, the EU or the UK can print LinkedIn&apos;s
+        If you cannot or will not upload an ID, there are two other routes. LinkedIn&apos;s help center has a separate
+        workplace check that uses a work email. And the same help page says people in Canada, the EU or the UK can print LinkedIn&apos;s
         Affidavit of Identity, sign it in front of a notary public, and attach a scan to their support case.
       </p>
       <p>
@@ -461,7 +462,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>A burst inside a daily cap.</strong> A cap says how many, not when. The first account Nora ever ran sent seven
+          <strong>A burst inside a daily cap.</strong> A daily cap limits the count, never the timing. The first account Nora ever ran sent seven
           invitations in 27 minutes on its first day of sending, well inside its daily limit, and LinkedIn was still refusing its
           invitations five days later. Nora now spreads a day&apos;s allowance across the working day. The story is in{" "}
           <Link href="/guides/is-linkedin-automation-safe">is LinkedIn automation safe?</Link>
@@ -491,7 +492,7 @@ export default function Page() {
 
       <h2 id="no-reason">Restricted for no reason? Where to look</h2>
       <p>
-        &quot;Restricted for no reason&quot; usually means LinkedIn did not give the reason. That is by design: its help page on invitation restrictions says support cannot share more about the type or the cause. There is
+        &quot;Restricted for no reason&quot; usually means LinkedIn did not give the reason. That is by design: LinkedIn support will not disclose anything more about the type of restriction or what caused it. There is
         almost always a cause, though, and LinkedIn&apos;s restrictions page names four kinds: content, the profile, identity,
         and automated tools. It adds that an account that looks compromised may be restricted on purpose, to protect it.
       </p>
@@ -528,8 +529,8 @@ export default function Page() {
           if you normally post. Fix the cause: tighten the list, rewrite the note, delete any link from it.
         </li>
         <li>
-          <strong>Days 4 to 7: {PUBLIC_LIMITS.invitesPerDayStart} a day.</strong> Spread across the working day, a few minutes to
-          an hour apart, never in one sitting. Only send to people with an obvious reason to accept.
+          <strong>Days 4 to 7: {PUBLIC_LIMITS.invitesPerDayStart} a day.</strong> Spread across the working day with long, uneven gaps
+          between them, not sent in one batch. Only send to people with an obvious reason to accept.
         </li>
         <li>
           <strong>Week 2: hold, then climb slowly.</strong> If acceptance stays at or above {PUBLIC_LIMITS.healthyAcceptance}%,
@@ -571,9 +572,9 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>It notices on the send itself.</strong> Account health comes back with every action and is checked again every
-          night. A warning or restriction pauses the account immediately, and a restriction or lost connection emails you rather
-          than waiting for you to notice nothing is happening.
+          <strong>It notices on the send itself.</strong> Each action reports the account&apos;s health back,
+          and a nightly check asks again. The moment LinkedIn flags the account, Nora stops sending from it, and if the account
+          is restricted or signed out you get an email the same day, so a silent campaign is never how you find out.
         </li>
         <li>
           <strong>It backs off, then further.</strong> If LinkedIn refuses invitations with a temporary limit, Nora stops inviting
@@ -581,17 +582,17 @@ export default function Page() {
           It never knocks every few minutes.
         </li>
         <li>
-          <strong>Nobody is lost.</strong> People waiting for an invitation stay on the campaign, and are invited once the
-          account is sending again.
+          <strong>Nobody is lost.</strong> Prospects who had not been invited yet keep their place in the
+          queue. Nothing about them is marked as failed, and the invitation goes when the account is cleared to send.
         </li>
         <li>
-          <strong>It clears old invitations.</strong> Invitations still pending after {LINKEDIN_LIMITS.withdrawAfterDays} days are
-          withdrawn automatically, a few at a time in the evenings and at weekends, never while the account is sending.
+          <strong>It clears old invitations.</strong> Once an invitation Nora sent has gone {LINKEDIN_LIMITS.withdrawAfterDays} days with
+          no answer, Nora withdraws it, a handful per hour outside your sending hours, so the pending pile never grows.
         </li>
       </ul>
       <p>
         No tool can promise an account is never restricted: LinkedIn&apos;s terms prohibit automation in the first place, and
-        Nora is no exception. What a tool can do is keep the pattern far from the one that leads here.{" "}
+        Nora is no exception. The most any tool can do is keep your sending pattern well clear of the one that ends on this page.{" "}
         <Link href="/how-it-works">How Nora paces and approves outreach</Link> explains the rest.
       </p>
     </ArticleLayout>
