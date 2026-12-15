@@ -66,7 +66,7 @@ import {
  * is shown to the person, and a code can only ever map to words written here.
  */
 const SOURCE_MISSING =
-  "Give us your website, or a few sentences on what you sell and who buys it. A LinkedIn page alone cannot be read, and Sage will not invent a business from nothing.";
+  "Give us your website, or a few sentences on what you sell and who buys it. Your LinkedIn page is read too, once LinkedIn is connected, but Sage starts from your site or your words.";
 const ERRORS: Record<string, string> = {
   // The sign-in codes the worker sends back, in the one definition the
   // profile page reads too.
@@ -108,7 +108,7 @@ const ERRORS: Record<string, string> = {
     "A campaign was already built from these strategies, so they cannot be replaced here. Use None of these fit on the strategy step instead.",
   "sage-admin-only": "Only an owner or admin can change what Sage reads. Press Try again to run it on what you gave at the start.",
   "sage-needs-source":
-    "Tell Sage what you sell first: your website, or a few sentences on what you sell and who buys it. A LinkedIn page alone cannot be read.",
+    "Tell Sage what you sell first: your website, or a few sentences on what you sell and who buys it. Your LinkedIn page is read once LinkedIn is connected, but Sage starts from your site or your words.",
 };
 const UNKNOWN_ERROR = "Something did not go through just now. Try again in a minute.";
 const LINKEDIN_SIGN_IN_FAILED = "The LinkedIn sign-in did not go through, so nothing was connected. Press Connect LinkedIn to try again.";

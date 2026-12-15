@@ -35,7 +35,12 @@ import { writeWorkspaceHooks } from "./jobs/write-hooks.js";
 import { writeWorkspacePosts } from "./jobs/write-posts.js";
 import { detectBrandColors, workspaceWebsite } from "./jobs/brand-colors.js";
 import { publishApprovedPosts } from "./jobs/publish-posts.js";
-import { openSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./jobs/site-research.js";
+import {
+  openSiteResearch,
+  queueCompanyPageResearch,
+  siteResearchEnqueuer,
+  type SiteResearchJob,
+} from "./jobs/site-research.js";
 import { rewriteCampaignNotes } from "./jobs/rewrite-notes.js";
 import { releaseDuplicateAccounts } from "./jobs/duplicate-accounts.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
@@ -904,11 +909,7 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     const opened = await openSiteResearch(ctx, parsed.data);
     if ("error" in opened) return c.json({ queued: false, error: opened.error }, 400);
     const data: SiteResearchJob = { workspaceId: parsed.data.workspaceId, userId: parsed.data.userId, researchId: opened.id };
-    await enqueueOnce(queues.strategy as never, SITE_RESEARCH_JOB, data as never, {
-      jobId: jobId(SITE_RESEARCH_JOB, opened.id),
-      // A failed read is reported on the row, never retried behind the screen's back.
-      attempts: 1,
-    });
+    await siteResearchEnqueuer(queues)(data);
     return c.json({ queued: true, researchId: opened.id });
   });
 
@@ -1335,6 +1336,11 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     );
     // The rep's own profile, now that there is an account to read it with (rule 74).
     void readOwnProfiles(ctx, { workspaceId }).catch((err) => console.error("could not read own profile", err));
+    // The company's LinkedIn page, which nothing could read before there was
+    // an account to read it with (rule 78). Never in the way of the connect.
+    void queueCompanyPageResearch(ctx, siteResearchEnqueuer(queues), { workspaceId }).catch((err) =>
+      console.error("could not queue the company page read", err),
+    );
   };
 
   app.post("/jobs/linkedin-claim", async (c) => {

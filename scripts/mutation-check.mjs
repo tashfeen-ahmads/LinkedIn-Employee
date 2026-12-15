@@ -24,6 +24,26 @@ import { join } from "node:path";
  */
 const MUTATIONS = [
   /*
+   * The company's LinkedIn page (rule 78): read once per page, never a
+   * personal profile in its place.
+   */
+  {
+    id: "company-page/read-once-per-page",
+    rule: "A company page already queued or read is not read again, or a re-read replaces a draft the owner is checking",
+    file: "apps/worker/src/jobs/site-research.ts",
+    from: `      if ((seen ?? []).some((e) => (e.payload as { slug?: unknown } | null)?.slug === slug)) continue;`,
+    to: `      if (false) continue;`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "company-page/only-company-pages",
+    rule: "Only a company or showcase page is read as the business, never a personal profile",
+    file: "packages/shared/src/linkedin-company.ts",
+    from: `  if (kind !== "company" && kind !== "showcase") return null;`,
+    to: `  if (kind === "school") return null;`,
+    pkg: "@le/shared",
+  },
+  /*
    * Integrations (rule 76): the screen and the worker agree about what is
    * connected, a broken calendar offers nothing, and a booking link is one
    * live credential per person.

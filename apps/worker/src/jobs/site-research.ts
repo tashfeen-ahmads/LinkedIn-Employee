@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { extractSiteFacts, SITE_FACTS_PROMPT_VERSION } from "@le/agents";
 import { loadBusinessProfile } from "@le/db";
-import { countSiteFacts, EMPTY_SITE_FACTS } from "@le/shared";
+import { countSiteFacts, EMPTY_SITE_FACTS, linkedinCompanySlug, linkedinCompanyUrl } from "@le/shared";
 import type { WorkerContext } from "../context.js";
+import { enqueueOnce, jobId, type Queues } from "../queues.js";
 import { recordEvent } from "../context.js";
-import { crawlSite, PAGE_TEXT_MAX, startUrlOf, vettedPageFetcher, type PageFetcher } from "../site-crawl.js";
+import { crawlSite, PAGE_TEXT_MAX, startUrlOf, vettedPageFetcher, type CrawledPage, type CrawlResult, type PageFetcher } from "../site-crawl.js";
 
 /** "Scrape my website": one run, carried by the strategy queue under its own job name. */
 export interface SiteResearchJob {
@@ -38,7 +40,7 @@ export async function runSiteResearch(
   const { db } = ctx;
   const { data: row } = await db
     .from("website_research")
-    .select("id, workspace_id, url, status")
+    .select("id, workspace_id, business_profile_id, url, status")
     .eq("id", job.researchId)
     // The id arrived from a request, and the worker holds the service role.
     .eq("workspace_id", job.workspaceId)
@@ -65,20 +67,37 @@ export async function runSiteResearch(
   if (!startUrlOf(row.url)) return fail("That is not a web address we can read.");
 
   await db.from("website_research").update({ status: "reading", pages_read: 0 }).eq("id", row.id).eq("workspace_id", job.workspaceId);
-  const crawl = await crawlSite(row.url, fetchPage, {
-    onPage: async (read) => {
-      await db.from("website_research").update({ pages_read: read }).eq("id", row.id).eq("workspace_id", job.workspaceId);
-    },
+
+  // The company's LinkedIn page, read through the rep's own account when one
+  // is connected (rule 78). Read first so it is never squeezed out of the
+  // extractor's text budget by twenty pages of the site, and never fatal: a
+  // page that could not be read leaves the run exactly what it was before.
+  const company = await readCompanyPage(ctx, {
+    workspaceId: job.workspaceId,
+    userId: job.userId,
+    businessProfileId: (row.business_profile_id as string | null) ?? null,
+    researchId: row.id as string,
   });
 
+  // A run opened on the LinkedIn address itself has no site to crawl: that
+  // host is never fetched, only asked through the provider.
+  const crawl: CrawlResult = linkedinCompanySlug(row.url)
+    ? { startUrl: row.url, pages: [], failed: [], blockedByRobots: [], scriptOnly: false }
+    : await crawlSite(row.url, fetchPage, {
+        onPage: async (read) => {
+          await db.from("website_research").update({ pages_read: read + (company ? 1 : 0) }).eq("id", row.id).eq("workspace_id", job.workspaceId);
+        },
+      });
+  const pages: CrawledPage[] = company ? [company, ...crawl.pages] : crawl.pages;
+
   const stored = {
-    pages: crawl.pages.map((p) => ({ url: p.url, title: p.title, text: p.text.slice(0, PAGE_TEXT_MAX), nav: p.nav, hash: p.hash })) as never,
+    pages: pages.map((p) => ({ url: p.url, title: p.title, text: p.text.slice(0, PAGE_TEXT_MAX), nav: p.nav, hash: p.hash })) as never,
     pages_failed: crawl.failed as never,
     blocked_by_robots: crawl.blockedByRobots as never,
     script_only: crawl.scriptOnly,
-    pages_read: crawl.pages.length,
+    pages_read: pages.length,
   };
-  if (!crawl.pages.length) {
+  if (!pages.length) {
     await db.from("website_research").update(stored).eq("id", row.id).eq("workspace_id", job.workspaceId);
     return fail(SITE_UNREADABLE);
   }
@@ -91,12 +110,13 @@ export async function runSiteResearch(
 
   let facts;
   try {
-    facts = crawl.scriptOnly
-      ? EMPTY_SITE_FACTS
-      : await extractSiteFacts(ctx.agentsFor(job.workspaceId), { url: crawl.startUrl, pages: crawl.pages });
+    facts =
+      crawl.scriptOnly && !company
+        ? EMPTY_SITE_FACTS
+        : await extractSiteFacts(ctx.agentsFor(job.workspaceId), { url: crawl.startUrl, pages });
   } catch (err) {
     console.error("site facts could not be written", { workspaceId: job.workspaceId, reason: String(err) });
-    return fail("We read your site but could not write down what it sells. Try again in a few minutes.", crawl.pages.length);
+    return fail("We read your site but could not write down what it sells. Try again in a few minutes.", pages.length);
   }
 
   await db
@@ -117,9 +137,15 @@ export async function runSiteResearch(
     subjectType: "website_research",
     subjectId: row.id,
     // Counts, never the words: the event log is read by more people than the page.
-    payload: { pages: crawl.pages.length, failed: crawl.failed.length, robots: crawl.blockedByRobots.length, facts: countSiteFacts(facts) },
+    payload: {
+      pages: pages.length,
+      failed: crawl.failed.length,
+      robots: crawl.blockedByRobots.length,
+      facts: countSiteFacts(facts),
+      linkedin: Boolean(company),
+    },
   }).catch(() => undefined);
-  return { status: "done", pages: crawl.pages.length, facts: countSiteFacts(facts) };
+  return { status: "done", pages: pages.length, facts: countSiteFacts(facts) };
 }
 
 /**
@@ -132,7 +158,13 @@ export async function openSiteResearch(
   input: { workspaceId: string; userId: string; url?: string | null; businessProfileId?: string | null },
 ): Promise<{ id: string } | { error: string }> {
   const business = await loadBusinessProfile(ctx.db, input.workspaceId, input.businessProfileId ?? null);
-  const url = input.url?.trim() || business?.website_url || "";
+  let url = input.url?.trim() || business?.website_url || "";
+  // No website: the company's LinkedIn page is enough to start from, once
+  // there is a connected account to read it with (rule 78).
+  if (!url && (await activeReaderFor(ctx, input.workspaceId, input.userId))) {
+    const slug = linkedinCompanySlug(await companyAddressFor(ctx, input.workspaceId, business?.id ?? null));
+    if (slug) url = linkedinCompanyUrl(slug);
+  }
   if (!startUrlOf(url)) return { error: "Add your website address first." };
   const { data, error } = await ctx.db
     .from("website_research")
@@ -147,4 +179,200 @@ export async function openSiteResearch(
     .single();
   if (error || !data) return { error: "Could not start reading your site. Try again." };
   return { id: data.id as string };
+}
+
+/*
+ * The company's own LinkedIn page (rule 78).
+ *
+ * The onboarding form has always asked for it, and nothing read it: the
+ * address went to Sage as a bare line of text. A LinkedIn page cannot be
+ * fetched like a website (it answers a sign-in wall), but it can be asked
+ * through the rep's own connected account, which is how every other LinkedIn
+ * read here works. One read of a company page notifies nobody, so it is not
+ * counted against the view allowance, as the rep's own profile is not.
+ */
+
+/** Read as a page: what the extractor sees, cited by the company page's address. Pure. */
+export function companyPageText(company: {
+  name: string;
+  description: string | null;
+  industry: string | null;
+  size: string | null;
+  website: string | null;
+  specialties: string[];
+}): string {
+  const lines = [`${company.name} on LinkedIn.`];
+  if (company.description) lines.push(company.description.trim());
+  if (company.industry) lines.push(`Industry: ${company.industry}.`);
+  if (company.size) lines.push(`Company size: ${company.size} employees.`);
+  if (company.specialties.length) lines.push(`Specialties: ${company.specialties.join(", ")}.`);
+  if (company.website) lines.push(`Website: ${company.website}`);
+  return lines.join("\n");
+}
+
+/** The LinkedIn company address a workspace gave: its business profile's, else what setup kept. */
+export async function companyAddressFor(
+  ctx: WorkerContext,
+  workspaceId: string,
+  businessProfileId: string | null,
+): Promise<string | null> {
+  let query = ctx.db.from("business_profiles").select("id, linkedin_company_url, created_at").eq("workspace_id", workspaceId);
+  if (businessProfileId) query = query.eq("id", businessProfileId);
+  const { data: rows } = await query.order("created_at", { ascending: true }).limit(1);
+  const fromProfile = (rows?.[0]?.linkedin_company_url as string | null | undefined) ?? null;
+  if (fromProfile?.trim()) return fromProfile.trim();
+  const { data: ws } = await ctx.db.from("workspaces").select("onboarding").eq("id", workspaceId).maybeSingle();
+  const onboarding = (ws?.onboarding ?? null) as { source?: { linkedinCompanyUrl?: unknown } } | null;
+  const stashed = onboarding?.source?.linkedinCompanyUrl;
+  return typeof stashed === "string" && stashed.trim() ? stashed.trim() : null;
+}
+
+/** A working account to read with: the person's own first, else any in the workspace. */
+async function activeReaderFor(
+  ctx: WorkerContext,
+  workspaceId: string,
+  userId: string | null,
+): Promise<{ providerAccountId: string; userId: string } | null> {
+  const { data: accounts } = await ctx.db
+    .from("linkedin_accounts")
+    .select("user_id, provider_account_id, status")
+    .eq("workspace_id", workspaceId)
+    .eq("status", "active");
+  const usable = (accounts ?? []).filter((a) => a.provider_account_id);
+  const pick = usable.find((a) => a.user_id === userId) ?? usable[0];
+  return pick ? { providerAccountId: pick.provider_account_id as string, userId: pick.user_id as string } : null;
+}
+
+/**
+ * Reads the company page for a run, or null when there is no address, no
+ * account to read it with, or the read failed. A failure is recorded and
+ * never thrown: the website alone is still worth reading.
+ */
+async function readCompanyPage(
+  ctx: WorkerContext,
+  input: { workspaceId: string; userId: string; businessProfileId: string | null; researchId: string },
+): Promise<CrawledPage | null> {
+  const address = await companyAddressFor(ctx, input.workspaceId, input.businessProfileId).catch(() => null);
+  const slug = linkedinCompanySlug(address);
+  if (!slug) return null;
+  const reader = await activeReaderFor(ctx, input.workspaceId, input.userId).catch(() => null);
+  if (!reader) return null;
+  try {
+    const company = await ctx.linkedin.getCompany({ accountId: reader.providerAccountId, identifier: slug });
+    const text = companyPageText(company);
+    await recordEvent(ctx.db, {
+      workspaceId: input.workspaceId,
+      name: COMPANY_PAGE_READ,
+      actorUserId: input.userId,
+      subjectType: "website_research",
+      subjectId: input.researchId,
+      payload: { slug },
+    }).catch(() => undefined);
+    return {
+      url: linkedinCompanyUrl(slug),
+      title: `${company.name} on LinkedIn`,
+      text,
+      nav: [],
+      hash: createHash("sha256").update(text).digest("hex").slice(0, 16),
+    };
+  } catch (err) {
+    console.error("could not read the company's LinkedIn page", { workspaceId: input.workspaceId, reason: String(err) });
+    await recordEvent(ctx.db, {
+      workspaceId: input.workspaceId,
+      name: COMPANY_PAGE_FAILED,
+      actorUserId: input.userId,
+      subjectType: "website_research",
+      subjectId: input.researchId,
+      // The slug, never the provider's words (rule 54).
+      payload: { slug },
+    }).catch(() => undefined);
+    return null;
+  }
+}
+
+/** Recorded when a run read the company page, and when one was queued for it. */
+export const COMPANY_PAGE_READ = "site_research.linkedin_read";
+export const COMPANY_PAGE_QUEUED = "site_research.linkedin_queued";
+export const COMPANY_PAGE_FAILED = "site_research.linkedin_failed";
+
+/**
+ * Once LinkedIn is connected, read what Nora could not read at step 1 (rule
+ * 78): a new run over the website and the company page together, so the facts
+ * the owner confirms come from both. Called when an account connects and
+ * hourly, so nothing depends on that moment going right (rule 8).
+ *
+ * Once per workspace per company page, ever: a run already queued for this
+ * page, or one that already read it (a manual "Scrape my website" counts), is
+ * the answer, and re-reading on every refresh would replace a draft the owner
+ * may be halfway through checking. A run already going is left to finish and
+ * asked again next hour. Returns how many runs it queued.
+ */
+export async function queueCompanyPageResearch(
+  ctx: WorkerContext,
+  enqueue: (data: SiteResearchJob) => Promise<unknown>,
+  scope: { workspaceId?: string; limit?: number } = {},
+): Promise<number> {
+  let query = ctx.db
+    .from("linkedin_accounts")
+    .select("workspace_id, user_id, provider_account_id, status")
+    .eq("status", "active");
+  if (scope.workspaceId) query = query.eq("workspace_id", scope.workspaceId);
+  const { data: accounts } = await query.limit(scope.limit ?? 200);
+  const workspaces = new Map<string, string>();
+  for (const a of accounts ?? []) {
+    if (a.provider_account_id && !workspaces.has(a.workspace_id as string)) workspaces.set(a.workspace_id as string, a.user_id as string);
+  }
+
+  let queued = 0;
+  for (const [workspaceId, userId] of workspaces) {
+    try {
+      const slug = linkedinCompanySlug(await companyAddressFor(ctx, workspaceId, null));
+      if (!slug) continue;
+
+      const { data: seen, error: seenError } = await ctx.db
+        .from("events")
+        .select("name, payload")
+        .eq("workspace_id", workspaceId)
+        .in("name", [COMPANY_PAGE_QUEUED, COMPANY_PAGE_READ]);
+      // Unreadable is not "never": asked again next hour (rule 17).
+      if (seenError) continue;
+      if ((seen ?? []).some((e) => (e.payload as { slug?: unknown } | null)?.slug === slug)) continue;
+
+      const since = new Date(Date.now() - 15 * 60_000).toISOString();
+      const { data: running } = await ctx.db
+        .from("website_research")
+        .select("id")
+        .eq("workspace_id", workspaceId)
+        .in("status", ["queued", "reading", "extracting"])
+        .gte("created_at", since)
+        .limit(1);
+      if (running?.[0]) continue;
+
+      const opened = await openSiteResearch(ctx, { workspaceId, userId });
+      if ("error" in opened) continue;
+      await recordEvent(ctx.db, {
+        workspaceId,
+        name: COMPANY_PAGE_QUEUED,
+        actorUserId: userId,
+        subjectType: "website_research",
+        subjectId: opened.id,
+        payload: { slug },
+      });
+      await enqueue({ workspaceId, userId, researchId: opened.id });
+      queued += 1;
+    } catch (err) {
+      console.error("could not queue the company page read", { workspaceId, reason: String(err) });
+    }
+  }
+  return queued;
+}
+
+/** The one way a research run is queued: the button's job id, one attempt. */
+export function siteResearchEnqueuer(queues: Pick<Queues, "strategy">) {
+  return (data: SiteResearchJob) =>
+    enqueueOnce(queues.strategy as never, SITE_RESEARCH_JOB, data as never, {
+      jobId: jobId(SITE_RESEARCH_JOB, data.researchId),
+      // A failed read is reported on the row, never retried behind the screen's back.
+      attempts: 1,
+    });
 }

@@ -13,7 +13,13 @@ import type { CampaignTickJob, DigestJob, InboundMessageJob, LinkedInActionJob, 
 import { rescheduleJob, runCampaignTick } from "./jobs/campaign-tick.js";
 import { runLinkedInAction, RescheduleError } from "./jobs/linkedin-action.js";
 import { handleInboundMessage } from "./jobs/inbound.js";
-import { runSiteResearch, SITE_RESEARCH_JOB, type SiteResearchJob } from "./jobs/site-research.js";
+import {
+  queueCompanyPageResearch,
+  runSiteResearch,
+  siteResearchEnqueuer,
+  SITE_RESEARCH_JOB,
+  type SiteResearchJob,
+} from "./jobs/site-research.js";
 import { readOwnProfiles } from "./jobs/own-profile.js";
 import { runStrategyJob } from "./jobs/strategy.js";
 import { runTargetingJob } from "./jobs/targeting.js";
@@ -299,6 +305,12 @@ const workers = [
             .then(() => startPendingSearches(ctx, queues))
             // The rep's own profile, for any account connected since (rule 74).
             .then(() => readOwnProfiles(ctx).catch((err) => console.error("reading own profiles failed", err)))
+            // The company's LinkedIn page, for any workspace connected since (rule 78).
+            .then(() =>
+              queueCompanyPageResearch(ctx, siteResearchEnqueuer(queues)).catch((err) =>
+                console.error("queueing company page reads failed", err),
+              ),
+            )
             // A running campaign down to two days of people looks for more on
             // its own, rather than waiting for somebody to press Find more.
             // Caught here, so a refill that throws never costs the repairs

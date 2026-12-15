@@ -13,7 +13,14 @@ import {
   robotsAllows,
   type PageFetcher,
 } from "../src/site-crawl.js";
-import { openSiteResearch, runSiteResearch, SITE_UNREADABLE } from "../src/jobs/site-research.js";
+import {
+  companyPageText,
+  openSiteResearch,
+  queueCompanyPageResearch,
+  runSiteResearch,
+  SITE_UNREADABLE,
+  type SiteResearchJob,
+} from "../src/jobs/site-research.js";
 
 /*
  * Rule 74: "Scrape my website" reads the site properly — the page given, the
@@ -243,5 +250,167 @@ describe("the research run", () => {
     db.seed("business_profiles", []);
     const { ctx } = ctxWith(db);
     expect(await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })).toEqual({ error: "Add your website address first." });
+  });
+});
+
+/*
+ * Rule 78: the company's LinkedIn page is read through the rep's connected
+ * account, once, beside the website, and a failed read never costs the run.
+ */
+describe("the company's LinkedIn page", () => {
+  const ACCOUNT = "acc-1";
+  const COMPANY = {
+    id: "co-1",
+    name: "Lee Plumbing",
+    description: "Family plumbers serving Charlotte property managers since 1998.",
+    industry: "Construction",
+    size: "11-50",
+    website: "https://leeplumbing.com",
+    specialties: ["Re-piping", "Water heaters"],
+  };
+
+  function seeded(opts: { website?: string | null; linkedin?: string | null; account?: boolean } = {}) {
+    const db = new FakeDb();
+    db.seed("business_profiles", [
+      {
+        id: "bp",
+        workspace_id: WORKSPACE,
+        website_url: opts.website === undefined ? "https://leeplumbing.com" : opts.website,
+        linkedin_company_url: opts.linkedin === undefined ? "linkedin.com/company/lee-plumbing/about/" : opts.linkedin,
+        spec: {},
+        approved_at: null,
+        created_at: "2026-12-01T00:00:00Z",
+      },
+    ]);
+    db.seed("workspaces", [{ id: WORKSPACE, onboarding: {} }]);
+    db.seed(
+      "linkedin_accounts",
+      opts.account === false ? [] : [{ id: "la", workspace_id: WORKSPACE, user_id: USER, provider_account_id: ACCOUNT, status: "active" }],
+    );
+    db.seed("events", []);
+    db.seed("website_research", []);
+    return db;
+  }
+
+  function withCompany(db: FakeDb, facts: SiteFacts = EMPTY_SITE_FACTS) {
+    const built = ctxWith(db, facts);
+    const linkedin = built.ctx.linkedin as unknown as MockLinkedInProvider;
+    linkedin.companies["lee-plumbing"] = COMPANY;
+    return { ...built, linkedin };
+  }
+
+  it("reads the page through the rep's account, first, cited by its LinkedIn address", async () => {
+    const db = seeded();
+    const linkedinFact = {
+      ...EMPTY_SITE_FACTS,
+      services: [{ name: "Re-piping", description: "Whole-building re-pipes.", price: null, sourceUrl: "https://www.linkedin.com/company/lee-plumbing/" }],
+    } as SiteFacts;
+    const { ctx, calls, linkedin } = withCompany(db, linkedinFact);
+    const id = ((await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string }).id;
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, site().fetcher);
+    expect(out.status).toBe("done");
+    expect(linkedin.companyReads).toEqual(["lee-plumbing"]);
+    const row = db.find("website_research", { id })!;
+    const pages = row.pages as Array<{ url: string; text: string }>;
+    expect(pages[0]!.url).toBe("https://www.linkedin.com/company/lee-plumbing/");
+    expect(pages[0]!.text).toContain("Charlotte property managers");
+    expect(pages.length).toBeGreaterThan(4);
+    // The extractor may cite it, and a fact citing it survives the check.
+    expect(calls[0]!.user).toContain("https://www.linkedin.com/company/lee-plumbing/");
+    expect((row.facts as SiteFacts).services[0]!.sourceUrl).toBe("https://www.linkedin.com/company/lee-plumbing/");
+    expect(db.rows("events").some((e) => e.name === "site_research.linkedin_read")).toBe(true);
+  });
+
+  it("goes on with the website when the page cannot be read, and says so in an event", async () => {
+    const db = seeded();
+    const { ctx, linkedin } = withCompany(db);
+    delete linkedin.companies["lee-plumbing"];
+    const id = ((await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string }).id;
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, site().fetcher);
+    expect(out.status).toBe("done");
+    const pages = db.find("website_research", { id })!.pages as Array<{ url: string }>;
+    expect(pages.some((p) => p.url.includes("linkedin.com"))).toBe(false);
+    const failed = db.rows("events").find((e) => e.name === "site_research.linkedin_failed");
+    expect(failed?.payload).toEqual({ slug: "lee-plumbing" });
+  });
+
+  it("reads nothing on LinkedIn without a connected account", async () => {
+    const db = seeded({ account: false });
+    const { ctx, linkedin } = withCompany(db);
+    const id = ((await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string }).id;
+    await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, site().fetcher);
+    expect(linkedin.companyReads).toEqual([]);
+  });
+
+  it("starts from the page alone when there is no website, and never fetches linkedin.com", async () => {
+    const db = seeded({ website: null });
+    const { ctx } = withCompany(db);
+    const opened = (await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string };
+    expect(db.find("website_research", { id: opened.id })!.url).toBe("https://www.linkedin.com/company/lee-plumbing/");
+    const { fetcher, asked } = site();
+    const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: opened.id }, fetcher);
+    expect(out.status).toBe("done");
+    expect(asked).toEqual([]);
+    expect((db.find("website_research", { id: opened.id })!.pages as unknown[]).length).toBe(1);
+  });
+
+  it("queues one run when an account connects, and never a second for the same page", async () => {
+    const db = seeded();
+    const { ctx } = withCompany(db);
+    const queued: SiteResearchJob[] = [];
+    const enqueue = async (data: SiteResearchJob) => {
+      queued.push(data);
+    };
+    expect(await queueCompanyPageResearch(ctx, enqueue, { workspaceId: WORKSPACE })).toBe(1);
+    expect(queued).toHaveLength(1);
+    expect(queued[0]!.userId).toBe(USER);
+    // The run finishes; the hourly sweep and the next connect add nothing.
+    db.find("website_research", { id: queued[0]!.researchId })!.status = "done";
+    expect(await queueCompanyPageResearch(ctx, enqueue)).toBe(0);
+    expect(await queueCompanyPageResearch(ctx, enqueue, { workspaceId: WORKSPACE })).toBe(0);
+    expect(queued).toHaveLength(1);
+  });
+
+  it("does not queue a run for a page a manual read already covered", async () => {
+    const db = seeded();
+    db.seed("events", [{ id: "e1", workspace_id: WORKSPACE, name: "site_research.linkedin_read", payload: { slug: "lee-plumbing" } }]);
+    const { ctx } = withCompany(db);
+    const queued: SiteResearchJob[] = [];
+    expect(await queueCompanyPageResearch(ctx, async (d) => void queued.push(d))).toBe(0);
+  });
+
+  it("queues again when the company page changes", async () => {
+    const db = seeded();
+    db.seed("events", [{ id: "e1", workspace_id: WORKSPACE, name: "site_research.linkedin_queued", payload: { slug: "old-name" } }]);
+    const { ctx } = withCompany(db);
+    expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(1);
+  });
+
+  it("queues nothing for a workspace with no company page, or a personal profile in its place", async () => {
+    const none = seeded({ linkedin: null });
+    expect(await queueCompanyPageResearch(withCompany(none).ctx, async () => undefined)).toBe(0);
+    const personal = seeded({ linkedin: "https://www.linkedin.com/in/sam-lee/" });
+    expect(await queueCompanyPageResearch(withCompany(personal).ctx, async () => undefined)).toBe(0);
+  });
+
+  it("leaves a run already going to finish", async () => {
+    const db = seeded();
+    db.seed("website_research", [{ id: "r0", workspace_id: WORKSPACE, url: "https://leeplumbing.com/", status: "reading", created_at: new Date().toISOString() }]);
+    const { ctx } = withCompany(db);
+    expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(0);
+  });
+
+  it("falls back to the address setup kept, before Sage has written a business", async () => {
+    const db = seeded({ linkedin: null });
+    db.find("workspaces", { id: WORKSPACE })!.onboarding = { source: { linkedinCompanyUrl: "https://www.linkedin.com/company/lee-plumbing" } };
+    const { ctx } = withCompany(db);
+    expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(1);
+  });
+});
+
+describe("companyPageText", () => {
+  it("reads as a short page of the company's own words", () => {
+    const text = companyPageText({ name: "Acme", description: "We fix roofs.", industry: null, size: "2-10", website: null, specialties: ["Slate"] });
+    expect(text).toBe("Acme on LinkedIn.\nWe fix roofs.\nCompany size: 2-10 employees.\nSpecialties: Slate.");
   });
 });

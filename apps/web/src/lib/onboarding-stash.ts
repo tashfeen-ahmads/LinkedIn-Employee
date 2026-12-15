@@ -115,7 +115,9 @@ function compact(source: StrategySource): StrategySource {
  * from nothing, so an empty source is not a run worth queueing — it is a form
  * somebody has to fill in.
  *
- * A LinkedIn company page alone is not something to read: nothing fetches it,
+ * A LinkedIn company page alone is not something Sage can start from: it is
+ * read through the rep's account once LinkedIn is connected (rule 78), which
+ * is after this step,
  * and a run given only that address came back with a blank business and a
  * blank strategy somebody could approve. It goes along as a hint beside a
  * website or a description, never instead of them.

@@ -98,8 +98,8 @@ export function BusinessForm() {
         <span>Anything else worth knowing</span>
         <textarea name="description" rows={4} placeholder="Who you sell to, what you charge, what makes you different." />
         <span className="hint">
-          Your website or a description is required. A LinkedIn page helps beside them but cannot be read on its
-          own, and Sage will not invent a business from nothing.
+          Your website or a description is required so Sage can start. Your LinkedIn page is read too, as soon as
+          LinkedIn is connected on the next step.
         </span>
       </label>
       <PostButton className="btn block" pendingLabel="Starting Sage…">

@@ -120,7 +120,7 @@ async function rebuildBusiness() {
         redirect(
           errorQuery(
             HERE,
-            "Add your website or a few sentences on what you sell first. A LinkedIn page alone cannot be read, and Sage will not invent a business from nothing.",
+            "Add your website or a few sentences on what you sell first. Your LinkedIn page is read too once LinkedIn is connected, but Sage starts from your site or your words.",
           ),
         );
       case "save-failed":

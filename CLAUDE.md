@@ -135,7 +135,8 @@ tests that were verified by deliberately breaking the code.
    competitor check (rule 49). Nothing else approves one.
 
    Nothing blank reaches that screen. Sage needs a website or a description
-   (a LinkedIn page alone is a URL nothing here can read), reads the exact page
+   (a LinkedIn page is read only once an account is connected, rule 78, so at
+   step 1 it is a URL), reads the exact page
    it was given before the site's usual ones, and a run returning an empty
    business or a nameless strategy fails in words instead of storing it: a
    LinkedIn-only signup was shown a strategy with no name, an Approve button,
@@ -2655,6 +2656,36 @@ tests that were verified by deliberately breaking the code.
     (rule 71). An opt-out is handled first. On a campaign nothing changes: a
     prospect we wrote to who answers with their own offer is still our
     conversation, and a hiring enquiry there is often the sale.
+
+78. **Nora reads the company's LinkedIn page, through the rep's account.**
+    Setup has always asked for it and nothing read it: the address went to
+    Sage as one bare line, so a business described well on LinkedIn and
+    thinly on its site was understood from the thin half. A company page
+    cannot be fetched like a website (it answers a sign-in wall), so it is
+    asked through the provider with the workspace's own connected account
+    (`getCompany`), the person's own first. Reading a company page notifies
+    nobody, so like the rep's own profile it is not counted as a view.
+
+    `runSiteResearch` reads it first, as one page cited by its LinkedIn
+    address (`linkedinCompanySlug`, `packages/shared/src/linkedin-company.ts`,
+    the one reading of an address, refusing anything that is not a company or
+    showcase page), so its facts carry that source and pass `checkSiteFacts`
+    like any page (rule 74). A run whose address is the company page crawls
+    nothing. A read that fails is recorded (`site_research.linkedin_failed`,
+    the slug and never the provider's words) and the run goes on with the
+    site: never fatal, never in the connect's way.
+
+    LinkedIn is step 2 and the business step 1, so the page is read once an
+    account connects (`queueCompanyPageResearch`, from the connect and
+    hourly, rule 8): a new run over the site and the page together, a draft
+    the owner confirms as before. **Once per workspace per page**, keyed on
+    `site_research.linkedin_queued` and `site_research.linkedin_read` events,
+    because a re-read on every refresh replaces a draft somebody is halfway
+    through checking. A run already going is asked again next hour, and an
+    event list that could not be read queues nothing (rule 17). With no
+    website, the page alone may start a run, but Sage still needs a website
+    or a description at step 1, because there is no account to read it with
+    yet.
 
 ## Conventions
 

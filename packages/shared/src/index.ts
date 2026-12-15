@@ -47,3 +47,4 @@ export * from "./reply-authorship.js";
 export * from "./auto-send.js";
 export * from "./integrations.js";
 export * from "./solicitation.js";
+export * from "./linkedin-company.js";

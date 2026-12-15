@@ -63,7 +63,7 @@ export async function retryStrategy(form: FormData): Promise<string> {
   if (!source) {
     return `${errorQuery(
       STRATEGY_DETAILS,
-      "Tell Sage what you sell first: your website, or a few sentences on what you sell. A LinkedIn page alone cannot be read.",
+      "Tell Sage what you sell first: your website, or a few sentences on what you sell. Your LinkedIn page is read once it is connected.",
     )}#details`;
   }
 

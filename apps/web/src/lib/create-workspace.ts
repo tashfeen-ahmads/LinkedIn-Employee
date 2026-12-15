@@ -28,8 +28,8 @@ export async function createWorkspace(formData: FormData): Promise<string> {
   const fullName = String(formData.get("fullName") ?? "").trim();
 
   if (!companyName) return "/onboarding?error=company-name";
-  // A LinkedIn page alone is not enough: nothing reads it, and a run given only
-  // that came back blank. It still travels beside a website or a description.
+  // A LinkedIn page alone is not enough yet: it is read only once LinkedIn is
+  // connected (rule 78), and a Sage run given only the address came back blank. It still travels beside a website or a description.
   if (!websiteUrl && !description) return "/onboarding?error=source-missing";
 
   const slug = `${slugify(companyName)}-${Math.random().toString(36).slice(2, 7)}`;
