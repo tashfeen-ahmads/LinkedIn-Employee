@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleLayout, articleMeta, Callout, CompareTable } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
-import { Gb1Summary } from "@/components/seo/gb1-visuals";
+import { Gb1Summary, Gb1Timeline, type Gb1Step } from "@/components/seo/gb1-visuals";
 import { LINKEDIN_LIMITS } from "@le/shared";
 
 const PATH = "/guides/withdraw-pending-linkedin-invitations";
@@ -14,6 +14,45 @@ const OUTSIDE_DAYS = LINKEDIN_LIMITS.withdrawOutsideAfterDays;
 const SENT_URL = "https://www.linkedin.com/mynetwork/invitation-manager/sent/";
 const LI_WITHDRAW = "https://www.linkedin.com/help/linkedin/answer/a568295";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
+const LI_FAQ = "https://www.linkedin.com/help/linkedin/answer/a548242";
+
+/** Six months, in weeks, as LinkedIn's FAQ states the expiry. */
+const EXPIRY_WEEKS = 26;
+const WEEKLY = PUBLIC_LIMITS.invitesPerWeek;
+/** The most a pile can hold when everything older than the rule is withdrawn. */
+const PILE_WITH_RULE = Math.round((WEEKLY * WITHDRAW_DAYS) / 7);
+/** The most it can hold when nothing is withdrawn and invitations are left to expire. */
+const PILE_IF_LEFT = WEEKLY * EXPIRY_WEEKS;
+const TIMES_LONGER = Math.round((EXPIRY_WEEKS * 7) / WITHDRAW_DAYS);
+const PILE_WARN = LINKEDIN_LIMITS.pendingInvitesWarn;
+const PER_EVENING = LINKEDIN_LIMITS.withdrawPerDayEvening;
+const PER_DAY_OFF = LINKEDIN_LIMITS.withdrawPerDayDayOff;
+/** A Monday to Friday account: five evenings and two days off. */
+const PER_WEEK = PER_EVENING * 5 + PER_DAY_OFF * 2;
+const BACKLOGS = [100, 250, 500] as const;
+
+const LIFE: readonly Gb1Step[] = [
+  { when: "Day 0", title: "You send the invitation", body: <p>It joins your Sent tab and counts as pending.</p> },
+  {
+    when: `Day ${WITHDRAW_DAYS}`,
+    title: "Our rule: withdraw it if nobody answered",
+    body: <p>The recipient is not told. LinkedIn blocks a new invitation to them for up to three weeks.</p>,
+    gap: { label: `${WITHDRAW_DAYS} days`, size: 1 },
+  },
+  {
+    when: "Before month 6",
+    title: "Left alone, it stays pending",
+    body: <p>LinkedIn sends the recipient up to two reminders, and the invitation keeps adding to your pile.</p>,
+    gap: { label: "about five months", size: 3 },
+    tone: "muted",
+  },
+  {
+    when: "Month 6",
+    title: "It expires on its own",
+    body: <p>It no longer shows as pending, and you can send a new one at once.</p>,
+    tone: "end",
+  },
+];
 
 const FAQ = [
   {
@@ -22,11 +61,11 @@ const FAQ = [
   },
   {
     q: "Does withdrawing a LinkedIn request notify the person?",
-    a: "No. LinkedIn’s help center says the recipient is not told when you withdraw an invitation. The invitation simply disappears from their list. If they had already seen it and chosen not to answer, nothing changes for them, which is one reason withdrawing old invitations is low cost.",
+    a: "No. LinkedIn’s help center says the recipient is not told when you withdraw an invitation. The invitation simply disappears from their list, and LinkedIn stops sending them reminder emails about it. If they had already seen it and chosen not to answer, nothing changes for them, which is one reason withdrawing old invitations is low cost.",
   },
   {
     q: "How long until I can re-invite someone on LinkedIn?",
-    a: "After you withdraw an invitation, LinkedIn says you cannot invite the same person again for up to three weeks. An invitation that expires on its own, which LinkedIn’s FAQ puts at six months, can reportedly be re-sent straight away. Either way, a second invitation to someone who ignored the first rarely does better.",
+    a: "After you withdraw an invitation, LinkedIn says you cannot invite the same person again for up to three weeks. An invitation that expires on its own, which LinkedIn’s FAQ puts at six months, can be sent again straight away, LinkedIn says. Either way, a second invitation to someone who ignored the first rarely does better.",
   },
   {
     q: "How many pending invitations can you have on LinkedIn?",
@@ -36,6 +75,10 @@ const FAQ = [
     q: "Does withdrawing restore the weekly limit?",
     a: "There is no sign that it does. LinkedIn says withdrawing does not lift an invitation restriction, and it publishes nothing suggesting a withdrawn invitation stops counting toward a weekly allowance. Third-party guides say withdrawn invitations still count. Plan as if every invitation you send is spent the moment it goes.",
   },
+  {
+    q: "Can you withdraw an invitation to a LinkedIn Page or event?",
+    a: "Yes. LinkedIn’s help center says you can withdraw an invitation to connect, or to a LinkedIn Page or Event, at any time before it is accepted. They all sit in the same Sent tab under My Network, and the Withdraw button works the same way for each.",
+  },
 ];
 
 const KNOWN = [
@@ -43,7 +86,7 @@ const KNOWN = [
   { label: "How long is the longest invitation restriction?", values: ["Published", "Up to a month, for too many outstanding invitations."] },
   { label: "Does the recipient get notified of a withdrawal?", values: ["Published", "No."] },
   { label: "Can you re-invite someone you withdrew?", values: ["Published", "Not for up to three weeks."] },
-  { label: "Do unanswered invitations expire?", values: ["Quoted from LinkedIn’s FAQ", "Yes, after six months."] },
+  { label: "Do unanswered invitations expire?", values: ["Published", "Yes, after six months, with up to two reminders first."] },
   { label: "How many pending invitations are too many?", values: ["Not published", "Vendor figures differ; one advises under 800."] },
   { label: "Can you withdraw in bulk on LinkedIn?", values: ["Published", "No. LinkedIn’s help center says there is no bulk option."] },
 ];
@@ -84,6 +127,32 @@ export default function Page() {
         </li>
         </ul>
       </Gb1Summary>
+
+      <h2 id="sent-invitations">Where to find your sent LinkedIn invitations</h2>
+      <p>
+        Every invitation you have sent that nobody has answered yet lives in one place: the <strong>Sent</strong> tab of
+        LinkedIn&rsquo;s invitation manager. On desktop, open <strong>My Network</strong>, click <strong>Manage</strong> (or{" "}
+        <strong>Show all</strong> when you have invitations waiting for you), then <strong>Sent</strong>. In the app, tap{" "}
+        <strong>My Network</strong>, then <strong>Invitations</strong>, then <strong>Sent</strong>. Those are the paths{" "}
+        <a href={LI_WITHDRAW} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s withdrawal help page</a> gives as
+        of December 2026.
+      </p>
+      <p>
+        The list holds three kinds of invitation: to connect with a person, to follow a LinkedIn Page and to join an Event.
+        Only the first kind is what this guide is about, and it is the kind LinkedIn&rsquo;s restriction rules talk about.
+        Two things take an invitation off the list without you doing anything. When someone accepts, it goes, because you
+        are now connected. When six months pass, it expires, and{" "}
+        <a href={LI_FAQ} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s connections and invitations FAQ</a>{" "}
+        says expired invitations &ldquo;no longer appear as pending.&rdquo; Everything else stays until you withdraw it.
+      </p>
+      <p>
+        So the length of the list is your pile. A quick way to judge it is to compare it with how much you send. At{" "}
+        {WEEKLY} invitations a week, a pile cleared at {WITHDRAW_DAYS} days can never hold more than about{" "}
+        {PILE_WITH_RULE}, and every acceptance makes it smaller. The same sending with nothing withdrawn can build to{" "}
+        {PILE_IF_LEFT.toLocaleString("en-US")} before the first ones expire. If your Sent tab is much longer than two weeks of
+        your own sending, you have a backlog, most likely from months ago. Nora reads that number for every connected account
+        and tells the owner once it passes {PILE_WARN}, unless cleanup of older invitations is already switched on.
+      </p>
 
       <h2 id="how-to">How to withdraw pending LinkedIn invitations, on desktop and mobile</h2>
       <h3 id="desktop">On desktop</h3>
@@ -144,6 +213,34 @@ export default function Page() {
         says can get an account restricted. They also tend to run hundreds of withdrawals in one sitting, which is exactly the
         burst of activity you are trying to avoid. If the pile is large, clear it by hand over a few days, a batch at a time,
         or use a tool that withdraws in small paced batches as part of its normal running.
+      </p>
+
+      <h2 id="bulk">How to withdraw LinkedIn invitations in bulk without a burst</h2>
+      <p>
+        LinkedIn&rsquo;s help center says it plainly: you can&rsquo;t bulk withdraw invitations. A big backlog is still
+        cleared in bulk in one sense, a lot of invitations over a short stretch of days, and the safe way to do that is the
+        same whether your hands or a tool do the clicking. Spread it out, start with the oldest, and keep withdrawals away
+        from the hours you send.
+      </p>
+      <p>
+        Here is the pace Nora itself uses as a worked example. It withdraws up to {PER_EVENING} an evening after a sending
+        day and up to {PER_DAY_OFF} on a day the account does not send, a few each hour rather than all at once. For an
+        account that sends Monday to Friday, that is about {PER_WEEK} a week. At that pace:
+      </p>
+      <CompareTable
+        caption="How long a backlog takes to clear at a paced withdrawal rate"
+        columns={["Time to clear"]}
+        rows={BACKLOGS.map((size) => ({
+          label: `${size} invitations`,
+          values: [`About ${Math.ceil((size / PER_WEEK) * 7)} days`],
+        }))}
+      />
+      <p>
+        By hand, the same rhythm works: a short batch most evenings, a longer one at the weekend, oldest first, and no
+        withdrawals in the same hour as new invitations. Two habits make it easier. Note each name you withdraw in your list
+        or CRM, so nobody gets invited again by mistake. And stop adding to the pile while you clear it, by sending fewer
+        invitations to better matched people for a week or two. What to avoid is the single sitting that withdraws hundreds,
+        which is what the extensions and scripts above tend to do.
       </p>
 
       <h2 id="how-many">How many pending invitations is too many? What is known and what is not</h2>
@@ -210,11 +307,32 @@ export default function Page() {
         <Link href="/guides/linkedin-account-restricted">what to do when your LinkedIn account is restricted</Link>.
       </p>
 
+      <h2 id="expire">Do LinkedIn invitations expire?</h2>
+      <p>
+        Yes. As of December 2026,{" "}
+        <a href={LI_FAQ} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s connections and invitations FAQ</a> says
+        invitations expire after six months. Before that, LinkedIn sends the recipient up to two reminders, and the
+        reminders stop if the invitation is accepted or archived. Once it expires, it no longer appears as pending, and you
+        can send a new one to the same person. Withdrawing also stops the reminders, the same FAQ says, which is the only
+        way to stop them from your side.
+      </p>
+      <Gb1Timeline label="The life of one unanswered LinkedIn invitation" steps={LIFE} />
+      <p>
+        Expiry is why some guides tell you to just wait. The trouble is the length of the wait. An invitation left to
+        expire sits in your pile for about {TIMES_LONGER} times as long as one withdrawn at {WITHDRAW_DAYS} days, and the
+        pile is what LinkedIn counts against you. Waiting also means the recipient gets reminded about an invitation they
+        already passed on, which does your name no favors. Expiry is a backstop for invitations you forgot, not a plan.
+      </p>
+      <p>
+        It also explains a common puzzle: an old invitation that seems to vanish from the Sent tab without anyone
+        accepting it. After six months that is the expected result, not a bug.
+      </p>
+
       <h2 id="resend-lockout">The three-week resend lockout, and why you should not resend anyway</h2>
       <p>
         After you withdraw an invitation, LinkedIn will not let you invite the same person again for up to
-        three weeks. An invitation that is left alone instead expires after six months, according to
-        LinkedIn&rsquo;s FAQ as quoted in a third-party guide, and can be re-sent once it has gone.
+        three weeks. An invitation that is left alone instead expires after six months and can be sent
+        again once it has gone, as covered above.
       </p>
       <p>
         Both rules answer a question that rarely needs asking. Somebody who saw your invitation for{" "}
