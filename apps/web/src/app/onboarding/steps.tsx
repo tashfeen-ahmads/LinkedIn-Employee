@@ -49,63 +49,116 @@ const DAYS = [
 /** The first screen: what the business is, which creates the workspace and starts Sage. */
 export function BusinessForm() {
   return (
-    <form id="onboarding-business" action="/onboarding/submit" method="post" className="stack-4">
+    <form id="onboarding-business" action="/onboarding/submit" method="post" className="learn-form">
       {/* The key the app clears once a workspace exists (ClearKept), so a second
           sign-up in the same browser does not start with the first one's answers. */}
       <FormKeeper formId="onboarding-business" storageKey="nora:onboarding-answers" />
+      {/* One button. With a website the site is read now (rule 74) and the
+          business step shows what Nora learned; the LinkedIn page is read the
+          moment LinkedIn is connected (rule 78). */}
+      <input type="hidden" name="scrape" value="1" />
       <label className="field">
         <span>Company name</span>
         <input name="companyName" required autoComplete="organization" placeholder="Brightwater Dental Group" />
       </label>
-      {/* Text with a URL keyboard, not `type="url"`: the browser's check refuses
-          "brightwaterdental.com", which is how almost everybody types it. */}
-      <label className="field">
-        <span>Website</span>
-        <input
-          name="websiteUrl"
-          type="text"
-          inputMode="url"
-          autoComplete="url"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          placeholder="brightwaterdental.com"
-        />
-        <span className="hint">
-          Scrape my website reads up to 20 pages of your site and shows you what you sell, each fact with its page,
-          for you to check on the next screen.
-        </span>
-      </label>
-      {/* Posts the whole form: the workspace is created, Sage starts, and the
-          site is read (rule 74). Back on this step the findings are shown. */}
-      <PostButton className="btn secondary" pendingLabel="Starting…" name="scrape" value="1">
-        Scrape my website
+
+      <div className="learn-sources">
+        {/* Text with a URL keyboard, not `type="url"`: the browser's check refuses
+            "brightwaterdental.com", which is how almost everybody types it. */}
+        <label className="learn-source">
+          <span className="learn-source-head">
+            <SourceIcon kind="web" />
+            <span>
+              <strong>Your website</strong>
+              <span className="tiny muted">Up to 20 pages: services, pricing, proof</span>
+            </span>
+          </span>
+          <input
+            name="websiteUrl"
+            type="text"
+            inputMode="url"
+            autoComplete="url"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="brightwaterdental.com"
+            aria-label="Website"
+          />
+        </label>
+        <label className="learn-source">
+          <span className="learn-source-head">
+            <SourceIcon kind="linkedin" />
+            <span>
+              <strong>LinkedIn company page</strong>
+              <span className="tiny muted">Read once LinkedIn is connected</span>
+            </span>
+          </span>
+          <input
+            name="linkedinCompanyUrl"
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="linkedin.com/company/brightwater-dental"
+            aria-label="LinkedIn company page"
+          />
+        </label>
+        <label className="learn-source learn-source-wide">
+          <span className="learn-source-head">
+            <SourceIcon kind="words" />
+            <span>
+              <strong>In your own words</strong>
+              <span className="tiny muted">Optional if you gave a website</span>
+            </span>
+          </span>
+          <textarea
+            name="description"
+            rows={3}
+            placeholder="Who you sell to, what you charge, what makes you different."
+            aria-label="Anything else worth knowing"
+          />
+        </label>
+      </div>
+
+      <ul className="learn-yields" aria-label="What Nora learns">
+        <li>What you sell</li>
+        <li>Who buys it</li>
+        <li>Proof and results</li>
+        <li>What makes you different</li>
+        <li>How you sound</li>
+      </ul>
+
+      <PostButton className="btn block lg" pendingLabel="Nora is starting…">
+        Learn my business
       </PostButton>
-      <label className="field">
-        <span>LinkedIn company page</span>
-        <input
-          name="linkedinCompanyUrl"
-          type="text"
-          inputMode="url"
-          autoComplete="off"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          placeholder="linkedin.com/company/brightwater-dental"
-        />
-      </label>
-      <label className="field">
-        <span>Anything else worth knowing</span>
-        <textarea name="description" rows={4} placeholder="Who you sell to, what you charge, what makes you different." />
-        <span className="hint">
-          Your website or a description is required so Sage can start. Your LinkedIn page is read too, as soon as
-          LinkedIn is connected on the next step.
-        </span>
-      </label>
-      <PostButton className="btn block" pendingLabel="Starting Sage…">
-        Continue
-      </PostButton>
+      <p className="tiny muted center">
+        A website or a few sentences is needed to start. Nothing is sent to anyone until you launch.
+      </p>
     </form>
+  );
+}
+
+/** The three places Nora learns a business from. Drawn, not an image, so it follows the theme. */
+export function SourceIcon({ kind }: { kind: "web" | "linkedin" | "words" }) {
+  return (
+    <span className={`learn-icon is-${kind}`} aria-hidden="true">
+      {kind === "web" ? (
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+        </svg>
+      ) : kind === "linkedin" ? (
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M6.9 8.6H3.8V20h3.1V8.6zM5.3 3.5a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6zM20.2 13.4c0-3-1.6-4.9-4.2-4.9-1.4 0-2.4.8-2.8 1.5V8.6h-3V20h3.1v-6c0-1.5.6-2.6 2-2.6s1.8 1.1 1.8 2.6v6h3.1v-6.6z" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" />
+        </svg>
+      )}
+    </span>
   );
 }
 

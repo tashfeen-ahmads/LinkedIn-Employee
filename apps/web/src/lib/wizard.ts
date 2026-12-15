@@ -55,7 +55,7 @@ export interface WizardStep {
  * after, and the strategy step is usually ready by the time they reach it.
  */
 export const WIZARD_STEPS: readonly WizardStep[] = [
-  { key: "business", title: "Your business", settles: "What you sell, so Sage can write your strategies" },
+  { key: "business", title: "Teach Nora your business", settles: "Your website and LinkedIn page, read and checked" },
   { key: "linkedin", title: "Connect LinkedIn", settles: "The account every message is sent from" },
   { key: "hours", title: "Your hours", settles: "When it sends, and when prospects can book a call" },
   { key: "voice", title: "How you sound", settles: "Your name and the voice everything is written in" },

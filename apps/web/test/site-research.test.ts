@@ -89,7 +89,9 @@ describe("the button is where the website fields are", () => {
   const src = (p: string) => readFileSync(join(__dirname, "..", p), "utf8");
 
   it("on onboarding's first step and on Profile, Company", () => {
-    expect(src("src/app/onboarding/steps.tsx")).toMatch(/Scrape my website/);
+    // Onboarding's one button reads the site whenever a website was given.
+    expect(src("src/app/onboarding/steps.tsx")).toMatch(/name="scrape" value="1"/);
+    expect(src("src/app/onboarding/steps.tsx")).toMatch(/Learn my business/);
     expect(src("src/app/onboarding/page.tsx")).toMatch(/<SiteResearchPanel/);
     expect(src("src/app/app/profile/company/page.tsx")).toMatch(/Scrape my website/);
     expect(src("src/app/app/profile/company/page.tsx")).toMatch(/<SiteResearchPanel/);

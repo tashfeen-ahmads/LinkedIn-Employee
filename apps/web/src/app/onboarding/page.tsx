@@ -42,7 +42,7 @@ import {
 } from "@/lib/wizard";
 import { describeRepair, type RefreshResult } from "@/app/app/team/repair";
 import { SiteResearchPanel } from "@/components/site-research";
-import { latestRun, SITE_RESEARCH_ONBOARDING_ERROR } from "@/lib/site-research";
+import { inProgress, latestRun, SITE_RESEARCH_ONBOARDING_ERROR } from "@/lib/site-research";
 import {
   BusinessEdit,
   BusinessForm,
@@ -116,19 +116,14 @@ const LINKEDIN_SIGN_IN_FAILED = "The LinkedIn sign-in did not go through, so not
 /** What each step's screen says under its heading. */
 const LEDES: Record<WizardStepKey, string> = {
   business:
-    "Sage, the strategist, reads what you publish and writes your business profile and three to five strategies: who to go after, and why they would care. It works while you do the next steps.",
-  linkedin:
-    "Every invitation and message goes out from your own LinkedIn account, so nothing can be searched or sent until it is connected.",
-  hours:
-    "When your account may send, and when prospects can book a call with you. Both are in your own timezone.",
+    "Nora reads your website and your LinkedIn page, then writes down what you sell, who buys it and why. You check it before anything is sent.",
+  linkedin: "Messages go out from your own LinkedIn account. Connecting it also lets Nora read your company page.",
+  hours: "When Nora may send, and when prospects can book a call. Both in your timezone.",
   voice: "Invitations and replies go out under your name, in your voice.",
-  cta: "What a campaign asks for decides how its messages are written and what counts as a win.",
-  strategy:
-    "Sage wrote these from your business. Approve one and Nora searches LinkedIn for those people. Nothing is searched for until you do.",
-  prospects:
-    "Nora searches LinkedIn for each approved strategy, scores everyone it finds and writes a note for each person. A search usually takes a minute or two.",
-  launch:
-    "Your first campaign, ready to go. Read it, choose who answers the replies, then launch it. Nothing is sent until you press the button.",
+  cta: "What every campaign asks for. It decides how messages are written and what counts as a win.",
+  strategy: "Built from what Nora learned about your business. Approve one and Nora finds those people.",
+  prospects: "Nora searches LinkedIn, scores everyone it finds and writes a note for each person. Usually a minute or two.",
+  launch: "Read it, choose who answers replies, then launch. Nothing is sent until you press the button.",
 };
 
 async function signOutToFind() {
@@ -245,7 +240,7 @@ export default async function OnboardingPage({
 
   return (
     <div className="auth-split">
-      <main className="auth-page wide" id="main" tabIndex={-1}>
+      <main className="auth-page wide wz-page" id="main" tabIndex={-1}>
         <div className="wz-progress">
           <p className="tiny subtle">
             Step {position.n} of {position.of}
@@ -259,6 +254,18 @@ export default async function OnboardingPage({
             ))}
           </div>
         </div>
+
+        <ol className="wz-chips" aria-label="Setup steps">
+          {WIZARD_STEPS.map((s) => (
+            <li
+              key={s.key}
+              className={s.key === step ? "is-here" : stepDone(s.key, wizard.facts) ? "is-done" : undefined}
+              aria-current={s.key === step ? "step" : undefined}
+            >
+              {s.title}
+            </li>
+          ))}
+        </ol>
 
         <header>
           <h1>{WIZARD_STEPS[stepIndex(step)]!.title}</h1>
@@ -409,6 +416,12 @@ async function stepBody(
           <strong>{wizard.workspaceName}</strong>
           {wizard.stash.source.websiteUrl ? <span className="muted"> · {wizard.stash.source.websiteUrl}</span> : null}
         </p>
+        <SiteResearchPanel
+          run={await latestRun(supabase as never, workspaceId)}
+          websiteUrl={wizard.stash.source.websiteUrl ?? null}
+          canEdit={wizard.role === "owner" || wizard.role === "admin"}
+          returnTo="/onboarding?step=business"
+        />
         <StrategyStatus state={strategy} from="onboarding" />
         {strategy.phase === "absent" && known ? (
           <div className="notice">
@@ -432,12 +445,6 @@ async function stepBody(
             </ul>
           </div>
         ) : null}
-        <SiteResearchPanel
-          run={await latestRun(supabase as never, workspaceId)}
-          websiteUrl={wizard.stash.source.websiteUrl ?? null}
-          canEdit={wizard.role === "owner" || wizard.role === "admin"}
-          returnTo="/onboarding?step=business"
-        />
         {strategy.phase === "ready" ? (
           <BusinessEdit
             source={wizard.stash.source}
@@ -579,6 +586,7 @@ async function stepBody(
             <p>Sage could not write new strategies that time. Say who you sell to again and it will try once more.</p>
           </div>
         ) : null}
+        <LearnedReminder run={await latestRun(supabase as never, workspaceId)} />
         <StrategyCards cards={cards} />
         {wizard.facts.hasApprovedStrategy ? <ContinueLink /> : null}
         {/* Always offered. Once one strategy was approved the form went away,
@@ -685,6 +693,33 @@ async function stepBody(
       handling={wizard.stash.autonomy === "autonomous" ? "nora" : wizard.stash.autonomy === "supervised" ? "check" : null}
       canSetWorkspace={(AUTONOMY_ROLES as readonly string[]).includes(wizard.role ?? "")}
     />
+  );
+}
+
+/**
+ * Before anybody is targeted: what Nora learned (the website, and the LinkedIn
+ * page read once LinkedIn connected, rule 78) is checked. A run that finished
+ * after the business step, which is the usual case for the LinkedIn page, is
+ * pointed at here rather than left for the owner to stumble on.
+ */
+function LearnedReminder({ run }: { run: Awaited<ReturnType<typeof latestRun>> }) {
+  if (!run) return null;
+  if (inProgress(run)) {
+    return (
+      <div className="notice" role="status">
+        <p>Nora is still reading your business. Its facts appear on the first step in a minute.</p>
+      </div>
+    );
+  }
+  if (run.status !== "done" || run.confirmed_at || !run.facts) return null;
+  return (
+    <div className="notice accent" role="status">
+      <p>
+        <strong>Nora learned more about your business.</strong> Check the facts before you approve a strategy, so
+        every note uses them.{" "}
+        <Link href="/onboarding?step=business#website-research">Check what Nora learned</Link>
+      </p>
+    </div>
   );
 }
 
