@@ -49,6 +49,10 @@ const FAQ = [
     a: "Do not argue or ask why. If you reply at all, one line is enough: thank them and confirm you will not follow up. Then make sure no sequence, colleague or second campaign writes to them again. Nora treats 'not interested' as an opt-out: it sends nothing further and marks the person do-not-contact across the workspace.",
   },
   {
+    q: "What is the best LinkedIn message to get a meeting?",
+    a: "The one sent after they reply, not before. It answers their question in a sentence or two, says in one line what the call would cover for them, and offers two or three exact times with a length and a time zone. Under 60 words is plenty. A first message that asks for a meeting before any conversation is the one most often ignored.",
+  },
+  {
     q: "Can an AI book meetings from LinkedIn?",
     a: "Yes, within limits. Nora drafts replies, offers times worked out from the availability the rep sets, and books a time the prospect accepts after checking it is still free. The model never invents a time or a link. By default a person approves each reply before it sends, and pricing, legal and negative messages wait for a person.",
   },
@@ -84,6 +88,52 @@ const PATH_ROWS = [
   {
     label: "Booking",
     values: ["Confirm in the thread and send the invitation at once.", "Booking a time nobody offered, or one already taken."],
+  },
+];
+
+/* Replies that are not yet a yes or a no, and the answer that keeps the meeting in reach. */
+const OBJECTION_ROWS = [
+  {
+    label: "\"Send me some info\"",
+    values: [
+      "Often a polite way out, sometimes a real request from someone who reads before they meet.",
+      "Two or three lines in the thread, not a deck. Then one offer: a short call if the lines raise questions.",
+    ],
+  },
+  {
+    label: "\"How much does it cost?\"",
+    values: [
+      "Interest. Nobody asks the price of something they have ruled out.",
+      "Answer with what you can say plainly, such as how pricing is worked out or where it starts. Offer the call for their exact setup.",
+    ],
+  },
+  {
+    label: "\"We already use something for this\"",
+    values: [
+      "They have the problem and have paid to solve it once.",
+      "Ask one question about what still annoys them about it. If nothing does, thank them and stop.",
+    ],
+  },
+  {
+    label: "\"Talk to my colleague\"",
+    values: [
+      "A referral, which is better than a yes from the wrong person.",
+      "Ask whether you may mention their name, then write to the colleague once, saying who sent you.",
+    ],
+  },
+  {
+    label: "\"How did you find me?\"",
+    values: [
+      "Caution, not hostility.",
+      "Tell them plainly: the search, the post or the shared group that led you to them, and why it fit.",
+    ],
+  },
+  {
+    label: "\"Is this message automated?\"",
+    values: [
+      "A test of whether the rest of the thread can be trusted.",
+      "Tell the truth about how it was written and who reads the replies. A dodge here ends the conversation.",
+    ],
   },
 ];
 
@@ -135,8 +185,8 @@ export default function Page() {
         </ul>
       </Callout>
       <p>
-        This guide is written from the rules Nora follows when it answers replies and books meetings. Where a rule is ours
-        rather than LinkedIn&apos;s, it says so.
+        This guide is written from the rules that <Link href="/">Nora, an AI SDR for LinkedIn</Link>, follows when it
+        answers replies and books meetings. Where a rule is ours rather than LinkedIn&apos;s, it says so.
       </p>
 
       <h2 id="path">The path from acceptance to meeting</h2>
@@ -195,6 +245,52 @@ export default function Page() {
         between acceptance and reply, the{" "}
         <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence guide</Link> covers
         how many to send and how far apart.
+      </p>
+
+      <h2 id="positive-reply">How to respond to a positive reply on LinkedIn</h2>
+      <p>
+        A positive reply is the most valuable message in the whole campaign, and the easiest one to waste. The person is
+        in the app, thinking about your note, right now. Tomorrow they are thinking about something else.
+      </p>
+      <p>
+        <strong>Answer the same working day.</strong> A few hours is fine. Next week is a reply to somebody who has moved
+        on. When Nora answers a reply, it does not wait for the account&apos;s sending hours, because an answer to a person
+        who wrote to you is not outreach. The daily message cap still applies.
+      </p>
+      <p>
+        <strong>Keep it to three parts.</strong> Answer what they asked in one or two sentences. Say in one line what a
+        short call would give them. Then offer two or three exact times. Leave out the deck, the case study and the list
+        of features: every extra line is one more thing to read before they can say yes.
+      </p>
+      <p>Here is a reply and an answer that does all three:</p>
+      <blockquote>
+        <p>
+          <strong>Them:</strong> Interesting. Does this work for a team of five, or is it built for bigger companies?
+        </p>
+        <p>
+          <strong>You:</strong> Yes, it works for a team of five. Easier to show
+          you on your own numbers than to type it. Tue 10 a.m. or Thu 9:30 a.m. ET, 20 minutes?
+        </p>
+      </blockquote>
+      <p>
+        <strong>Stay in the thread.</strong> Keep the conversation on LinkedIn unless they move it. Ask for an email
+        address only once a time is agreed, and only to send the invitation.
+      </p>
+
+      <h3 id="gone-quiet">If they go quiet after saying yes</h3>
+      <p>
+        Silence after a warm reply is usually a busy day, not a change of mind. Before you read anything into it, know
+        what LinkedIn shows you. As of December 2026, LinkedIn&apos;s help center says a{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/71013" rel="nofollow noopener" target="_blank">small profile photo appears next to a message</a>{" "}
+        once the other person has read it, and that if read receipts are turned off, nobody in the conversation can see
+        whether messages were read. A message that still says{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a569649" rel="nofollow noopener" target="_blank">&quot;Sent&quot; in LinkedIn&apos;s message indicators</a>{" "}
+        may have been read by somebody who switched them off.
+      </p>
+      <p>
+        So wait two or three working days, then send one short nudge with a fresh pair of times. If that gets nothing,
+        treat it as a &quot;not now&quot; and use the timing reply further down this page, rather than writing a third time
+        that week.
       </p>
 
       <h2 id="offer-times">Offer real times, not &quot;a quick call sometime&quot;</h2>
@@ -361,6 +457,12 @@ export default function Page() {
         a note that is caught is sent with no note at all rather than with the address cut out of the
         middle of a sentence. A request with no note is ordinary on LinkedIn; a broken one is not.
       </p>
+      <p>
+        LinkedIn&apos;s own rules point the same way. As of December 2026, its{" "}
+        <a href="https://www.linkedin.com/legal/professional-community-policies" rel="nofollow noopener" target="_blank">Professional Community Policies</a>{" "}
+        say not to use the invitation feature to send promotional messages to people you don&apos;t know. A meeting ask in
+        a connection note is exactly that.
+      </p>
 
       <h3 id="reporting">What you lose in reporting</h3>
       <p>
@@ -369,6 +471,29 @@ export default function Page() {
         their availability, buffers and reminders there, but your numbers will undercount meetings. Nora allows a rep&apos;s
         own scheduling link and says on screen that meetings booked through it are not counted automatically. Meetings
         booked by accepting an offered time, or through Nora&apos;s own booking page, are counted.
+      </p>
+
+      <h2 id="objections">Answering objections before the meeting</h2>
+      <p>
+        Between yes and no sits the reply that is neither: a question, a doubt, a pointer to somebody else. These are not
+        refusals, and treating them as one loses meetings. Treating them as a yes loses more, because pushing for a call
+        over a doubt nobody answered reads as not listening.
+      </p>
+      <p>
+        The rule that covers all of them: answer the objection first, in the thread, and only then decide whether a call
+        still makes sense. Nora works the same way. When a reply is an objection or a referral, its draft carries no
+        pitch, no link and no meeting times; it answers what was said.
+      </p>
+      <CompareTable
+        caption="Common LinkedIn replies that are not yet a yes, what they usually mean, and how to answer"
+        columns={["What it usually means", "How to answer"]}
+        rows={OBJECTION_ROWS}
+      />
+      <p>
+        Price is the one to watch. Hiding it behind &quot;let&apos;s jump on a call&quot; makes the call feel like a trap. If
+        you can say how pricing works in a line, say it, and offer the call for the parts that depend on their setup. In
+        Nora, a reply that mentions price waits for a person by default, because a wrong number sent fast is worse than a
+        right one sent an hour later.
       </p>
 
       <h2 id="when-no">When the answer is no</h2>
