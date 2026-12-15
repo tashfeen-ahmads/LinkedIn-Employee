@@ -82,12 +82,52 @@ const FAQ: readonly Faq[] = [
     a: "Usually one of four things: the list is wrong (often peers or competitors who match your customer profile on paper), the note is generic, requests go out in bursts, or your own profile gives a stranger no reason to say yes. Check targeting first; it moves the number most.",
   },
   {
+    q: "Does LinkedIn tell you when someone ignores your connection request?",
+    a: "No. LinkedIn's help center says the sender is not notified when an invitation is ignored, and there is no separate decline button. The invitation simply stays unanswered on your side until it is accepted, withdrawn or expires. That is why a low rate shows up only as a number, never as a message.",
+  },
+  {
     q: "How many people do you need for a LinkedIn A/B test?",
     a: `More than most people use. At typical acceptance rates it takes about 200 invitations per version before a 15-point difference, such as 25% against 40%, separates from noise, and Nora will not compare two angles until each has at least ${MIN_SENDS_TO_COMPARE} sends. Assign people to versions in rotation, not by hand.`,
   },
 ];
 
 const LI_IDK = "https://www.linkedin.com/help/linkedin/answer/a540947/using-the-i-don-t-know-this-person-option-for-invitations";
+const LI_IGNORE = "https://www.linkedin.com/help/linkedin/answer/a540852";
+const LI_INVITE_FAQ = "https://www.linkedin.com/help/linkedin/answer/a548242";
+const WITHDRAW_DAYS = LINKEDIN_LIMITS.withdrawAfterDays;
+const LOOKBACK_DAYS = LINKEDIN_LIMITS.acceptanceLookbackDays;
+
+/** A worked example of one batch, to show how the denominator changes the number. */
+const BATCH = { sent: 100, accepted: 28, pending: 50, withdrawn: 22 } as const;
+const BATCH_FAIR = pct(BATCH.accepted / BATCH.sent);
+const BATCH_ANSWERED_ONLY = pct(BATCH.accepted / (BATCH.sent - BATCH.pending));
+
+const OUTCOMES = [
+  {
+    label: "Accepted",
+    values: ["They are now a connection", "Counts as accepted"],
+  },
+  {
+    label: "Ignored",
+    values: ["LinkedIn does not tell you, and you may invite them again later", "Counts as sent, not accepted"],
+  },
+  {
+    label: "Ignored, then \u201cI don\u2019t know this person\u201d",
+    values: ["You cannot invite them again, and LinkedIn takes it as a signal about your account", "Counts as sent, not accepted"],
+  },
+  {
+    label: "Still pending",
+    values: ["No answer yet; LinkedIn may remind them", "Counts as sent; it can still turn into an acceptance"],
+  },
+  {
+    label: "Withdrawn by you",
+    values: ["You pulled it back; they are not told", "Still counts as sent, so withdrawing never improves the rate"],
+  },
+  {
+    label: "Expired after six months",
+    values: ["It drops out of your pending list and you may invite them again", "Counts as sent, not accepted"],
+  },
+];
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 
 export default function Page() {
@@ -139,8 +179,26 @@ export default function Page() {
         still pending count in the denominator, change the number you are comparing against. If your number is a few points
         below a published average, that alone is not a problem.
       </p>
+      <p>
+        That is also why <Link href="/">Nora, the AI SDR for LinkedIn</Link>, sets its floor at {HEALTHY}% and not at
+        the top of a vendor&rsquo;s range. The floor sits near the published average, so an account under it is doing worse
+        than a typical sender, not only worse than the best ones.
+      </p>
 
       <h2 id="reading-your-rate">Reading your own LinkedIn connection acceptance rate</h2>
+
+      <h3 id="work-it-out">How to work out your rate</h3>
+      <p>
+        Your acceptance rate is the people who accepted divided by the invitations you sent. Count every invitation
+        that went out, including the ones still pending and the ones you withdrew. Leaving the open ones out is the
+        most common way people flatter the number.
+      </p>
+      <p>
+        Take one batch of {BATCH.sent} invitations: {BATCH.accepted} accepted, {BATCH.pending} still pending
+        and {BATCH.withdrawn} withdrawn. The fair rate is {BATCH.accepted} of {BATCH.sent}, or {BATCH_FAIR}. Count only
+        the invitations that got an answer and the same batch reads {BATCH_ANSWERED_ONLY}, a number no one else could
+        compare with. Nora counts the way the fair rate does: a withdrawn invitation still counts as sent.
+      </p>
 
       <h3 id="small-numbers">Eleven invitations is not a result</h3>
       <p>
@@ -228,11 +286,10 @@ export default function Page() {
       <h3 id="generic-notes">Generic notes</h3>
       <p>
         A note that could have gone to anyone signals a script. Vendor tests of a note against a blank request
-        disagree with each other, and the differences they report are small either way; LaGrowthMachine, which sells an
-        outreach tool, advises testing a blank request against a specific note on the same audience rather than assuming.
-        Either say one specific, true thing, or send the request blank. The{" "}
-        <Link href="/guides/linkedin-connection-request-templates">connection request templates</Link> show
-        notes built around a real detail.
+        disagree with each other, and the differences they report are small either way. So test a blank request
+        against a specific note on the same audience rather than assuming one wins. Either say one specific, true
+        thing, or send the request blank. A real detail from their profile or company beats any line about wanting to
+        grow your network.
       </p>
 
       <h3 id="bursts">Bursty sending</h3>
@@ -249,6 +306,61 @@ export default function Page() {
         empty about section gives a stranger no reason to say yes. Before any campaign, make your own profile
         say in one line who you help and how. It is the one fix that raises every future rate at once.
       </p>
+
+      <h2 id="declined-or-ignored">Declined, ignored or still pending: what happened to your request</h2>
+      <p>
+        LinkedIn has no decline button that the sender hears about. As of December 2026,{" "}
+        <a href={LI_IGNORE} rel="nofollow noopener" target="_blank">
+          LinkedIn&rsquo;s help page on accepting or ignoring invitations
+        </a>{" "}
+        says the person can only accept or ignore, and the sender is not notified of an ignore, so they may try to
+        connect again. A &ldquo;rejected&rdquo; request and one nobody has opened yet look exactly the same from your
+        side.
+      </p>
+      <p>
+        The one answer that does carry weight comes after an ignore. The person can then pick &ldquo;I don&rsquo;t know
+        this person&rdquo;, which stops you from inviting them again and, the same help page says, gives LinkedIn
+        feedback on whether to restrict the sender. You never see who chose it. A request that is simply left alone
+        stays pending:{" "}
+        <a href={LI_INVITE_FAQ} rel="nofollow noopener" target="_blank">
+          LinkedIn&rsquo;s connections and invitations FAQ
+        </a>{" "}
+        says invitations expire after six months, with up to two reminders to the recipient first, and that you can
+        send a new one once it has expired.
+      </p>
+      <CompareTable
+        caption="What each outcome of a LinkedIn invitation means, and how it counts in your acceptance rate (LinkedIn Help, December 2026)"
+        columns={["What it means", "In your rate"]}
+        rows={OUTCOMES}
+      />
+      <p>
+        Waiting six months is a bad plan, though. Every unanswered invitation sits in your pending list until then,
+        which is why Nora withdraws its own after {WITHDRAW_DAYS} days. The{" "}
+        <Link href="/guides/withdraw-pending-linkedin-invitations">guide to withdrawing pending LinkedIn invitations</Link>{" "}
+        covers how to clear an old backlog safely, and what a withdrawal costs you with that person.
+      </p>
+
+      <h2 id="how-long">How long people take to accept, and when to read the number</h2>
+      <p>
+        LinkedIn publishes no figure for how fast people accept. What it does say is that an invitation stays open for
+        six months and the recipient can be reminded, so a late yes is always possible.
+      </p>
+      <p>That timing has a practical effect on how you read the number:</p>
+      <ul>
+        <li>
+          A batch sent this morning will always look worse than last week&rsquo;s. Its pending invitations have not
+          had their chance yet, and they sit in the denominator.
+        </li>
+        <li>
+          Compare batches of the same age. Last Monday&rsquo;s sends against the Monday before is fair; yesterday&rsquo;s
+          against last month&rsquo;s is not.
+        </li>
+        <li>
+          Keep counting late acceptances. Nora withdraws an invitation still unanswered after {WITHDRAW_DAYS} days,
+          and it keeps checking for acceptances on invitations sent in the last {LOOKBACK_DAYS} days, so a yes that
+          arrives late still lands in the right campaign&rsquo;s rate.
+        </li>
+      </ul>
 
       <h2 id="testing">How to test what works: angles, not wording</h2>
       <p>
