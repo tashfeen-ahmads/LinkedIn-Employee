@@ -30,6 +30,10 @@ const geistMono = Geist_Mono({
  * Search console ownership tokens, from the deployment's environment so they
  * are never committed. Unset, no tag is rendered. The older variable names
  * are still read so a deployment that set them keeps its verification.
+ *
+ * norasdr.com's Google property is verified by the file
+ * `public/googleb8fa6336a30fd348.html` instead (16 Dec 2026), and Bing by
+ * NEXT_PUBLIC_BING_VERIFICATION on Netlify. Deleting that file unverifies it.
  */
 const GSC_VERIFICATION =
   process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim() || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
