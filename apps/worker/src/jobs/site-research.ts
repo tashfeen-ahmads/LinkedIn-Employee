@@ -72,7 +72,7 @@ export async function runSiteResearch(
   // is connected (rule 78). Read first so it is never squeezed out of the
   // extractor's text budget by twenty pages of the site, and never fatal: a
   // page that could not be read leaves the run exactly what it was before.
-  const company = await readCompanyPage(ctx, {
+  const linkedInPages = await readLinkedInPages(ctx, {
     workspaceId: job.workspaceId,
     userId: job.userId,
     businessProfileId: (row.business_profile_id as string | null) ?? null,
@@ -81,14 +81,14 @@ export async function runSiteResearch(
 
   // A run opened on the LinkedIn address itself has no site to crawl: that
   // host is never fetched, only asked through the provider.
-  const crawl: CrawlResult = linkedinCompanySlug(row.url)
+  const crawl: CrawlResult = isLinkedInAddress(row.url)
     ? { startUrl: row.url, pages: [], failed: [], blockedByRobots: [], scriptOnly: false }
     : await crawlSite(row.url, fetchPage, {
         onPage: async (read) => {
-          await db.from("website_research").update({ pages_read: read + (company ? 1 : 0) }).eq("id", row.id).eq("workspace_id", job.workspaceId);
+          await db.from("website_research").update({ pages_read: read + linkedInPages.length }).eq("id", row.id).eq("workspace_id", job.workspaceId);
         },
       });
-  const pages: CrawledPage[] = company ? [company, ...crawl.pages] : crawl.pages;
+  const pages: CrawledPage[] = [...linkedInPages, ...crawl.pages];
 
   const stored = {
     pages: pages.map((p) => ({ url: p.url, title: p.title, text: p.text.slice(0, PAGE_TEXT_MAX), nav: p.nav, hash: p.hash })) as never,
@@ -111,7 +111,7 @@ export async function runSiteResearch(
   let facts;
   try {
     facts =
-      crawl.scriptOnly && !company
+      crawl.scriptOnly && !linkedInPages.length
         ? EMPTY_SITE_FACTS
         : await extractSiteFacts(ctx.agentsFor(job.workspaceId), { url: crawl.startUrl, pages });
   } catch (err) {
@@ -142,7 +142,7 @@ export async function runSiteResearch(
       failed: crawl.failed.length,
       robots: crawl.blockedByRobots.length,
       facts: countSiteFacts(facts),
-      linkedin: Boolean(company),
+      linkedin: linkedInPages.length > 0,
     },
   }).catch(() => undefined);
   return { status: "done", pages: pages.length, facts: countSiteFacts(facts) };
@@ -162,8 +162,11 @@ export async function openSiteResearch(
   // No website: the company's LinkedIn page is enough to start from, once
   // there is a connected account to read it with (rule 78).
   if (!url && (await activeReaderFor(ctx, input.workspaceId, input.userId))) {
-    const slug = linkedinCompanySlug(await companyAddressFor(ctx, input.workspaceId, business?.id ?? null));
-    if (slug) url = linkedinCompanyUrl(slug);
+    const address = await companyAddressFor(ctx, input.workspaceId, business?.id ?? null);
+    const slug = linkedinCompanySlug(address);
+    // Without a company page the rep's own profile leads (never fetched: the
+    // run sees a LinkedIn address and asks the provider instead).
+    url = slug ? linkedinCompanyUrl(slug) : isLinkedInAddress(address) ? address! : "https://www.linkedin.com/in/me";
   }
   if (!startUrlOf(url)) return { error: "Add your website address first." };
   const { data, error } = await ctx.db
@@ -243,57 +246,100 @@ async function activeReaderFor(
   return pick ? { providerAccountId: pick.provider_account_id as string, userId: pick.user_id as string } : null;
 }
 
+/** linkedin.com in any form: only ever asked through the provider, never fetched (rule 78). */
+export function isLinkedInAddress(url: string | null | undefined): boolean {
+  return typeof url === "string" && /^(https?:\/\/)?([a-z0-9-]+\.)?linkedin\.com(\/|$)/i.test(url.trim());
+}
+
+/** The rep's own profile as one page Nora reads: who they are and what they do (rule 78). */
+export function ownProfileText(own: {
+  headline: string | null;
+  about: string | null;
+  experience: Array<{ title: string | null; company: string | null; end?: string | null }>;
+}): string {
+  const lines: string[] = [];
+  if (own.headline) lines.push(own.headline.trim());
+  if (own.about) lines.push(own.about.trim().slice(0, 1500));
+  for (const e of own.experience.slice(0, 4)) {
+    const role = [e.title, e.company].filter(Boolean).join(" at ");
+    if (role) lines.push(`${e.end ? "Was" : "Now"}: ${role}.`);
+  }
+  return lines.join("\n");
+}
+
+function pageOf(url: string, title: string, text: string): CrawledPage {
+  return { url, title, text, nav: [], hash: createHash("sha256").update(text).digest("hex").slice(0, 16) };
+}
+
 /**
- * Reads the company page for a run, or null when there is no address, no
- * account to read it with, or the read failed. A failure is recorded and
- * never thrown: the website alone is still worth reading.
+ * The LinkedIn pages for a run, read through the rep's own connected account
+ * (rule 78): their own profile, and their company's page.
+ *
+ * The company page is the one the owner gave when it is a company page. Most
+ * owners pasted their personal profile into that field instead (14 of 16
+ * workspaces, 15 Dec 2026), so without a company address the company is the
+ * one the rep's profile says they work at now. Viewing your own profile
+ * notifies nobody. Nothing here is fatal: a failed read is recorded and the
+ * website alone is still worth reading.
  */
-async function readCompanyPage(
+async function readLinkedInPages(
   ctx: WorkerContext,
   input: { workspaceId: string; userId: string; businessProfileId: string | null; researchId: string },
-): Promise<CrawledPage | null> {
-  const address = await companyAddressFor(ctx, input.workspaceId, input.businessProfileId).catch(() => null);
-  const slug = linkedinCompanySlug(address);
-  if (!slug) return null;
+): Promise<CrawledPage[]> {
   const reader = await activeReaderFor(ctx, input.workspaceId, input.userId).catch(() => null);
-  if (!reader) return null;
-  try {
-    const company = await ctx.linkedin.getCompany({ accountId: reader.providerAccountId, identifier: slug });
-    const text = companyPageText(company);
-    await recordEvent(ctx.db, {
+  if (!reader) return [];
+  const pages: CrawledPage[] = [];
+  const note = (name: string, payload: Record<string, unknown>) =>
+    recordEvent(ctx.db, {
       workspaceId: input.workspaceId,
-      name: COMPANY_PAGE_READ,
+      name,
       actorUserId: input.userId,
       subjectType: "website_research",
       subjectId: input.researchId,
-      payload: { slug },
+      // An identifier, never the provider's words (rule 54).
+      payload,
     }).catch(() => undefined);
-    return {
-      url: linkedinCompanyUrl(slug),
-      title: `${company.name} on LinkedIn`,
-      text,
-      nav: [],
-      hash: createHash("sha256").update(text).digest("hex").slice(0, 16),
-    };
-  } catch (err) {
-    console.error("could not read the company's LinkedIn page", { workspaceId: input.workspaceId, reason: String(err) });
-    await recordEvent(ctx.db, {
-      workspaceId: input.workspaceId,
-      name: COMPANY_PAGE_FAILED,
-      actorUserId: input.userId,
-      subjectType: "website_research",
-      subjectId: input.researchId,
-      // The slug, never the provider's words (rule 54).
-      payload: { slug },
-    }).catch(() => undefined);
+
+  const own = await ctx.linkedin.getOwnProfile({ accountId: reader.providerAccountId }).catch((err) => {
+    console.error("could not read the rep's own profile for research", { workspaceId: input.workspaceId, reason: String(err) });
     return null;
+  });
+  let profilePage: CrawledPage | null = null;
+  if (own) {
+    const text = ownProfileText(own);
+    if (text.trim()) {
+      const name = [own.firstName, own.lastName].filter(Boolean).join(" ").trim() || "Your profile";
+      profilePage = pageOf(own.linkedinUrl, `${name} on LinkedIn`, text);
+      await note(PROFILE_PAGE_READ, {});
+    }
   }
+
+  const address = await companyAddressFor(ctx, input.workspaceId, input.businessProfileId).catch(() => null);
+  const given = linkedinCompanySlug(address);
+  const current = own?.experience.find((e) => e.companyId && !e.end) ?? own?.experience.find((e) => e.companyId);
+  const identifier = given ?? current?.companyId ?? null;
+  if (identifier) {
+    try {
+      const company = await ctx.linkedin.getCompany({ accountId: reader.providerAccountId, identifier });
+      pages.push(pageOf(linkedinCompanyUrl(identifier), `${company.name} on LinkedIn`, companyPageText(company)));
+      await note(COMPANY_PAGE_READ, { slug: identifier, from: given ? "given" : "profile" });
+    } catch (err) {
+      console.error("could not read the company's LinkedIn page", { workspaceId: input.workspaceId, reason: String(err) });
+      await note(COMPANY_PAGE_FAILED, { slug: identifier });
+    }
+  }
+  // The company page first, so it is never squeezed out of the extractor's budget.
+  if (profilePage) pages.push(profilePage);
+  return pages;
 }
 
 /** Recorded when a run read the company page, and when one was queued for it. */
 export const COMPANY_PAGE_READ = "site_research.linkedin_read";
 export const COMPANY_PAGE_QUEUED = "site_research.linkedin_queued";
 export const COMPANY_PAGE_FAILED = "site_research.linkedin_failed";
+export const PROFILE_PAGE_READ = "site_research.profile_read";
+/** The dedupe key for a workspace that gave no company page: its rep's own profile leads the way. */
+export const FROM_PROFILE = "own-profile";
 
 /**
  * Once LinkedIn is connected, read what Nora could not read at step 1 (rule
@@ -326,8 +372,9 @@ export async function queueCompanyPageResearch(
   let queued = 0;
   for (const [workspaceId, userId] of workspaces) {
     try {
-      const slug = linkedinCompanySlug(await companyAddressFor(ctx, workspaceId, null));
-      if (!slug) continue;
+      // No company page given (most owners pasted their own profile): the
+      // rep's profile and the company it names are read instead, once.
+      const slug = linkedinCompanySlug(await companyAddressFor(ctx, workspaceId, null)) ?? FROM_PROFILE;
 
       const { data: seen, error: seenError } = await ctx.db
         .from("events")

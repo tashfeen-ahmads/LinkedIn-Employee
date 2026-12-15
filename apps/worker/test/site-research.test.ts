@@ -329,9 +329,11 @@ describe("the company's LinkedIn page", () => {
     const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, site().fetcher);
     expect(out.status).toBe("done");
     const pages = db.find("website_research", { id })!.pages as Array<{ url: string }>;
-    expect(pages.some((p) => p.url.includes("linkedin.com"))).toBe(false);
+    expect(pages.some((p) => p.url.includes("linkedin.com/company"))).toBe(false);
     const failed = db.rows("events").find((e) => e.name === "site_research.linkedin_failed");
     expect(failed?.payload).toEqual({ slug: "lee-plumbing" });
+    // The rep's own profile was still read, and is still worth having.
+    expect(pages.some((p) => p.url === "https://www.linkedin.com/in/test-rep")).toBe(true);
   });
 
   it("reads nothing on LinkedIn without a connected account", async () => {
@@ -351,7 +353,11 @@ describe("the company's LinkedIn page", () => {
     const out = await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: opened.id }, fetcher);
     expect(out.status).toBe("done");
     expect(asked).toEqual([]);
-    expect((db.find("website_research", { id: opened.id })!.pages as unknown[]).length).toBe(1);
+    // The company page, then the rep's own profile; nothing fetched.
+    expect((db.find("website_research", { id: opened.id })!.pages as Array<{ url: string }>).map((p) => p.url)).toEqual([
+      "https://www.linkedin.com/company/lee-plumbing/",
+      "https://www.linkedin.com/in/test-rep",
+    ]);
   });
 
   it("queues one run when an account connects, and never a second for the same page", async () => {
@@ -386,11 +392,39 @@ describe("the company's LinkedIn page", () => {
     expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(1);
   });
 
-  it("queues nothing for a workspace with no company page, or a personal profile in its place", async () => {
-    const none = seeded({ linkedin: null });
-    expect(await queueCompanyPageResearch(withCompany(none).ctx, async () => undefined)).toBe(0);
-    const personal = seeded({ linkedin: "https://www.linkedin.com/in/sam-lee/" });
-    expect(await queueCompanyPageResearch(withCompany(personal).ctx, async () => undefined)).toBe(0);
+  it("queues one run from the rep's own profile when no company page was given, or a personal profile in its place", async () => {
+    for (const linkedin of [null, "https://www.linkedin.com/in/sam-lee/"]) {
+      const db = seeded({ linkedin });
+      const { ctx } = withCompany(db);
+      expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(1);
+      const queued = db.rows("events").find((e) => e.name === "site_research.linkedin_queued");
+      expect(queued?.payload).toEqual({ slug: "own-profile" });
+      // Once: the next hour adds nothing.
+      for (const r of db.rows("website_research")) r.status = "done";
+      expect(await queueCompanyPageResearch(ctx, async () => undefined)).toBe(0);
+    }
+  });
+
+  it("reads the company the rep's profile says they work at now, when none was given", async () => {
+    const db = seeded({ linkedin: "https://www.linkedin.com/in/sam-lee/" });
+    const { ctx, linkedin } = withCompany(db);
+    linkedin.ownProfile = {
+      ...linkedin.ownProfile!,
+      headline: "Owner, Lee Plumbing",
+      experience: [
+        { title: "Apprentice", company: "Old Co", companyId: "old-1", start: "2010", end: "2014", description: null },
+        { title: "Owner", company: "Lee Plumbing", companyId: "co-9", start: "2015", end: null, description: null },
+      ],
+    };
+    linkedin.companies["co-9"] = COMPANY;
+    const id = ((await openSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER })) as { id: string }).id;
+    await runSiteResearch(ctx, { workspaceId: WORKSPACE, userId: USER, researchId: id }, site().fetcher);
+    expect(linkedin.companyReads).toEqual(["co-9"]);
+    const pages = db.find("website_research", { id })!.pages as Array<{ url: string; text: string }>;
+    expect(pages[0]!.url).toBe("https://www.linkedin.com/company/co-9/");
+    expect(pages[1]!.text).toContain("Now: Owner at Lee Plumbing.");
+    const read = db.rows("events").find((e) => e.name === "site_research.linkedin_read");
+    expect(read?.payload).toEqual({ slug: "co-9", from: "profile" });
   });
 
   it("leaves a run already going to finish", async () => {

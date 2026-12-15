@@ -111,23 +111,27 @@ function PagesRead({ run }: { run: ResearchRun }) {
   );
 }
 
-/** The company page Nora read through LinkedIn (rule 78) is cited by its LinkedIn address. */
+/** The company page and the rep's own profile Nora read through LinkedIn (rule 78) are cited by their LinkedIn address. */
 function isLinkedInPage(url: string): boolean {
-  return /^https?:\/\/(www\.)?linkedin\.com\/(company|showcase)\//i.test(url);
+  return /^https?:\/\/(www\.)?linkedin\.com\/(company|showcase|in)\//i.test(url);
+}
+function isLinkedInProfile(url: string): boolean {
+  return /^https?:\/\/(www\.)?linkedin\.com\/in\//i.test(url);
 }
 
 function Source({ url }: { url: string }) {
   const li = isLinkedInPage(url);
   return (
     <a className={`fact-source${li ? " is-linkedin" : ""}`} href={url} target="_blank" rel="noreferrer">
-      {li ? "LinkedIn page" : sourceLabel(url)}
+      {li ? (isLinkedInProfile(url) ? "Your LinkedIn profile" : "LinkedIn page") : sourceLabel(url)}
     </a>
   );
 }
 
 /** Which of the two places were read on this run. */
 function Sources({ run }: { run: ResearchRun }) {
-  const linkedIn = run.pages.some((p) => isLinkedInPage(p.url));
+  const linkedIn = run.pages.some((p) => isLinkedInPage(p.url) && !isLinkedInProfile(p.url));
+  const profile = run.pages.some((p) => isLinkedInProfile(p.url));
   const sitePages = run.pages.filter((p) => !isLinkedInPage(p.url)).length;
   return (
     <ul className="learned-sources">
@@ -137,6 +141,7 @@ function Sources({ run }: { run: ResearchRun }) {
       <li className={linkedIn ? "is-read" : undefined}>
         {linkedIn ? "LinkedIn page read" : "LinkedIn page: read after you connect"}
       </li>
+      {profile ? <li className="is-read">Your LinkedIn profile read</li> : null}
     </ul>
   );
 }

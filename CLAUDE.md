@@ -2687,6 +2687,17 @@ tests that were verified by deliberately breaking the code.
     or a description at step 1, because there is no account to read it with
     yet.
 
+    **Most owners give their personal profile, not a company page** (14 of 16
+    workspaces on 15 Dec 2026, every one of the three then connected), and
+    the first version of this rule read nothing for any of them. So every run
+    also reads the rep's own profile (`getOwnProfile`: headline, about,
+    experience; viewing yourself notifies nobody) as a page cited by its own
+    address, and with no company page given the company read is the one that
+    profile says they work at now (the first experience with a company id and
+    no end date). The once-per-workspace key is then `own-profile`, recorded
+    the same way. A run with no website and no company page starts from a
+    LinkedIn address, which is never fetched (`isLinkedInAddress`).
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

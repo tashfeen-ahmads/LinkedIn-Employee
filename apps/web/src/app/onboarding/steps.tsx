@@ -90,7 +90,7 @@ export function BusinessForm() {
             <SourceIcon kind="linkedin" />
             <span>
               <strong>LinkedIn company page</strong>
-              <span className="tiny muted">Read once LinkedIn is connected</span>
+              <span className="tiny muted">Optional. No page? Nora reads your own profile and the company it names</span>
             </span>
           </span>
           <input
