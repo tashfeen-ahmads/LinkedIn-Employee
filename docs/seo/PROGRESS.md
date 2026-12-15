@@ -2,6 +2,11 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-16: Search Console and Bing verified
+
+- **Google:** URL-prefix property `https://norasdr.com/` (account A, beside implenix.net). Verified by the HTML file `apps/web/public/googleb8fa6336a30fd348.html`. **Never delete that file**, or the property loses verification. A Domain property was not possible: norasdr.com DNS is on Vercel nameservers in an account we cannot reach. `sitemap.xml` submitted.
+- **Bing:** added manually (no GSC import, to avoid giving Bing Search Console access). Meta tag through the Netlify env var `NEXT_PUBLIC_BING_VERIFICATION`, read in `app/layout.tsx`.
+
 ## 2026-12-15 (later): Batch 2, meta fix, LinkedIn profile reading (deployed 42eaf46)
 
 **Batch 2** (owner said "deploy all", then chose batch 2 + meta fix). Body-only, writer, fresh cold rater, gatekeeper; every rater dimension 90+ and every gatekeeper READY:
