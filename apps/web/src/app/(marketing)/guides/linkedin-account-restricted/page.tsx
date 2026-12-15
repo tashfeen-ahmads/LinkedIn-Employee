@@ -47,6 +47,10 @@ const FAQ = [
     a: "\"LinkedIn jail\" is slang, usually for an invitation restriction. You get out by waiting: LinkedIn says most lift within a week and support will not remove one on request. Stop every tool, do not test the restriction by sending, and use the time to fix the list or the note. When it lifts, restart at the bottom of a warm-up ramp, not where you stopped.",
   },
   {
+    q: "Can a LinkedIn Premium account be restricted?",
+    a: "Yes. LinkedIn's help center says all members, Basic and Premium, are subject to the invitation limits, and that you cannot buy or acquire more invitations while restricted. Paying for a plan changes what you can do on LinkedIn, not the rules a restriction enforces.",
+  },
+  {
     q: "Can LinkedIn tell I used automation?",
     a: "LinkedIn names suspected automation as one of the reasons it restricts invitations, and its help center says it does not allow software that automates activity on the site. It does not publish how it detects it. What it can always see is the pattern: how many invitations, how fast, how many are ignored or reported. Those are the things you control.",
   },
@@ -56,9 +60,9 @@ const DECISION = [
   {
     label: "\"You've reached the weekly invitation limit\"",
     values: [
-      "Weekly invitation limit, not a restriction",
+      "Weekly invitation limit, on invitations only",
       "Stop inviting. Messages, posts and replies still work.",
-      "Until the week's limit clears",
+      "Typically one week",
     ],
   },
   {
@@ -91,6 +95,85 @@ const APPEAL_TEMPLATE = [
   "Thank you,",
   "[Your name]",
 ].join("\n");
+
+const APPEAL_ROUTES = [
+  {
+    label: "Content you posted",
+    values: [
+      "Sign in and follow the prompts to ask LinkedIn to revisit its decision.",
+      "Say why the post meets the policy. LinkedIn reviews it and tells you the outcome.",
+    ],
+  },
+  {
+    label: "Profile, identity, or an account that looks compromised",
+    values: ["Verify your identity from the screen you see when you sign in.", "Complete the check. The next section covers it."],
+  },
+  {
+    label: "Automated tools",
+    values: ["Disable the software. The account comes back at the time in the notice.", "Appeal only if you used no tool at all."],
+  },
+  {
+    label: "Invitation restriction",
+    values: ["None. LinkedIn says it will not remove one on request.", "Wait it out. Most lift within a week."],
+  },
+  {
+    label: "No end date and no other step",
+    values: ["The review link in the notice, if it has one.", "Send the template below once, then wait."],
+  },
+];
+
+const ID_CHECKS = [
+  {
+    label: "The document",
+    values: ["Valid and not expired, and a type accepted in your country.", "Use a passport or driver's license. Library and school IDs never pass."],
+  },
+  {
+    label: "The photo",
+    values: ["Clear, in focus, the whole card in frame, nothing covering it.", "Retake it in daylight, flat on a dark surface, with no glare."],
+  },
+  {
+    label: "Where you started",
+    values: ["The LinkedIn app or the notice on screen.", "Start again there. Never use a link that came by email or message."],
+  },
+  {
+    label: "The name on your profile",
+    values: ["The same name as on the ID.", "Profiles must reflect your real identity. Explain any difference in a support case."],
+  },
+  {
+    label: "Still looping",
+    values: ["Another route.", "Ask for the work email check or, in Canada, the EU or the UK, the notarized affidavit."],
+  },
+];
+
+const NO_REASON_CHECKS = [
+  {
+    label: "Browser extensions",
+    values: [
+      "Any extension that reads, changes or acts on LinkedIn pages",
+      "LinkedIn bans software that scrapes, alters the look of, or automates the site, so a design extension counts too.",
+    ],
+  },
+  {
+    label: "Tools you stopped using",
+    values: ["Old campaigns, schedulers and app connections that still have access", "A tool you forgot can keep sending."],
+  },
+  {
+    label: "Who else signs in",
+    values: ["An assistant, agency or teammate using your login", "LinkedIn may restrict an account that looks compromised."],
+  },
+  {
+    label: "Your profile",
+    values: ["The name, photo, background photo and job history", "Profile violations, repeated, can restrict an account."],
+  },
+  {
+    label: "Recent posts and comments",
+    values: ["Anything reported or removed", "Some content violations restrict an account after one incident."],
+  },
+  {
+    label: "Pending invitations",
+    values: ["A large pile of old, unanswered invitations", "Ignored and pending invitations are a published cause of invitation restrictions."],
+  },
+];
 
 const DURATIONS = [
   {
@@ -144,7 +227,7 @@ export default function Page() {
         <ul className="ga2-callout-list">
           <li>
             <strong>Invitation restriction</strong> (the common one): the rest of the account works. Wait. LinkedIn says most
-            lift within a week and support will not remove them on request.
+            lift within a week, and support cannot lift one early.
           </li>
           <li>
             <strong>Automated activity</strong>: disable the tool. The account comes back at the time printed in the notice.
@@ -164,7 +247,8 @@ export default function Page() {
         &quot;Restricted&quot; covers several different things with different fixes, and most guides blend them together. The
         wording LinkedIn shows you, or the error you get when you try to invite someone, tells you which one you are dealing
         with. Screenshot it before you do anything else, then find it in the table. The wording on screen varies, so match on
-        what the notice says rather than the exact words.
+        what the notice says rather than the exact words. If software sends for you, from a browser extension to a cloud
+        service like <Link href="/">Nora, our AI SDR for LinkedIn</Link>, pause it before you read on.
       </p>
       <CompareTable
         caption="Which LinkedIn restriction you have, by what the notice says, and what to do first (durations from LinkedIn's help center, as of October 2026)"
@@ -175,10 +259,11 @@ export default function Page() {
 
       <h3 id="weekly-limit-notice">&quot;You&apos;ve reached the weekly invitation limit&quot;</h3>
       <p>
-        This is not a restriction on the account. It is a ceiling on invitations for the week, and everything else (messages,
-        posts, replies, accepting invitations) keeps working, as LinkedIn&apos;s own page on{" "}
+        This one stops invitations and nothing else, so you can still message, post, reply and accept invitations people send
+        you. As of December 2026, LinkedIn&apos;s own page on{" "}
         <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">reaching the invitation limit</a>{" "}
-        explains. LinkedIn does not publish the number. Our{" "}
+        says it typically lasts one week and that withdrawing pending invitations will not remove it. LinkedIn does not publish
+        the number. Our{" "}
         <Link href="/guides/linkedin-weekly-invitation-limit">guide to the weekly invitation limit</Link> covers when it resets and
         how to plan a week so you do not meet it. The fix is simply to stop inviting until it clears.
       </p>
@@ -188,8 +273,8 @@ export default function Page() {
         This one has two common shapes. If you can still use LinkedIn but invitations fail, it is an <strong>invitation
         restriction</strong>. LinkedIn&apos;s help page on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> gives three reasons for
-        those, as of October 2026: many invitations sent in
-        a short time, many invitations ignored, left pending or marked as spam, and suspected use of automation tools. LinkedIn
+        those, as of October 2026: too many invitations sent too fast, invitations that people ignore, leave pending or flag
+        as spam, and suspected automation. LinkedIn
         says it cannot share more about the specific reason.
       </p>
       <p>
@@ -197,24 +282,22 @@ export default function Page() {
         restriction</strong>. LinkedIn&apos;s instruction on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity</a> is to review the software,
         disable it, and wait: the account is
-        re-enabled automatically at the time given in the notice.
+        re-enabled automatically at the time the notice states.
       </p>
 
       <h3 id="id-verification">ID verification requested</h3>
       <p>
-        You are asked to prove who you are before you can sign in. LinkedIn&apos;s page on{" "}
-        <a href="https://www.linkedin.com/help/learning/answer/a1342692" rel="nofollow noopener" target="_blank">recovering account access</a> says this runs
-        through an identity checking partner and usually means a photo of a government-issued ID, sometimes with a selfie to match it. The same
-        page lists other ways to recover the account if you would rather not submit ID. Start it from the notice in the LinkedIn
-        app or site, never from a link that arrives by email or message: a fake &quot;verify your account&quot; page is a common
-        way to steal a login.
+        You are asked to prove who you are before you can sign in. Start it from the notice in the LinkedIn app or site, never
+        from a link that arrives by email or message: a fake &quot;verify your account&quot; page is a common way to steal a
+        login. What the check asks for, and what to do when it keeps failing, is in{" "}
+        <a href="#verify-identity-loop">the identity verification section</a> below.
       </p>
 
       <h3 id="permanently-restricted">Permanently restricted</h3>
       <p>
         A notice that gives no end date and offers no verification step. It is rare compared with the others, and LinkedIn does
         not publish what leads to it. It has its own section{" "}
-        <a href="#permanent">further down</a>.
+        <a href="#permanent">further down</a>, and the <a href="#appeal">appeal section</a> covers where its review route is.
       </p>
 
       <h2 id="first-48-hours">The first 48 hours</h2>
@@ -251,7 +334,7 @@ export default function Page() {
       <h3 id="do-not-withdraw">Do not withdraw invitations in bulk</h3>
       <p>
         Mass-withdrawing pending invitations is the most common panic move, and it does not work. LinkedIn&apos;s help center says
-        withdrawing does not remove an active restriction, and each withdrawal stops you inviting that person again for up to
+        withdrawing will not remove the restriction, and each withdrawal stops you inviting that person again for up to
         three weeks. The pile still matters, because LinkedIn names ignored and pending invitations as a reason for restrictions,
         so clear the oldest ones later, a few at a time, once you are sending again. Our guide to{" "}
         <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link> has a simple
@@ -271,14 +354,41 @@ export default function Page() {
           <strong>Identity verification:</strong> the verification itself, from the notice.
         </li>
         <li>
-          <strong>A restriction you believe is wrong:</strong> use the review or appeal link in the notice. Keep it short and
-          accurate. If a tool was connected, say you have disconnected it. An appeal that is later contradicted by what LinkedIn
-          already logged does not help you.
+          <strong>A restriction you believe is wrong:</strong> an appeal, through the route the next section describes.
         </li>
       </ul>
+
+      <h2 id="appeal">How to appeal a LinkedIn restriction</h2>
       <p>
-        If you do appeal, this is the shape that works: who you are, what happened, what you changed. Fill in the brackets and
-        delete any line that is not true for you.
+        There is no single appeal form. As of December 2026, LinkedIn&apos;s help page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340522" rel="nofollow noopener" target="_blank">account restrictions</a>{" "}
+        says that if you think a restriction was a mistake, you sign in and follow the steps on screen. Those steps depend on
+        why the account was restricted, so the route is different for each kind.
+      </p>
+      <CompareTable
+        caption="Where the appeal route is for each kind of LinkedIn restriction, from LinkedIn's help center as of December 2026"
+        columns={["The route LinkedIn gives", "What to do"]}
+        rows={APPEAL_ROUTES}
+      />
+      <p>Before you press anything, get three things ready:</p>
+      <ol>
+        <li>
+          <strong>The notice itself.</strong> The screenshot you took, with the date. It is the only record of what LinkedIn
+          told you.
+        </li>
+        <li>
+          <strong>What was connected.</strong> Every tool and extension that had access to the account in the last month, and
+          the day you removed each one.
+        </li>
+        <li>
+          <strong>What you changed.</strong> One or two plain sentences. A short, factual appeal is easier to act on than a
+          long one.
+        </li>
+      </ol>
+      <p>
+        Keep it accurate. If a tool was connected, say so and say you have disconnected it. An appeal that is later
+        contradicted by what LinkedIn already logged does not help you. This is the shape that works: who you are, what
+        happened, what you changed. Fill in the brackets and delete any line that is not true for you.
       </p>
       <blockquote className="ga2-template">
         {APPEAL_TEMPLATE.split("\n\n").map((para) => (
@@ -288,6 +398,38 @@ export default function Page() {
       <div className="ga2-actions">
         <CopyButton value={APPEAL_TEMPLATE} label="Copy appeal template" />
       </div>
+      <p>
+        Send it once, then wait. LinkedIn does not publish a review time for any kind of appeal. While you wait, keep every
+        tool off and do not open a new account.
+      </p>
+
+      <h2 id="verify-identity-loop">Identity verification loop: when the check keeps coming back</h2>
+      <p>
+        As of December 2026, LinkedIn&apos;s page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1342692" rel="nofollow noopener" target="_blank">verifying your identity to recover account access</a>{" "}
+        says the check is run by Persona, an outside identity provider, and starts in the LinkedIn app. On a computer, you scan
+        a QR code with your phone. You photograph a valid, unexpired government ID, driver&apos;s license or passport, or use a
+        digital ID, and you may be asked for a selfie to match the face on it. Library and school ID cards are not accepted,
+        and the accepted types vary by country.
+      </p>
+      <p>
+        LinkedIn does not say how many tries you get or what happens when a check fails. When the same request keeps coming
+        back, these are the things worth checking before you try again:
+      </p>
+      <CompareTable
+        caption="What to check when LinkedIn's identity verification keeps failing, based on LinkedIn's help center as of December 2026"
+        columns={["What to check", "What to do"]}
+        rows={ID_CHECKS}
+      />
+      <p>
+        If you cannot or will not upload an ID, there are two other routes. LinkedIn&apos;s help center has a separate
+        workplace check that uses a work email. And the same help page says people in Canada, the EU or the UK can print LinkedIn&apos;s
+        Affidavit of Identity, sign it in front of a notary public, and attach a scan to their support case.
+      </p>
+      <p>
+        On privacy, LinkedIn says it receives the result, your name, year of birth, location, the ID type and a redacted copy,
+        not your biometric data or the ID number, and that the data is generally deleted within 14 days of submission.
+      </p>
 
       <h2 id="how-long">How long each restriction lasts (and what nobody knows)</h2>
       <p>
@@ -320,7 +462,7 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>A burst inside a daily cap.</strong> A cap says how many, not when. The first account Nora ever ran sent seven
+          <strong>A burst inside a daily cap.</strong> A daily cap limits the count, never the timing. The first account Nora ever ran sent seven
           invitations in 27 minutes on its first day of sending, well inside its daily limit, and LinkedIn was still refusing its
           invitations five days later. Nora now spreads a day&apos;s allowance across the working day. The story is in{" "}
           <Link href="/guides/is-linkedin-automation-safe">is LinkedIn automation safe?</Link>
@@ -348,6 +490,25 @@ export default function Page() {
         <Link href="/linkedin-automation-limits">daily and weekly limits we enforce, and why</Link>.
       </p>
 
+      <h2 id="no-reason">Restricted for no reason? Where to look</h2>
+      <p>
+        &quot;Restricted for no reason&quot; usually means LinkedIn did not give the reason. That is by design: LinkedIn support will not disclose anything more about the type of restriction or what caused it. There is
+        almost always a cause, though, and LinkedIn&apos;s restrictions page names four kinds: content, the profile, identity,
+        and automated tools. It adds that an account that looks compromised may be restricted on purpose, to protect it.
+      </p>
+      <p>Work down this list. Between them, the rows cover every cause LinkedIn publishes.</p>
+      <CompareTable
+        caption="Where to look when a LinkedIn restriction came with no reason, mapped to the causes in LinkedIn's help center as of December 2026"
+        columns={["What to look for", "Why it counts"]}
+        rows={NO_REASON_CHECKS}
+      />
+      <p>
+        If the list turns up nothing, the invitation pattern is the next place to look. Check how many of your recent invitations
+        were accepted against the benchmarks in our{" "}
+        <Link href="/guides/linkedin-acceptance-rate">guide to LinkedIn acceptance rates</Link>, then follow the notice. Opening
+        a new account is never the fix.
+      </p>
+
       <h2 id="restart">Restarting safely</h2>
       <p>
         When the restriction lifts, do not resume where you stopped. Nothing about the account has changed except that it has now
@@ -357,8 +518,7 @@ export default function Page() {
       <h3 id="starting-cap">Back to the starting cap</h3>
       <p>
         Go back to the bottom of a warm-up ramp: around {PUBLIC_LIMITS.invitesPerDayStart} invitations a day, spread across your
-        working hours, and climb from there. That is the same number Nora gives an account on the first day it ever sends. Our{" "}
-        <Link href="/guides/linkedin-warm-up-schedule">week-by-week LinkedIn warm-up schedule</Link> has the full ramp, and the{" "}
+        working hours, and climb from there. That is the same number Nora gives an account on the first day it ever sends. The full ramp is in the warm-up schedule linked at the end of this page, and the{" "}
         <Link href="/tools/linkedin-limit-calculator">LinkedIn limit calculator</Link> works out a safe number for any day.
       </p>
 
@@ -369,8 +529,8 @@ export default function Page() {
           if you normally post. Fix the cause: tighten the list, rewrite the note, delete any link from it.
         </li>
         <li>
-          <strong>Days 4 to 7: {PUBLIC_LIMITS.invitesPerDayStart} a day.</strong> Spread across the working day, a few minutes to
-          an hour apart, never in one sitting. Only send to people with an obvious reason to accept.
+          <strong>Days 4 to 7: {PUBLIC_LIMITS.invitesPerDayStart} a day.</strong> Spread across the working day with long, uneven gaps
+          between them, not sent in one batch. Only send to people with an obvious reason to accept.
         </li>
         <li>
           <strong>Week 2: hold, then climb slowly.</strong> If acceptance stays at or above {PUBLIC_LIMITS.healthyAcceptance}%,
@@ -412,9 +572,9 @@ export default function Page() {
       </p>
       <ul>
         <li>
-          <strong>It notices on the send itself.</strong> Account health comes back with every action and is checked again every
-          night. A warning or restriction pauses the account immediately, and a restriction or lost connection emails you rather
-          than waiting for you to notice nothing is happening.
+          <strong>It notices on the send itself.</strong> Each action reports the account&apos;s health back,
+          and a nightly check asks again. The moment LinkedIn flags the account, Nora stops sending from it, and if the account
+          is restricted or signed out you get an email the same day, so a silent campaign is never how you find out.
         </li>
         <li>
           <strong>It backs off, then further.</strong> If LinkedIn refuses invitations with a temporary limit, Nora stops inviting
@@ -422,17 +582,17 @@ export default function Page() {
           It never knocks every few minutes.
         </li>
         <li>
-          <strong>Nobody is lost.</strong> People waiting for an invitation stay on the campaign, and are invited once the
-          account is sending again.
+          <strong>Nobody is lost.</strong> Prospects who had not been invited yet keep their place in the
+          queue. Nothing about them is marked as failed, and the invitation goes when the account is cleared to send.
         </li>
         <li>
-          <strong>It clears old invitations.</strong> Invitations still pending after {LINKEDIN_LIMITS.withdrawAfterDays} days are
-          withdrawn automatically, a few at a time in the evenings and at weekends, never while the account is sending.
+          <strong>It clears old invitations.</strong> Once an invitation Nora sent has gone {LINKEDIN_LIMITS.withdrawAfterDays} days with
+          no answer, Nora withdraws it, a handful per hour outside your sending hours, so the pending pile never grows.
         </li>
       </ul>
       <p>
         No tool can promise an account is never restricted: LinkedIn&apos;s terms prohibit automation in the first place, and
-        Nora is no exception. What a tool can do is keep the pattern far from the one that leads here.{" "}
+        Nora is no exception. The most any tool can do is keep your sending pattern well clear of the one that ends on this page.{" "}
         <Link href="/how-it-works">How Nora paces and approves outreach</Link> explains the rest.
       </p>
     </ArticleLayout>
