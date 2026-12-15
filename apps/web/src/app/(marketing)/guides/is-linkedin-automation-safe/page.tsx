@@ -34,8 +34,8 @@ const FIRST_DAY_PACE_MIN = Math.round((invitePaceMs({ remaining: PUBLIC_LIMITS.i
 
 const FAQ = [
   {
-    q: "Can LinkedIn ban you for using automation?",
-    a: "Yes. As of October 2026 LinkedIn's User Agreement prohibits bots and other unauthorized automated methods for adding contacts or sending messages, and its help center says automated activity can lead to a restriction. Most restrictions it describes are temporary: an automated-activity restriction ends at the time in the notice once the software is disabled. Repeated or ignored warnings are what turn temporary into something longer.",
+    q: "Does LinkedIn Premium or Sales Navigator make automation allowed?",
+    a: "No. The User Agreement applies to every member whatever they pay, and as of December 2026 LinkedIn's help center says all members, Basic and Premium, are subject to the same invitation limits. A paid plan adds search and messaging features. It does not give a tool permission to send for you or raise the limits a tool works under.",
   },
   {
     q: "How many connection requests per day is safe?",
@@ -51,11 +51,42 @@ const FAQ = [
   },
   {
     q: "What happens when someone clicks 'I don't know this person'?",
-    a: "The person declines your invitation and tells LinkedIn they do not know you. LinkedIn's help center asks members to use the option only when they truly do not know the sender, and names too many invitations to people you do not know as the most common reason for an invitation restriction. LinkedIn does not publish how many such answers it takes.",
+    a: "The person declines your invitation and tells LinkedIn they do not know you. LinkedIn's help center asks members to pick that option only for a true stranger, and says invitations to strangers are what most often get an account's inviting restricted. LinkedIn does not publish how many such answers it takes.",
   },
   {
     q: "What percentage of automation users get restricted?",
     a: "Nobody knows, and the figures you will see are not measurements of the whole market. The 23% figure traces to one vendor's in-house test of 50 accounts, the 83% figure to another vendor's post about its own users, and we could not trace a 40% figure to any study. LinkedIn does not publish a rate. Treat any single number as marketing.",
+  },
+];
+
+const ENFORCEMENT = [
+  {
+    label: "Degraded experience or restricted features",
+    values: [
+      "A possible result of using an unauthorized tool, named on the automated activity page.",
+      "Treat it as the first warning: turn the tool off and look at your volume and acceptance rate.",
+    ],
+  },
+  {
+    label: "Account restricted for automated activity",
+    values: [
+      "Turned back on automatically at the time in the notice, once the software is disabled.",
+      "Disable the tool, change your password, and wait out the time in the notice before sending again.",
+    ],
+  },
+  {
+    label: "Invitation restriction",
+    values: [
+      "LinkedIn expects most to clear inside seven days and will not end one early because you ask.",
+      "Stop inviting, withdraw old pending invitations, and fix the targeting before you restart.",
+    ],
+  },
+  {
+    label: "Suspension or termination",
+    values: [
+      "Reserved in User Agreement section 3.4 for breaches of the agreement and misuse of the service.",
+      "Contact LinkedIn through its help center. It does not publish when it takes this step.",
+    ],
   },
 ];
 
@@ -121,7 +152,7 @@ export default function Page() {
           <strong>It is against the rules.</strong>{" "}
           <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">LinkedIn&apos;s User Agreement</a>, as of October 2026, lists using bots or other
           unauthorized automated methods to add contacts or send messages among the things members agree not to do. Any tool that
-          sends for you, Nora included, operates against that.
+          sends for you, including <Link href="/">Nora, our AI SDR for LinkedIn</Link>, operates against that.
         </li>
         <li>
           <strong>Most consequences are temporary.</strong>{" "}
@@ -133,13 +164,43 @@ export default function Page() {
           what LinkedIn can see.
         </li>
         <li>
-          <strong>Nobody can promise zero risk.</strong> A tool that does is telling you something LinkedIn has not said.
+          <strong>Nobody can promise zero risk.</strong> LinkedIn has never published a safe level, so a zero-risk promise has nothing behind it.
         </li>
       </ul>
       <p>
         The specific numbers (how many invitations a day and a week) have their own page:{" "}
         <Link href="/linkedin-automation-limits">LinkedIn connection request limits in 2026</Link>. This one is about what gets
         accounts restricted and why.
+      </p>
+
+      <h2 id="does-linkedin-ban-automation">Does LinkedIn ban automation?</h2>
+      <p>
+        It can, and its own documents say so. Section 3.4 of{" "}
+        <a href="https://www.linkedin.com/legal/user-agreement" rel="nofollow noopener" target="_blank">the User Agreement</a>, in the
+        version effective November 3, 2025 and still in force as of December 2026, says LinkedIn may restrict, suspend or terminate
+        an account that breaches the agreement or misuses the service. Using bots to add contacts or send messages is one of the
+        breaches section 8.2 lists.
+      </p>
+      <p>
+        A ban is rarely the first step, though. As of December 2026,{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">LinkedIn&apos;s page on automated activity</a>{" "}
+        says unauthorized tools may lead to a degraded experience, restricted features or an account restriction, and that a
+        restriction is more likely when it sees more harmful behavior. Once you disable the software, the account is turned back
+        on at the time shown in the notice, and you can ask LinkedIn to take a second look.
+      </p>
+      <CompareTable
+        caption="What LinkedIn's own documents say can happen to an account that uses automation, as of December 2026"
+        columns={["What LinkedIn says", "What to do"]}
+        rows={ENFORCEMENT}
+      />
+      <p>
+        One recent change is worth knowing. As of December 2026,{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">LinkedIn&apos;s prohibited software page</a>{" "}
+        says approved third-party software, including official APIs and authorized agentic tools, is allowed when used in line
+        with its terms. The page gives one example and no full list. Its test for any other tool is whether it connects through LinkedIn&apos;s
+        official paths or asks for your password or session instead. Unless a vendor can show
+        that LinkedIn approved it, assume the ban covers its tool and judge it by the behavior the rest of this page describes.
+        Nora sends through your own account, so the same rules apply to it.
       </p>
 
       <h2 id="what-linkedin-observes">What LinkedIn can observe</h2>
@@ -173,16 +234,15 @@ export default function Page() {
       <h3 id="dont-know">&quot;I don&apos;t know this person&quot; reports</h3>
       <p>
         <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&apos;s best-practices page</a> asks members to use the &quot;I don&apos;t know&quot; option only when they truly do not know the
-        sender, and says the most common reason for an invitation restriction is sending too many invitations to people you do not
-        know. A generic note to a stranger is the invitation most likely to collect one.
+        sender, and says invitations to strangers are behind more invitation restrictions than anything else. A generic note to a stranger is the invitation most likely to collect one.
       </p>
 
       <h3 id="same-person">Messaging the same person again</h3>
       <p>
         Two campaigns built from the same audience will happily invite the same person twice, a week apart, under two different
         pretexts. That is the second contact that makes the first look like a mail merge, and the one most likely to be reported.
-        In Nora, once somebody has been contacted from a workspace, no campaign can send them another invitation; the check runs
-        immediately before every send.
+        Nora checks for this at the last moment before each invitation goes out: anyone a workspace has already reached is
+        skipped, whichever campaign queued them.
       </p>
 
       <h2 id="incident">A daily cap is not a pace: a real incident</h2>
@@ -230,8 +290,8 @@ export default function Page() {
           account for {FIRST_COOLDOWN_H} hours, then {SECOND_COOLDOWN_H}, doubling up to {LONGEST_COOLDOWN_H}.
         </li>
         <li>
-          <strong>Nobody is marked as failed.</strong> The people waiting stay on the campaign and are invited once the
-          account is sending again.
+          <strong>Nobody is marked as failed.</strong> A throttle is about the account, not the person, so everyone queued keeps
+          their place until the pause ends.
         </li>
       </ul>
       <Callout tone="safety">
@@ -264,8 +324,8 @@ export default function Page() {
 
       <h3 id="unusual-activity">Unusual-activity restriction</h3>
       <p>
-        Invitations refused, or a notice that the account is temporarily restricted. LinkedIn says most invitation restrictions lift
-        within a week and support will not remove them on request. Stop everything until it lifts.
+        Invitations refused, or a notice that the account is temporarily restricted. There is no appeal that shortens it, so the
+        only move is to stop everything and let the clock run.
       </p>
 
       <h3 id="id-check">ID verification</h3>
@@ -350,19 +410,19 @@ export default function Page() {
         </li>
         <li>
           <strong>Account health</strong> is read on every send and every night. A warning or restriction pauses the account at
-          once, and a restriction emails you rather than waiting for you to notice nothing is happening.
+          once, and a restriction sends you an email, so a quiet campaign is never mistaken for a working one.
         </li>
         <li>
           <strong>Notes</strong> are written from each prospect&apos;s own details, kept to {INVITE_NOTE_MAX_CHARS} characters or fewer, and
           checked in code for links: a note carrying one is sent with no note at all.
         </li>
         <li>
-          <strong>Approval and never twice.</strong> You approve the strategy, the copy and the launch, and nobody is invited twice
-          from one workspace.
+          <strong>Approval and never twice.</strong> Nothing sends until a person has signed off on who is targeted, what
+          they will read and the moment it starts, and nobody is invited twice from one workspace.
         </li>
         <li>
-          <strong>Housekeeping.</strong> Invitations still pending after {LINKEDIN_LIMITS.withdrawAfterDays} days are withdrawn
-          automatically, a few at a time in the evenings and at weekends, never while the account is sending.
+          <strong>Housekeeping.</strong> Nora pulls back its own invitations once they have sat unanswered for{" "}
+          {LINKEDIN_LIMITS.withdrawAfterDays} days, a few at a time in the evenings and at weekends, never while the account is sending.
         </li>
       </ul>
       <p>
