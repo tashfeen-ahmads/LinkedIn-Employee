@@ -624,14 +624,15 @@ export default async function InboxPage({
                 // Focusable and named, so a keyboard can scroll a long thread
                 // and a screen reader knows whose it is.
                 <div
-                  className="panel scroll"
+                  className="panel scroll inbox-thread"
                   tabIndex={0}
                   role="region"
                   aria-label={`Conversation with ${nameOf(prospect as never)}`}
                 >
                   {thread.map((message, index) => (
-                    <p key={index} className="small">
-                      <span className="muted">{message.direction === "outbound" ? "You: " : "Them: "}</span>
+                    <p key={index} className={`small inbox-bubble ${message.direction === "outbound" ? "is-out" : "is-in"}`}>
+                      <span className="inbox-bubble-who">{message.direction === "outbound" ? "You" : "Them"}</span>
+                      <span className="sr-only">: </span>
                       {message.body}
                     </p>
                   ))}

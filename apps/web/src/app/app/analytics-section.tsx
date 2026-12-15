@@ -21,7 +21,8 @@ import { readFunnelData } from "@/lib/funnel-data";
 import { workspaceUsesOwnBookingLink } from "@/lib/booking-link";
 import { canSeeTeamFunnel, scopeFunnel } from "@/lib/funnel-scope";
 import { Section, Empty } from "@/components/page";
-import { FunnelChart, RankedBars, TrendChart } from "@/components/charts";
+import { FunnelChart, RankedBars, Sparkline, TrendChart, type SeriesPoint } from "@/components/charts";
+import { NavIcon } from "@/components/icons";
 import { label } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -312,8 +313,11 @@ export async function ResultsSection() {
 export function HeadlineStats({
   report,
   ownBookingLink = false,
+  trend,
 }: {
   report: FunnelReport;
+  /** Invitations per day, drawn under the first figure as a direction, not a chart. */
+  trend?: SeriesPoint[];
   /** Somebody here sends their own scheduling link, whose bookings are not counted (rule 31). */
   ownBookingLink?: boolean;
 }) {
@@ -330,17 +334,23 @@ export function HeadlineStats({
     >
       <div className="headline-stats" role="group" aria-label="Totals so far">
         <HeadlineStat
+          icon="invite"
+          trend={trend}
           label="People invited"
           value={report.counts.invited.toLocaleString()}
           note={week ? `${week.toLocaleString()} in the last 7 days.` : "None in the last 7 days."}
         />
         <HeadlineStat
+          icon="check"
+          rate={report.acceptance}
           label="Said yes"
           value={report.counts.accepted.toLocaleString()}
           tone={toneFor(report.acceptance)}
           note={plainRate(report.acceptance, "of the people invited")}
         />
         <HeadlineStat
+          icon="inbox"
+          rate={report.reply}
           label="Replied"
           value={report.counts.replied.toLocaleString()}
           tone={toneFor(report.reply)}
@@ -348,6 +358,7 @@ export function HeadlineStats({
         />
         {report.stages.some((stage) => stage.key === "meetings") ? (
           <HeadlineStat
+            icon="meetings"
             label="Meetings booked"
             value={report.counts.meetings.toLocaleString()}
             note={
@@ -379,16 +390,41 @@ function HeadlineStat({
   value,
   note,
   tone = "neutral",
+  icon,
+  rate: shown,
+  trend,
 }: {
   label: string;
   value: string;
   note: string;
   tone?: "positive" | "warning" | "neutral";
+  icon: string;
+  /** A rate with enough behind it draws a meter, with the usual rate marked on it. */
+  rate?: Rate;
+  trend?: SeriesPoint[];
 }) {
+  const meter = shown && shown.verdict !== "too-early" && shown.value !== null;
   return (
-    <div className="headline-stat">
-      <span className="headline-label">{label}</span>
+    <div className={`headline-stat${tone === "neutral" ? "" : ` is-${tone}`}`}>
+      <span className="headline-top">
+        <span className="headline-icon" aria-hidden="true">
+          <NavIcon name={icon} className="nav-icon" />
+        </span>
+        <span className="headline-label">{label}</span>
+      </span>
       <span className={`headline-value${tone === "neutral" ? "" : ` is-${tone}`}`}>{value}</span>
+      {trend && trend.some((point) => point.value > 0) ? (
+        <span className="headline-graphic">
+          <Sparkline points={trend} height={30} />
+        </span>
+      ) : meter ? (
+        <span className="headline-graphic headline-meter" aria-hidden="true">
+          <span className="headline-meter-fill" style={{ width: `${Math.min(100, Math.round((shown.value ?? 0) * 100))}%` }} />
+          <span className="headline-meter-mark" style={{ left: `${Math.round(shown.target * 100)}%` }} />
+        </span>
+      ) : (
+        <span className="headline-graphic" aria-hidden="true" />
+      )}
       <span className="headline-note">{note}</span>
     </div>
   );

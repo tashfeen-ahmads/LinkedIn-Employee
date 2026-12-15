@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { funnelReport, isReadyToSend, nextRequiredStep, ONBOARDING_STEPS } from "@le/shared";
+import { dailySends, funnelReport, isReadyToSend, nextRequiredStep, ONBOARDING_STEPS } from "@le/shared";
 import { requireSession } from "@/lib/workspace";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { NextStep } from "@/components/next-step";
@@ -129,12 +129,44 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
     needsYou: needs.length,
   };
 
+  /*
+   * The next-step card repeated the row at the top of "Needs you" whenever the
+   * step was LinkedIn: the same sentence and the same button twice, under a
+   * banner that already said it once. The list keeps it; the card steps aside.
+   */
+  const stepAlreadyListed =
+    required?.key === "hasLinkedInAccount" && needs.some((item) => item.href.startsWith("/app/profile/linkedin"));
+
   return (
     <>
-      <PageHeader
-        title={session.fullName ? `${greeting(me?.timezone)}, ${session.fullName.split(" ")[0]}` : "Overview"}
-        lede={statusLine(team, waiting)}
-      />
+      <div className="overview-hero">
+        <PageHeader
+          title={session.fullName ? `${greeting(me?.timezone)}, ${session.fullName.split(" ")[0]}` : "Overview"}
+          lede={statusLine(team, waiting)}
+        />
+        <ul className="overview-chips" aria-label="At a glance">
+          <li className={`overview-chip ${team.linkedInConnected ? "is-good" : "is-bad"}`}>
+            <span className="overview-chip-dot" aria-hidden="true" />
+            {team.linkedInConnected ? "LinkedIn connected" : "LinkedIn not connected"}
+          </li>
+          <li className={`overview-chip ${team.campaignsRunning ? "is-good" : "is-idle"}`}>
+            <span className="overview-chip-dot" aria-hidden="true" />
+            {team.campaignsRunning
+              ? `${team.campaignsRunning} ${team.campaignsRunning === 1 ? "campaign" : "campaigns"} running`
+              : "No campaign running"}
+          </li>
+          <li className="overview-chip is-idle">
+            <span className="overview-chip-dot" aria-hidden="true" />
+            {team.prospectsFound.toLocaleString()} people found
+          </li>
+          {waiting ? (
+            <li className="overview-chip is-warn">
+              <span className="overview-chip-dot" aria-hidden="true" />
+              {waiting} waiting on you
+            </li>
+          ) : null}
+        </ul>
+      </div>
       <PageNotice error={params.error} notice={params.notice} />
 
       {/*
@@ -166,7 +198,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
       */}
       {required ? (
         <PageGroup id="setup">
-          <NextStep step={required} ready={isReadyToSend(setup)} />
+          {stepAlreadyListed ? null : <NextStep step={required} ready={isReadyToSend(setup)} />}
           <StrategyStatus state={strategy} />
           <SetupChecklist state={setup} />
         </PageGroup>
@@ -184,7 +216,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
         on Results. The Sales Navigator question is asked once, on
         onboarding's LinkedIn step, and kept on the profile.
       */}
-      <HeadlineStats report={report} ownBookingLink={ownBookingLink} />
+      <HeadlineStats report={report} ownBookingLink={ownBookingLink} trend={dailySends(funnel.rows, Date.now(), 14)} />
 
       {/*
         What happened today beside how close today is to the limits. Two short

@@ -82,7 +82,7 @@ describe("meetings booked through a rep's own scheduling link", () => {
     const results = src("app/app/analytics-section.tsx");
     expect(results).toMatch(/ownBookingLink && funnel\.goals\.includes\("meeting"\) \? EXTERNAL_BOOKINGS_UNCOUNTED/);
     expect(results).toMatch(/Meetings booked through your own scheduling link are not counted/);
-    expect(src("app/app/page.tsx")).toMatch(/<HeadlineStats report=\{report\} ownBookingLink=\{ownBookingLink\} \/>/);
+    expect(src("app/app/page.tsx")).toMatch(/<HeadlineStats report=\{report\} ownBookingLink=\{ownBookingLink\}[ >]/);
   });
 
   it("a meeting campaign's funnel says so", () => {

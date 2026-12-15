@@ -107,6 +107,9 @@
   --console-rail-accent-soft: #2A2C5C;
 
   --accent:          #3730E8;
+  /* The brand's own blue, kept as computed here so a surface that redefines
+     --accent (the dark rail) still draws the logo in it. */
+  --accent-brand:    var(--accent);
   --accent-hover:    #2A24C4;
   --accent-soft:     #ECEBFE;
   /* LinkedIn's own blue, only for marking something as from LinkedIn. */
@@ -1979,7 +1982,8 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* The mark sits on the wordmark's optical centre rather than its box centre:
    the plate is a square with a radius and the text has a descender, so aligning
    the boxes leaves the logo reading a pixel high. */
-.app-brand-name { display: flex; align-items: center; gap: 0.5rem; }
+/* --accent-brand: the logo keeps the brand blue on the dark rail. */
+.app-brand-name { display: flex; align-items: center; gap: 0.5rem; --accent: var(--accent-brand); }
 .app-brand-name .logo-mark { flex: none; }
 .app-brand a:hover { text-decoration: none; color: var(--accent); }
 
@@ -3592,7 +3596,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
  * nav, its counts and its marks need no second set of rules (rule 38) and
  * cannot drift from the app's.
  */
-.app .admin-rail {
+.app .admin-rail,
+.app .app-aside {
   --chrome: var(--console-rail);
   --surface: var(--console-rail-hover);
   --surface-raised: var(--console-rail-raised);
@@ -3903,37 +3908,88 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
  */
 .app .headline-stats {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  padding-block: var(--space-1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: var(--space-3);
 }
+/* Four tiles, each a figure with its own picture: a direction for the
+   invitations, and a meter against the usual rate for the two rates. */
 .app .headline-stat {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--space-2);
   min-width: 0;
-  padding-inline: var(--space-5);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
 }
-.app .headline-stat:first-child { padding-left: var(--space-1); }
-.app .headline-stat + .headline-stat { border-left: 1px solid var(--border); }
+.app .headline-top { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.app .headline-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.app .headline-stat.is-positive .headline-icon { background: var(--positive-soft); color: var(--positive); }
+.app .headline-stat.is-warning .headline-icon { background: var(--warning-soft); color: var(--warning); }
 .app .headline-label { font-size: 0.875rem; color: var(--text-muted); }
 .app .headline-value {
   font-size: 2rem;
-  font-weight: 600;
-  line-height: 1.1;
+  font-weight: 650;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .app .headline-value.is-positive { color: var(--positive); }
 .app .headline-value.is-warning { color: var(--warning); }
+.app .headline-graphic { display: block; position: relative; height: 30px; }
+.app .headline-graphic > svg { display: block; width: 100%; height: 30px; }
+.app .headline-meter { height: 8px; margin-block: 11px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.app .headline-meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.app .headline-stat.is-positive .headline-meter-fill { background: var(--positive); }
+.app .headline-stat.is-warning .headline-meter-fill { background: var(--warning); }
+/* The usual rate, as a tick on the track. */
+.app .headline-meter-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-muted); }
 .app .headline-note { font-size: 0.8125rem; line-height: 1.4; color: var(--text-subtle); }
-/* Two by two on a narrow screen, and the divider moves to the row it splits. */
-@media (max-width: 767px) {
-  .app .headline-stats { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-5); }
-  .app .headline-stat { padding-inline: var(--space-3) 0; }
-  .app .headline-stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+
+/* The greeting as a band of colour with the state of things in four chips,
+   so the first glance answers "is it running" before a word is read. */
+.app .overview-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--accent-soft), var(--surface-raised));
 }
+.app .overview-hero .page-header { margin: 0; padding: 0; }
+.app .overview-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.app .overview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--text);
+}
+.app .overview-chip-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--border-strong); }
+.app .overview-chip.is-good .overview-chip-dot { background: var(--positive); }
+.app .overview-chip.is-bad { border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+.app .overview-chip.is-bad .overview-chip-dot { background: var(--danger); }
+.app .overview-chip.is-warn .overview-chip-dot { background: var(--warning); }
 
 /* Today's allowance beside the last fourteen days: the narrow column holds the
    meters, the wide one the chart. One column under 860px. */
@@ -3950,6 +4006,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .app .overview-pair,
   .app .overview-today { grid-template-columns: minmax(0, 1fr); }
 }
+/* When the safety meters have nothing to show, the day's story takes the row
+   rather than leaving half of it empty. */
+.app .overview-pair > :only-child { grid-column: 1 / -1; }
 .app .allowance-stack { display: flex; flex-direction: column; gap: var(--space-4); }
 .app .ramp-note { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .app .ramp-day { color: var(--text); font-weight: 650; }
@@ -7207,7 +7266,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: var(--space-4);
 }
-.app .campaign-cards > .campaign-card { max-width: 36rem; }
 .app .campaign-card {
   display: flex;
   flex-direction: column;
@@ -7263,7 +7321,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   min-width: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface-raised));
 }
 .app .campaign-card-tiles dt { font-size: .8125rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .campaign-card-tiles dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
@@ -7668,3 +7727,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .why { font-size: 0.8125rem; color: var(--text-subtle); }
 .why > summary { cursor: pointer; color: var(--accent); width: fit-content; }
 .why[open] > summary { margin-bottom: var(--space-1); }
+
+/* ------------------------------------------------------------ inbox thread */
+
+/* A conversation reads as one: theirs on the left, yours on the right. */
+.app .inbox-thread { display: flex; flex-direction: column; gap: var(--space-2); }
+.app .inbox-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(36rem, 85%);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  line-height: 1.45;
+}
+.app .inbox-bubble.is-in { align-self: flex-start; background: var(--surface-raised); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.app .inbox-bubble.is-out { align-self: flex-end; background: var(--accent-soft); border: 1px solid var(--accent-border); border-bottom-right-radius: 4px; }
+.app .inbox-bubble-who { font-size: 0.75rem; font-weight: 650; color: var(--text-muted); }
