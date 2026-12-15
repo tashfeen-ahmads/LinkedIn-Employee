@@ -7,7 +7,7 @@ import { CompareTable } from "@/components/article";
 import { WarmupRamp } from "@/components/diagrams";
 import { Forecast } from "@/components/forecast";
 import { formatDate } from "@/lib/format";
-import { BRAND } from "@le/shared";
+import { BRAND, LINKEDIN_LIMITS } from "@le/shared";
 
 const DESCRIPTION =
   "The LinkedIn connection request limit per day and per week, why acceptance rate matters more than volume, and the warning signs that come before a restriction.";
@@ -31,6 +31,15 @@ export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPT
  */
 const WEEKDAY_AVERAGE = Math.floor(PUBLIC_LIMITS.invitesPerWeek / 5);
 
+/** The weekly ceiling carried across an average month: 52 weeks over 12 months. */
+const MONTHLY_AVERAGE = Math.round((PUBLIC_LIMITS.invitesPerWeek * 52) / 12);
+
+/** LinkedIn's published network size limit (LinkedIn Help answer 4800, checked December 2026). */
+const CONNECTION_CAP = 30_000;
+
+/** Years at the full weekly ceiling to reach the cap from zero, even if every invitation were accepted. */
+const YEARS_TO_CAP = Math.round(CONNECTION_CAP / (PUBLIC_LIMITS.invitesPerWeek * 52));
+
 const FAQ = [
   {
     q: "How many LinkedIn connection requests can I send per day in 2026?",
@@ -52,6 +61,14 @@ const FAQ = [
     q: "Is LinkedIn automation against the terms of service?",
     a: "LinkedIn's user agreement prohibits automated access, and no tool can promise zero risk. What a tool can do is stay far enough under the thresholds that the behavior is indistinguishable from a person working their network, and stop the moment the platform pushes back. Anyone promising unlimited safe sending is selling you a restriction.",
   },
+  {
+    q: "How many connection requests can I send per month?",
+    a: `LinkedIn publishes no monthly figure. The usual weekly guidance of 100 to 200 works out to about 430 to 870 a month. ${BRAND.name}'s weekly ceiling of ${PUBLIC_LIMITS.invitesPerWeek} averages about ${MONTHLY_AVERAGE} a month across a year, and a new account sends far fewer than that during its ${PUBLIC_LIMITS.warmupWeeks} week warm-up.`,
+  },
+  {
+    q: "What is the difference between a LinkedIn message and an InMail?",
+    a: "A message goes to a first-degree connection, someone who accepted your invitation, and it costs nothing. An InMail goes to someone you are not connected to and uses a credit. As of December 2026, LinkedIn gives Premium Business 15 InMail credits a month and Sales Navigator Core 50, and no free plan appears on its credit list. An InMail that is accepted, declined or answered within 90 days gives its credit back.",
+  },
 ];
 
 /** The table: the industry's figures beside ours, ours read from the constants. */
@@ -61,13 +78,26 @@ const LIMIT_ROWS = [
     values: ["20 to 25", `${PUBLIC_LIMITS.invitesPerDayStart} rising to ${PUBLIC_LIMITS.invitesPerDayMax}`],
   },
   { label: "Connection requests a week", values: ["100 to 200", `${PUBLIC_LIMITS.invitesPerWeek}`] },
+  { label: "Connection requests a month", values: ["About 430 to 870", `About ${MONTHLY_AVERAGE} on average`] },
   { label: "Messages a day", values: ["50 to 100", `${PUBLIC_LIMITS.messagesPerDay}`] },
+  { label: "Profile views a day", values: ["80 to 150", `${LINKEDIN_LIMITS.profileViewsPerDay}`] },
   { label: "Warm-up before full volume", values: ["2 to 4 weeks", `${PUBLIC_LIMITS.warmupWeeks} weeks`] },
   {
     // A warning, not a cap: nothing stops sending at this rate, it raises an alert.
     label: "Healthy acceptance rate",
     values: ["Above 30%", `Alert below ${PUBLIC_LIMITS.healthyAcceptance}%`],
   },
+];
+
+/**
+ * What a paid plan changes, in LinkedIn's own figures as of December 2026:
+ * notes from Help answer a550555, InMail from Help answer a541643.
+ */
+const PLAN_ROWS = [
+  { label: "Free (Basic)", values: ["5 a month", "None", "None"] },
+  { label: "Premium Career", values: ["Every invitation", "5", "15"] },
+  { label: "Premium Business", values: ["Every invitation", "15", "45"] },
+  { label: "Sales Navigator Core", values: ["Not listed", "50", "150"] },
 ];
 
 const SIGNS = [
@@ -106,9 +136,12 @@ export default function LimitsPage() {
         lede={
           <>
             <p>
-              The safe numbers, where they come from, and the warning signs that arrive two or three
-              days before a restriction does. The daily, weekly and warm-up caps below are also the
-              ones {BRAND.name} refuses to exceed.
+              LinkedIn does not publish a daily connection request limit. Most guidance puts a safe
+              pace at 20 to 25 requests a day and 100 to 200 a week, with new accounts starting lower.
+              Below are those numbers, how free and paid plans differ, the message and profile view
+              limits, and the signs that come before a restriction. The daily, weekly and warm-up caps
+              are also the ones {BRAND.name}, an <Link href="/">AI SDR for LinkedIn</Link>, refuses to
+              exceed.
             </p>
             <p className="mk-caption">
               Published {formatDate(PUBLISHED)}. Updated <time dateTime={UPDATED}>{formatDate(UPDATED)}</time>
@@ -153,10 +186,130 @@ export default function LimitsPage() {
               campaign that runs for a year at twenty a day reaches far more people than one that
               runs for six weeks at fifty and then loses the account.
             </p>
+            <p>
+              The monthly row is the weekly figure carried across a month: {PUBLIC_LIMITS.invitesPerWeek}{" "}
+              a week over 52 weeks, divided by 12, is about {MONTHLY_AVERAGE} a month. LinkedIn
+              publishes no monthly number of its own, so any monthly figure you read elsewhere is the
+              same arithmetic.
+            </p>
           </section>
 
           <section className="mk-article-block fx4-ramp">
             <WarmupRamp />
+          </section>
+
+          <section className="mk-article-block">
+            <h2 className="mk-h2-sm">LinkedIn limits by account type: free, Premium and Sales Navigator</h2>
+            <p>
+              Paying for LinkedIn changes less than most people expect.{" "}
+              <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+                LinkedIn&rsquo;s page on invitation restrictions
+              </a>{" "}
+              says basic and Premium members are both subject to invitation limits, and it gives no
+              higher weekly number for any plan. What a paid plan does change is how many invitations
+              can carry a note, and how many InMail credits arrive each month. The figures below are
+              LinkedIn&rsquo;s own, as of December 2026.
+            </p>
+            <CompareTable
+              caption="What each LinkedIn plan includes, as of December 2026"
+              columns={["Notes on invitations", "InMail credits a month", "Most InMail credits held"]}
+              rows={PLAN_ROWS}
+            />
+            <p>
+              The note figures come from{" "}
+              <a href="https://www.linkedin.com/help/billing/answer/a550555" rel="nofollow noopener" target="_blank">
+                LinkedIn&rsquo;s page on reaching the invitation limit
+              </a>
+              , which says free members can add a personal note to five connection requests a month,
+              while Premium members can add one to every request. Once a free account has used its
+              five, invitations still go out, just without a note. Our guide to the{" "}
+              <Link href="/guides/linkedin-connection-note-character-limit">LinkedIn connection note character limit</Link>{" "}
+              covers what fits in one.
+            </p>
+            <p>
+              The InMail numbers come from{" "}
+              <a href="https://www.linkedin.com/help/linkedin/answer/a541643" rel="nofollow noopener" target="_blank">
+                LinkedIn&rsquo;s page on InMail credits
+              </a>
+              . A new batch arrives every month, and unused credits build up until you hold the number
+              in the last column. An InMail that is accepted, declined or answered within 90 days gives
+              its credit back, so a well aimed InMail costs nothing.
+            </p>
+            <p>
+              {BRAND.name} does not send InMail, and it holds every account to the same weekly ceiling
+              of {PUBLIC_LIMITS.invitesPerWeek} invitations whatever the plan. Whether a paid plan
+              raises LinkedIn&rsquo;s own invitation limit is a separate question, covered in our guide
+              to the <Link href="/guides/linkedin-weekly-invitation-limit">LinkedIn weekly invitation limit</Link>.
+            </p>
+          </section>
+
+          <section className="mk-article-block">
+            <h2 className="mk-h2-sm">LinkedIn message limits: how many a day is safe</h2>
+            <p>
+              LinkedIn publishes no daily limit for messages to people you are already connected to.
+              The figures online are estimates, mostly 50 to 100 a day, and they vary because nobody
+              outside LinkedIn knows the real line. A safe number depends less on the count than on who
+              gets the messages. A note to someone who accepted your invitation yesterday is expected.
+              The same text pasted to a hundred old connections who never asked for it is how accounts
+              get reported.
+            </p>
+            <p>
+              {BRAND.name} caps every account at {PUBLIC_LIMITS.messagesPerDay} messages a day,
+              follow-ups and replies counted together. That is the bottom of the usual range on
+              purpose, and it is a separate allowance that never draws on the invitation budget. At the
+              cap, a five-day working week tops out at {PUBLIC_LIMITS.messagesPerDay * 5} messages.
+              Because {BRAND.name} writes only to people who accepted an invitation, the message count
+              can never outrun the people who said yes. For how to space those messages, see our{" "}
+              <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence</Link> guide.
+            </p>
+          </section>
+
+          <section className="mk-article-block">
+            <h2 className="mk-h2-sm">LinkedIn profile view limits and other daily actions</h2>
+            <p>
+              Viewing profiles has no published daily cap either. The nearest official rule is the{" "}
+              <a href="https://www.linkedin.com/help/billing/answer/52950" rel="nofollow noopener" target="_blank">
+                commercial use limit
+              </a>
+              . On a free account, LinkedIn counts profile searches and some profile browsing each
+              calendar month. Past a number it does not disclose, search is limited until midnight
+              Pacific time on the first of the next month. Searching by name and browsing your own
+              first-degree connections do not count. Premium Business, Sales Navigator and Recruiter
+              Lite raise the allowance; they do not remove it.
+            </p>
+            <p>
+              The figure most often quoted for safe profile views is 80 to 150 a day. {BRAND.name}{" "}
+              views {LINKEDIN_LIMITS.profileViewsPerDay} a day at most, as a light warm-up before an
+              invitation, from an allowance kept apart from the invitation cap. Likes and comments are
+              held tighter still: {LINKEDIN_LIMITS.reactionsPerDay} likes and{" "}
+              {LINKEDIN_LIMITS.commentsPerDay} comments a day, and only{" "}
+              {LINKEDIN_LIMITS.commentsPerDayNew} comments a day in an account&rsquo;s first{" "}
+              {LINKEDIN_LIMITS.commentsRampDays} days of sending. These are the cheapest actions on
+              LinkedIn and the easiest to overdo, so they get the smallest numbers. If you prospect on
+              a free account, our guide to{" "}
+              <Link href="/guides/linkedin-prospecting-without-sales-navigator">LinkedIn prospecting without Sales Navigator</Link>{" "}
+              shows how to work inside the search allowance.
+            </p>
+          </section>
+
+          <section className="mk-article-block">
+            <h2 className="mk-h2-sm">The 30,000 connection cap</h2>
+            <p>
+              There is one hard number LinkedIn does publish. As of December 2026,{" "}
+              <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+                LinkedIn&rsquo;s help center sets a network size limit
+              </a>{" "}
+              of {CONNECTION_CAP.toLocaleString("en-US")} first-degree connections for every member, and
+              it recommends keeping only quality connections.
+            </p>
+            <p>
+              Outreach alone will not get you there. A full year at {BRAND.name}&rsquo;s weekly ceiling
+              is {(PUBLIC_LIMITS.invitesPerWeek * 52).toLocaleString("en-US")} invitations, so even if
+              every one were accepted, a new network would take about {YEARS_TO_CAP} years to reach the
+              cap. The cap matters if your network is already large. Near{" "}
+              {CONNECTION_CAP.toLocaleString("en-US")}, clearing out connections you no longer know
+              leaves room for the people you are trying to reach.
+            </p>
           </section>
 
           <section className="mk-article-block">
