@@ -7,6 +7,7 @@ import {
   connectLinkedInEmail,
   finishSetupEmail,
   launchCampaignEmail,
+  listReadyEmail,
   tipsEmail,
   trialEndingEmail,
   trialEndedEmail,
@@ -492,12 +493,109 @@ export async function runLifecycleEmails(ctx: WorkerContext, now: Date = new Dat
     ["announcements", () => resumeAnnouncements(ctx, now)],
     ["trial-warnings", () => runTrialWarnings(ctx, now)],
     ["trial-ended", () => runTrialEnded(ctx, now)],
+    ["list-ready", () => runListReadyReminders(ctx, now)],
   ];
   for (const [name, run] of parts) {
     try {
       sent += await run();
     } catch (error) {
       console.error(`lifecycle email step failed: ${name}`, error);
+    }
+  }
+  return sent;
+}
+
+/* ---------------------------------------------------------- list ready */
+
+/** How long after a list is ready the reminder is due, and when it goes stale. */
+export const LIST_READY_AFTER_MS = 24 * HOUR;
+export const LIST_READY_UNTIL_MS = 4 * DAY;
+
+/**
+ * Whether a workspace is due "Your list of N people is ready" (rule 79).
+ * Pure. `readySince` is when its first list with people on it was built,
+ * which is when setup's launch step opened for it.
+ */
+export function listReadyDue(input: { readySince: number | null; launched: boolean; now: number }): boolean {
+  if (input.launched || input.readySince === null) return false;
+  const age = input.now - input.readySince;
+  return age >= LIST_READY_AFTER_MS && age <= LIST_READY_UNTIL_MS;
+}
+
+/**
+ * A day after somebody reached setup's launch step without launching, the
+ * person who built the list is told it is ready, with how many people are
+ * on it (rule 79). Once per workspace, through `sendOnce`, as lifecycle mail:
+ * a marketing opt-out stops it (rule 55), and a deployment that cannot sign
+ * an unsubscribe link sends none. Stale after four days, so a deploy never
+ * mails every old draft.
+ */
+export async function runListReadyReminders(ctx: WorkerContext, now: Date = new Date()): Promise<number> {
+  const { db } = ctx;
+  if (!ctx.email) return 0;
+  const { data: drafts, error } = await db
+    .from("campaigns")
+    .select("id, workspace_id, owner_user_id, created_at")
+    .eq("status", "draft")
+    .is("launched_at", null)
+    .gte("created_at", new Date(now.getTime() - 30 * DAY).toISOString());
+  if (error) throw new Error(`could not read drafts: ${error.message}`);
+  const workspaces = [...new Set((drafts ?? []).map((d) => d.workspace_id))];
+  if (!workspaces.length) return 0;
+  const { data: launched, error: launchedError } = await db
+    .from("campaigns")
+    .select("workspace_id")
+    .in("workspace_id", workspaces)
+    .not("launched_at", "is", null);
+  if (launchedError) throw new Error(`could not read launched campaigns: ${launchedError.message}`);
+  const hasLaunched = new Set((launched ?? []).map((c) => c.workspace_id));
+
+  let sent = 0;
+  for (const workspaceId of workspaces) {
+    try {
+      if (hasLaunched.has(workspaceId)) continue;
+      const own = (drafts ?? []).filter((d) => d.workspace_id === workspaceId);
+      const counted = await Promise.all(
+        own.map(async (d) => {
+          const { count } = await db
+            .from("campaign_prospects")
+            .select("id", { count: "exact", head: true })
+            .eq("campaign_id", d.id)
+            .eq("status", "queued");
+          return { draft: d, people: count ?? 0 };
+        }),
+      );
+      const ready = counted.filter((c) => c.people > 0).sort((a, b) => a.draft.created_at.localeCompare(b.draft.created_at));
+      const first = ready[0];
+      if (!first) continue;
+      if (!listReadyDue({ readySince: Date.parse(first.draft.created_at), launched: false, now: now.getTime() })) continue;
+
+      const userId = first.draft.owner_user_id;
+      if (!userId) continue;
+      const { data: profile } = await db.from("profiles").select("email, full_name, timezone").eq("id", userId).maybeSingle();
+      if (!profile?.email) continue;
+      const hour = localHour(now, profile.timezone);
+      if (hour < SEQUENCE_SENDING_HOURS.start || hour >= SEQUENCE_SENDING_HOURS.end) continue;
+      const unsubscribeUrl = unsubscribeLinkFor(ctx.env, userId);
+      if (!unsubscribeUrl) continue;
+
+      const outcome = await sendOnce(db, ctx.email, {
+        userId,
+        step: `list-ready:${workspaceId}`,
+        kind: "lifecycle",
+        message: listReadyEmail({
+          to: profile.email,
+          repName: profile.full_name,
+          appUrl: ctx.env.APP_URL,
+          unsubscribeUrl,
+          postalAddress: ctx.env.EMAIL_POSTAL_ADDRESS ?? null,
+          people: ready.reduce((sum, c) => sum + c.people, 0),
+          lists: ready.length,
+        }),
+      });
+      if (outcome === "sent") sent += 1;
+    } catch (err) {
+      console.error("list ready email failed", workspaceId, err);
     }
   }
   return sent;

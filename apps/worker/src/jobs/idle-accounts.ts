@@ -1,7 +1,23 @@
-import { IDLE_RELEASE_DAYS, IDLE_RELEASE_DETAIL, SIGNED_OUT_RELEASE_DAYS, SIGNED_OUT_RELEASE_DETAIL, isIdleForRelease } from "@le/shared";
+import {
+  IDLE_RELEASE_DAYS,
+  IDLE_RELEASE_DETAIL,
+  IDLE_WARNING_DAYS,
+  SIGNED_OUT_RELEASE_DAYS,
+  SIGNED_OUT_RELEASE_DETAIL,
+  idleReleaseDueAt,
+  idleWarningDue,
+  isIdleForRelease,
+  isValidTimezone,
+  type IdleActivity,
+} from "@le/shared";
+import { idleReleaseWarningEmail } from "@le/email";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
 import { applyHealth } from "../accounts.js";
+import { sendOnce } from "../email.js";
+
+/** The event that records a warning, and is the clock the release waits on (rule 79). */
+export const IDLE_WARNED_EVENT = "linkedin.account.idle_warned";
 
 export interface IdleReleaseRun {
   /** Accounts that were connected and checked. */
@@ -10,6 +26,8 @@ export interface IdleReleaseRun {
   released: number;
   /** Accounts the provider refused to release, with its reason. */
   refused: Array<{ accountId: string; error: string }>;
+  /** Reps told their account is about to be released (rule 79). Absent on the signed-out sweep. */
+  warned?: number;
 }
 
 /**
@@ -41,10 +59,11 @@ export async function releaseIdleAccounts(ctx: WorkerContext, now: Date = new Da
   const ids = held.map((row) => row.id);
   const cutoff = new Date(now.getTime() - IDLE_RELEASE_DAYS * 86_400_000).toISOString();
 
-  const [campaigns, conversations, seen] = await Promise.all([
+  const workspaceIds = [...new Set(held.map((row) => row.workspace_id))];
+  const [campaigns, conversations, seen, launched, warnings] = await Promise.all([
     db
       .from("campaigns")
-      .select("linkedin_account_id, status, created_at, updated_at, launched_at")
+      .select("id, linkedin_account_id, status, created_at, updated_at, launched_at")
       .in("linkedin_account_id", ids),
     // Only recent messages matter, and only whether there was one. Only a
     // campaign's conversations count: Nora answering strangers who wrote to
@@ -58,8 +77,19 @@ export async function releaseIdleAccounts(ctx: WorkerContext, now: Date = new Da
       .not("campaign_id", "is", null)
       .gte("last_message_at", cutoff),
     db.rpc("account_last_seen", { p_user_ids: [...new Set(held.map((row) => row.user_id))] }),
+    // Whether each workspace ever launched, on any account: a workspace still
+    // setting up is kept for SETUP_GRACE_DAYS from connecting (rule 79).
+    db.from("campaigns").select("workspace_id").in("workspace_id", workspaceIds).not("launched_at", "is", null),
+    // The warnings already given. The release waits on them.
+    db
+      .from("events")
+      .select("subject_id, created_at")
+      .eq("name", IDLE_WARNED_EVENT)
+      .in("subject_id", ids),
   ]);
   if (campaigns.error) throw new Error(`could not read campaigns: ${campaigns.error.message}`);
+  if (launched.error) throw new Error(`could not read launched campaigns: ${launched.error.message}`);
+  if (warnings.error) throw new Error(`could not read idle warnings: ${warnings.error.message}`);
   if (conversations.error) throw new Error(`could not read conversations: ${conversations.error.message}`);
   if (seen.error) throw new Error(`could not read when reps last signed in: ${seen.error.message}`);
 
@@ -67,7 +97,15 @@ export async function releaseIdleAccounts(ctx: WorkerContext, now: Date = new Da
     ((seen.data ?? []) as Array<{ user_id: string; last_seen_at: string | null }>).map((r) => [r.user_id, r.last_seen_at]),
   );
 
-  const idle = held.filter((row) => {
+  const everLaunched = new Set((launched.data ?? []).map((c) => c.workspace_id));
+  const lastWarned = new Map<string, string>();
+  for (const w of warnings.data ?? []) {
+    if (!w.subject_id) continue;
+    const before = lastWarned.get(w.subject_id);
+    if (!before || before < w.created_at) lastWarned.set(w.subject_id, w.created_at);
+  }
+
+  const activityOf = (row: (typeof held)[number]): IdleActivity => {
     const own = (campaigns.data ?? []).filter((c) => c.linkedin_account_id === row.id);
     const touches = own
       .flatMap((c) => [c.created_at, c.updated_at, c.launched_at])
@@ -78,20 +116,36 @@ export async function releaseIdleAccounts(ctx: WorkerContext, now: Date = new Da
       .map((c) => c.last_message_at)
       .filter((at): at is string => Boolean(at))
       .sort();
-    return isIdleForRelease(
-      {
-        runningCampaigns: own.filter((c) => c.status === "running").length,
-        connectedAt: row.connected_at,
-        lastActionAt: row.last_action_at,
-        lastCampaignTouch: touches.at(-1) ?? null,
-        lastMessageAt: messages.at(-1) ?? null,
-        // A rep the function did not answer for has no sign-in to read, and
-        // their account is kept rather than guessed about.
-        lastSeenAt: lastSeen.has(row.user_id) ? lastSeen.get(row.user_id) : undefined,
-      },
-      now,
-    );
-  });
+    return {
+      runningCampaigns: own.filter((c) => c.status === "running").length,
+      connectedAt: row.connected_at,
+      lastActionAt: row.last_action_at,
+      lastCampaignTouch: touches.at(-1) ?? null,
+      lastMessageAt: messages.at(-1) ?? null,
+      // A rep the function did not answer for has no sign-in to read, and
+      // their account is kept rather than guessed about.
+      lastSeenAt: lastSeen.has(row.user_id) ? lastSeen.get(row.user_id) : undefined,
+      everLaunched: everLaunched.has(row.workspace_id),
+      warnedAt: lastWarned.get(row.id) ?? null,
+    };
+  };
+
+  /*
+   * Told first (rule 79). Nothing is released until a warning about this
+   * quiet stretch is IDLE_WARNING_DAYS old, so a warning given tonight never
+   * releases tonight, and an account that went quiet before warnings existed
+   * gets its three days too.
+   */
+  let warned = 0;
+  for (const row of held) {
+    const activity = activityOf(row);
+    if (!idleWarningDue(activity, now)) continue;
+    if (await warnIdle(ctx, row, activity, (campaigns.data ?? []).filter((c) => c.linkedin_account_id === row.id), now)) {
+      warned += 1;
+    }
+  }
+
+  const idle = held.filter((row) => isIdleForRelease(activityOf(row), now));
 
   let released = 0;
   const refused: IdleReleaseRun["refused"] = [];
@@ -140,7 +194,74 @@ export async function releaseIdleAccounts(ctx: WorkerContext, now: Date = new Da
       `released ${released}, ${refused.length} refused: ${refused.map((r) => `${r.accountId} (${r.error})`).join("; ")}`,
     );
   }
-  return { checked: held.length, released, refused };
+  return { checked: held.length, released, refused, warned };
+}
+
+/**
+ * Tells the rep their account is about to be released, and records that they
+ * were told: the record is what the release waits on.
+ *
+ * Transactional, through `sendOnce` (rule 55), once per account per quiet
+ * stretch (the step carries the release day). Recorded whether or not the
+ * email could go, except when the provider refused it: a deployment with no
+ * email configured would otherwise keep every idle account, billed, for ever.
+ * A refused send is not recorded, so the next night asks again.
+ */
+async function warnIdle(
+  ctx: WorkerContext,
+  row: { id: string; workspace_id: string; user_id: string },
+  activity: IdleActivity,
+  campaigns: Array<{ id: string; status: string }>,
+  now: Date,
+): Promise<boolean> {
+  const { db } = ctx;
+  const due = idleReleaseDueAt(activity);
+  if (due === null) return false;
+  // Never sooner than the warning allows, so the date said is the date kept.
+  const releaseAt = new Date(Math.max(due, now.getTime() + IDLE_WARNING_DAYS * 86_400_000));
+
+  const { data: profile } = await db.from("profiles").select("email, full_name, timezone").eq("id", row.user_id).maybeSingle();
+  const drafts = campaigns.filter((c) => c.status === "draft").map((c) => c.id);
+  const { count: readyPeople } = drafts.length
+    ? await db.from("campaign_prospects").select("id", { count: "exact", head: true }).in("campaign_id", drafts).eq("status", "queued")
+    : { count: 0 };
+  const zone = profile?.timezone && isValidTimezone(profile.timezone) ? profile.timezone : "UTC";
+  const releaseOn = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: zone }).format(
+    releaseAt,
+  );
+
+  let outcome: string = "no_address";
+  if (profile?.email) {
+    outcome = await sendOnce(db, ctx.email, {
+      userId: row.user_id,
+      step: `idle-release-warning:${row.id}:${releaseAt.toISOString().slice(0, 10)}`,
+      kind: "transactional",
+      message: idleReleaseWarningEmail({
+        to: profile.email,
+        repName: profile.full_name,
+        appUrl: ctx.env.APP_URL,
+        releaseOn,
+        neverLaunched: activity.everLaunched === false,
+        readyPeople: readyPeople ?? 0,
+      }),
+    });
+  }
+  if (outcome === "failed") return false;
+  // Dated by the run's own clock: the release reads this moment back.
+  const { error } = await db.from("events").insert({
+    workspace_id: row.workspace_id,
+    name: IDLE_WARNED_EVENT,
+    actor_user_id: null,
+    subject_type: "linkedin_account",
+    subject_id: row.id,
+    payload: { releaseAt: releaseAt.toISOString(), emailed: outcome === "sent" || outcome === "already_sent", neverLaunched: activity.everLaunched === false } as never,
+    created_at: now.toISOString(),
+  });
+  if (error) {
+    console.error(`idle warning not recorded for ${row.id}: ${error.message}`);
+    return false;
+  }
+  return outcome === "sent";
 }
 
 /**

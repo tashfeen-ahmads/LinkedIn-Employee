@@ -6,8 +6,9 @@ import {
   CTA_KINDS,
   EXTERNAL_BOOKINGS_UNCOUNTED,
   FREE_NOTES_PER_MONTH,
-  alwaysHoldsSentence,
 } from "@le/shared";
+import { ReplyHandlingChoice, ShownLines } from "@/components/reply-handling-choice";
+import type { ShownLine } from "@/lib/launch-lines";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { TimezoneGuess } from "@/components/timezone-guess";
 import { PostButton } from "@/components/post-button";
@@ -186,7 +187,7 @@ export function BusinessEdit({
     return (
       <p className="small muted">
         {hasCampaign
-          ? "A campaign from these strategies has already been launched, so the business they came from is not changed here. Use None of these fit on the strategy step to get different ones."
+          ? "A campaign for these people has already been launched, so the business they came from is not changed here. Use None of these fit on the Choose who to reach step to get different ones."
           : "Only an owner or admin of this workspace can change what Sage reads about the business."}
       </p>
     );
@@ -236,12 +237,12 @@ export function BusinessEdit({
             placeholder="Who you sell to, what you charge, what makes you different."
           />
           <span className="hint">
-            Saving asks Sage to read this again and write new strategies in place of the ones it wrote before.
+            Saving asks Sage to read this again and write new suggestions of who to reach in place of the ones it wrote before.
             {hasDraft ? " The draft campaign built from the old ones is removed with them. Nobody on it was contacted." : " Nothing has been searched for or sent yet."}
           </span>
         </label>
         <PostButton className="btn" pendingLabel="Asking Sage…">
-          Save and rewrite my strategies
+          Save and rewrite who to reach
         </PostButton>
       </form>
     </details>
@@ -505,8 +506,8 @@ export function CtaForm({
     <form action="/onboarding/save" method="post" className="stack-4">
       <input type="hidden" name="action" value="cta" />
       <fieldset className="field-group">
-        <legend>What should your campaigns ask people for?</legend>
-        <span className="tiny subtle hint">Every message is written toward it. Each strategy can change it later.</span>
+        <legend>What do you want people to do?</legend>
+        <span className="tiny subtle hint">Every message is written toward it. Each group of people you reach can change it later.</span>
         {CTA_KINDS.map((option) => (
           <label key={option} className="small check">
             <input type="radio" name="ctaKind" value={option} required defaultChecked={kind === option} />
@@ -586,7 +587,7 @@ export function StrategyCards({ cards }: { cards: StrategyCard[] }) {
       {cards.map((card) => (
         <article key={card.id} className="card wz-strategy">
           <header className="between">
-            <h3>{card.name.trim() || "Unnamed strategy"}</h3>
+            <h3>{card.name.trim() || "Unnamed group"}</h3>
             {card.approved ? <span className="pill positive">Approved</span> : null}
           </header>
           <p className="small">{card.summary}</p>
@@ -600,7 +601,7 @@ export function StrategyCards({ cards }: { cards: StrategyCard[] }) {
           {card.paidOffer ? (
             <div className="notice warning">
               <p className="small">
-                <strong>Check the offer.</strong> {card.paidOffer}
+                <strong>Check what Nora says you do.</strong> {card.paidOffer}
               </p>
             </div>
           ) : null}
@@ -658,10 +659,10 @@ export function RewriteStrategies() {
           required
           placeholder="Owners of HVAC and plumbing companies in Texas with 5 to 50 staff"
         />
-        <span className="hint">Titles, industries, places and company size all help. New strategies replace these.</span>
+        <span className="hint">Titles, industries, places and company size all help. New suggestions replace these.</span>
       </label>
       <PostButton className="btn secondary" pendingLabel="Asking Sage…">
-        Write new strategies
+        Write new suggestions
       </PostButton>
     </form>
   );
@@ -684,6 +685,11 @@ export function SearchButton({ profileId, label = "Search LinkedIn" }: { profile
 /* ------------------------------------------------------------------ 8 */
 
 export interface LaunchReview {
+  /**
+   * Every draft with somebody on it, each launched by its own tick (rule 79).
+   * The rest of this review is a closer look at one of them (`campaignId`).
+   */
+  lists: Array<{ campaignId: string; name: string; audience: string | null; people: number; blockers: string[] }>;
   campaignId: string;
   name: string;
   people: number;
@@ -702,26 +708,91 @@ export interface LaunchReview {
   notesLeft: number | null;
   blockers: string[];
   /** The agent's opener and offer, unapproved; launching approves these exact words. */
-  lines: Array<{ table: "hooks" | "pitches"; id: string; body: string; title: string }>;
+  lines: ShownLine[];
 }
 
 export function LaunchPanel({
   review,
   handling,
   canSetWorkspace,
+  reconnect = false,
 }: {
   review: LaunchReview;
-  /** What the workspace already chose, so the screen opens on it; null asks with nothing ticked. */
+  /** What the workspace already chose; anything but "nora" opens on checking each reply (rule 79). */
   handling: ReplyHandling | null;
   /** Only owners, admins and managers change the workspace's answer; anyone launching sets this campaign's. */
   canSetWorkspace: boolean;
+  /** The list is built and the LinkedIn account dropped (`listWaitsOnReconnect`). */
+  reconnect?: boolean;
 }) {
-  const ready = review.blockers.length === 0;
+  const launchable = review.lists.filter((list) => list.blockers.length === 0);
+  const ready = launchable.length > 0;
+  const several = review.lists.length > 1;
+  const people = launchable.reduce((sum, list) => sum + list.people, 0);
   return (
     <div className="stack-4">
+      {reconnect ? (
+        // Everything else is ready: the list stays here rather than setup
+        // starting over at step 2 (rule 79).
+        <div className="notice warning" role="status">
+          <p>
+            <strong>Your LinkedIn account needs reconnecting.</strong> Your {several ? "lists are" : "list is"} built and
+            waiting. Reconnect, and you come straight back here to launch.
+          </p>
+          <p>
+            <Link className="btn small" href="/onboarding?step=linkedin">
+              Reconnect LinkedIn
+            </Link>
+          </p>
+        </div>
+      ) : null}
+
+      {/* One form round the whole review: the ticks, the words shown and the
+          answer below all go with the one press. */}
+      <form action="/onboarding/save" method="post" className="stack-4">
+        <input type="hidden" name="action" value="launch" />
+        <fieldset className="field-group">
+          <legend>{several ? `Your ${review.lists.length} lists` : "Your list"}</legend>
+          <span className="tiny subtle hint">
+            {several
+              ? "Each approved group of people has its own list. Every ticked list launches together."
+              : "Everybody Nora found, each with a note written for them."}
+          </span>
+          {review.lists.map((list) => (
+            <label key={list.campaignId} className="small check">
+              <input
+                type="checkbox"
+                name="campaignId"
+                value={list.campaignId}
+                defaultChecked={list.blockers.length === 0}
+                disabled={list.blockers.length > 0}
+              />
+              <span>
+                <strong>{list.name}</strong>
+                <span className="tiny subtle hint">
+                  {list.audience ? `Who it reaches: ${list.audience} · ` : ""}
+                  <span className="num">{list.people}</span> {list.people === 1 ? "person" : "people"} ·{" "}
+                  <Link href={`/app/campaigns/${list.campaignId}`}>read every name and message</Link>
+                </span>
+                {list.blockers.length ? (
+                  <span className="tiny hint" role="note">
+                    Not ready yet:{" "}
+                    {list.blockers.map((blocker) => (
+                      <span key={blocker}>
+                        <LaunchBlocker text={blocker} />{" "}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+      <h3>{several ? <>A closer look at &ldquo;{review.name}&rdquo;</> : "A closer look"}</h3>
       <dl className="wz-summary">
         <div>
-          <dt>Campaign</dt>
+          <dt>List</dt>
           <dd>{review.name}</dd>
         </div>
         <div>
@@ -733,7 +804,7 @@ export function LaunchPanel({
           <dd className="num">{review.dailyCap}</dd>
         </div>
         <div>
-          <dt>It asks for</dt>
+          <dt>What you want them to do</dt>
           <dd>{review.asks}</dd>
         </div>
       </dl>
@@ -741,25 +812,16 @@ export function LaunchPanel({
       {review.lines.length ? (
         <section className="stack-2" aria-labelledby="wz-lines">
           <h3 id="wz-lines">In your words</h3>
-          <ul className="wz-notes">
-            {review.lines.map((line) => (
-              <li key={line.id}>
-                <p className="tiny subtle">{line.title}</p>
-                <p className="small">{line.body}</p>
-                {line.table === "hooks" ? (
-                  // Notes are written when a list is built, so an opener
-                  // approved now cannot have shaped this list's (rule 40).
-                  <p className="tiny subtle">
-                    This shapes the notes written for people {NORA} finds from now on. This list&rsquo;s notes
-                    were written when it was built, and are shown below exactly as they will go.
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <p className="tiny subtle">
-            Launching approves these exact words for {NORA} to use. Change them any time on Agents.
-          </p>
+          {review.lines.some((line) => line.table === "hooks") ? (
+            // Notes are written when a list is built, so an opener approved
+            // now cannot have shaped this list's (rule 40).
+            <p className="tiny subtle">
+              How {NORA} starts the conversation shapes the notes written for people it finds from now on. This
+              list&rsquo;s notes were written when it was built, and are shown below exactly as they will go.
+            </p>
+          ) : null}
+          {/* Inside the launch form, so the words shown are the words approved. */}
+          <ShownLines lines={review.lines} />
         </section>
       ) : null}
 
@@ -791,12 +853,12 @@ export function LaunchPanel({
           <h3 id="wz-steps">After they accept</h3>
           {review.angle ? (
             <p className="small">
-              Most people on this list get this angle
+              Most people on this list get this reason for reaching out
               {review.angle.name ? <> (&ldquo;{review.angle.name}&rdquo;)</> : null}: {review.angle.holders} of{" "}
               {review.people}.{" "}
               {review.angle.angles > 1
-                ? `${review.angle.angles} angles in total, each with its own messages; every one is on the campaign page.`
-                : "It is the only angle on this list."}
+                ? `${review.angle.angles} reasons for reaching out in total, each with its own messages; every one is on the campaign page.`
+                : "It is the only one on this list."}
             </p>
           ) : null}
           {review.sample?.first_name ? (
@@ -830,63 +892,18 @@ export function LaunchPanel({
         launch. Nothing is sent until you press the button.
       </p>
 
-      {ready ? null : (
+      {ready || review.lists.length === 0 ? null : (
         <div className="notice warning" role="status">
           <p>
-            <strong>Not ready to launch yet.</strong>
+            <strong>Not ready to launch yet.</strong> Each list above says what it is waiting for.
           </p>
-          <ul className="small bullets">
-            {review.blockers.map((blocker) => (
-              <li key={blocker}>
-                <LaunchBlocker text={blocker} />
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 
-      <form action="/onboarding/save" method="post">
-        <input type="hidden" name="action" value="launch" />
-        <input type="hidden" name="campaignId" value={review.campaignId} />
-        {review.lines.map((line) => (
-          <span key={line.id} hidden>
-            <input type="hidden" name="lineTable" value={line.table} />
-            <input type="hidden" name="lineId" value={line.id} />
-            <input type="hidden" name="lineBody" value={line.body} />
-          </span>
-        ))}
-        <fieldset className="wz-choice">
-          <legend>When somebody replies, who answers?</legend>
-          <label className="wz-option">
-            <input type="radio" name="handling" value="check" required defaultChecked={handling === "check"} />
-            <span>
-              <strong>I&rsquo;ll check each one</strong>
-              <span className="small">
-                {NORA} drafts every answer and nothing goes back until you approve it in your Inbox. Slower, and every
-                word is yours.
-              </span>
-            </span>
-          </label>
-          <label className="wz-option">
-            <input type="radio" name="handling" value="nora" defaultChecked={handling === "nora"} />
-            <span>
-              <strong>Let {NORA} run it and fill my calendar</strong>
-              <span className="small">
-                {NORA} answers replies and books the meetings on its own, minutes after they arrive, from your own
-                material only.
-              </span>
-            </span>
-          </label>
-          <p className="tiny subtle">{alwaysHoldsSentence()}</p>
-          <p className="tiny subtle">
-            {canSetWorkspace
-              ? "This becomes the setting for every campaign. Change it any time on your Profile or on a campaign."
-              : "This sets it for this campaign. Your workspace owner sets it for the others."}
-          </p>
-        </fieldset>
+        <ReplyHandlingChoice handling={handling} canSetWorkspace={canSetWorkspace} />
         {ready ? (
           <PostButton className="btn block" pendingLabel="Launching…">
-            Launch my first campaign
+            {launchable.length > 1 ? `Launch ${launchable.length} lists (${people} people)` : "Launch my first campaign"}
           </PostButton>
         ) : (
           <button type="button" className="btn block" disabled>

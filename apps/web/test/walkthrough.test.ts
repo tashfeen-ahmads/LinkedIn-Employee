@@ -33,7 +33,7 @@ describe("the tour of the app (rule 65)", () => {
   });
 
   it("starts when onboarding ends, and can be started again", () => {
-    expect(read("app", "onboarding", "save", "route.ts")).toMatch(/"\/app\?tour=1&launched=1"/);
+    expect(read("app", "onboarding", "save", "route.ts")).toMatch(/new URLSearchParams\(\{ tour: "1", launched: kicked \? "1" : "late" \}\)/);
     expect(read("app", "app", "layout.tsx")).toMatch(/<Walkthrough \/>/);
     expect(read("app", "app", "tutorial", "page.tsx")).toMatch(/href=\{walkthroughHref\(0\)\}/);
   });

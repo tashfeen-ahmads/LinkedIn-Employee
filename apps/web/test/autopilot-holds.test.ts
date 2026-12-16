@@ -38,7 +38,7 @@ describe("the holds autopilot never overrides", () => {
 
   it.each([
     ["the profile's reply setting and its read-only view", "app/app/profile/replies/page.tsx", 2],
-    ["onboarding", "app/onboarding/steps.tsx", 1],
+    ["onboarding and every first launch (rule 79)", "components/reply-handling-choice.tsx", 1],
     ["the campaign's reply setting", "app/app/campaigns/[id]/replies/page.tsx", 1],
     ["the marketing FAQ", "components/marketing.tsx", 1],
   ])("%s renders the shared sentence", (_where, path, times) => {

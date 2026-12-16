@@ -48,6 +48,12 @@ export interface StepConfirmations {
    */
   deferred?: string;
   /**
+   * When this person last pressed Connect LinkedIn on the setup step, so a
+   * sign-in that never came back can be told from one still in progress
+   * (`connectAbandoned`, rule 79).
+   */
+  linkedinStarted?: string;
+  /**
    * The call to action this person chose. Their own copy as well as the
    * workspace's, because only some roles may write the workspace row and the
    * approval must apply what this person confirmed, not somebody else's.
@@ -190,7 +196,7 @@ export function readConfirmations(value: unknown, workspaceId: string): StepConf
   const entry = (value as Record<string, unknown>)[workspaceId];
   if (!entry || typeof entry !== "object") return {};
   const out: StepConfirmations = {};
-  for (const key of ["hours", "voice", "cta", "deferred"] as const) {
+  for (const key of ["hours", "voice", "cta", "deferred", "linkedinStarted"] as const) {
     const at = (entry as Record<string, unknown>)[key];
     if (typeof at === "string" && at) out[key] = at;
   }
@@ -203,7 +209,7 @@ export function readConfirmations(value: unknown, workspaceId: string): StepConf
 export function stampConfirmation(
   value: unknown,
   workspaceId: string,
-  step: "hours" | "voice" | "cta" | "deferred",
+  step: "hours" | "voice" | "cta" | "deferred" | "linkedinStarted",
   at: string,
   extra: Pick<StepConfirmations, "ctaChoice"> = {},
 ): Record<string, StepConfirmations> {

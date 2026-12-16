@@ -324,6 +324,14 @@ describe("setup put off (rule 65)", () => {
   it("gives way to a built campaign, whose own row is the next step", () => {
     expect(kinds({ ...CALM, setupUnfinished: true, campaignsUnlaunched: 1 })).toEqual(["campaign_unlaunched"]);
   });
+
+  it("names lists ready but not launched, with Launch going to the campaigns (rule 79)", () => {
+    const [one] = needsYou({ ...CALM, campaignsUnlaunched: 1 });
+    expect(one?.title).toBe("1 list is ready but not launched.");
+    expect(one?.action).toBe("Launch");
+    expect(one?.href).toBe("/app/campaigns");
+    expect(needsYou({ ...CALM, campaignsUnlaunched: 3 })[0]?.title).toBe("3 lists are ready but not launched.");
+  });
 });
 
 describe("posts written for the reader's profile", () => {

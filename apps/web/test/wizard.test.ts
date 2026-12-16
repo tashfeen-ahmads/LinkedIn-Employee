@@ -14,6 +14,9 @@ import {
   setupRedirect,
   stepIndex,
   stepToShow,
+  listWaitsOnReconnect,
+  connectAbandoned,
+  CONNECT_ABANDONED_MS,
   type WizardFacts,
 } from "../src/lib/wizard";
 import { readConfirmations, readOnboardingStash, stampConfirmation } from "../src/lib/onboarding-stash";
@@ -60,9 +63,12 @@ describe("onboarding is a sequence (rule 65)", () => {
     expect(currentStep(NOTHING)).toBe("business");
     expect(currentStep({ ...NOTHING, hasWorkspace: true })).toBe("linkedin");
     expect(currentStep({ ...ALL_BUT_LAUNCH })).toBe("launch");
-    // A dropped account puts somebody back on the LinkedIn step, even with a
-    // strategy approved and a list built: nothing after it can work.
-    expect(currentStep({ ...ALL_BUT_LAUNCH, linkedInActive: false })).toBe("linkedin");
+    // A dropped account puts somebody back on the LinkedIn step when there is
+    // no list yet: nothing after it can work.
+    expect(currentStep({ ...ALL_BUT_LAUNCH, hasCampaign: false, linkedInActive: false })).toBe("linkedin");
+    // With a list built it keeps them on the launch step, which says to
+    // reconnect (rule 79), rather than reading as setup starting over.
+    expect(currentStep({ ...ALL_BUT_LAUNCH, linkedInActive: false })).toBe("launch");
     expect(currentStep({ ...ALL_BUT_LAUNCH, confirmed: { hours: true, voice: true, cta: false } })).toBe("cta");
   });
 
@@ -138,18 +144,28 @@ describe("the app waits for setup (rule 65)", () => {
     expect(read("app", "app", "layout.tsx")).not.toMatch(/setupRedirect/);
   });
 
-  it("sends the campaign page's first launch to the launch step, deferred or not", () => {
+  it("launches a first campaign where it was pressed once setup is done, asking who answers replies (rule 79)", () => {
     const page = read("app", "app", "campaigns", "[id]", "launch-campaign.ts");
-    // The launch step asks who answers the replies and approves the opener
-    // and offer; a first launch from the campaign page skipped both.
+    // An unfinished earlier step still goes to setup, which shows that step.
     expect(page).toMatch(
-      /if \(!wizard\.facts\.hasLaunchedCampaign\) \{\s*redirect\(`\/onboarding\?step=launch&campaign=\$\{encodeURIComponent\(campaignId\)\}`\)/,
+      /if \(currentStep\(wizard\.facts\) !== "launch"\) \{\s*redirect\(`\/onboarding\?step=launch&campaign=\$\{encodeURIComponent\(campaignId\)\}`\)/,
     );
     expect(page).toMatch(/if \(wizard\.unreadable\) redirect\("\/onboarding"\)/);
+    // Otherwise no loop back into setup: the answer comes from this form, set
+    // through the same path as setup's own step, and nothing is written
+    // before the blockers are checked.
+    expect(page).toMatch(/const handling = form\?\.get\("handling"\);/);
+    expect(page).toMatch(/await setReplyHandling\(supabase, session\.workspaceId, campaignId, handling, mayWriteWorkspace\)/);
+    expect(page.indexOf("launchBlockerList(state)")).toBeLessThan(page.indexOf("await setReplyHandling("));
+    expect(page).toMatch(/await approveShownLines\(supabase, session\.workspaceId, session\.userId/);
+    // The campaign page and the builder both carry the question.
+    expect(read("app", "app", "campaigns", "[id]", "page.tsx")).toMatch(/<FirstLaunchFields/);
+    expect(read("app", "app", "campaigns", "new", "page.tsx")).toMatch(/<ReplyHandlingChoice handling=\{firstLaunch\.handling\}/);
+    expect(read("app", "app", "campaigns", "[id]", "actions.ts")).toMatch(/await launchCampaign\(campaignId, session, formData\)/);
     // And the launch step shows that campaign rather than whichever is newest.
     const onboarding = read("app", "onboarding", "page.tsx");
     expect(onboarding).toMatch(/launchReview\(workspaceId, extra\.campaignId \?\? null\)/);
-    expect(onboarding).toMatch(/d\.id === preferredId && withPeople\.has\(d\.id\)/);
+    expect(onboarding).toMatch(/ready\.find\(\(d\) => d\.id === preferredId\)/);
   });
 });
 
@@ -164,8 +180,8 @@ describe("each step is saved and checked on the server", () => {
   });
 
   it("launches through the same helper as the campaign page", () => {
-    expect(route).toMatch(/await launch\(campaignId,/);
-    expect(read("app", "app", "campaigns", "[id]", "launch-campaign.ts")).toMatch(/await launch\(campaignId, session\)/);
+    expect(route).toMatch(/await launch\(id, \{ workspaceId, userId: user\.id \}, "onboarding"\)/);
+    expect(read("app", "app", "campaigns", "[id]", "launch-campaign.ts")).toMatch(/await launch\(campaignId, session, source\)/);
   });
 
   it("searches through the same helper as the strategy page", () => {
@@ -269,9 +285,11 @@ describe("every onboarding answer reaches the app (rule 65)", () => {
     // The lines shown are the lines awaiting approval, read once and handed to
     // the review (and to its message previews) as they are.
     const page = read("app", "onboarding", "page.tsx");
-    expect(page).toMatch(/const lines = await linesAwaitingApproval\(workspaceId\)/);
-    expect(page).toMatch(/return \{\s*lines,/);
-    expect(route).toMatch(/\.eq\("body", bodies\[i\] \?\? ""\)\s*\.is\("approved_at", null\)/);
+    expect(page).toMatch(/const lines = await linesAwaitingApproval\(supabase, workspaceId\)/);
+    expect(page).toMatch(/return \{\s*lists,\s*lines,/);
+    // Approved by the words posted, in the helper every launch screen uses (rule 79).
+    expect(route).toMatch(/await approveShownLines\(supabase, workspaceId, user\.id, postedLines\(form\)\)/);
+    expect(read("lib", "launch-lines.ts")).toMatch(/\.eq\("body", line\.body\)\s*\.is\("approved_at", null\)/);
   });
 });
 
@@ -312,8 +330,63 @@ describe("launching later (rule 65)", () => {
 
   it("is honoured by the middleware and by the campaign page's launch", () => {
     expect(read("middleware.ts")).toMatch(/readConfirmations\(me\?\.setup_confirmed, membership\.workspace_id\)\.deferred/);
-    // A deferred person's first launch still happens on the launch step.
+    // A deferred person with a step still open is sent to it; one whose
+    // only step left is the launch launches where they are (rule 79).
     expect(read("app", "app", "campaigns", "[id]", "launch-campaign.ts")).toMatch(/redirect\(`\/onboarding\?step=launch/);
+  });
+});
+
+describe("a list waiting on a dropped account (rule 79)", () => {
+  const dropped = { ...ALL_BUT_LAUNCH, linkedInActive: false };
+
+  it("stays on the launch step only when every other step is done", () => {
+    expect(listWaitsOnReconnect(dropped)).toBe(true);
+    expect(stepToShow(undefined, dropped)).toBe("launch");
+    // Going back to reconnect is allowed, as every step behind is.
+    expect(stepToShow("linkedin", dropped)).toBe("linkedin");
+    expect(listWaitsOnReconnect({ ...dropped, hasCampaign: false })).toBe(false);
+    expect(listWaitsOnReconnect({ ...dropped, confirmed: { hours: true, voice: false, cta: true } })).toBe(false);
+    expect(currentStep({ ...dropped, confirmed: { hours: true, voice: false, cta: true } })).toBe("linkedin");
+    expect(listWaitsOnReconnect(ALL_BUT_LAUNCH)).toBe(false);
+    expect(listWaitsOnReconnect({ ...dropped, hasLaunchedCampaign: true })).toBe(false);
+  });
+
+  it("puts a Reconnect LinkedIn banner on the launch step", () => {
+    const steps = read("app", "onboarding", "steps.tsx");
+    expect(steps).toMatch(/\{reconnect \? \(/);
+    expect(steps).toMatch(/href="\/onboarding\?step=linkedin"/);
+    expect(read("app", "onboarding", "page.tsx")).toMatch(/reconnect=\{listWaitsOnReconnect\(wizard\.facts\)\}/);
+  });
+});
+
+describe("a sign-in that never came back (rule 79)", () => {
+  const NOW = Date.parse("2026-12-16T12:00:00Z");
+  const row = (over: Record<string, unknown> = {}) => ({
+    status: "connecting",
+    provider_account_id: null,
+    pending_provider_account_id: null,
+    created_at: "2026-12-16T11:00:00Z",
+    ...over,
+  });
+
+  it("reads a connecting row older than half an hour with nothing behind it as not started", () => {
+    expect(CONNECT_ABANDONED_MS).toBe(30 * 60_000);
+    expect(connectAbandoned(row(), null, NOW)).toBe(true);
+    expect(connectAbandoned(row({ created_at: "2026-12-16T11:45:00Z" }), null, NOW)).toBe(false);
+    // Pressing Connect again keeps the row; the person's own stamp is the newer press.
+    expect(connectAbandoned(row(), "2026-12-16T11:50:00Z", NOW)).toBe(false);
+    expect(connectAbandoned(row({ pending_provider_account_id: "acc" }), null, NOW)).toBe(false);
+    expect(connectAbandoned(row({ provider_account_id: "acc" }), null, NOW)).toBe(false);
+    expect(connectAbandoned(row({ status: "active" }), null, NOW)).toBe(false);
+    expect(connectAbandoned(row({ created_at: "not a date" }), null, NOW)).toBe(false);
+    expect(connectAbandoned(null, null, NOW)).toBe(false);
+  });
+
+  it("is stamped on Connect and said on the LinkedIn step", () => {
+    const stamped = stampConfirmation({}, "ws1", "linkedinStarted", "2026-12-16T11:00:00Z");
+    expect(readConfirmations(stamped, "ws1").linkedinStarted).toBe("2026-12-16T11:00:00Z");
+    expect(read("app", "onboarding", "save", "route.ts")).toMatch(/"linkedinStarted"/);
+    expect(read("app", "onboarding", "page.tsx")).toMatch(/That sign-in did not finish\.<\/strong> Try again/);
   });
 });
 

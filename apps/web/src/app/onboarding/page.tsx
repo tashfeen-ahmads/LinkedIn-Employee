@@ -24,6 +24,7 @@ import { hasStrategySource } from "@/lib/onboarding-stash";
 import { STALLED_MS, describeLastSearch } from "@/lib/last-search";
 import { launchBlockers } from "@/lib/campaign";
 import { launchState } from "@/lib/launch";
+import { linesAwaitingApproval } from "@/lib/launch-lines";
 import { notesLeftThisMonth } from "@/lib/invite-notes";
 import { angleSequence, mostHeldAngle } from "@/lib/wizard-launch";
 import { readWizard, type WizardRead } from "@/lib/wizard-state";
@@ -34,6 +35,7 @@ import {
   alreadyRunningNotice,
   canDefer,
   currentStep,
+  listWaitsOnReconnect,
   stepDone,
   stepIndex,
   stepPosition,
@@ -96,6 +98,7 @@ const ERRORS: Record<string, string> = {
   "search-not-started": "The search could not be started just now. Press Search LinkedIn again in a minute.",
   "search-no-linkedin": "Your LinkedIn account is not connected, so nothing can be searched. Go back to the LinkedIn step and connect it.",
   "launch-blocked": "Not launched yet. Fix what is listed below first.",
+  "launch-none": "Tick at least one list to launch.",
   "launch-missing": "That campaign could not be found. Reload the page.",
   "launch-failed": "The campaign could not be launched. Nothing was sent. Try again.",
   "save-failed": "That could not be saved just now. Try again.",
@@ -121,9 +124,9 @@ const LEDES: Record<WizardStepKey, string> = {
   hours: "When Nora may send, and when prospects can book a call. Both in your timezone.",
   voice: "Invitations and replies go out under your name, in your voice.",
   cta: "What every campaign asks for. It decides how messages are written and what counts as a win.",
-  strategy: "Built from what Nora learned about your business. Approve one and Nora finds those people.",
+  strategy: "Groups of people Nora could reach, built from what it learned about your business. Approve one and Nora finds those people.",
   prospects: "Nora searches LinkedIn, scores everyone it finds and writes a note for each person. Usually a minute or two.",
-  launch: "Read it, choose who answers replies, then launch. Nothing is sent until you press the button.",
+  launch: "Read your lists, choose who answers replies, then launch. Nothing is sent until you press the button.",
 };
 
 async function signOutToFind() {
@@ -208,7 +211,7 @@ export default async function OnboardingPage({
   if (
     wizard.workspaceId &&
     !wizard.facts.linkedInActive &&
-    stepToShow(params.step, wizard.facts) === "linkedin" &&
+    (stepToShow(params.step, wizard.facts) === "linkedin" || listWaitsOnReconnect(wizard.facts)) &&
     (params.connected === "1" || wizard.account)
   ) {
     const result = await callWorker<RefreshResult>("/jobs/linkedin-refresh", {
@@ -436,7 +439,7 @@ async function stepBody(
         {strategy.phase === "ready" && names.length ? (
           <div className="stack-2">
             <p className="small">
-              <strong>The strategies Sage wrote.</strong> You choose one to approve after LinkedIn is connected.
+              <strong>Who Nora could reach, as Sage wrote it.</strong> You choose who to reach after LinkedIn is connected.
             </p>
             <ul className="small">
               {names.map((name) => (
@@ -467,6 +470,16 @@ async function stepBody(
             <p>
               <strong>Connected{wizard.account?.display_name ? ` as ${wizard.account.display_name}` : ""}.</strong>{" "}
               Check the plan below and continue.
+            </p>
+          </div>
+        ) : wizard.connectAbandoned ? (
+          // A `connecting` row from a sign-in that never came back is not
+          // something still happening (rule 79): months on that word read as
+          // the product working on it.
+          <div className="notice warning" role="status">
+            <p>
+              <strong>That sign-in did not finish.</strong> Try again: press Connect LinkedIn and sign in on
+              LinkedIn&rsquo;s page.
             </p>
           </div>
         ) : extra.repair ? (
@@ -536,14 +549,14 @@ async function stepBody(
           {activity === "running" ? (
             <>
               <div className="notice" role="status">
-                <p>Sage is writing new strategies from what you said. They appear here in a minute or two.</p>
+                <p>Sage is writing new suggestions from what you said. They appear here in a minute or two.</p>
               </div>
               <AutoRefresh seconds={10} />
             </>
           ) : (
             <div className="notice warning" role="status">
               <p>
-                <strong>Every strategy has been set aside.</strong> Tell Sage who you sell to and it writes new ones.
+                <strong>Every suggestion has been set aside.</strong> Tell Sage who you sell to and it writes new ones.
               </p>
             </div>
           )}
@@ -577,13 +590,13 @@ async function stepBody(
         {activity === "running" ? (
           <>
             <div className="notice" role="status">
-              <p>Sage is writing new strategies from what you said. They appear here in a minute or two.</p>
+              <p>Sage is writing new suggestions from what you said. They appear here in a minute or two.</p>
             </div>
             <AutoRefresh seconds={10} />
           </>
         ) : activity === "stalled" || activity === "failed" ? (
           <div className="notice warning" role="status">
-            <p>Sage could not write new strategies that time. Say who you sell to again and it will try once more.</p>
+            <p>Sage could not write new suggestions that time. Say who you sell to again and it will try once more.</p>
           </div>
         ) : null}
         <LearnedReminder run={await latestRun(supabase as never, workspaceId)} />
@@ -642,7 +655,7 @@ async function stepBody(
     if (rows.length === 0) {
       return (
         <div className="notice warning" role="status">
-          <p>No strategy is approved yet. Go back a step and approve one.</p>
+          <p>Nobody is chosen to reach yet. Go back a step and approve who to reach.</p>
         </div>
       );
     }
@@ -669,7 +682,7 @@ async function stepBody(
         {rows.some((r) => r.searching) ? <AutoRefresh seconds={8} /> : null}
         <p>
           <Link className="btn secondary" href="/onboarding?step=strategy">
-            Approve another strategy
+            Choose more people to reach
           </Link>
         </p>
       </>
@@ -677,21 +690,23 @@ async function stepBody(
   }
 
   // launch
-  // The campaign somebody pressed Launch on, when they came from its page;
-  // otherwise the newest draft with people on it.
+  // Every draft with people on it, and a closer look at one: the campaign
+  // somebody pressed Launch on when they came from its page, otherwise the
+  // newest (rule 79).
   const review = await launchReview(workspaceId, extra.campaignId ?? null);
   if (!review) {
     return (
       <div className="notice warning" role="status">
-        <p>No campaign is waiting to launch. Go back a step and build your list.</p>
+        <p>No list is waiting to launch. Go back a step and build your list.</p>
       </div>
     );
   }
   return (
     <LaunchPanel
       review={review}
-      handling={wizard.stash.autonomy === "autonomous" ? "nora" : wizard.stash.autonomy === "supervised" ? "check" : null}
+      handling={wizard.stash.autonomy === "autonomous" ? "nora" : "check"}
       canSetWorkspace={(AUTONOMY_ROLES as readonly string[]).includes(wizard.role ?? "")}
+      reconnect={listWaitsOnReconnect(wizard.facts)}
     />
   );
 }
@@ -807,32 +822,55 @@ async function launchReview(workspaceId: string, preferredId: string | null = nu
   const supabase = await createClient();
   const { data: drafts } = await supabase
     .from("campaigns")
-    .select("id, name, daily_invite_cap, cta_kind, linkedin_account_id, owner_user_id")
+    .select("id, name, daily_invite_cap, cta_kind, linkedin_account_id, owner_user_id, customer_profile_id")
     .eq("workspace_id", workspaceId)
     .eq("status", "draft")
     .is("launched_at", null)
     .order("created_at", { ascending: false })
-    .limit(10);
-  // The newest draft with somebody on it: the step is only reached once one
-  // exists, and an empty draft beside it is a search that is still building.
-  const { data: peopled } = drafts?.length
-    ? await supabase
+    .limit(50);
+  // A draft counts as a list once somebody is on it: an empty draft beside it
+  // is a search that is still building. Counted per draft, because one read
+  // of every queued row stops at the thousandth without saying so.
+  const counted = await Promise.all(
+    (drafts ?? []).map(async (d) => {
+      const { count } = await supabase
         .from("campaign_prospects")
-        .select("campaign_id")
+        .select("id", { count: "exact", head: true })
         .eq("workspace_id", workspaceId)
-        .eq("status", "queued")
-        .in(
-          "campaign_id",
-          drafts.map((d) => d.id),
-        )
-        .limit(1000)
-    : { data: [] };
-  const withPeople = new Set((peopled ?? []).map((row) => row.campaign_id));
-  const campaign =
-    (drafts ?? []).find((d) => d.id === preferredId && withPeople.has(d.id)) ??
-    (drafts ?? []).find((d) => withPeople.has(d.id)) ??
-    null;
+        .eq("campaign_id", d.id)
+        .eq("status", "queued");
+      return [d.id, count ?? 0] as const;
+    }),
+  );
+  const peopleOn = new Map(counted.filter(([, n]) => n > 0));
+  const ready = (drafts ?? []).filter((d) => peopleOn.has(d.id));
+  const campaign = ready.find((d) => d.id === preferredId) ?? ready[0] ?? null;
   if (!campaign) return null;
+
+  // Every list with somebody on it, each with who it reaches and what stops
+  // it, so one press launches all of them (rule 79). Each approved strategy's
+  // search builds its own draft, and only the newest used to be shown here.
+  const { data: audiences } = await supabase
+    .from("customer_profiles")
+    .select("id, name")
+    .eq("workspace_id", workspaceId)
+    .in(
+      "id",
+      ready.map((d) => d.customer_profile_id).filter((id): id is string => Boolean(id)),
+    );
+  const audienceName = new Map((audiences ?? []).map((a) => [a.id, a.name]));
+  const lists: LaunchReview["lists"] = await Promise.all(
+    ready.map(async (draft) => {
+      const listState = await launchState(draft.id, workspaceId);
+      return {
+        campaignId: draft.id,
+        name: draft.name,
+        audience: draft.customer_profile_id ? (audienceName.get(draft.customer_profile_id) ?? null) : null,
+        people: listState?.prospectCount ?? peopleOn.get(draft.id) ?? 0,
+        blockers: listState ? launchBlockers(listState) : ["That list could not be read."],
+      };
+    }),
+  );
 
   const [state, { data: queued }, { data: steps }, { data: held }, { data: variants }, { data: account }, { data: owner }] = await Promise.all([
     launchState(campaign.id, workspaceId),
@@ -882,7 +920,7 @@ async function launchReview(workspaceId: string, preferredId: string | null = nu
   const notesLeft = account ? await notesLeftThisMonth(supabase, account, owner?.timezone ?? "UTC") : null;
 
   const kind = (campaign.cta_kind ?? "meeting") as keyof typeof CTA_DEFINITIONS;
-  const lines = await linesAwaitingApproval(workspaceId);
+  const lines = await linesAwaitingApproval(supabase, workspaceId);
   // The offer the follow-ups will carry: the one this launch approves, or the
   // workspace's approved default.
   const { data: approvedPitch } = await supabase
@@ -894,6 +932,7 @@ async function launchReview(workspaceId: string, preferredId: string | null = nu
     .limit(1)
     .maybeSingle();
   return {
+    lists,
     lines,
     pitch: lines.find((line) => line.table === "pitches")?.body ?? approvedPitch?.body ?? null,
     campaignId: campaign.id,
@@ -919,60 +958,4 @@ async function launchReview(workspaceId: string, preferredId: string | null = nu
     notesLeft,
     blockers: state ? launchBlockers(state) : ["That campaign could not be read."],
   };
-}
-
-/**
- * The opener and the offer Sage seeded on the workspace's agent, if nobody has
- * approved them yet — the newest of each.
- *
- * They are what the invitation writer leans on and what a prospect hears when
- * they ask what this is, and they arrive unapproved because an approval is a
- * person reading those exact words (rule 40). Nothing in setup showed them, so
- * every workspace finished onboarding into "an offer and an opener are waiting
- * for you". Shown here, they are read on the screen that launches, and the
- * launch approves the words that were on it.
- */
-async function linesAwaitingApproval(workspaceId: string): Promise<LaunchReview["lines"]> {
-  const supabase = await createClient();
-  const { data: agent } = await supabase
-    .from("agents")
-    .select("id")
-    .eq("workspace_id", workspaceId)
-    .eq("is_default", true)
-    .is("archived_at", null)
-    .limit(1)
-    .maybeSingle();
-  if (!agent) return [];
-  const [{ data: hook }, { data: pitch }] = await Promise.all([
-    supabase
-      .from("hooks")
-      .select("id, body")
-      .eq("workspace_id", workspaceId)
-      .eq("agent_id", agent.id)
-      .is("approved_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from("pitches")
-      .select("id, body")
-      .eq("workspace_id", workspaceId)
-      .eq("agent_id", agent.id)
-      .is("approved_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
-  const lines: LaunchReview["lines"] = [];
-  // Approved here, the opener is the agent's, used by every strategy it runs,
-  // so it is offered to the note writer as a shape to use only where its
-  // question fits the person, never as the line every invitation opens with:
-  // one written for founders went to recruiters that way. The title says so.
-  if (hook?.body?.trim()) {
-    lines.push({ table: "hooks", id: hook.id, body: hook.body, title: "An opening line, used where it fits the person" });
-  }
-  if (pitch?.body?.trim()) {
-    lines.push({ table: "pitches", id: pitch.id, body: pitch.body, title: "What it says when somebody asks what this is" });
-  }
-  return lines;
 }

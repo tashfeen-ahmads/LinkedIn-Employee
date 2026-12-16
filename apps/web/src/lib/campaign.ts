@@ -74,27 +74,51 @@ export function isPlanBlocker(blocker: string): boolean {
 export const BILLING_HREF = "/app/profile/billing";
 
 
-export function launchBlockers(state: LaunchState): string[] {
-  const blockers: string[] = [];
+/**
+ * Why a launch is refused, as a code per blocker beside its sentence.
+ *
+ * The code is what `launch.blocked` records (rule 79): the sentence carries
+ * counts written for the rep, and an event row holds codes and counts only
+ * (rule 15). One definition, so the screen and the record never disagree
+ * about what stopped a launch.
+ */
+export type LaunchBlockerCode =
+  | "plan"
+  | "no_people"
+  | "note_empty"
+  | "note_too_long"
+  | "personal_notes_too_long"
+  | "no_steps"
+  | "blank_step"
+  | "account_released"
+  | "no_account"
+  | "account_not_active"
+  | "cap_too_high"
+  | "cap_zero";
+
+export function launchBlockerList(state: LaunchState): Array<{ code: LaunchBlockerCode; text: string }> {
+  const list: Array<{ code: LaunchBlockerCode; text: string }> = [];
+  const blockers = { push: (code: LaunchBlockerCode, text: string) => list.push({ code, text }) };
 
   // First, because nothing else on the list matters while nothing can send.
   // A resume is refused too: "running" over a workspace the loop skips is the
   // screen this exists to stop.
-  if (state.plan && !state.plan.canSend) blockers.push(planBlocker(state.plan.reason));
+  if (state.plan && !state.plan.canSend) blockers.push("plan", planBlocker(state.plan.reason));
 
   if (state.prospectCount === 0 && !state.resuming) {
-    blockers.push("There is nobody on the list yet.");
+    blockers.push("no_people", "There is nobody on the list yet.");
   }
 
   const note = state.connectionNote.trim();
   if (!note) {
-    blockers.push("The connection note is empty.");
+    blockers.push("note_empty", "The connection note is empty.");
   } else if (note.length > INVITE_NOTE_MAX_CHARS) {
     // The send path's own cap, imported rather than retyped. This read 300
     // while the send path drops anything over 200, so the review screen
     // passed notes that LinkedIn then refused outright — the whole invitation,
     // not the tail of it — or that went out as no note at all.
     blockers.push(
+      "note_too_long",
       `The connection note is ${note.length} characters. LinkedIn allows ${INVITE_NOTE_MAX_CHARS}.`,
     );
   }
@@ -115,6 +139,7 @@ export function launchBlockers(state: LaunchState): string[] {
   ).length;
   if (overLength > 0) {
     blockers.push(
+      "personal_notes_too_long",
       `${overLength} personalised ${overLength === 1 ? "note is" : "notes are"} over LinkedIn's ${INVITE_NOTE_MAX_CHARS}-character limit, so ${overLength === 1 ? "it" : "they"} would go out as the campaign template instead. Shorten ${overLength === 1 ? "it" : "them"} or rewrite the notes.`,
     );
   }
@@ -122,17 +147,18 @@ export function launchBlockers(state: LaunchState): string[] {
   // No sequence at all is a campaign that invites people and then says
   // nothing to anybody who accepts — the one outcome it exists to produce.
   if (state.steps.length === 0) {
-    blockers.push("This campaign has no follow-up messages, so nobody who accepts would hear from you.");
+    blockers.push("no_steps", "This campaign has no follow-up messages, so nobody who accepts would hear from you.");
   }
 
   // A blank follow-up would send an empty message to someone who accepted.
   const blank = state.steps.findIndex((step) => !step.message.trim());
   if (blank !== -1) {
-    blockers.push(`Follow-up ${blank + 1} has no message.`);
+    blockers.push("blank_step", `Follow-up ${blank + 1} has no message.`);
   }
 
   if (state.accountStatus !== "active") {
     blockers.push(
+      state.accountReleasedIdle ? "account_released" : state.accountStatus === null ? "no_account" : "account_not_active",
       state.accountReleasedIdle
         ? IDLE_RELEASE_TAGLINE
         : state.accountStatus === null
@@ -144,14 +170,19 @@ export function launchBlockers(state: LaunchState): string[] {
   // The caps are product rules; a campaign may ask for less, never for more.
   if (state.dailyInviteCap > LINKEDIN_LIMITS.invitesPerDayMax) {
     blockers.push(
+      "cap_too_high",
       `A daily cap of ${state.dailyInviteCap} is above the safe ceiling of ${LINKEDIN_LIMITS.invitesPerDayMax}.`,
     );
   }
   if (state.dailyInviteCap < 1) {
-    blockers.push("The daily cap is zero, so nothing would send.");
+    blockers.push("cap_zero", "The daily cap is zero, so nothing would send.");
   }
 
-  return blockers;
+  return list;
+}
+
+export function launchBlockers(state: LaunchState): string[] {
+  return launchBlockerList(state).map((blocker) => blocker.text);
 }
 
 /**

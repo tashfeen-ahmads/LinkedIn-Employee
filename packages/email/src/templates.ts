@@ -409,6 +409,52 @@ export function trialEndedEmail(input: TrialEndedInput): EmailMessage {
   };
 }
 
+export interface IdleReleaseWarningInput {
+  to: string;
+  repName: string | null;
+  appUrl: string;
+  /** The day the account is handed back, already formatted for the reader ("Friday 19 December"). */
+  releaseOn: string;
+  /** The workspace never launched a campaign: still setting up. */
+  neverLaunched: boolean;
+  /** People already on lists that are ready to launch. */
+  readyPeople: number;
+}
+
+/**
+ * Sent before an idle LinkedIn account is handed back (rules 63 and 79).
+ *
+ * The release was silent until the rep came back to a disconnected account,
+ * and a workspace still setting up lost its account under a list it had not
+ * launched yet. Transactional: it is about their account, so a marketing
+ * opt-out does not hide it (rule 55). It names no supplier (rule 54).
+ */
+export function idleReleaseWarningEmail(input: IdleReleaseWarningInput): EmailMessage {
+  const first = firstName(input.repName);
+  const lines = [
+    `${first ? `${first}, y` : "Y"}our LinkedIn account will be disconnected from ${BRAND.name} on ${input.releaseOn}, because no campaign is running on it.`,
+    input.neverLaunched
+      ? input.readyPeople > 0
+        ? `Your first ${input.readyPeople === 1 ? "list of 1 person is" : `list of ${input.readyPeople} people is`} ready. Launch it and the account stays connected.`
+        : "Setup is not finished yet. Launch your first campaign and the account stays connected."
+      : "Launch or resume a campaign before then and the account stays connected.",
+    "If it is disconnected, nothing is deleted: your lists, conversations and settings are kept, and Connect LinkedIn on your Profile brings it back in a minute.",
+  ];
+  const campaigns = `${input.appUrl.replace(/\/$/, "")}/app/campaigns`;
+  return {
+    to: input.to,
+    subject: `Your LinkedIn account will be disconnected on ${input.releaseOn}`,
+    html: layout({
+      title: "Keep your LinkedIn account connected",
+      appUrl: input.appUrl,
+      body: lines.map(paragraph).join(""),
+      cta: { label: input.neverLaunched ? "Launch my first campaign" : "Open my campaigns", url: campaigns },
+      after: note("Nothing needs doing if you would rather it is disconnected."),
+    }),
+    text: [...lines, "", campaigns].join("\n"),
+  };
+}
+
 /** "a, b and c" — an Oxford-comma-free list, because this is prose not data. */
 export function listInWords(items: string[]): string {
   if (items.length <= 1) return items[0] ?? "";

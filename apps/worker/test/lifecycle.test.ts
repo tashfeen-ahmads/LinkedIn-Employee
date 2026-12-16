@@ -4,7 +4,9 @@ import { MockEmailProvider, signUnsubscribeToken } from "@le/email";
 import { FakeDb } from "./fake-db.js";
 import { setBillingEnv } from "./billing-env.js";
 import {
+  listReadyDue,
   nextSequenceStep,
+  runListReadyReminders,
   runLifecycleEmails,
   runOnboardingSequence,
   sendAccountEmails,
@@ -722,5 +724,79 @@ describe("trial warnings", () => {
     const withoutEmail = { ...ctx, email: null } as WorkerContext;
 
     expect(await runLifecycleEmails(withoutEmail, NOW)).toBe(0);
+  });
+});
+
+/*
+ * Rule 79. Korex, The Entrepreneur's Source and Wisdom & Wealth sat on a
+ * `connecting` row for months; a press of Connect is not a connection.
+ */
+describe("a sign-in that never came back", () => {
+  it("still gets the day-one Connect LinkedIn email", async () => {
+    const { db, ctx, email } = harness({ signedUpAgo: 1.2 * DAY });
+    db.seed("linkedin_accounts", [{ workspace_id: WORKSPACE, user_id: USER, status: "connecting", provider_account_id: null }]);
+    await runOnboardingSequence(ctx, NOW);
+    expect(email.sent[0]?.subject).toBe("Connect LinkedIn so Reese can start sending");
+  });
+});
+
+/*
+ * Rule 79. 21 drafts stood built, noted and queued on 16 Dec 2026 and nothing
+ * told the people who built them that they were waiting.
+ */
+describe("your list is ready", () => {
+  const draft = (overrides: Record<string, unknown> = {}) => ({
+    id: "d1",
+    workspace_id: WORKSPACE,
+    owner_user_id: USER,
+    status: "draft",
+    launched_at: null,
+    created_at: ago(30 * HOUR),
+    ...overrides,
+  });
+  const queued = (campaignId: string, n: number) =>
+    Array.from({ length: n }, (_, i) => ({ id: `${campaignId}-p${i}`, campaign_id: campaignId, status: "queued" }));
+
+  it("is due a day after the list was ready, and stale after four", () => {
+    const now = NOW.getTime();
+    expect(listReadyDue({ readySince: now - 23 * HOUR, launched: false, now })).toBe(false);
+    expect(listReadyDue({ readySince: now - 25 * HOUR, launched: false, now })).toBe(true);
+    expect(listReadyDue({ readySince: now - 5 * DAY, launched: false, now })).toBe(false);
+    expect(listReadyDue({ readySince: now - 25 * HOUR, launched: true, now })).toBe(false);
+    expect(listReadyDue({ readySince: null, launched: false, now })).toBe(false);
+  });
+
+  it("names how many people are on every ready list, once, with a way out", async () => {
+    const { db, ctx, email } = harness();
+    db.seed("campaigns", [draft(), draft({ id: "d2", created_at: ago(2 * HOUR) }), draft({ id: "d3" })]);
+    db.seed("campaign_prospects", [...queued("d1", 20), ...queued("d2", 12)]);
+
+    expect(await runListReadyReminders(ctx, NOW)).toBe(1);
+    expect(email.sent[0]?.subject).toBe("Your list of 32 people is ready");
+    expect(email.sent[0]?.text).toContain("Your 2 lists are built");
+    expect(email.sent[0]?.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+    expect(`${email.sent[0]?.subject} ${email.sent[0]?.text}`).not.toMatch(/unipile|resend|openai/i);
+
+    expect(await runListReadyReminders(ctx, NOW)).toBe(0);
+    expect(email.sent).toHaveLength(1);
+  });
+
+  it("says nothing once something launched, before a day, or to somebody who unsubscribed", async () => {
+    for (const setup of ["launched", "young", "opted-out"] as const) {
+      const { db, ctx, email } = harness();
+      db.seed("campaigns", [draft(setup === "young" ? { created_at: ago(3 * HOUR) } : {})]);
+      db.seed("campaign_prospects", queued("d1", 5));
+      if (setup === "launched") db.seed("campaigns", [{ id: "live", workspace_id: WORKSPACE, status: "running", launched_at: ago(DAY) }]);
+      if (setup === "opted-out") db.find("profiles", { id: USER })!.marketing_opt_out_at = ago(HOUR);
+      expect(await runListReadyReminders(ctx, NOW), setup).toBe(0);
+      expect(email.sent, setup).toHaveLength(0);
+    }
+  });
+
+  it("is not about an empty draft", async () => {
+    const { db, ctx, email } = harness();
+    db.seed("campaigns", [draft()]);
+    await runListReadyReminders(ctx, NOW);
+    expect(email.sent).toHaveLength(0);
   });
 });

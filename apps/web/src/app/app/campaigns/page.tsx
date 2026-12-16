@@ -186,6 +186,14 @@ export default async function CampaignsPage({
       runningOnAccount.set(c.linkedin_account_id, (runningOnAccount.get(c.linkedin_account_id) ?? 0) + 1);
     }
   }
+  const readyDrafts = campaigns
+    .filter((c) => c.status === "draft" && (byCampaign.get(c.id)?.queued ?? 0) > 0)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      queued: byCampaign.get(c.id)?.queued ?? 0,
+      strategy: c.customer_profile_id ? (strategyName.get(c.customer_profile_id) ?? null) : null,
+    }));
   const cardFor = (campaign: (typeof campaigns)[number]): CampaignCardData => {
     const stats = byCampaign.get(campaign.id) ?? { queued: 0, total: 0, failed: 0, rows: [], lastInvitedAt: null };
     const runFacts = {
@@ -238,6 +246,37 @@ export default async function CampaignsPage({
       {/* Refusals and confirmations from the campaign screens redirect here,
           and this branch used to render no banner — so they said nothing. */}
       <PageNotice error={notice.error} notice={notice.notice} />
+      {/*
+        Every list that is built and waiting, first and with a Launch button
+        each (rule 79). They sat among the running campaigns as one card each
+        under their strategy, and 21 of them on 16 Dec 2026 were never pressed.
+      */}
+      {readyDrafts.length ? (
+        <Section
+          framed
+          id="ready"
+          title={readyDrafts.length === 1 ? "1 list is ready to launch" : `${readyDrafts.length} lists are ready to launch`}
+          description="The people are found and each has a note. Nobody is invited until you launch."
+        >
+          <ul className="stack-2">
+            {readyDrafts.map((draft) => (
+              <li key={draft.id} className="between">
+                <span>
+                  <strong>{draft.name}</strong>
+                  <span className="small muted">
+                    {" "}
+                    · {draft.queued.toLocaleString()} {draft.queued === 1 ? "person" : "people"}
+                    {draft.strategy ? ` · ${draft.strategy}` : ""}
+                  </span>
+                </span>
+                <Link className="btn small" href={`/app/campaigns/${draft.id}`}>
+                  Launch
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
       {grouped.map((group) => (
         /*
           `Section`, not a hand-rolled `<section className="stack-4">`.

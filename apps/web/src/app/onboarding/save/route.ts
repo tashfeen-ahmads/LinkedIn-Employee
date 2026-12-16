@@ -9,8 +9,9 @@ import { rebuildBusiness } from "@/lib/rebuild-business";
 import { readWizard } from "@/lib/wizard-state";
 import { ALREADY_RUNNING_NOTICE, canDefer, currentStep, stepIndex, type WizardStepKey } from "@/lib/wizard";
 import { queueSearch } from "@/lib/search";
-import { launch, launchState } from "@/lib/launch";
-import { launchBlockers } from "@/lib/campaign";
+import { launch, launchState, recordLaunchBlocked } from "@/lib/launch";
+import { launchBlockerList } from "@/lib/campaign";
+import { approveShownLines, attachOpener, postedLines } from "@/lib/launch-lines";
 import { approveStrategy, planFlags } from "@/lib/approve";
 import { AUTONOMY_ROLES, setReplyHandling } from "@/lib/autonomy";
 import { carryVoiceToAgent } from "@/lib/agent-voice";
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
 
   // The campaign the launch step was launching, carried back on every refusal
   // so the page reloads onto the same one (stepPath keeps only a uuid).
-  const campaignId = action === "launch" ? String(form.get("campaignId") ?? "") : null;
+  const campaignId = action === "launch" ? String(form.getAll("campaignId")[0] ?? "") : null;
   const again = (code: string) => seeOther(stepPath(step, { error: code, campaign: campaignId }));
 
   const wizard = await readWizard(supabase, user.id);
@@ -150,6 +151,16 @@ export async function POST(request: NextRequest) {
 
       const link = await callWorker<{ url?: string }>("/auth/linkedin/link", { workspaceId, userId: user.id });
       if (!link.ok || !link.data?.url) return again("linkedin-link");
+      // When this press happened, on the person's own row, so a sign-in that
+      // never comes back can be told from one in progress (rule 79). Failing
+      // to stamp it changes nothing about the sign-in itself.
+      const { data: me } = await supabase.from("profiles").select("setup_confirmed").eq("id", user.id).maybeSingle();
+      await supabase
+        .from("profiles")
+        .update({
+          setup_confirmed: stampConfirmation(me?.setup_confirmed, workspaceId, "linkedinStarted", new Date().toISOString()) as never,
+        })
+        .eq("id", user.id);
       // The worker has just created this person's row from the workspace's
       // stored answer, which may be somebody else's, or none for a role that
       // cannot write it. Their own answer goes onto their own row.
@@ -358,81 +369,88 @@ export async function POST(request: NextRequest) {
     }
 
     case "launch": {
-      if (!isUuid(campaignId)) return again("launch-missing");
-      // Only a draft of this workspace: the first launch, never a paused or
-      // archived campaign named in a hand-made form.
-      const { data: draft } = await supabase
-        .from("campaigns")
-        .select("id")
-        .eq("id", campaignId)
-        .eq("workspace_id", workspaceId)
-        .eq("status", "draft")
-        .maybeSingle();
-      if (!draft) return again("launch-missing");
-      // Checked before anything is written. A refused launch used to have set
-      // the reply handling and approved the opener and offer already, so a
-      // press that launched nothing still changed what the campaign would do.
-      const state = await launchState(campaignId, workspaceId);
-      if (!state) return again("launch-missing");
-      if (launchBlockers(state).length > 0) return again("launch-blocked");
+      /*
+       * Every ticked list, launched together (rule 79). Each approved
+       * strategy's search builds its own draft, and this step used to show
+       * only the newest with people on it: 21 drafts stood built, noted and
+       * queued on 16 Dec 2026, each one a strategy somebody had approved and
+       * never seen again.
+       */
+      const posted = [...new Set(form.getAll("campaignId").map(String))];
+      if (posted.length === 0) return again("launch-none");
+      // Only uuids, and nothing is looked up past one that is not: anything
+      // else is somebody's hand-made form.
+      if (!posted.every(isUuid)) return again("launch-missing");
+
+      // Only drafts of this workspace: the first launch, never a paused or
+      // archived campaign named in a hand-made form. Checked before anything
+      // is written, so a refused press changes nothing about what a campaign
+      // would do.
+      const ready: string[] = [];
+      const refused: Array<{ id: string; codes: string[] }> = [];
+      for (const id of posted) {
+        const { data: draft } = await supabase
+          .from("campaigns")
+          .select("id")
+          .eq("id", id)
+          .eq("workspace_id", workspaceId)
+          .eq("status", "draft")
+          .maybeSingle();
+        if (!draft) return again("launch-missing");
+        const state = await launchState(id, workspaceId);
+        if (!state) return again("launch-missing");
+        const blockers = launchBlockerList(state);
+        if (blockers.length > 0) {
+          const codes = blockers.map((b) => b.code);
+          // A refusal is a fact worth keeping (rule 79): codes and counts only.
+          await recordLaunchBlocked(supabase, {
+            workspaceId,
+            userId: user.id,
+            campaignId: id,
+            codes,
+            people: state.prospectCount,
+            source: "onboarding",
+          });
+          refused.push({ id, codes });
+          continue;
+        }
+        ready.push(id);
+      }
+      if (ready.length === 0) return again("launch-blocked");
+
       // Who answers replies is asked here, at the moment it starts to matter,
       // and set before the launch so the first reply is handled as chosen.
       const handling = form.get("handling");
       if (handling !== "check" && handling !== "nora") return again("handling");
-      if (!(await setReplyHandling(supabase, workspaceId, campaignId, handling, isAdmin))) return again("save-failed");
-      // The opener and offer shown on this screen, approved as shown: matched
-      // on the words posted, so a line edited since the page loaded is never
-      // approved unread (rule 40).
-      const tables = form.getAll("lineTable").map(String);
-      const ids = form.getAll("lineId").map(String);
-      const bodies = form.getAll("lineBody").map(String);
-      for (let i = 0; i < ids.length; i += 1) {
-        const table = tables[i];
-        if (table !== "hooks" && table !== "pitches") continue;
-        const { data: approvedNow } = await supabase
-          .from(table)
-          .update({ approved_at: new Date().toISOString(), approved_by: user.id })
-          .eq("id", ids[i]!)
-          .eq("workspace_id", workspaceId)
-          .eq("body", bodies[i] ?? "")
-          .is("approved_at", null)
-          .select("id");
-        if (approvedNow?.length) continue;
-        // Nothing matched: approved already is fine, changed since is not.
-        const { data: line } = await supabase
-          .from(table)
-          .select("approved_at")
-          .eq("id", ids[i]!)
-          .eq("workspace_id", workspaceId)
-          .maybeSingle();
-        if (!line?.approved_at) return again("copy-changed");
+      for (const [i, id] of ready.entries()) {
+        // The workspace's answer once; each campaign launched here after.
+        if (!(await setReplyHandling(supabase, workspaceId, id, handling, isAdmin && i === 0))) return again("save-failed");
       }
-      // The opener approved here was approved for this campaign's people, so
-      // it is attached to this campaign's angles that carry none. Attached, it
-      // is this audience's line: a campaign for another strategy is not given
-      // it to borrow (rule 40), which is how a founders question once reached
-      // recruiters. Failing to attach changes nothing about this launch.
-      const opener = ids.find((_, i) => tables[i] === "hooks");
-      if (opener) {
-        await supabase
-          .from("campaign_variants")
-          .update({ hook_id: opener })
-          .eq("campaign_id", campaignId)
-          .eq("workspace_id", workspaceId)
-          .is("hook_id", null);
+      // The opener and offer shown on this screen, approved as shown (rule 40).
+      const lines = await approveShownLines(supabase, workspaceId, user.id, postedLines(form));
+      if (!lines.ok) return again("copy-changed");
+      // The opener approved here was read beside the first list only, so it
+      // is attached to that one campaign. Every other list keeps its own
+      // strategy's openers: one audience's line is never lent to another
+      // (rule 40), which is how a founders question once reached recruiters.
+      const primary = posted[0];
+      if (lines.opener && primary && ready.includes(primary)) await attachOpener(supabase, workspaceId, primary, lines.opener);
+
+      const outcomes: Array<{ id: string; outcome: Awaited<ReturnType<typeof launch>> }> = [];
+      for (const id of ready) outcomes.push({ id, outcome: await launch(id, { workspaceId, userId: user.id }, "onboarding") });
+      const launched = outcomes.filter((o) => o.outcome.status === "launched");
+      if (launched.length === 0) {
+        const first = outcomes[0]?.outcome.status;
+        return again(first === "missing" ? "launch-missing" : first === "failed" ? "launch-failed" : "launch-blocked");
       }
-      const outcome = await launch(campaignId, { workspaceId, userId: user.id });
-      switch (outcome.status) {
-        case "launched":
-          // Setup is finished: the app opens, on the tour of what is in it.
-          return seeOther(outcome.kicked ? "/app?tour=1&launched=1" : "/app?tour=1&launched=late");
-        case "blocked":
-          return again("launch-blocked");
-        case "missing":
-          return again("launch-missing");
-        case "failed":
-          return again("launch-failed");
-      }
+      const kicked = launched.every((o) => o.outcome.status === "launched" && o.outcome.kicked);
+      const notLaunched = refused.length + (outcomes.length - launched.length);
+      // Setup is finished: the app opens, on the tour of what is in it. Any
+      // list not launched with the others is named on the overview's Needs
+      // you ("ready but not launched"), with its blockers on its own page.
+      const query = new URLSearchParams({ tour: "1", launched: kicked ? "1" : "late" });
+      if (notLaunched > 0) query.set("waiting", String(notLaunched));
+      return seeOther(`/app?${query.toString()}`);
     }
   }
   return seeOther("/onboarding");

@@ -2,7 +2,7 @@ import "server-only";
 import { isIdleReleased } from "@le/shared";
 import { createClient } from "@/lib/supabase-server";
 import { callWorker } from "@/lib/worker";
-import { launchBlockers, type LaunchState } from "@/lib/campaign";
+import { launchBlockerList, type LaunchBlockerCode, type LaunchState } from "@/lib/campaign";
 import { readWorkspaceEntitlement } from "@/lib/entitlement";
 
 /**
@@ -16,10 +16,44 @@ import { readWorkspaceEntitlement } from "@/lib/entitlement";
  */
 export type LaunchOutcome =
   | { status: "missing" }
-  | { status: "blocked"; blockers: string[] }
+  | { status: "blocked"; blockers: string[]; codes: LaunchBlockerCode[] }
   | { status: "failed" }
   /** Running. `kicked` is whether the sending loop answered the press. */
   | { status: "launched"; kicked: boolean };
+
+/** Which screen a launch was pressed on, for `launch.blocked`. */
+export type LaunchSource = "onboarding" | "campaign" | "builder";
+
+/**
+ * Records a refused launch (rule 79): which blockers, how many people were
+ * waiting on the list and where it was pressed. Codes and counts only, never
+ * a name or a note (rule 15). 21 drafts sat built and never launched on 16 Dec
+ * 2026 and nothing recorded a single refused press, so nobody could say which
+ * blocker was costing the launches.
+ *
+ * Never fails the press: the refusal is already the answer the person gets.
+ */
+export async function recordLaunchBlocked(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  input: {
+    workspaceId: string;
+    userId: string;
+    campaignId: string;
+    codes: readonly LaunchBlockerCode[];
+    people: number;
+    source: LaunchSource;
+  },
+): Promise<void> {
+  const { error } = await supabase.from("events").insert({
+    workspace_id: input.workspaceId,
+    name: "launch.blocked",
+    actor_user_id: input.userId,
+    subject_type: "campaign",
+    subject_id: input.campaignId,
+    payload: { codes: [...input.codes], people: input.people, source: input.source } as never,
+  });
+  if (error) console.error(`[campaign] launch.blocked event: ${error.message}`);
+}
 
 /** Reads exactly what launchBlockers needs, for the re-check at the moment of the press. */
 export async function launchState(campaignId: string, workspaceId: string): Promise<LaunchState | null> {
@@ -74,13 +108,25 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
 export async function launch(
   campaignId: string,
   session: { workspaceId: string; userId: string },
+  source: LaunchSource = "campaign",
 ): Promise<LaunchOutcome> {
   const state = await launchState(campaignId, session.workspaceId);
   if (!state) return { status: "missing" };
-  const blockers = launchBlockers(state);
-  if (blockers.length > 0) return { status: "blocked", blockers };
-
   const supabase = await createClient();
+  const list = launchBlockerList(state);
+  if (list.length > 0) {
+    const codes = list.map((blocker) => blocker.code);
+    await recordLaunchBlocked(supabase, {
+      workspaceId: session.workspaceId,
+      userId: session.userId,
+      campaignId,
+      codes,
+      people: state.prospectCount,
+      source,
+    });
+    return { status: "blocked", blockers: list.map((blocker) => blocker.text), codes };
+  }
+
   // The first launch only, and before the status. Every reader of
   // `launched_at` means "first went live" (refill's day of grace, idle
   // release, the console's "launched", the end of setup), and stamping it on

@@ -60,7 +60,7 @@ export const WIZARD_STEPS: readonly WizardStep[] = [
   { key: "hours", title: "Your hours", settles: "When it sends, and when prospects can book a call" },
   { key: "voice", title: "How you sound", settles: "Your name and the voice everything is written in" },
   { key: "cta", title: "What you are asking for", settles: "A call, a link or a conversation" },
-  { key: "strategy", title: "Approve a strategy", settles: "Who to go after, and why they would care" },
+  { key: "strategy", title: "Choose who to reach", settles: "Who Nora goes after, and why they would care" },
   { key: "prospects", title: "Build your list", settles: "Real people, each with a note written for them" },
   { key: "launch", title: "Review and launch", settles: "Who answers replies, then your first campaign goes live" },
 ];
@@ -116,13 +116,69 @@ export function stepDone(key: WizardStepKey, facts: WizardFacts): boolean {
  * In order, not "any undone step". A workspace whose LinkedIn account dropped
  * after its strategy was approved is back on the LinkedIn step, because nothing
  * after it can work without it — and a list that let somebody approve and
- * launch past a missing account is the checklist this replaced.
+ * launch past a missing account is the checklist this replaced. The one
+ * exception is a list already built (`listWaitsOnReconnect`): that person
+ * stays on the launch step, which asks them to reconnect and still cannot
+ * launch until they do.
  */
 export function currentStep(facts: WizardFacts): WizardStepKey | null {
   // A launched campaign is the end of setup however it got there: a workspace
   // that launched before this existed is never sent back through it.
   if (facts.hasLaunchedCampaign) return null;
-  return WIZARD_STEPS.find((step) => !stepDone(step.key, facts))?.key ?? null;
+  const first = WIZARD_STEPS.find((step) => !stepDone(step.key, facts))?.key ?? null;
+  // A list that is built and waiting on nothing but a dropped account stays
+  // on the launch step, which says to reconnect (rule 79).
+  if (first === "linkedin" && listWaitsOnReconnect(facts)) return "launch";
+  return first;
+}
+
+/**
+ * Everything is ready to launch except the LinkedIn account, which dropped.
+ *
+ * Sending somebody back to step 2 from a built list read as setup starting
+ * over: the list, the notes and every answer were still there, and the step
+ * they were shown asked for none of it. So the launch step keeps them, with
+ * a Reconnect LinkedIn banner, and the launch's own blockers still refuse
+ * while the account cannot send (rule 79).
+ */
+export function listWaitsOnReconnect(facts: WizardFacts): boolean {
+  if (facts.hasLaunchedCampaign || facts.linkedInActive || !facts.hasCampaign) return false;
+  return WIZARD_STEPS.every((step) => step.key === "linkedin" || step.key === "launch" || stepDone(step.key, facts));
+}
+
+/** How long a LinkedIn sign-in may be in progress before it is read as one that did not finish. */
+export const CONNECT_ABANDONED_MS = 30 * 60_000;
+
+/**
+ * A `connecting` row whose sign-in never came back (rule 79).
+ *
+ * Pressing Connect writes `connecting` before the provider's page opens, and
+ * a rep who closed that page left the row there for good: Korex, The
+ * Entrepreneur's Source and Wisdom & Wealth sat on `connecting` for months
+ * with no account behind it, and the step read as something still happening.
+ * Past `CONNECT_ABANDONED_MS` from the last press with nothing claimed and
+ * nothing waiting to be claimed (`pending_provider_account_id`, rule 8), it
+ * is a sign-in that did not finish, and the step says so beside Connect.
+ *
+ * The last press is the newer of the row's creation and this person's own
+ * stamp (`linkedinStarted`), because pressing again keeps the row. A date
+ * that cannot be read is not old: the step then says nothing, as before.
+ */
+export function connectAbandoned(
+  account: {
+    status: string;
+    provider_account_id: string | null;
+    pending_provider_account_id?: string | null;
+    created_at?: string | null;
+  } | null,
+  startedAt: string | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  if (!account || account.status !== "connecting") return false;
+  if (account.provider_account_id || account.pending_provider_account_id) return false;
+  const times = [account.created_at, startedAt].filter((at): at is string => Boolean(at)).map((at) => Date.parse(at));
+  if (times.length === 0 || times.some((t) => !Number.isFinite(t))) return false;
+  return now - Math.max(...times) > CONNECT_ABANDONED_MS;
 }
 
 /**

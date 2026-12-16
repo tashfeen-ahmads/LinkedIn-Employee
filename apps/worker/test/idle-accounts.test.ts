@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { MockLinkedInProvider } from "@le/linkedin";
+import { MockEmailProvider } from "@le/email";
 import { IDLE_RELEASE_DETAIL, SIGNED_OUT_RELEASE_DETAIL, isIdleForRelease, isIdleReleased, isReleasedByUs } from "@le/shared";
 import type { WorkerContext } from "../src/context.js";
-import { releaseIdleAccounts, releaseSignedOutAccounts } from "../src/jobs/idle-accounts.js";
+import { IDLE_WARNED_EVENT, releaseIdleAccounts, releaseSignedOutAccounts } from "../src/jobs/idle-accounts.js";
 import { FakeDb } from "./fake-db.js";
 
 const NOW = new Date("2026-10-30T03:00:00Z");
 const OLD = "2026-10-01T12:00:00Z";
 const RECENT = "2026-10-25T12:00:00Z";
+const WARNED = "2026-10-26T03:00:00Z";
 
 function setup(account: Record<string, unknown> = {}, lastSeen: string | null = OLD) {
   const db = new FakeDb();
@@ -25,9 +27,14 @@ function setup(account: Record<string, unknown> = {}, lastSeen: string | null = 
     },
   ]);
   db.seed("auth_last_seen", [{ user_id: "u1", last_seen_at: lastSeen }]);
+  // Launched once, long ago, and warned four days ago (rule 79): the
+  // fortnight is the only thing these tests are about unless they say so.
+  db.seed("campaigns", [{ id: "c0", workspace_id: "w1", linkedin_account_id: "other", status: "archived", launched_at: OLD }]);
+  db.seed("events", [{ id: "e0", workspace_id: "w1", name: IDLE_WARNED_EVENT, subject_id: "a1", created_at: WARNED }]);
   const linkedin = new MockLinkedInProvider();
-  const ctx = { db: db.asDb(), linkedin } as unknown as WorkerContext;
-  return { db, linkedin, ctx };
+  const email = new MockEmailProvider();
+  const ctx = { db: db.asDb(), linkedin, email, env: { APP_URL: "https://app.example.com" } } as unknown as WorkerContext;
+  return { db, linkedin, ctx, email };
 }
 
 describe("releaseIdleAccounts", () => {
@@ -130,6 +137,77 @@ describe("releaseIdleAccounts", () => {
   });
 });
 
+/*
+ * Rule 79. A workspace still setting up lost its account under a list it had
+ * not launched, and nobody was ever told a release was coming.
+ */
+describe("releaseIdleAccounts warns first, and spares setup", () => {
+  const DAY = 86_400_000;
+  const ago = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
+
+  it("warns a quiet account by email, records it, and releases nothing that night", async () => {
+    const { db, linkedin, ctx, email } = setup();
+    db.tables.set("events", []);
+    db.seed("profiles", [{ id: "u1", email: "rep@example.com", full_name: "Sam Lee", timezone: "America/New_York" }]);
+
+    const run = await releaseIdleAccounts(ctx, NOW);
+
+    expect(run.released).toBe(0);
+    expect(run.warned).toBe(1);
+    expect(linkedin.deletedAccounts).toEqual([]);
+    expect(email.sent).toHaveLength(1);
+    expect(email.sent[0]!.subject).toMatch(/will be disconnected on/);
+    // Rule 54: the customer's email names no supplier.
+    expect(`${email.sent[0]!.subject} ${email.sent[0]!.text}`).not.toMatch(/unipile|resend/i);
+    expect(db.rows("events").filter((e) => e.name === IDLE_WARNED_EVENT)).toHaveLength(1);
+    expect(db.rows("email_sends").map((r) => r.kind)).toEqual(["transactional"]);
+
+    // The next night is still inside the three days; the fourth releases.
+    await releaseIdleAccounts(ctx, new Date(NOW.getTime() + DAY));
+    expect(linkedin.deletedAccounts).toEqual([]);
+    expect(email.sent).toHaveLength(1);
+    await releaseIdleAccounts(ctx, new Date(NOW.getTime() + 3 * DAY + 60_000));
+    expect(linkedin.deletedAccounts).toEqual(["acct-1"]);
+  });
+
+  it("keeps a workspace that never launched for thirty days from connecting", async () => {
+    const { db, linkedin, ctx } = setup({ connected_at: ago(20), last_action_at: null }, ago(20));
+    db.tables.set("campaigns", [
+      { id: "d1", workspace_id: "w1", linkedin_account_id: "a1", status: "draft", created_at: ago(20), updated_at: ago(20), launched_at: null },
+    ]);
+    db.tables.set("events", [{ id: "e1", workspace_id: "w1", name: IDLE_WARNED_EVENT, subject_id: "a1", created_at: ago(4) }]);
+    const run = await releaseIdleAccounts(ctx, NOW);
+    expect(run.released).toBe(0);
+    expect(linkedin.deletedAccounts).toEqual([]);
+  });
+
+  it("tells a rep still setting up that their list is ready, when the thirty days are nearly up", async () => {
+    const { db, ctx, email } = setup({ connected_at: ago(28), last_action_at: null }, ago(28));
+    db.tables.set("campaigns", [
+      { id: "d1", workspace_id: "w1", linkedin_account_id: "a1", status: "draft", created_at: ago(28), updated_at: ago(28), launched_at: null },
+    ]);
+    db.tables.set("events", []);
+    db.seed("campaign_prospects", [
+      { id: "p1", campaign_id: "d1", status: "queued" },
+      { id: "p2", campaign_id: "d1", status: "queued" },
+    ]);
+    db.seed("profiles", [{ id: "u1", email: "rep@example.com", full_name: null, timezone: null }]);
+    const run = await releaseIdleAccounts(ctx, NOW);
+    expect(run.warned).toBe(1);
+    expect(email.sent[0]!.text).toMatch(/list of 2 people is ready/);
+  });
+
+  it("still records the warning on a deployment that cannot email, so nothing is kept for ever", async () => {
+    const { db, ctx } = setup();
+    db.tables.set("events", []);
+    (ctx as { email: unknown }).email = null;
+    db.seed("profiles", [{ id: "u1", email: "rep@example.com", full_name: null, timezone: null }]);
+    await releaseIdleAccounts(ctx, NOW);
+    const event = db.rows("events").find((e) => e.name === IDLE_WARNED_EVENT);
+    expect(event?.payload).toMatchObject({ emailed: false });
+  });
+});
+
 describe("isIdleForRelease", () => {
   const base = {
     runningCampaigns: 0,
@@ -138,6 +216,8 @@ describe("isIdleForRelease", () => {
     lastCampaignTouch: null,
     lastMessageAt: null,
     lastSeenAt: OLD,
+    everLaunched: true,
+    warnedAt: WARNED,
   };
 
   it("needs every signal older than the window", () => {
