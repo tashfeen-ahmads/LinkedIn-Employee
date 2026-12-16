@@ -235,7 +235,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "AI SDR, human SDR or outsourced agency? Cost, ramp time, quality and risk compared, and why the best setup keeps a human approving the work.",
     query: "ai sdr vs human sdr",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     related: ["/guides/ai-sdr-pricing", "/guides/best-ai-sdr-for-linkedin", "/how-it-works", "/for/small-business"],
     owner: "sage",
   },
