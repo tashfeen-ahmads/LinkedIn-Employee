@@ -24,6 +24,76 @@ import { join } from "node:path";
  */
 const MUTATIONS = [
   /*
+   * What Nora learned (rule 80): Sage rewrites the suggestions on its own only
+   * while nothing is approved or built, never touches an approved strategy or
+   * one with a campaign, rewrites from a run once, and facts nobody confirmed
+   * never reach a writer.
+   */
+  {
+    id: "relearn/approved-means-offer",
+    rule: "An approved strategy or a built campaign turns the automatic rewrite into an offer to a person",
+    file: "packages/shared/src/site-facts.ts",
+    from: `  if (input.strategiesApproved > 0 || input.campaignsFromStrategies > 0) return "offer";`,
+    to: `  if (input.strategiesApproved < 0) return "offer";`,
+    pkg: "@le/shared",
+  },
+  {
+    id: "relearn/job-rechecks-approval",
+    rule: "The automatic rewrite stops if a strategy was approved or a campaign built while it waited",
+    file: "apps/worker/src/jobs/strategy.ts",
+    from: `  if (!job.manual && (approved.length || withCampaign.size)) return { skip: approved.length ? "approved" : "campaign" };`,
+    to: `  if (false) return { skip: approved.length ? "approved" : "campaign" };`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "relearn/keeps-approved-and-used",
+    rule: "A rewrite keeps every approved strategy and every one with a campaign, and never repeats their names",
+    file: "apps/worker/src/jobs/strategy.ts",
+    from: `  const keep = new Set(existing.profiles.map((p) => p.id).filter((id) => approved.includes(id) || withCampaign.has(id)));`,
+    to: `  const keep = new Set<string>();`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "relearn/once-per-run",
+    rule: "A research run is rewritten from once, or every hour writes a new set over the last",
+    file: "apps/worker/src/jobs/strategy.ts",
+    from: `  if ((done ?? []).length) return { skip: "already_done" };`,
+    to: `  if (false) return { skip: "already_done" };`,
+    pkg: "@le/worker",
+  },
+  {
+    id: "relearn/queued-once-per-run",
+    rule: "A rewrite is queued once per workspace and research run",
+    file: "packages/shared/src/site-facts.ts",
+    from: `  if (input.facts <= 0 || input.alreadyRelearned || input.researchRunning || !input.hasBusiness) return "none";`,
+    to: `  if (input.facts <= 0 || input.researchRunning || !input.hasBusiness) return "none";`,
+    pkg: "@le/shared",
+  },
+  {
+    id: "relearn/unconfirmed-never-reaches-campaign-writer",
+    rule: "Facts the owner has not confirmed never reach the campaign writer",
+    file: "packages/agents/src/targeting.ts",
+    from: `    ...(input.seller?.confirmed`,
+    to: `    ...(input.seller`,
+    pkg: "@le/agents",
+  },
+  {
+    id: "relearn/unconfirmed-never-reaches-offer",
+    rule: "Facts the owner has not confirmed never reach the offer writer",
+    file: "packages/agents/src/pitch.ts",
+    from: `      input.seller?.confirmed`,
+    to: `      input.seller`,
+    pkg: "@le/agents",
+  },
+  {
+    id: "relearn/rewrite-only-owners",
+    rule: "Only an owner or admin can ask Sage to rewrite the suggestions",
+    file: "apps/worker/src/server.ts",
+    from: `      return c.json({ error: "Only an owner or admin can rewrite the suggestions." }, 403);`,
+    to: `      void 0;`,
+    pkg: "@le/worker",
+  },
+  /*
    * The company's LinkedIn page (rule 78): read once per page, never a
    * personal profile in its place.
    */

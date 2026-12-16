@@ -2758,6 +2758,56 @@ tests that were verified by deliberately breaking the code.
     them to do" (CTA) and "Who to reach" (strategy, in setup). Code
     identifiers are unchanged.
 
+80. **What Nora learns about the business reaches the strategies once, and
+    the writers only once confirmed.** Sage writes the strategies at step 1
+    from a URL, and the read of the site, the company page and the rep's own
+    profile (rules 74, 78) lands later. On 17 Dec 2026 all three workspaces
+    with a finished read had it unconfirmed, 0 of 18 business profiles were
+    approved, and every strategy had been written without it.
+
+    *A rewrite, once, while nothing is decided.* `relearnStrategies`
+    (`apps/worker/src/jobs/relearn.ts`; after every strategy-queue job and
+    hourly) queues one `StrategyJob` with `relearnFrom` (the research run)
+    under `relearnJobId` through `enqueueOnce`, and records
+    `strategy.relearn_queued` with counts only (facts, replaceable, manual).
+    That event is the once: a finished job id is re-added by `enqueueOnce`
+    (rule 44). `relearnPlan` (`packages/shared/src/site-facts.ts`) decides:
+    nothing while a read runs, after a rewrite or with no facts; an offer
+    once any strategy is approved or has a campaign, or when the run read no
+    LinkedIn page; otherwise the rewrite. The job asks again before writing
+    (`strategy.relearn_skipped`, reason `approved`/`campaign`/`already_done`),
+    because an approval can land while it waits. It runs rule 65's guidance
+    semantics: approved strategies and ones with a campaign are kept and
+    named to Sage as taken, the rest are named as being replaced (their names
+    may return), and they are set aside only after the new ones are stored.
+    `strategy.relearned` carries counts.
+
+    *Once a person has decided, a person presses.* The strategy step and
+    `/app/strategy` show "Nora has learned more about your business. Rewrite
+    the suggestions?" (`RelearnOffer`, `readRelearn` in `lib/relearn.ts`) to
+    owners and admins; `rewriteFromLearned` posts to `/jobs/strategy-relearn`,
+    which checks membership and the role again and queues the same path with
+    `manual`. A manual rewrite still never touches an approved strategy or
+    one with a campaign. A read that fails offers nothing (rule 17).
+
+    *Confirmed is the only kind that reaches a writer.* The strategy step
+    asks "Is this right about your business?" (`LearnedConfirm`): keep or
+    remove each fact, one Confirm, posted to `confirmSiteResearch`, the
+    Profile path that stamps the business approved. `sellerBrief` reads
+    `siteFacts` only with that stamp, and it now reaches the offer and opener
+    writers (`writePitch`, `writeHooks`, seeding included) and the campaign
+    writer, beside the invite notes, first messages and replies that already
+    had it. Unconfirmed or absent, every prompt is byte for byte what it was
+    (`pitch.test.ts`, `voice-writers.test.ts`, `value-flow.test.ts` H). A
+    branded agent's campaign gets no workspace facts (rule 37). Needs you
+    carries "Check what Nora learned about your business." until the newest
+    finished read is confirmed (`learned_unconfirmed`, `readLearnedUnconfirmed`).
+
+    At deploy no workspace gets an automatic rewrite: the three with a read
+    (Expressions In, Glovecars.com LLC, New York Life Insurance Company) all
+    have approved strategies and campaigns, so they see the offer and the
+    Needs you row.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the
