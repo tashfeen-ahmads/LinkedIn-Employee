@@ -5,23 +5,23 @@ AI SDR pricing in 2026 starts around $250 a month for self-serve plans and reach
 SFrom Sage, strategist on Nora's team. Updated Dec 16, 2026
 The short answer
 What each way of staffing outbound costs, as of October 2026
-Compared | Typical cost | Commitment | 
-In-house SDR | About $9,800 a month fully loaded, before tools | A hire, a manager and about 3 months of ramp | 
-Outsourced SDR or agency | Roughly $4,000 to $18,000 a month, or per meeting | Often 3 to 6 month minimums plus setup | 
-AI SDR agent | About $250 to $3,750 a month at entry, more for volume | Monthly to annual, depending on the vendor | 
-LinkedIn sequencer | Often under $100 per sender a month | Usually monthly | 
-Nora | See the pricing page | 14-day free trial, no card, then monthly or yearly | 
+Compared | Typical cost | Commitment |
+In-house SDR | About $9,800 a month fully loaded, before tools | A hire, a manager and about 3 months of ramp |
+Outsourced SDR or agency | Roughly $4,000 to $18,000 a month, or per meeting | Often 3 to 6 month minimums plus setup |
+AI SDR agent | About $250 to $3,750 a month at entry, more for volume | Monthly to annual, depending on the vendor |
+LinkedIn sequencer | Often under $100 per sender a month | Usually monthly |
+Nora | See the pricing page | 14-day free trial, no card, then monthly or yearly |
 Each figure carries caveats, covered below. The tool prices are ranges read off vendors’ own published pricing pages, and the human figures come from salary research and federal statistics linked where they are used. And the monthly sticker is rarely the whole bill on either side. Nora, the AI SDR for LinkedIn that publishes this guide, appears in each table without a figure, because its plans are listed on one page and nowhere else.
 AI SDR pricing by type of tool, as of October 2026
 These are the published ranges for the most-searched AI SDRs, grouped by kind of tool, with LinkedIn sequencers and data platforms for scale, checked in October 2026. Read a vendor’s live pricing page before you budget: several changed during 2026. The same ranges appear in our guide to the best AI SDR tools, with what each kind of tool is for.
 AI SDR prices by type of tool as published in October 2026
-Compared | Published price | Billing | Main channel | 
-Email-first AI SDR agents | From about $250 a month on self-serve plans to $3,750 a month for an annual entry tier; larger volumes quoted | Monthly on some self-serve plans; quarterly or annual on most | Email first, most with LinkedIn steps | 
-AI SDRs priced by active contacts | About $500 a month for 1,000 active contacts | Monthly at entry; higher tiers through sales | Email and LinkedIn, some with calls | 
-LinkedIn-first AI SDRs | About $149 to $199 a seat a month; higher tiers add email | Monthly or quarterly | LinkedIn first | 
-LinkedIn sequence tools | About $39 to $99 per account a month at entry; flat agency plans from about $999 a month | Monthly, cheaper on longer terms; some have a small free plan | LinkedIn, a few with email on the top plan | 
-Data and enrichment platforms | Free plans; paid plans from about $185 a month | Monthly or annual | None: they find and enrich lists for a sending tool | 
-Nora | See the pricing page | Monthly or yearly, after a 14-day free trial with no card | LinkedIn | 
+Compared | Published price | Billing | Main channel |
+Email-first AI SDR agents | From about $250 a month on self-serve plans to $3,750 a month for an annual entry tier; larger volumes quoted | Monthly on some self-serve plans; quarterly or annual on most | Email first, most with LinkedIn steps |
+AI SDRs priced by active contacts | About $500 a month for 1,000 active contacts | Monthly at entry; higher tiers through sales | Email and LinkedIn, some with calls |
+LinkedIn-first AI SDRs | About $149 to $199 a seat a month; higher tiers add email | Monthly or quarterly | LinkedIn first |
+LinkedIn sequence tools | About $39 to $99 per account a month at entry; flat agency plans from about $999 a month | Monthly, cheaper on longer terms; some have a small free plan | LinkedIn, a few with email on the top plan |
+Data and enrichment platforms | Free plans; paid plans from about $185 a month | Monthly or annual | None: they find and enrich lists for a sending tool |
+Nora | See the pricing page | Monthly or yearly, after a 14-day free trial with no card | LinkedIn |
 Why quoted prices for the big AI SDR agents range so widely
 Search for the price of any well-known agent and you will find figures that differ by a factor of ten. There are three reasons. First, the larger agents sell volume through a sales call, so the number depends on volume, seats and negotiation: the priciest publishes an entry tier at $3,750 a month billed annually and quotes the tiers above it. Second, plans changed during 2026: one well-known agent moved from annual tiers and quote-only plans to a self-serve plan at $250 a month in May, so articles from earlier in the year quote prices that no longer exist. Third, articles about one vendor are often written by another, so check who published a price before trusting it.
 Vendors’ own write-ups on the subject tend to put most AI SDRs at $500 to $5,000 a month and a fully loaded human SDR at $120,000 to $200,000 a year. That human range sits above the arithmetic below, which leaves out tools and management time.
@@ -43,12 +43,12 @@ An agency also sends from somebody’s LinkedIn account, often yours. Ask which 
 Cost per meeting: a worked example
 An illustration, not a benchmark. It assumes every option books the same 8 meetings a month, which no vendor or agency can promise and which you should replace with your own number. Costs are this page’s figures as of October 2026; the in-house SDR and the sequencer include a $120 Sales Navigator seat, and nobody’s own time is counted.
 Cost per meeting if each option books 8 meetings a month (illustration)
-Compared | Monthly cost | Cost per meeting | 
-In-house SDR, fully loaded | $9,920 | $1,240 | 
-Agency, low end of the published range | $4,000 | $500 | 
-AI SDR agent, highest published entry tier | $3,750 | $469 | 
-AI SDR agent, a mid-tier plan | $900 | $113 | 
-LinkedIn sequencer, one sender | $199 | $25, plus your hours writing and replying | 
+Compared | Monthly cost | Cost per meeting |
+In-house SDR, fully loaded | $9,920 | $1,240 |
+Agency, low end of the published range | $4,000 | $500 |
+AI SDR agent, highest published entry tier | $3,750 | $469 |
+AI SDR agent, a mid-tier plan | $900 | $113 |
+LinkedIn sequencer, one sender | $199 | $25, plus your hours writing and replying |
 Read it the other way round and the question becomes how many more meetings the expensive option has to book. At these prices an in-house SDR needs about 11.0 times as many meetings as the mid-tier agent plan, or 2.6 times as many as the priciest entry tier, to match their cost per meeting. A good SDR selling a large deal can clear that bar; for a small team testing whether LinkedIn works at all, it is a lot to ask of one hire in their first 3 months.
 In-house SDR, fully loaded, with Sales Navigator$119,040 a year
 Before recruiting, tools and management time
@@ -67,12 +67,12 @@ Are AI SDRs worth it? Cost per qualified meeting
 An AI SDR is worth it when the meetings it produces are worth more than everything it costs. The example above counts every booked meeting, and not every booked meeting is a sale waiting to happen. Some people book who will never buy, and some never turn up. So the number to judge any option on is the cost per qualified meeting held: a meeting with somebody who fits your customer profile, has the problem you solve, and shows up.
 Assumptions, for you to replace. The same 8 booked meetings a month as above, 75% of them qualified and 80% of those held, which leaves 4.8 qualified meetings a month. A first-year deal worth $12,000 and 20% of qualified meetings closing makes each one worth about $2,400 in revenue. None of these is a benchmark.
 Cost per qualified meeting held, and how many a month each option needs to pay for itself (illustration, prices as of October 2026)
-Compared | Monthly cost | Per qualified meeting held | Qualified meetings to break even | 
-In-house SDR, fully loaded | $9,920 | $2,067 | 4.1 | 
-Agency, low end of the published range | $4,000 | $833 | 1.7 | 
-AI SDR agent, highest published entry tier | $3,750 | $781 | 1.6 | 
-AI SDR agent, a mid-tier plan | $900 | $187 | 0.4 | 
-LinkedIn sequencer, one sender | $199 | $41 | 0.1, plus your hours | 
+Compared | Monthly cost | Per qualified meeting held | Qualified meetings to break even |
+In-house SDR, fully loaded | $9,920 | $2,067 | 4.1 |
+Agency, low end of the published range | $4,000 | $833 | 1.7 |
+AI SDR agent, highest published entry tier | $3,750 | $781 | 1.6 |
+AI SDR agent, a mid-tier plan | $900 | $188 | 0.4 |
+LinkedIn sequencer, one sender | $199 | $41 | 0.1, plus your hours |
 Two things stand out. Cutting the booked meetings down to qualified ones held raises every cost per meeting by the same factor, so the order of the options does not change. What changes is the bar each one has to clear: at these assumptions a fully loaded SDR has to produce about 4.1 qualified meetings a month just to cover their cost, while the mid-tier agent plan needs well under one. Swap in your own deal size and close rate; a small deal value is what turns a cheap tool into a poor buy.
 An AI SDR is usually not worth it yet when:
 Your market is small. At one LinkedIn account’s weekly cap you would reach 1,000 people in about 2.3 months, and a few hundred in weeks. After that the tool has nobody new to write to.
@@ -80,13 +80,13 @@ Each deal is worth less than a few months of the tool. No cost per meeting saves
 Nobody has time for the replies. Somebody has to approve the copy and answer the people who want to talk.
 You cannot say who buys and why. Software sends what it is told to send, at volume, so an unclear offer fails faster, not slower.
 LinkedIn outreach cost: tool vs agency vs SDR
-On LinkedIn, paying more does not buy more reach from one profile. Whoever presses send, LinkedIn limits how many invitations one account can send in a week. Nora caps every account at 100 connection requests in any seven days, which works out to about 433 a month, and our page on LinkedIn automation limits explains where that number comes from. Divide each option’s monthly cost by that ceiling and you see what one profile’s outreach costs under each.
+On LinkedIn, paying more does not buy more reach from one profile. Whoever presses send, LinkedIn limits how many invitations one account can send, and as of December 2026 its Help Center says an account that goes over is typically restricted for a week. Nora caps every account at 100 connection requests in any seven days, which works out to about 433 a month, and our page on LinkedIn automation limits explains where that number comes from. Divide each option’s monthly cost by that ceiling and you see what one profile’s outreach costs under each.
 What one LinkedIn profile's outreach costs under each option, at about 433 invitations a month (prices as of October 2026)
-Compared | Monthly cost | Per invitation at the cap | Who writes and answers | 
-LinkedIn tool, one sender | $79 | $0.18 | You do | 
-LinkedIn-first AI SDR, one seat | $199 | $0.46 | The software drafts; you approve or let it reply | 
-Agency, low end of the published range | $4,000 | $9.24 | The agency, under your name | 
-In-house SDR, fully loaded | $9,920 | $22.91 | The SDR | 
+Compared | Monthly cost | Per invitation at the cap | Who writes and answers |
+LinkedIn sequencer, one sender | $79 | $0.18 | You do |
+LinkedIn-first AI SDR, one seat | $199 | $0.46 | The software drafts; you approve or let it reply |
+Agency, low end of the published range | $4,000 | $9.24 | The agency, under your name |
+In-house SDR, fully loaded | $9,920 | $22.91 | The SDR |
 The two software rows leave out a Sales Navigator seat, covered under hidden costs below; the SDR row includes one. The per-invitation figure is only the LinkedIn view. An SDR or an agency also writes email, makes calls and qualifies the people who answer, so their cost is not all LinkedIn cost. But if LinkedIn is the channel you are buying, the table shows what the higher price pays for: somebody else’s time and judgment, not more invitations from your profile.
 Agencies that promise more volume usually get it by sending from more profiles. LinkedIn’s User Agreement, effective November 3, 2025, says each member may have only one account, in their real name, and may not create a profile for anyone other than themselves. So extra volume means extra real people lending their accounts, and each of those accounts carries its own risk. Our page on LinkedIn outreach for agencies covers how that works when you send for clients.
 Hidden costs nobody lists
@@ -105,20 +105,13 @@ Let Nora run this for you
 It finds the people, writes one note per person and paces the sending inside these limits. 14-day free trial, no card.
 Start a 14-day free trialHow it works
 Questions
-How much does an AI SDR cost per month?
-As of October 2026, entry plans for the best-known AI SDR agents run from about $250 a month on self-serve plans to $3,750 a month for the most expensive published entry tier, billed annually. LinkedIn sequencers usually cost under $100 per sender a month. Larger volumes are quoted, and several agents bill quarterly or annually rather than monthly.
-How much does it cost to hire an SDR?
-The Bridge Group's 2025 report puts median SDR on-target earnings at $80,000. Add payroll taxes and benefits, using the federal figure that pay is 68.5% of a full-time private-sector employee's cost, and that is about $117,000 a year before tools, management time or recruiting, with roughly 3 months of it spent ramping.
-Is an AI SDR cheaper than a human SDR?
-On price, almost always: even the most expensive published AI SDR tier costs less than one fully loaded hire. On cost per meeting it depends on how many meetings each actually books, which nobody can promise in advance. A person qualifies, handles nuance and builds relationships; an AI SDR researches and writes at volume. For many small teams the cheapest setup is software doing the volume with a person approving what goes out.
-Are there AI SDRs with no annual contract?
-Yes. As of October 2026, some self-serve agent plans and some agents priced by active contacts start monthly, while the enterprise-style agents bill quarterly or annually. Most LinkedIn sequencers bill monthly per sender. Nora starts with a 14-day free trial with no card, then bills monthly or yearly, as you choose. The pricing page lists both plans.
-Is there a free AI SDR?
-Nora offers a 14-day free trial of the whole product, with no card, and then a paid plan. It is LinkedIn only: it drafts customer profiles from your website, finds people, writes one note per person, follows up, drafts replies from your documents for you to approve and books meetings, with you approving the strategy, the copy and the launch. Several other tools offer time-limited trials or a free plan with a small quota.
-Is per-meeting pricing better than a flat monthly fee?
-Per-meeting pricing puts the risk on the seller, which sounds safer, but you pay for every meeting the contract calls qualified. Read that definition first: who decides a meeting fits, and whether a no-show is still billed. A flat fee is easier to budget and leaves the risk with you. Either way, compare the two on cost per qualified meeting held, not on the headline rate.
-How long does an AI SDR take to pay for itself?
-Longer than the first invoice suggests. The first meetings come after the list is built and the first messages are answered, then each deal still runs your normal sales cycle before it pays. On LinkedIn the account sets the pace too: in Nora a new account starts at 10 invitations a day and reaches 35 over about 5 weeks. Judge it on qualified meetings held in the first two to three months, and on revenue once your usual cycle has passed.
+How much does an AI SDR cost per month?As of October 2026, entry plans for the best-known AI SDR agents run from about $250 a month on self-serve plans to $3,750 a month for the most expensive published entry tier, billed annually. LinkedIn sequencers usually cost under $100 per sender a month. Larger volumes are quoted, and several agents bill quarterly or annually rather than monthly.
+How much does it cost to hire an SDR?The Bridge Group's 2025 report puts median SDR on-target earnings at $80,000. Add payroll taxes and benefits, using the federal figure that pay is 68.5% of a full-time private-sector employee's cost, and that is about $117,000 a year before tools, management time or recruiting, with roughly 3 months of it spent ramping.
+Is an AI SDR cheaper than a human SDR?On price, almost always: even the most expensive published AI SDR tier costs less than one fully loaded hire. On cost per meeting it depends on how many meetings each actually books, which nobody can promise in advance. A person qualifies, handles nuance and builds relationships; an AI SDR researches and writes at volume. For many small teams the cheapest setup is software doing the volume with a person approving what goes out.
+Are there AI SDRs with no annual contract?Yes. As of October 2026, some self-serve agent plans and some agents priced by active contacts start monthly, while the enterprise-style agents bill quarterly or annually. Most LinkedIn sequencers bill monthly per sender. Nora starts with a 14-day free trial with no card, then bills monthly or yearly, as you choose. The pricing page lists both plans.
+Is there a free AI SDR?Nora offers a 14-day free trial of the whole product, with no card, and then a paid plan. It is LinkedIn only: it drafts customer profiles from your website, finds people, writes one note per person, follows up, drafts replies from your documents for you to approve and books meetings, with you approving the strategy, the copy and the launch. Several other tools offer time-limited trials or a free plan with a small quota.
+Is per-meeting pricing better than a flat monthly fee?Per-meeting pricing puts the risk on the seller, which sounds safer, but you pay for every meeting the contract calls qualified. Read that definition first: who decides a meeting fits, and whether a no-show is still billed. A flat fee is easier to budget and leaves the risk with you. Either way, compare the two on cost per qualified meeting held, not on the headline rate.
+How long does an AI SDR take to pay for itself?Longer than the first invoice suggests. The first meetings come after the list is built and the first messages are answered, then each deal still runs your normal sales cycle before it pays. On LinkedIn the account sets the pace too: in Nora a new account starts at 10 invitations a day and reaches 35 over about 5 weeks. Judge it on qualified meetings held in the first two to three months, and on revenue once your usual cycle has passed.
 Conclusion
 The sticker price is the smallest number in this comparison. A hire costs about $117,000 a year before ramp and churn, an agent costs what its contract term commits you to, and either one costs far more if it spends the LinkedIn account you sell from. Work out the cost per meeting with your own numbers, then start wherever you can stop cheaply: the Nora plans and free trial are one such place.
 Read next

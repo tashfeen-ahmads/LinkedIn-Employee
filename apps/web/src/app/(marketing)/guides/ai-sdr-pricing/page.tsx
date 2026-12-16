@@ -41,7 +41,8 @@ const timesAsMany = (monthly: number) => (IN_HOUSE_MONTHLY / monthly).toFixed(1)
  */
 const QUALIFIED_SHARE = 0.75;
 const SHOW_RATE = 0.8;
-const QUALIFIED_HELD = MEETINGS_ASSUMED * QUALIFIED_SHARE * SHOW_RATE;
+// Rounded to one decimal so floating point cannot pull 187.5 down to 187.
+const QUALIFIED_HELD = Math.round(MEETINGS_ASSUMED * QUALIFIED_SHARE * SHOW_RATE * 10) / 10;
 const DEAL_VALUE = 12_000;
 const CLOSE_RATE = 0.2;
 const MEETING_VALUE = DEAL_VALUE * CLOSE_RATE;
@@ -326,7 +327,9 @@ export default function Page() {
       <h2 id="linkedin-outreach-cost">LinkedIn outreach cost: tool vs agency vs SDR</h2>
       <p>
         On LinkedIn, paying more does not buy more reach from one profile. Whoever presses send, LinkedIn limits how
-        many invitations one account can send in a week. Nora caps every account at {PUBLIC_LIMITS.invitesPerWeek} connection requests in any seven days,
+        many invitations one account can send, and as of December 2026 its Help Center says{" "}
+        <Ext href="https://www.linkedin.com/help/linkedin/answer/a550555">an account that goes over is typically restricted for a week</Ext>.
+        Nora caps every account at {PUBLIC_LIMITS.invitesPerWeek} connection requests in any seven days,
         which works out to about {INVITES_MONTHLY} a month, and our page on{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> explains where that number comes from.
         Divide each option&rsquo;s monthly cost by that ceiling and you see what one profile&rsquo;s outreach costs
@@ -336,7 +339,7 @@ export default function Page() {
         caption={`What one LinkedIn profile's outreach costs under each option, at about ${INVITES_MONTHLY} invitations a month (prices as of ${PRICES_CHECKED})`}
         columns={["Monthly cost", "Per invitation at the cap", "Who writes and answers"]}
         rows={[
-          { label: "LinkedIn tool, one sender", values: [usd(PLAN_FIGURES.sequencerSender), perInvite(PLAN_FIGURES.sequencerSender), "You do"] },
+          { label: "LinkedIn sequencer, one sender", values: [usd(PLAN_FIGURES.sequencerSender), perInvite(PLAN_FIGURES.sequencerSender), "You do"] },
           { label: "LinkedIn-first AI SDR, one seat", values: [usd(PLAN_FIGURES.linkedinFirstSeat), perInvite(PLAN_FIGURES.linkedinFirstSeat), "The software drafts; you approve or let it reply"] },
           { label: "Agency, low end of the published range", values: [usd(OUTSOURCED.lowMonthly), perInvite(OUTSOURCED.lowMonthly), "The agency, under your name"] },
           { label: "In-house SDR, fully loaded", values: [usd(IN_HOUSE_MONTHLY), perInvite(IN_HOUSE_MONTHLY), "The SDR"] },
