@@ -1,0 +1,187 @@
+Home
+Guides
+LinkedIn prospecting in 2026: a safe step-by-step system
+LinkedIn prospecting is finding the people on LinkedIn who would buy what you sell and starting a one-to-one conversation with each of them. Done well it is seven steps: decide who buys, search on the tier you have, check every profile, exclude and contact each person once, write one note per person, pace the sending, then follow up and book the call.
+S From Scout , prospector on Nora's team. Updated Dec 16, 2026
+This guide is a sequence rather than a list of tactics. It starts with what to set up before you search, then walks through the seven gates every prospect should pass, each one written from a rule Nora enforces because it stopped something going wrong for a real account. Where we say what Nora, the AI SDR for LinkedIn , does, you can do the same by hand with a LinkedIn account and a spreadsheet. It ends with the numbers worth measuring.
+Seven gates from a profile to a meeting, and what each one stops
+1 Step 1 : Decide who buys Stops: writing to people who resemble you: peers and competitors.
+2 Step 2 : Turn it into a search Stops: a search that returns nobody, or the wrong people, with no error.
+3 Step 3 : Check every profile Stops: spending a capped invitation on someone nobody looked at. Checkpoint: only people a reviewer can open go further.
+4 Step 4 : Exclude, and contact once Stops: writing to a customer, or to the same stranger twice. Checked again right before every send.
+5 Step 5 : One note per person Stops: a template the recipient recognizes as a template.
+6 Step 6 : Pace the sending Stops: a burst of invitations, the pattern behind most restrictions.
+7 Step 7 : Follow up, answer, book Stops: an acceptance followed by silence, or by a pitch.
+A conversation, then a meeting
+A word on risk. As of October 2026, LinkedIn’s User Agreement and its help page on prohibited software bar bots and automated methods that send messages or add contacts, so no tool can promise an account will never be restricted. Everything below lowers the risk; nothing removes it.
+Before you search: your profile and the warm signals you already have
+Cold outreach works better when it is not entirely cold. Two things are worth an afternoon before the first search: the profile every invitation sends people to, and the people who are already showing interest.
+Make your own profile the landing page
+Everyone you invite looks at your profile before deciding, usually for a few seconds and usually on a phone. Use a real, recent photo. Write the headline for the buyer: who you help and with what, not only your job title. Make the first two lines of the about section say the same thing in plain words, and keep your current role and company filled in, because a sparse profile reads as a new or throwaway account. You are not optimizing for search here, only for the one person deciding whether to accept.
+Engage with their content before you connect
+For your best-fit people, a useful comment on something they posted, a few days before the invitation, turns a stranger into a name they have seen. It also gives the note something true to refer to. Keep it real: a comment that only exists to set up a pitch reads as exactly that. Nora does not comment or like on your behalf; it can view a profile shortly before the invitation, which is a lighter version of the same courtesy.
+InMail: for the few, not the many
+InMail lets a paid account message someone it is not connected to, metered by credits: LinkedIn’s InMail FAQ lists 15 a month on Premium Business and 50 on Sales Navigator Core as of October 2026, with unused credits expiring after 90 days and a credit returned when the recipient accepts. That makes it worth using for a handful of people where a connection request is unlikely to land, such as senior buyers with thousands of pending invitations, and a poor fit for volume. Nora does not send InMail.
+Groups and events
+A group you genuinely take part in, or an event you both attended, is a shared context and a reason to connect that the other person can check. Use it that way: a note that mentions the session you were both at. Treating a large group as a list of people to message is the same cold outreach through a side door, and it draws the same reaction.
+Warm signals: profile viewers, post engagers and event attendees
+A warm signal is anything a person did that put your name, your company or your topic in front of them before you wrote. Start every week with these people, then fill the rest of the day from search.
+Profile viewers. Someone who looked at your profile has already met your name. As of October 2026, LinkedIn’s help page on who viewed your profile says a free account sees only a few of its most recent viewers, while Premium shows up to 365 days of them.
+People who engage with your posts. Likes and comments on your own posts are visible on any account, and a commenter who fits your buyer profile is the easiest invitation you will send all week.
+Event attendees. An event you both chose to attend is a shared context the other person can check. As of December 2026, LinkedIn’s page on viewing an event’s attendee list says you see the full list only once you confirm your own attendance, and its page on messaging event attendees says an attendee can message only the attendees they are already connected to. So the event gives you the reason; the connection request is still the way in.
+Job changes. A buyer in a new role is often reviewing what the last person bought. Sales Navigator can alert you when a saved lead changes jobs ; on a free account, the same signal shows up as a new-position post in your feed.
+Where to find each warm signal, and what to say about it (LinkedIn Help, December 2026)
+Compared
+Where to find it
+What to say in the note
+
+Profile viewers
+Who viewed your profile, from your own profile. A free account sees only a few recent viewers.
+Nothing about the view itself. Mention the work you have in common.
+
+People who engage with your posts
+The reactions and comments under your own posts, on any account.
+The post, and their comment if they left one.
+
+Event attendees
+The event page, once you have confirmed you are attending.
+The event or the session you both chose.
+
+Job changes
+A new-position post in your feed. On Sales Navigator, lead alerts and the changed jobs spotlight.
+The new role, without asking what they plan to change.
+
+Recent posters
+The activity section of their profile. On Sales Navigator, the posted on LinkedIn spotlight.
+One specific line from what they wrote.
+
+The last column is the whole point. A warm signal only helps if the note names it, in one plain clause, and then stops. “Saw you at the onboarding session on Tuesday” is a reason to connect; a paragraph about why you noticed them is a pitch.
+Step 1: decide who buys (not who resembles you)
+The first step of LinkedIn prospecting is the one people rush, and it decides everything after it. The usual advice is “define your ideal customer profile”. The usual failure is subtler: you describe a customer using your own vocabulary, and the people who share your vocabulary are your peers.
+We saw this happen inside a single strategy. A business listed networking groups as a competitor, and the same document made networking group leaders the top segment to pursue. On LinkedIn the two read identically: same titles, same industry, often the same headline. A competitor matches an ideal customer profile almost perfectly, which is why no fit score will catch it. The score measures resemblance to the profile, and the profile is what is wrong.
+Two questions separate a buyer from a peer, and every segment should answer both in plain words:
+What do they pay you for? In their words, not yours. Somebody who sells what you sell has no answer.
+What do they do about the problem today? A tool, a spreadsheet, a freelancer, or nothing. That is what your offer replaces, and it is the most useful line you will ever write in a connection note.
+Nora’s customer profiles carry both fields, and the approval screen compares each segment against the competitors your own business profile names. It warns rather than blocks, because some companies really do sell to their competitors. The full method, with a template, is in our guide to building an ideal customer profile for LinkedIn outreach .
+Step 2: turn that into a LinkedIn search
+A profile is a description. LinkedIn needs a query, and the translation loses more than people expect. Three things decide whether the query returns the people you described.
+Classic search versus Sales Navigator
+As of October 2026, free LinkedIn search can filter people by keywords, location, industry, current and past company, school and connection degree. Sales Navigator, LinkedIn’s separate paid seat, adds structured filters including seniority, company headcount and job titles to exclude. Free search cannot express those three at all: if your profile says “directors and above at companies of 11 to 50 people”, a free account can type “director” as a keyword, which is a hint, not a filter. Free accounts also run into a monthly commercial use limit on people searches.
+Whichever tier you search on, set connection degree to second and third. First-degree connections have already accepted, so they cannot be invited, and a campaign that spends its day on them sends nothing. Nora searches on the tier your account actually has and lists every filter that tier dropped on the campaign before you launch. What you lose without the paid seat, what it costs and when it pays for itself are in our guide to LinkedIn prospecting without Sales Navigator .
+LinkedIn’s own location and industry names
+LinkedIn filters places and industries by its own list, not by whatever you type, so a location of “USA” or an industry of “SaaS” filters nothing until it is matched to an entry LinkedIn recognizes. By hand: pick from LinkedIn’s filter suggestions, never type and hope. Nora looks every term up in LinkedIn’s list first and tells you on the campaign when one was left out or searched under a different name; the guide to searching without Sales Navigator explains how a typed location once returned nobody at all.
+OR between titles, not spaces
+Several titles typed with spaces between them ask for profiles containing all of those words, which is almost nobody. A list of titles is a list of alternatives, so join them with a capitalized OR :
+"head of operations" OR "operations director" OR "COO"
+LinkedIn documents Boolean search itself; quotes, NOT and parentheses, with examples, are in the section on Boolean search that returns people .
+Finding the decision maker
+A search returns people with the right words in their title. The person you want is narrower: the one who can say yes to spending money on the problem you solve. In a company of ten that is nearly always the owner or founder. In a company of two hundred it is usually the head of the team that feels the problem, not the most senior name on the page and not the person who would use the product every day.
+Start from the company, not the title. Open the company’s LinkedIn Page and its People tab, which LinkedIn’s page on using Pages as a member describes as showing employees’ job titles, skills and how you are connected to them. Read the titles that actually exist there before you guess at one.
+Match the title to the budget. “Head of”, “director” and “VP” mean different levels at different sizes. A director at a 40-person firm may own the budget; a director at a 4,000-person firm usually does not.
+One person per company at a time. Invite the most likely buyer first and wait for an answer before trying a second. Two strangers from the same sender in one week compare notes, and the second invitation makes the first look like a list.
+A wrong person can point to the right one. If someone replies that it is not their area, ask who it is. A name passed on by a colleague is the warmest introduction you will get from a cold start.
+Sales Navigator for prospecting
+Sales Navigator is LinkedIn’s paid prospecting seat. Used well, it is a short loop rather than a bigger search box. The terms below are LinkedIn’s own, from its Sales Navigator glossary as of December 2026.
+Search for accounts first, then save the companies that fit to an account list.
+Run a lead search inside that list, filtered by seniority and function, and save the people who fit to a lead list.
+Save the search itself, so new people who match are found for you instead of searched for again.
+Narrow with spotlights such as “changed jobs in the last 90 days” and “posted on LinkedIn in 30 days”, the two warm signals Sales Navigator can filter by.
+Check TeamLink for a colleague already connected to the lead before you send a cold invitation.
+What the seat costs, which filters a free account lacks and whether it is worth it for a small business are covered once, in our comparison of free search and Sales Navigator .
+Step 3: check every profile before it enters a list
+A search result is a lead, not a person you have checked. Before anybody goes on a list, someone should be able to open their profile and confirm three things: the role is current, the company fits, and the person is the one the search meant.
+That sounds obvious until a search returns people with no profile address. In our search integration, some results arrive without the public link to the person, typically when they are outside the searching account’s network. They are real people. But a reviewer cannot open them, and an invitation costs a slot from a capped daily allowance plus a little restriction risk for the sender. So Nora first asks for the full profile, which usually supplies the missing address, and only drops the people it still cannot open. The campaign reports how many were dropped, rather than quietly shrinking the list.
+One check worth stealing for a spreadsheet: a link of the form linkedin.com/in/ followed by a long internal ID looks like a profile address and does not open. Nora’s profile check compares the link against the person’s internal ID for exactly that reason.
+Step 4: an exclusion list and a contact-once rule
+Two lists protect you from the most embarrassing mistakes in outbound, and both should be checked at the moment of sending, not only when the list is built.
+The exclusion list: customers, partners, suppliers, open deals, and anyone a colleague promised would not be contacted. Add by company name or by profile. Nora checks it immediately before every send, because a campaign built this morning already has invitations queued, and a customer added at 10 a.m. has to stop the 10:05 a.m. send.
+The contact-once rule: once anyone in your workspace has invited a person, nobody invites them again, from any campaign. A second approach from the same company under a different pretext makes the first look like a mail merge. Two campaigns built from the same profile can both pick up one person, so this check also runs right before the send, the only moment it has a settled answer.
+The rule covers invitations, not conversations. Somebody who accepted keeps getting the follow-ups they were promised; what never happens is a second, unrelated first contact.
+Step 5: one note per person
+A connection note is the only part of LinkedIn prospecting the prospect actually reads. Keep it to 200 characters or fewer, mention one specific thing from their profile, and ask for nothing but the connection. Leave out links: Nora’s invite writer drops a note that contains one and sends no note instead, because a link in a connection request reads as a pitch.
+“ Hi Priya, saw you took on operations at a 40-person logistics firm in March. Curious how you are handling carrier onboarding with a team that size. Would be good to connect. ”
+An invented example, 173 characters: one fact from the profile, one question, no offer.
+
+Nora writes one note per prospect from their headline, title, company and about text, and records which of those details each note used, so “personalized” is something you can check on the review screen. A note that used none of them is flagged. If the writer fails, the campaign falls back to the template you approved and records that it did. For worked examples, see our connection request templates , each up to 200 characters.
+Step 6: pace the sending
+LinkedIn does not publish a daily or weekly number. As of October 2026, its help page on invitation restrictions says invitations get restricted when an account sends many in a short time, or when many are ignored, left pending or marked as spam, and that support will not lift those restrictions on request. So pacing is two things: how many, and how spread out.
+How many: Nora starts every account at 10 invitations a day, counted from its first send rather than from when it connected. It is at 15 a day after a week, 25 after three, and 35 after about 5 weeks, with a hard ceiling of 100 in any rolling seven days across all campaigns. Follow-up messages are capped separately at 50 a day.
+How spread out: the day’s allowance is spread across the working hours left, and no two invitations are ever closer than 2 minutes (a random gap of 2 to 9 minutes is the floor).
+Housekeeping: invitations still pending after 14 days are withdrawn, and an account whose acceptance rate falls below 30 % is flagged for a look at targeting.
+The week-by-week ramp is in our LinkedIn warm-up schedule , and the reasoning behind every number is on our page about LinkedIn connection request limits .
+Step 7: follow up, answer and book
+An acceptance is the moment the whole campaign exists for, and most outreach wastes it with either silence or a pitch. Nora checks for acceptances every hour and sends the first message 20 to 90 minutes after it notices one, inside working hours, so it usually arrives within a couple of hours of the acceptance. That message continues the note rather than selling. The offer arrives when they reply, as a single line you approved.
+From there, answer the question they asked, offer two or three real times rather than “a quick call sometime”, and stop the moment anyone says no. Nora drafts each reply from your own documents for you to approve, unless you switch on autopilot for clean replies. It checks every reply for an opt-out in code before any model reads it. Whatever the setting: anybody who asks to be removed stops everything, for good; a prospect who asks to speak to a person waits for you; a message the agent is not sure it understood waits for you; a reply carrying a link the agent was not given is held; a meeting time that was never offered, or is no longer free, is held; a follow up built on an offer nobody has approved waits until one is. If you also have someone’s email address, that is a second channel worth using by hand; Nora works on LinkedIn only. Our guide on booking meetings from LinkedIn covers the last mile in detail.
+LinkedIn outreach mistakes that sink a campaign
+Most failed campaigns fail in the same few places. None of these is about wording; each is a decision made before the first message was written.
+Inviting everyone the search returned. A list nobody opened is mostly people who will never answer, and every ignored invitation adds to the pending pile LinkedIn watches.
+Asking about their business before they know you. “How do you handle leads today?” in a connection note reads as a discovery call. The note is for a reason to connect; the common note mistakes are in our guide on whether to add a note to a LinkedIn invitation .
+Pitching the minute they accept. The first message continues the note. What to say instead is in our guide to the first message after someone accepts .
+Follow-ups that only bump. “Just checking in” adds nothing to answer. Each follow-up needs one new thing, as the LinkedIn follow-up sequence lays out.
+Leaving invitations pending for months. Old invitations nobody will answer still count against you. Clear them on a schedule, as our guide to withdrawing pending invitations explains.
+Changing everything at once. A new audience, a new note and a new offer in the same week leave you with a result and no idea which change caused it. Change one thing, then wait for enough sends to read it.
+What to measure
+Five numbers tell you which gate is failing. Measure them on your own campaigns, by angle and by month, rather than against anybody’s published benchmark.
+LinkedIn prospecting metrics and what each one tells you
+Compared
+How to count it
+What it tells you
+
+Acceptance rate
+Accepted invitations divided by invitations sent, withdrawn ones included.
+Whether you are writing to the right people. Below 30%, Nora flags the account.
+
+Reply rate
+Conversations with a reply, divided by acceptances.
+Whether the first message after the acceptance is worth answering.
+
+Positive replies
+Replies that ask a question or say yes, divided by all replies.
+Whether the offer lands, once someone is talking to you.
+
+Meetings per 100 invitations
+Meetings booked for every hundred invitations sent.
+The whole chain in one number; the one to compare month to month.
+
+Pending pile
+Invitations still waiting for an answer.
+A pile that only grows is a targeting problem, and a restriction risk.
+
+Read them in order. Low acceptance points back to steps 1 to 5: the wrong people, or a note that reads like a template. Healthy acceptance with few replies points to the first message. Replies without meetings point to the offer or the times you proposed. And compare one angle against another only once both have enough sends to mean something; our guide to LinkedIn acceptance rates goes deeper on the first number.
+The unsourced statistics you will see quoted, and why we do not repeat them
+Read enough LinkedIn prospecting guides and the same numbers appear in all of them, usually without a date or a link. Two are worth tracing.
+“LinkedIn is 277% more effective for lead generation.” It comes from a marketing software vendor’s blog post published in 2012, which compared the visitor-to-lead conversion rate of website traffic arriving from LinkedIn (2.74%) with Facebook and Twitter. It says nothing about outreach, connection requests or replies, and it is fourteen years old, a point RecruitingDaily picked apart at the time.
+“Four out of five LinkedIn members drive business decisions.” It is LinkedIn’s own marketing claim, repeated by trade press ; we could not find the research behind it. Even if accurate, it describes members in general, not the people who will answer you.
+Acceptance and reply “benchmarks” have the same problem: they come from vendors’ own customers, with unpublished samples and definitions. The five numbers above, on your own campaigns, are worth more than any of them.
+Where Nora fits into LinkedIn prospecting
+Nora runs these seven steps for you and leaves three decisions with you: which strategy to pursue, which words go out under your name, and when to launch. See how the AI SDR works end to end , or read the version of this guide for agencies , consultants and coaches , SaaS founders , professional services firms or small businesses without a sales team . Every other topic is in the LinkedIn outreach guides .
+
+Let Nora run this for you
+It finds the people, writes one note per person and paces the sending inside these limits. 14-day free trial, no card.
+
+Start a 14 -day free trial How it works
+
+Questions
+How do you prospect on LinkedIn?
+Decide who actually buys from you, turn that into a search on the LinkedIn tier you have, open and check every profile, remove anyone you have contacted or must not contact, write one short note per person from their own profile, send at a steady pace inside your daily and weekly limits, then follow up promptly once they accept and book a call once they reply.
+What is LinkedIn prospecting?
+LinkedIn prospecting is finding the people on LinkedIn who are likely to buy what you sell and starting a one-to-one conversation with each of them, usually through a connection request with a short note. It is the LinkedIn version of outbound sales: you go to the buyer, rather than waiting for them to find your company.
+Do I need Sales Navigator to prospect on LinkedIn?
+No. As of October 2026, free search can filter by keywords, location, industry, current company and connection degree, and supports OR, NOT and quotes in the keyword box. What it cannot filter by is seniority, company headcount or excluded titles, and a free account runs into LinkedIn’s monthly commercial use limit on searches. Sales Navigator adds those filters and removes that limit.
+How many prospects should I contact per day?
+LinkedIn publishes no number. Nora starts every account at 10 connection requests a day from its first send, ramps to 35 over about 5 weeks, and never sends more than 100 in any seven days in a row. Spread the day’s requests across working hours rather than sending them in one sitting.
+Is LinkedIn prospecting allowed?
+Prospecting by hand is ordinary use of LinkedIn: searching, inviting people with a note and messaging your connections. What LinkedIn bars is software that does it for you. As of October 2026, its help page on prohibited software lists bots and automated methods that send messages or add contacts, so any tool carries some restriction risk, however carefully it paces.
+What is the difference between prospecting and networking on LinkedIn?
+Networking builds relationships with no particular sale in mind, and often with peers. Prospecting starts from a defined buyer and aims at a conversation about a specific problem you solve. The habits overlap, since a good prospecting note reads like networking, but prospecting is judged by replies and meetings with buyers, not by how many connections you add.
+How do I generate B2B leads on LinkedIn?
+Target people who have the problem you solve and the authority to buy, not people whose profile looks like yours. Send a note that mentions something specific about them and asks for nothing. Make the offer only once they reply, in one line, and offer real meeting times. Track acceptances, replies and meetings on your own numbers rather than industry averages.
+
+Conclusion
+LinkedIn prospecting rewards the dull parts: a buyer defined before the search, every profile opened before it is invited, one note per person, and a pace slow enough that nobody notices the system behind it. Skip a gate and the numbers that follow stop meaning anything. If you only fix one thing this week, fix who you are searching for, starting with an ideal customer profile that finds buyers .
+
+Read next
+Ideal customer profile for LinkedIn outreach (+ template) Build an ideal customer profile for LinkedIn that finds buyers, not competitors: the two fields most templates miss, and how to turn it into a search.
+LinkedIn prospecting without Sales Navigator: what you lose Free LinkedIn search vs Sales Navigator: the filters you lose, the commercial use limit, boolean traps that return nobody, and when the seat is worth it.
+LinkedIn connection request templates under 200 characters LinkedIn connection request templates by situation, each under 200 characters, annotated with the detail it uses, and the rules that get a note accepted.
+LinkedIn connection request limits in 2026 Daily and weekly limits, acceptance rate, and the signs before a restriction.

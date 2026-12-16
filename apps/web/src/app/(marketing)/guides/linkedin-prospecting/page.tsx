@@ -49,8 +49,48 @@ const FAQ: readonly Faq[] = [
     a: `LinkedIn publishes no number. Nora starts every account at ${PUBLIC_LIMITS.invitesPerDayStart} connection requests a day from its first send, ramps to ${PUBLIC_LIMITS.invitesPerDayMax} over about ${PUBLIC_LIMITS.warmupWeeks} weeks, and never sends more than ${PUBLIC_LIMITS.invitesPerWeek} in any seven days in a row. Spread the day’s requests across working hours rather than sending them in one sitting.`,
   },
   {
+    q: "Is LinkedIn prospecting allowed?",
+    a: "Prospecting by hand is ordinary use of LinkedIn: searching, inviting people with a note and messaging your connections. What LinkedIn bars is software that does it for you. As of October 2026, its help page on prohibited software lists bots and automated methods that send messages or add contacts, so any tool carries some restriction risk, however carefully it paces.",
+  },
+  {
+    q: "What is the difference between prospecting and networking on LinkedIn?",
+    a: "Networking builds relationships with no particular sale in mind, and often with peers. Prospecting starts from a defined buyer and aims at a conversation about a specific problem you solve. The habits overlap, since a good prospecting note reads like networking, but prospecting is judged by replies and meetings with buyers, not by how many connections you add.",
+  },
+  {
     q: "How do I generate B2B leads on LinkedIn?",
     a: "Target people who have the problem you solve and the authority to buy, not people whose profile looks like yours. Send a note that mentions something specific about them and asks for nothing. Make the offer only once they reply, in one line, and offer real meeting times. Track acceptances, replies and meetings on your own numbers rather than industry averages.",
+  },
+];
+
+const WARM_SIGNALS = [
+  {
+    label: "Profile viewers",
+    values: [
+      "Who viewed your profile, from your own profile. A free account sees only a few recent viewers.",
+      "Nothing about the view itself. Mention the work you have in common.",
+    ],
+  },
+  {
+    label: "People who engage with your posts",
+    values: ["The reactions and comments under your own posts, on any account.", "The post, and their comment if they left one."],
+  },
+  {
+    label: "Event attendees",
+    values: ["The event page, once you have confirmed you are attending.", "The event or the session you both chose."],
+  },
+  {
+    label: "Job changes",
+    values: [
+      "A new-position post in your feed. On Sales Navigator, lead alerts and the changed jobs spotlight.",
+      "The new role, without asking what they plan to change.",
+    ],
+  },
+  {
+    label: "Recent posters",
+    values: [
+      "The activity section of their profile. On Sales Navigator, the posted on LinkedIn spotlight.",
+      "One specific line from what they wrote.",
+    ],
   },
 ];
 
@@ -98,8 +138,9 @@ export default function Page() {
       <p>
         This guide is a sequence rather than a list of tactics. It starts with what to set up before you search, then walks
         through the seven gates every prospect should pass, each one written from a rule Nora enforces because it stopped
-        something going wrong for a real account. Where we say &ldquo;Nora does X&rdquo;, you can do X by hand with a LinkedIn
-        account and a spreadsheet. It ends with the numbers worth measuring.
+        something going wrong for a real account. Where we say what{" "}
+        <Link href="/">Nora, the AI SDR for LinkedIn</Link>, does, you can do the same by hand with a LinkedIn account and a
+        spreadsheet. It ends with the numbers worth measuring.
       </p>
       <ProspectingGates />
       <Callout tone="warning">
@@ -123,27 +164,6 @@ export default function Page() {
         deciding whether to accept.
       </p>
 
-      <h3 id="warm-signals">Start with warm signals</h3>
-      <ul>
-        <li>
-          <strong>Profile viewers.</strong> Someone who looked at your profile has already met your name. As of October 2026,
-          LinkedIn&rsquo;s help page on{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/a548046" rel="nofollow noopener" target="_blank">who viewed your profile</a> says a free account sees
-          only a few of its most recent viewers, while Premium shows up to
-          365 days of them.
-        </li>
-        <li>
-          <strong>People who engage with your posts.</strong> Likes and comments on your own posts are visible on any account,
-          and a commenter who fits your buyer profile is the easiest invitation you will send all week.
-        </li>
-        <li>
-          <strong>Job changes.</strong> A buyer in a new role is often reviewing what the last person bought. Sales Navigator
-          can{" "}
-          <a href="https://www.linkedin.com/help/sales-navigator/answer/a105133" rel="nofollow noopener" target="_blank">alert you when a saved lead changes jobs</a>; on a free account, the same signal shows up as a new-position post in
-          your feed.
-        </li>
-      </ul>
-
       <h3 id="engage-first">Engage with their content before you connect</h3>
       <p>
         For your best-fit people, a useful comment on something they posted, a few days before the invitation, turns a stranger
@@ -166,6 +186,50 @@ export default function Page() {
         A group you genuinely take part in, or an event you both attended, is a shared context and a reason to connect that the
         other person can check. Use it that way: a note that mentions the session you were both at. Treating a large group as a
         list of people to message is the same cold outreach through a side door, and it draws the same reaction.
+      </p>
+
+      <h2 id="warm-signals">Warm signals: profile viewers, post engagers and event attendees</h2>
+      <p>
+        A warm signal is anything a person did that put your name, your company or your topic in front of them before you
+        wrote. Start every week with these people, then fill the rest of the day from search.
+      </p>
+      <ul>
+        <li>
+          <strong>Profile viewers.</strong> Someone who looked at your profile has already met your name. As of October 2026,
+          LinkedIn&rsquo;s help page on{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a548046" rel="nofollow noopener" target="_blank">who viewed your profile</a> says a free account sees
+          only a few of its most recent viewers, while Premium shows up to
+          365 days of them.
+        </li>
+        <li>
+          <strong>People who engage with your posts.</strong> Likes and comments on your own posts are visible on any account,
+          and a commenter who fits your buyer profile is the easiest invitation you will send all week.
+        </li>
+        <li>
+          <strong>Event attendees.</strong> An event you both chose to attend is a shared context the other person can check.
+          As of December 2026, LinkedIn&rsquo;s page on{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a548295" rel="nofollow noopener" target="_blank">viewing an event&rsquo;s attendee list</a> says
+          you see the full list only once you confirm your own attendance, and its page on{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a570508" rel="nofollow noopener" target="_blank">messaging event attendees</a> says an
+          attendee can message only the attendees they are already connected to. So the event gives you the reason; the
+          connection request is still the way in.
+        </li>
+        <li>
+          <strong>Job changes.</strong> A buyer in a new role is often reviewing what the last person bought. Sales Navigator
+          can{" "}
+          <a href="https://www.linkedin.com/help/sales-navigator/answer/a105133" rel="nofollow noopener" target="_blank">alert you when a saved lead changes jobs</a>; on a free account, the same signal shows up as a new-position post in
+          your feed.
+        </li>
+      </ul>
+      <CompareTable
+        caption="Where to find each warm signal, and what to say about it (LinkedIn Help, December 2026)"
+        columns={["Where to find it", "What to say in the note"]}
+        rows={WARM_SIGNALS}
+      />
+      <p>
+        The last column is the whole point. A warm signal only helps if the note names it, in one plain clause, and then
+        stops. &ldquo;Saw you at the onboarding session on Tuesday&rdquo; is a reason to connect; a paragraph about why you
+        noticed them is a pitch.
       </p>
 
       <h2 id="who-buys">Step 1: decide who buys (not who resembles you)</h2>
@@ -251,6 +315,60 @@ export default function Page() {
         <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">Boolean search</a> itself; quotes, <code>NOT</code> and
         parentheses, with examples, are in the{" "}
         <Link href="/guides/linkedin-prospecting-without-sales-navigator#boolean">section on Boolean search that returns people</Link>.
+      </p>
+
+      <h2 id="decision-maker">Finding the decision maker</h2>
+      <p>
+        A search returns people with the right words in their title. The person you want is narrower: the one who can say yes
+        to spending money on the problem you solve. In a company of ten that is nearly always the owner or founder. In a
+        company of two hundred it is usually the head of the team that feels the problem, not the most senior name on the
+        page and not the person who would use the product every day.
+      </p>
+      <ul>
+        <li>
+          <strong>Start from the company, not the title.</strong> Open the company&rsquo;s LinkedIn Page and its People tab,
+          which LinkedIn&rsquo;s page on{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a1313436" rel="nofollow noopener" target="_blank">using Pages as a member</a> describes as
+          showing employees&rsquo; job titles, skills and how you are connected to them. Read the titles that actually exist
+          there before you guess at one.
+        </li>
+        <li>
+          <strong>Match the title to the budget.</strong> &ldquo;Head of&rdquo;, &ldquo;director&rdquo; and
+          &ldquo;VP&rdquo; mean different levels at different sizes. A director at a 40-person firm may own the budget; a
+          director at a 4,000-person firm usually does not.
+        </li>
+        <li>
+          <strong>One person per company at a time.</strong> Invite the most likely buyer first and wait for an answer before
+          trying a second. Two strangers from the same sender in one week compare notes, and the second invitation makes the
+          first look like a list.
+        </li>
+        <li>
+          <strong>A wrong person can point to the right one.</strong> If someone replies that it is not their area, ask who
+          it is. A name passed on by a colleague is the warmest introduction you will get from a cold start.
+        </li>
+      </ul>
+
+      <h2 id="sales-navigator">Sales Navigator for prospecting</h2>
+      <p>
+        Sales Navigator is LinkedIn&rsquo;s paid prospecting seat. Used well, it is a short loop rather than a bigger search
+        box. The terms below are LinkedIn&rsquo;s own, from its{" "}
+        <a href="https://www.linkedin.com/help/sales-navigator/answer/a122541" rel="nofollow noopener" target="_blank">Sales Navigator glossary</a> as of
+        December 2026.
+      </p>
+      <ol>
+        <li>Search for accounts first, then save the companies that fit to an account list.</li>
+        <li>Run a lead search inside that list, filtered by seniority and function, and save the people who fit to a lead list.</li>
+        <li>Save the search itself, so new people who match are found for you instead of searched for again.</li>
+        <li>
+          Narrow with spotlights such as &ldquo;changed jobs in the last 90 days&rdquo; and &ldquo;posted on LinkedIn in 30
+          days&rdquo;, the two warm signals Sales Navigator can filter by.
+        </li>
+        <li>Check TeamLink for a colleague already connected to the lead before you send a cold invitation.</li>
+      </ol>
+      <p>
+        What the seat costs, which filters a free account lacks and whether it is worth it for a small business are covered
+        once, in our comparison of{" "}
+        <Link href="/guides/linkedin-prospecting-without-sales-navigator#worth-it">free search and Sales Navigator</Link>.
       </p>
 
       <h2 id="check-profiles">Step 3: check every profile before it enters a list</h2>
@@ -376,6 +494,43 @@ export default function Page() {
         <Link href="/guides/book-meetings-from-linkedin">booking meetings from LinkedIn</Link> covers
         the last mile in detail.
       </p>
+
+      <h2 id="mistakes">LinkedIn outreach mistakes that sink a campaign</h2>
+      <p>
+        Most failed campaigns fail in the same few places. None of these is about wording; each is a decision made before
+        the first message was written.
+      </p>
+      <ul>
+        <li>
+          <strong>Inviting everyone the search returned.</strong> A list nobody opened is mostly people who will never
+          answer, and every ignored invitation adds to the pending pile LinkedIn watches.
+        </li>
+        <li>
+          <strong>Asking about their business before they know you.</strong> &ldquo;How do you handle leads today?&rdquo; in
+          a connection note reads as a discovery call. The note is for a reason to connect; the common note mistakes are in
+          our guide on{" "}
+          <Link href="/guides/should-you-add-a-note-linkedin">whether to add a note to a LinkedIn invitation</Link>.
+        </li>
+        <li>
+          <strong>Pitching the minute they accept.</strong> The first message continues the note. What to say instead is in
+          our guide to the{" "}
+          <Link href="/guides/linkedin-follow-up-after-connection">first message after someone accepts</Link>.
+        </li>
+        <li>
+          <strong>Follow-ups that only bump.</strong> &ldquo;Just checking in&rdquo; adds nothing to answer. Each follow-up
+          needs one new thing, as the{" "}
+          <Link href="/guides/linkedin-follow-up-sequence">LinkedIn follow-up sequence</Link> lays out.
+        </li>
+        <li>
+          <strong>Leaving invitations pending for months.</strong> Old invitations nobody will answer still count against
+          you. Clear them on a schedule, as our guide to{" "}
+          <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending invitations</Link> explains.
+        </li>
+        <li>
+          <strong>Changing everything at once.</strong> A new audience, a new note and a new offer in the same week leave
+          you with a result and no idea which change caused it. Change one thing, then wait for enough sends to read it.
+        </li>
+      </ul>
 
       <h2 id="measure">What to measure</h2>
       <p>

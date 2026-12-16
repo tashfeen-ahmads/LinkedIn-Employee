@@ -92,7 +92,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "LinkedIn prospecting step by step: define who buys, search on your tier, check every profile, write one note per person, pace sends, never contact twice.",
     query: "linkedin prospecting",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     related: ["/guides/ideal-customer-profile-for-linkedin", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-connection-request-templates", "/linkedin-automation-limits"],
     owner: "scout",
   },
