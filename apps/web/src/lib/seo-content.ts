@@ -48,7 +48,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "The best AI SDR tools for LinkedIn: what an AI SDR should do, seven safety questions to ask, what each type costs, and which kind suits which team.",
     query: "best ai sdr tools",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     related: ["/guides/safest-linkedin-automation-tool", "/guides/ai-sdr-pricing", "/guides/ai-sdr-vs-human-sdr", "/guides/cloud-vs-browser-extension-linkedin-automation"],
     owner: "sage",
   },

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
 import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
-import { KIND_ORDER, KIND_PRICES, PRICES_CHECKED, type ToolKind } from "@/components/seo/ga1-prices";
+import { CostBars, type CostBar } from "@/components/seo/ga1-diagrams";
+import { KIND_ORDER, KIND_PRICES, PLAN_FIGURES, PRICES_CHECKED, SALES_NAV_MONTHLY, type ToolKind } from "@/components/seo/ga1-prices";
+import { TRIAL_DAYS } from "@/lib/plans";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
 const PATH = "/guides/best-ai-sdr-for-linkedin";
@@ -24,11 +26,19 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Why do teams churn from AI SDRs?",
-    a: "We have seen no independent churn study, and figures quoted online are mostly vendors describing competitors. The reasons buyers give in public reviews are consistent: annual contracts signed before results were proven, messages that read as generic, replies handled badly, and setup taking longer than the demo suggested. Each maps to a question in this guide.",
+    a: "We have seen no independent churn study, and figures quoted online are mostly vendors describing competitors. What public reviews do show is why buyers leave: a long contract signed on a demo, before the tool had shown it could write and reply well enough to send under their name. A short first term and a trial run on your own account remove most of that risk.",
+  },
+  {
+    q: "Is an AI BDR tool the same as an AI SDR?",
+    a: "For buying purposes, yes. Inside a sales team an SDR often works inbound leads and a BDR goes after cold accounts, but tool vendors use both names for the same job: find people, write to them, follow up and book meetings. Judge an AI BDR tool on the same safety questions as an AI SDR, whatever the label says.",
+  },
+  {
+    q: "What does an AI SDR need from you before it starts?",
+    a: "What you sell, who buys it and why they buy it, plus the one thing you want a prospect to do next. A good tool gathers most of that itself and asks you to check it. Nora reads your website and your LinkedIn page, drafts customer profiles from them, and waits for you to approve one before it searches for anybody.",
   },
   {
     q: "How much does an AI SDR cost?",
-    a: "As of October 2026, from about $40 a month to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, LinkedIn-first AI SDRs about $149 to $199 a seat, self-serve email-first agents start around $250 a month, and the priciest published entry tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a 14-day free trial with no card, and its plans are on the pricing page.",
+    a: `As of October 2026, from free plans and about $40 a month up to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, LinkedIn-first AI SDRs about $149 to $199 a seat, self-serve email-first agents start around $250 a month, and the priciest published entry tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a ${TRIAL_DAYS}-day free trial with no card, and its plans are on the pricing page.`,
   },
 ];
 
@@ -37,8 +47,93 @@ const PRICES = [
     label: KIND_PRICES[kind].name,
     values: [KIND_PRICES[kind].model, KIND_PRICES[kind].price, KIND_PRICES[kind].billing],
   })),
-  { label: "Nora", values: ["Two plans", "See the pricing page", "Monthly or yearly, after a 14-day free trial with no card"] },
+  { label: "Nora", values: ["Two plans", "See the pricing page", `Monthly or yearly, after a ${TRIAL_DAYS}-day free trial with no card`] },
 ];
+
+/*
+ * The low end of each range in KIND_PRICES, a month, drawn on one yearly
+ * scale so the spread the FAQ describes is visible. The two agent figures come
+ * from PLAN_FIGURES; the others are the low ends written in KIND_PRICES.
+ * Nora has no bar: its plans are on /pricing, linked once in the body.
+ */
+const ENTRY_MONTHLY = { sequencer: 39, linkedinFirst: 149, data: 185, perContact: 500 } as const;
+/** Weeks one account needs to invite the people a contact-priced plan works in a month, at Nora's weekly cap. */
+const WEEKS_FOR_ENTRY_CONTACTS = Math.ceil(1_000 / PUBLIC_LIMITS.invitesPerWeek);
+const ENTRY_BARS: readonly CostBar[] = [
+  { label: "LinkedIn sequence tool, one account", value: ENTRY_MONTHLY.sequencer * 12, note: "You write the copy and answer the replies" },
+  { label: "LinkedIn-first AI SDR, one seat", value: ENTRY_MONTHLY.linkedinFirst * 12, note: "Monthly or quarterly" },
+  { label: "Data and enrichment platform", value: ENTRY_MONTHLY.data * 12, note: "Sends nothing itself; free plans exist" },
+  { label: "Email-first AI SDR, self-serve plan", value: PLAN_FIGURES.agentSelfServe * 12, note: "Monthly on some plans" },
+  { label: "AI SDR priced by active contacts", value: ENTRY_MONTHLY.perContact * 12, note: "For 1,000 active contacts a month" },
+  { label: "Email-first AI SDR, annual entry tier", value: PLAN_FIGURES.agentTop * 12, note: "Billed annually" },
+];
+
+/*
+ * The complaints that recur in public AI SDR reviews, as themes and never as
+ * products (competitor names belong on /alternatives only), each mapped to the
+ * question or test step on this page that would have caught it.
+ */
+const COMPLAINTS = [
+  {
+    label: "Messages read like a template",
+    values: [
+      "Notes that are one sentence with the name swapped, and follow-ups that drift away from what the first message said.",
+      <>
+        Read five notes from one campaign side by side (<a href="#approval">approval</a>, test step 2).
+      </>,
+    ],
+  },
+  {
+    label: "Made-up details",
+    values: [
+      "Replies that quote a wrong price, describe a feature that does not exist or offer a time nobody is free.",
+      <>
+        Ask a question your website does not answer (<a href="#invent">invented details</a>, test step 5).
+      </>,
+    ],
+  },
+  {
+    label: "Replies handled badly",
+    values: [
+      "A polite no answered with a pitch, an out-of-office read as interest, and someone having to watch the inbox anyway.",
+      <>
+        Send &ldquo;please remove me&rdquo; and a soft no on the trial (<a href="#opt-outs">opt-outs</a>, test step 4).
+      </>,
+    ],
+  },
+  {
+    label: "Setup longer than the demo",
+    values: [
+      "Weeks of configuration, list cleanup and prompt tuning before the first campaign could go out.",
+      "Time the trial from sign-up to a campaign you would launch as it stands.",
+    ],
+  },
+  {
+    label: "Paying before it is proven",
+    values: [
+      "A yearly term signed on a demo, credit pricing that is hard to predict, and strict refund terms.",
+      <>
+        Ask for a monthly plan or a short first term, and price it at a safe volume (<a href="#prices">prices</a>).
+      </>,
+    ],
+  },
+  {
+    label: "Damage to the sender",
+    values: [
+      "On email, falling deliverability. On LinkedIn, warnings and restrictions on the profile that did the sending.",
+      <>
+        Ask for the <a href="#caps">caps</a>, the <a href="#ramp">ramp</a> and the <a href="#pace">pace</a> in numbers.
+      </>,
+    ],
+  },
+  {
+    label: "Thin reporting",
+    values: [
+      "No clear view of what went out, who accepted and replied, or why each person was picked.",
+      "Ask to see one finished campaign: every person, why they were chosen and what happened.",
+    ],
+  },
+] as const;
 
 /*
  * One card per kind of tool: what it is, who it suits and how it treats
@@ -124,7 +219,8 @@ export default function Page() {
       <p>
         Most &ldquo;best AI SDR tools&rdquo; lists are written by vendors and rank their author first, and almost all are email-first:
         LinkedIn account safety barely appears. This guide is written by a vendor too, so it gives you the questions to rank
-        tools yourself, including us, and says plainly where Nora is the wrong choice.
+        tools yourself, including us, and says plainly where <Link href="/">Nora, the AI SDR for LinkedIn</Link>, is the
+        wrong choice.
       </p>
 
       <h2 id="ai-sdr-vs-automation">AI SDR or LinkedIn automation tool? The difference</h2>
@@ -133,6 +229,11 @@ export default function Page() {
         follow-ups on a timer. You choose the audience, write the copy and answer the replies. An <strong>AI SDR</strong> does the
         job of a sales development rep: it decides or proposes who to go after, finds them, writes to each one, follows up, reads
         replies, answers the ones it can and books meetings. The line is blurring, because most sequence tools now add AI writing.
+      </p>
+      <p>
+        You will also see the same products sold as <strong>AI BDR tools</strong>. A business development rep and a sales
+        development rep do much the same outbound work, and the lists of best AI BDR tools and best AI SDR tools name
+        largely the same products. Treat the two labels as one category and judge the tool, not the title.
       </p>
       <p>The job an AI SDR is doing on LinkedIn is the same whatever the product calls itself:</p>
       <ol>
@@ -152,9 +253,10 @@ export default function Page() {
       <p>
         LinkedIn&rsquo;s{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">
-          rules on automated activity
+          help page on automated activity
         </a>{" "}
-        prohibit automated sending, so no tool can promise zero risk. These questions decide how much risk a
+        says, as of December 2026, that it does not allow unauthorized software that automates activity on the site, so
+        no tool can promise zero risk. These questions decide how much risk a
         tool adds. Ask them in the demo and ask to be shown, not told.
       </p>
 
@@ -217,12 +319,35 @@ export default function Page() {
       </p>
       <Callout tone="safety">
         <p>
-          Our guide to the <Link href="/guides/safest-linkedin-automation-tool">safest LinkedIn automation tool</Link> turns these
-          into eight checks and a table of what each vendor publishes.{" "}
+          The guide to the safest LinkedIn automation tool, linked at the end of this page, turns these into eight checks
+          and a table of what each vendor publishes.{" "}
           <Link href="/guides/cloud-vs-browser-extension-linkedin-automation">Cloud vs Chrome extension automation</Link> covers
           the architecture question, which matters less than these.
         </p>
       </Callout>
+
+      <h2 id="reviews">What AI SDR reviews complain about</h2>
+      <p>
+        Read the low and middling reviews on the{" "}
+        <a href="https://www.g2.com/categories/ai-sdrs" rel="nofollow noopener" target="_blank">
+          AI SDR category of a large software review site
+        </a>{" "}
+        and the same complaints come back across products, as of December 2026. Few are about the model being weak.
+        Most are about what the tool was allowed to do with nobody checking, or what the buyer agreed to before seeing
+        it work. Each one below can be caught before you pay, with a question from this guide or a step from the test
+        at the end.
+      </p>
+      <CompareTable
+        caption="Common complaints in public AI SDR reviews, December 2026, and how to catch each one first"
+        columns={["What reviewers describe", "How to catch it before you sign"]}
+        rows={COMPLAINTS}
+      />
+      <p>
+        Two cautions when you read reviews yourself. Many pages titled as a review of one AI SDR are written by a rival
+        selling its own, so read reviews posted by named users on a review site, not articles. And a category average
+        mixes email agents with LinkedIn tools, so filter for reviewers who used the product on LinkedIn. A complaint
+        about a restricted profile from one of them tells you more than ten five-star ratings for email volume.
+      </p>
 
       <h2 id="approaches">Best AI SDR tools: the main approaches compared</h2>
 
@@ -239,7 +364,7 @@ export default function Page() {
       <p>
         Agents built around LinkedIn: they plan the audience, write per person, follow up and handle replies, with
         LinkedIn&rsquo;s limits as the central constraint. Most publish per-seat pricing, and some add email on higher
-        tiers. Nora is one of them: LinkedIn only, approval-first and free to try for 14 days. They suit founders,
+        tiers. Nora is one of them: LinkedIn only, approval-first and free to try for {TRIAL_DAYS} days. They suit founders,
         consultants and small teams for whom LinkedIn is the channel that works.
       </p>
 
@@ -293,9 +418,25 @@ export default function Page() {
         columns={["Pricing model", "Reported price", "Billing"]}
         rows={PRICES}
       />
+      <CostBars
+        caption={`The lowest published entry price of each kind of tool, as a yearly cost, as of ${PRICES_CHECKED}`}
+        bars={ENTRY_BARS}
+      />
       <p>
-        Price the plan at the volume your account can safely send, not the volume the plan allows: a single LinkedIn account
-        should not send more than about {PUBLIC_LIMITS.invitesPerWeek} invitations a week, however many credits a plan includes.
+        Read the bars as floors, not quotes. The sequence tool bar is one account without Sales Navigator, which adds
+        about ${SALES_NAV_MONTHLY} a month if you need its filters. The contact-priced bar covers 1,000 people a month, and
+        on LinkedIn alone one account needs {WEEKS_FOR_ENTRY_CONTACTS} weeks to invite that many at{" "}
+        {PUBLIC_LIMITS.invitesPerWeek} a week. The annual tier is paid for the year, so the first-year commitment is the
+        full bar whatever the tool delivers.
+      </p>
+      <p>
+        Price the plan at the volume your account can safely send, not the volume the plan allows. LinkedIn limits how many
+        invitations an account can send, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a550555" rel="nofollow noopener" target="_blank">
+          help page on reaching the invitation limit
+        </a>{" "}
+        gives no number as of December 2026. Nora never sends more than {PUBLIC_LIMITS.invitesPerWeek} a week from one
+        account, however many credits a plan includes.
         The pricing guide compares these with the cost of hiring, including a worked cost-per-meeting example, and{" "}
         <Link href="/guides/ai-sdr-vs-human-sdr">AI SDR vs human SDR</Link> covers when a person is still the better hire.
       </p>
@@ -331,7 +472,7 @@ export default function Page() {
         only from the free slots in its booking calendar. Between conversations it likes and comments on your prospects&rsquo;
         posts, writes LinkedIn posts for your buyers each week with a designed graphic and publishes the ones you approve on a
         schedule, and withdraws old invitations nobody answered so LinkedIn keeps accepting new ones.{" "}
-        <Link href="/how-it-works">How Nora works</Link> covers every step, and you can try it free for 14 days with no
+        <Link href="/how-it-works">How Nora works</Link> covers every step, and you can try it free for {TRIAL_DAYS} days with no
         card. The <Link href="/free-linkedin-automation-tool">free LinkedIn automation tool</Link> page says what the trial
         includes, and the <Link href="/pricing">pricing page</Link> lists the plans after it.
       </p>
@@ -357,10 +498,6 @@ export default function Page() {
           cannot be filtered, and the campaign names the filters it dropped before you launch.
         </li>
       </ul>
-      <p>
-        Head-to-head comparisons with the best-known tools of each kind are on the{" "}
-        <Link href="/alternatives">alternatives hub</Link>.
-      </p>
 
       <h2 id="test">A 30-minute test you can run on any tool</h2>
       <p>
