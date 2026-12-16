@@ -111,7 +111,7 @@ export function GateSimulator() {
 
   return (
     <div className="mk-pair sim-pair">
-    <div className="sim card raised stack-4">
+    <div className="sim card raised hm-glass stack-4">
       <div className="stack-2">
         <label className="field" htmlFor="sim-message">
           <span>Write what a prospect might reply</span>
@@ -139,7 +139,7 @@ export function GateSimulator() {
         </div>
       </div>
 
-      <div className="sim-result" aria-live="polite">
+      <div className="sim-result sim-glass" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           {verdict ? (
             <motion.div

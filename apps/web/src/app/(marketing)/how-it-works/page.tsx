@@ -141,14 +141,14 @@ export default function HowItWorksPage() {
         what a single prospect actually receives, drawn by the same function
         the campaign screen uses, with the timings the product owns.
       */}
-      <section className="mk-page-hero hero-wash">
+      <section className="mk-page-hero hero-wash nx-dark">
         <div className="container hiw-hero">
-          <nav className="mk-crumb hiw-hero-crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">How it works</span>
-          </nav>
           <div className="mk-page-hero-inner">
+            <nav className="mk-crumb hiw-hero-crumb" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">How it works</span>
+            </nav>
             <h1>{TITLE}</h1>
             <div className="mk-page-lede">
               <p>
@@ -242,7 +242,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="mk-section">
+      <section className="mk-section hm-band-dark nx-dark">
         <div className="container mk-stack">
           <header className="mk-head">
             <h2 className="mk-h2">Who does what</h2>
@@ -376,7 +376,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="mk-section">
+      <section className="mk-section hm-band-dark nx-dark">
         <div className="container mk-stack">
           <header className="mk-head">
             <h2 className="mk-h2">It knows when to stop</h2>

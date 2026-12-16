@@ -101,9 +101,11 @@ export default function Page() {
         same one Nora runs before every invitation it sends.
       </p>
       <Callout tone="safety">
-        <strong>How Nora handles a link.</strong> A note that carries one is not trimmed into a
-        broken sentence. The invitation goes with no note at all, which is ordinary on LinkedIn, and
-        the link waits until the person replies.
+        <p>
+          <strong>How Nora handles a link.</strong> A note that carries one is not trimmed into a
+          broken sentence. The invitation goes with no note at all, which is ordinary on LinkedIn, and
+          the link waits until the person replies.
+        </p>
       </Callout>
 
       <h3 id="pitch">Pitch patterns</h3>

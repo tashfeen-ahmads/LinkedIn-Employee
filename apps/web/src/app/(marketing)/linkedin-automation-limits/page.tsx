@@ -394,7 +394,7 @@ export default function LimitsPage() {
         </div>
       </article>
 
-      <Faq items={FAQ} title="Common questions about LinkedIn limits" />
+      <Faq items={FAQ} title="Common questions about LinkedIn limits" wide />
 
       <section className="mk-section mk-article" aria-labelledby="conclusion">
         <div className="container mk-article-grid">

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SalesNavigator } from "@/components/home";
+import { NavIcon } from "@/components/icons";
+import { PageDrawing } from "@/components/article-visual";
 import { Faq, PageHero } from "@/components/marketing";
 import { BreadcrumbSchema, SoftwareSchema } from "@/components/schema";
 import { PUBLIC_LIMITS, SITE, pageMeta } from "@/lib/site";
@@ -99,6 +101,46 @@ function Cell({ value }: { value: string | boolean }) {
   return <span>{value}</span>;
 }
 
+/*
+ * What Autopilot does on its own, drawn: a reply comes in, the answer goes out
+ * without waiting for anybody, and the meeting lands in the calendar. A
+ * picture, not a claim: no words or numbers, hidden from assistive technology,
+ * and it fills the card so the two plans end level (owner rule: no empty
+ * space).
+ */
+function AutopilotAtWork() {
+  return (
+    <div className="pr-auto-glass nx-dark" aria-hidden="true">
+      <div className="pr-auto-msg">
+        <span className="pr-auto-face" />
+        <span className="pr-auto-bubble">
+          <span className="ar-v-skel is-l" />
+          <span className="ar-v-skel is-m" />
+        </span>
+      </div>
+      <div className="pr-auto-msg is-ours">
+        <span className="pr-auto-bubble">
+          <span className="ar-v-skel is-full is-lit" />
+          <span className="ar-v-skel is-l is-lit" />
+          <span className="ar-v-skel is-s is-lit" />
+        </span>
+        <span className="pr-auto-sent">
+          <NavIcon name="check" className="mk-icon" />
+        </span>
+      </div>
+      <div className="pr-auto-booked">
+        <span className="pr-auto-cal">
+          <NavIcon name="meetings" className="mk-icon" />
+        </span>
+        <span className="pr-auto-lines">
+          <span className="ar-v-skel is-m" />
+          <span className="ar-v-skel is-s" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export default function PricingPage() {
   const signup = `${SITE.app}/signup`;
   return (
@@ -119,6 +161,7 @@ export default function PricingPage() {
             Everyone starts with {TRIAL_DAYS} days of {AUTOPILOT.name}, free, with no card.
           </p>
         }
+        aside={<PageDrawing motif="meeting" small />}
       >
         <h1>{TITLE}</h1>
       </PageHero>
@@ -164,7 +207,7 @@ export default function PricingPage() {
                 <p className="pr-points-head">
                   {plan.key === "autopilot" ? `Everything in ${PRO.name}, plus:` : "Includes:"}
                 </p>
-                <ul className="pr-points">
+                <ul className={plan.key === "autopilot" ? "pr-points is-short" : "pr-points"}>
                   {PLAN_FEATURES.filter((f) =>
                     plan.key === "autopilot" ? f.pro !== f.autopilot : f.highlight || f.pro !== f.autopilot,
                   ).map((feature) => {
@@ -187,6 +230,7 @@ export default function PricingPage() {
                     );
                   })}
                 </ul>
+                {plan.key === "autopilot" ? <AutopilotAtWork /> : null}
                 <Link href={signup} className={`btn large${plan.key === "autopilot" ? "" : " secondary"} pr-cta`}>
                   Start your {TRIAL_DAYS}-day free trial
                 </Link>
@@ -255,7 +299,7 @@ export default function PricingPage() {
 
       <SalesNavigator />
 
-      <Faq items={QA} title="Before you ask" />
+      <Faq items={QA} title="Before you ask" wide />
     </>
   );
 }
