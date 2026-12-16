@@ -29,6 +29,14 @@ const FAQ: readonly Faq[] = [
     q: "When does the commercial use limit reset?",
     a: "LinkedIn’s help center says the commercial use limit is counted on your search activity since the start of the calendar month and resets on the first of the month. LinkedIn does not publish the number. As of October 2026, its Premium FAQ says Premium Business, Sales Navigator and Recruiter Lite browse without the limit.",
   },
+  {
+    q: "Is there a free alternative to Sales Navigator?",
+    a: "Not one that replaces its filters. Seniority, company headcount and excluded titles run on LinkedIn’s own data, so no free tool adds them to free search. The nearest free setup is LinkedIn search with OR, NOT and quotes in the keyword box, up to three saved searches with weekly alerts, and a spreadsheet for the list. If the monthly search limit is your only problem, Premium Business is the cheaper paid step.",
+  },
+  {
+    q: "Can you find LinkedIn profiles through Google?",
+    a: "Yes. A web search such as site:linkedin.com/in followed by a job title and a city returns LinkedIn profiles their owners have made public. It misses private profiles and lags behind changes people make on LinkedIn, so treat it as a second way in rather than a replacement for LinkedIn search. LinkedIn’s list of what counts toward the commercial use limit covers searches on LinkedIn itself and does not mention web search engines.",
+  },
 ];
 
 const FILTERS = [
@@ -64,8 +72,8 @@ export default function Page() {
       <p>
         Most articles on this question are either a strong opinion (you do not need it) or a sales
         page (you do). Both skip the part that costs people their campaigns: the filters that look
-        applied and are not, and the search syntax that silently returns nobody. Nora runs on
-        whichever tier an account has, so we have seen both sides of this from the inside.
+        applied and are not, and the search syntax that silently returns nobody.{" "}
+        <Link href="/">Nora, the AI SDR for LinkedIn</Link>, runs on whichever tier an account has, so we have seen both sides of this from the inside.
       </p>
 
       <h2 id="what-classic-can">What classic search can express</h2>
@@ -201,6 +209,48 @@ export default function Page() {
         daily job, expect to.
       </p>
 
+      <h3 id="what-counts">What counts toward the search limit</h3>
+      <p>
+        As of December 2026, LinkedIn&rsquo;s help page on the limit lists three things that use it up: people searches on
+        the website or the app, profiles opened from the People Also Viewed panel beside a profile, and profiles opened from
+        the People tab of a company page. Three things are left out: looking someone up by name in the search box at the top
+        of the page, browsing your own first-degree connections, and searching for jobs.
+      </p>
+      <p>
+        LinkedIn shows a warning as you get close, but says the warning may never appear if you search quickly. It will not
+        tell you how many searches you have left, and it will not lift the limit if you ask. Its page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a524372" rel="nofollow noopener" target="_blank">monthly people search usage</a>{" "}
+        adds that searching outside your network, at third degree, and opening many profiles of people you are not connected
+        to are what push an account toward it. Cancelling Premium partway through a month does not give you a fresh allowance
+        either.
+      </p>
+
+      <h3 id="stretch-allowance">Making a free allowance last the month</h3>
+      <ul>
+        <li>
+          <strong>Write the search before you run it.</strong> Settle the titles, the place and the industry first. Every
+          rerun with one word changed is another search.
+        </li>
+        <li>
+          <strong>Look people up by name when you know who you want.</strong> A name typed into the top search box is not
+          counted, so a list of names from an event or a referral costs nothing to check.
+        </li>
+        <li>
+          <strong>Open profiles from your list, not from the side panel.</strong> Clicking through People Also Viewed feels
+          free and is counted.
+        </li>
+        <li>
+          <strong>Start with your own network.</strong> LinkedIn names searches outside it, at third degree, as the ones
+          that push an account toward the limit, and a second-degree person is someone you have a contact in common with.
+        </li>
+      </ul>
+      <p>
+        Nora searches from the account you connect, so it lives inside the same allowance. It keeps its place in every search
+        and carries on from there the next time, instead of reading the first page again, so no search is spent finding
+        people it already has. If LinkedIn refuses a search because the month&rsquo;s limit is spent, the campaign says so in
+        those words, so a spent allowance never looks like a customer profile that matched nobody.
+      </p>
+
       <h3 id="saved-searches">Saved searches: the free substitute for alerts</h3>
       <p>
         Sales Navigator&rsquo;s{" "}
@@ -212,6 +262,45 @@ export default function Page() {
         there, bookmark the search address and run it again each week. Either way, save the one search
         you would otherwise rebuild every Monday, and new people who fit arrive without spending your
         monthly search allowance on finding the same ones again.
+      </p>
+
+      <h2 id="premium-vs-sales-navigator">Premium Business vs Sales Navigator vs free LinkedIn</h2>
+      <p>
+        LinkedIn sells two upgrades a prospector usually weighs, and they fix different problems. Its own{" "}
+        <a href="https://business.linkedin.com/sell/sales-navigator/premium-versus-sales-navigator" rel="nofollow noopener" target="_blank">Premium versus Sales Navigator page</a>{" "}
+        rates the search filters on each plan as basic, limited or advanced, and its page on the{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a545596" rel="nofollow noopener" target="_blank">difference between free and Premium accounts</a>{" "}
+        marks advanced search as part of Sales Navigator and not of Premium Business. Here is what each one means for finding
+        buyers, as of December 2026:
+      </p>
+      <CompareTable
+        caption="Free LinkedIn, Premium Business and Sales Navigator Core for prospecting, from LinkedIn's plan pages as of December 2026"
+        columns={["Free LinkedIn", "Premium Business", "Sales Navigator Core"]}
+        rows={[
+          { label: "Where you search", values: ["LinkedIn people search", "LinkedIn people search", "Its own lead and account search"] },
+          { label: "Sales search filters, in LinkedIn's words", values: ["Basic", "Limited", "Advanced, more than 50"] },
+          { label: "Seniority, headcount and excluded titles", values: ["No", "No", "Yes"] },
+          {
+            label: "People searches a month",
+            values: ["Commercial use limit, number not published", "Unlimited people browsing, per LinkedIn", "Unlimited people browsing, per LinkedIn"],
+          },
+          { label: "Saved lead lists with alerts", values: ["No", "No", "Yes"] },
+          { label: "Who viewed your profile", values: ["A few recent viewers", "The past 365 days", "The past 365 days"] },
+          { label: "InMail credits a month", values: ["None", "15", "50"] },
+          {
+            label: "Invitations Nora sends a week",
+            values: [`Up to ${PUBLIC_LIMITS.invitesPerWeek}`, `Up to ${PUBLIC_LIMITS.invitesPerWeek}`, `Up to ${PUBLIC_LIMITS.invitesPerWeek}`],
+          },
+        ]}
+      />
+      <p>
+        Read the rows as three different purchases. Premium Business buys volume: the same search you already run, as often
+        as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that
+        tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title,
+        place and industry. None of the three changes how many invitations are safe to send, which is why the last row is
+        the same across the table. LinkedIn also sells a Premium All-in-One plan that its plan page lists with advanced
+        search; it is aimed at hiring and advertising as well as selling, so check its filters against your own customer
+        profile before paying for the parts you will not use.
       </p>
 
       <h2 id="worth-it">Is Sales Navigator worth it for a small business?</h2>
@@ -254,9 +343,8 @@ export default function Page() {
         If the commercial use limit is your only problem, Premium Business is the cheaper fix.
         LinkedIn&rsquo;s{" "}
         <a href="https://premium.linkedin.com/small-business/business" rel="nofollow noopener" target="_blank">Premium Business page</a> lists it at $69.99 a month, or $539.88 a year, as of
-        October 2026. Its Premium FAQ says it browses without the commercial use limit, and its{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/a554514" rel="nofollow noopener" target="_blank">InMail FAQ</a> lists 15 InMail credits a month. What it does not bring, as far as we could find,
-        is Sales Navigator&rsquo;s lead filters: no seniority, no company headcount, no excluded titles.
+        October 2026. Its Premium FAQ says it browses without the commercial use limit. What it does not bring, by
+        LinkedIn&rsquo;s own plan table, is Sales Navigator&rsquo;s lead filters: no seniority, no company headcount, no excluded titles.
         So it fixes how much you can search, not what you can search for.
       </p>
 
@@ -264,7 +352,7 @@ export default function Page() {
       <ul>
         <li>Seniority, company headcount and excluded-title filters, plus many more lead and account filters.</li>
         <li>Unlimited browsing instead of the monthly commercial use limit.</li>
-        <li>Saved lead and account lists with alerts, including when a saved lead changes jobs, and 50 InMail credits a month on Core, per LinkedIn&rsquo;s InMail FAQ.</li>
+        <li>Saved lead and account lists with alerts, including when a saved lead changes jobs, and more InMail credits than Premium Business (the table above has both).</li>
       </ul>
 
       <h3 id="what-it-does-not-change">What it does not change (the invitation cap)</h3>
@@ -291,9 +379,7 @@ export default function Page() {
       <p>
         The search is one step of seven. Our{" "}
         <Link href="/guides/linkedin-prospecting">step-by-step LinkedIn prospecting guide</Link>{" "}
-        covers the rest, and the guide to an{" "}
-        <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile for LinkedIn outreach</Link>{" "}
-        covers what to search for in the first place. Nora works on either tier and tells you which
+        covers the rest, including how to write down who you are looking for before you search. Nora works on either tier and tells you which
         filters it could not apply: see <Link href="/how-it-works">how Nora runs a campaign on either tier</Link>,
         or browse all <Link href="/guides">LinkedIn outreach guides</Link>.
       </p>

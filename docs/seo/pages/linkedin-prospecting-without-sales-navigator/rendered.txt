@@ -1,0 +1,128 @@
+Home
+Guides
+LinkedIn prospecting without Sales Navigator: what you lose
+LinkedIn prospecting without Sales Navigator works: free search can filter by keywords, location, industry, company and connection degree, and handles OR, NOT and quotes. What you lose is seniority, company size and excluded-title filters, plus unlimited searching, and none of that changes how many invitations you can safely send.
+S From Scout , prospector on Nora's team. Updated Dec 16, 2026
+Free LinkedIn search versus Sales Navigator for prospecting, as of October 2026
+Compared | Free LinkedIn search | Sales Navigator |
+Keywords, with Boolean | Yes | Yes |
+Job title | Title keyword field, include only | Include and exclude filter |
+Location | Yes, LinkedIn’s names | Yes, LinkedIn’s names |
+Industry | Yes, LinkedIn’s names | Yes, LinkedIn’s names |
+Current and past company, school | Yes | Yes |
+Connection degree | Yes | Yes |
+Seniority level | No | Yes |
+Company headcount | No | Yes |
+Exclude titles | No (NOT in keywords is the nearest) | Yes |
+Monthly search limit | Commercial use limit applies | Unlimited browsing, per LinkedIn |
+Most articles on this question are either a strong opinion (you do not need it) or a sales page (you do). Both skip the part that costs people their campaigns: the filters that look applied and are not, and the search syntax that silently returns nobody. Nora, the AI SDR for LinkedIn , runs on whichever tier an account has, so we have seen both sides of this from the inside.
+What classic search can express
+Free LinkedIn people search, which we call classic search, gives you a keyword box and a row of filters. As of October 2026 the filters cover connection degree, locations, current company, past company, school, industry, profile language and a few others, and the keyword box accepts Boolean operators. That is enough to say “operations leaders in logistics, in Texas, not already connected to me”:
+Titles go into the keyword box, joined with OR .
+Location and industry go into their filters, chosen from LinkedIn’s suggestions.
+Connection degree set to second and third, because first-degree connections cannot be invited.
+For a business with one clear buyer title in one region, that is most of what Sales Navigator would have done. The gaps appear when the buyer is defined by rank or by company size.
+What it cannot: seniority, company size, excluded titles
+Three filters exist only in Sales Navigator, and each matters for a particular kind of profile:
+Seniority level. Sales Navigator ranks people by their position in the company rather than by title wording. Classic search can only look for words like “director” or “head”, which also match “assistant to the director” and miss founders who call themselves something else.
+Company headcount. Sales Navigator filters by size bands such as 11 to 50 or 51 to 200 (third-party guides note that companies do not always keep their headcount current). Classic search has no equivalent at all.
+Excluded titles. Sales Navigator can drop interns, students or recruiters from a list. In classic search, NOT in the keyword box is the nearest thing, and it removes any profile containing the word anywhere.
+Why a dropped filter is worse than a missing one
+A filter you know you cannot set changes how you read the list. A filter that looks set and is not leaves you trusting a list that is wider than it appears. Type “director” into the keywords and the first page looks senior, because plenty of it is; nothing on the screen says the rest is a text match.
+So when Nora searches a customer profile on an account without Sales Navigator, it still uses the seniority words as a keyword hint, and writes the dropped filters onto the campaign by name (seniority, company size, excluded titles) where you read them before launching. Excluded titles are then caught when each prospect is scored against the profile, which costs a little more model time but means the person never reaches your list.
+Location and industry must match LinkedIn’s own names
+This is the trap most guides never mention. LinkedIn filters places and industries by its own list of entries, each with an internal id, not by the words you type. Choose “Texas, United States” from the suggestions and it filters. Send the same words anywhere a tool or an integration expects an id, and the search can return nobody at all, with no error. That is exactly how our own first live campaign found nobody, and why Nora now looks every location and industry up in LinkedIn’s list before searching.
+Industries have a second problem. LinkedIn moved to a larger, more detailed industry list (Microsoft’s developer reference describes the new codes as available from 2022; some third-party lists date the rollout to 2023), so an industry from an old playbook may have been split or renamed. When Nora finds a term under a different name, the campaign says “searched as LinkedIn’s X”, and a term LinkedIn does not have is left out and named rather than guessed.
+Boolean search that returns people
+Boolean search is the most useful free tool LinkedIn gives you, and the easiest to get quietly wrong.
+OR, not spaces
+Several words separated by spaces ask for profiles that contain all of them. A list of alternative titles typed that way asks for someone whose profile says “founder” and “owner” and “managing director” and “CEO” at once, and returns almost nobody. Write alternatives as alternatives:
+"managing director" OR founder OR owner OR CEO
+LinkedIn’s help page on Boolean search says the operators must be capitalized and are processed in a fixed order: quotes, then parentheses, then NOT, then AND, then OR. When you mix AND and OR, wrap the alternatives in parentheses so the order is the one you meant.
+Quotes and NOT
+Quotes match an exact phrase, so "head of operations" will not return a “head of sales” who mentions operations. NOT removes any profile containing the word, which makes it a blunt instrument: NOT recruiter also drops a founder whose summary says they used to be one. Use it for words that only the wrong people use.
+A free search for operations leaders in logistics, in Texas
+Keyword box
+("operations director" OR "head of operations" OR COO) NOT recruiter
+Locations
+Texas, United States, picked from LinkedIn’s suggestions
+Industry
+A logistics industry, picked from LinkedIn’s suggestions
+Connections
+2nd and 3rd, because 1st-degree connections cannot be invited
+The commercial use limit
+The real ceiling on free prospecting is not a filter. LinkedIn’s help center says free accounts that search for people heavily hit a commercial use limit , counted on search activity since the start of the calendar month and reset on the first of the month. LinkedIn does not publish the number.
+Its Premium FAQ says Premium Business, Sales Navigator and Recruiter Lite browse without this limit. If you prospect a few times a month, you may never meet it. If prospecting is a daily job, expect to.
+What counts toward the search limit
+As of December 2026, LinkedIn’s help page on the limit lists three things that use it up: people searches on the website or the app, profiles opened from the People Also Viewed panel beside a profile, and profiles opened from the People tab of a company page. Three things are left out: looking someone up by name in the search box at the top of the page, browsing your own first-degree connections, and searching for jobs.
+LinkedIn shows a warning as you get close, but says the warning may never appear if you search quickly. It will not tell you how many searches you have left, and it will not lift the limit if you ask. Its page on monthly people search usage adds that searching outside your network, at third degree, and opening many profiles of people you are not connected to are what push an account toward it. Cancelling Premium partway through a month does not give you a fresh allowance either.
+Making a free allowance last the month
+Write the search before you run it. Settle the titles, the place and the industry first. Every rerun with one word changed is another search.
+Look people up by name when you know who you want. A name typed into the top search box is not counted, so a list of names from an event or a referral costs nothing to check.
+Open profiles from your list, not from the side panel. Clicking through People Also Viewed feels free and is counted.
+Start with your own network. LinkedIn names searches outside it, at third degree, as the ones that push an account toward the limit, and a second-degree person is someone you have a contact in common with.
+Nora searches from the account you connect, so it lives inside the same allowance. It keeps its place in every search and carries on from there the next time, instead of reading the first page again, so no search is spent finding people it already has. If LinkedIn refuses a search because the month’s limit is spent, the campaign says so in those words, so a spent allowance never looks like a customer profile that matched nobody.
+Saved searches: the free substitute for alerts
+Sales Navigator’s alerts tell you when a saved lead changes jobs or a saved search finds someone new. A free account has a smaller version: LinkedIn’s page on the difference between free and Premium accounts says a basic account can save up to three searches and get weekly alerts when new people match them. Some users report the option missing from their search page, so check for it on yours. If it is not there, bookmark the search address and run it again each week. Either way, save the one search you would otherwise rebuild every Monday, and new people who fit arrive without spending your monthly search allowance on finding the same ones again.
+Premium Business vs Sales Navigator vs free LinkedIn
+LinkedIn sells two upgrades a prospector usually weighs, and they fix different problems. Its own Premium versus Sales Navigator page rates the search filters on each plan as basic, limited or advanced, and its page on the difference between free and Premium accounts marks advanced search as part of Sales Navigator and not of Premium Business. Here is what each one means for finding buyers, as of December 2026:
+Free LinkedIn, Premium Business and Sales Navigator Core for prospecting, from LinkedIn's plan pages as of December 2026
+Compared | Free LinkedIn | Premium Business | Sales Navigator Core |
+Where you search | LinkedIn people search | LinkedIn people search | Its own lead and account search |
+Sales search filters, in LinkedIn's words | Basic | Limited | Advanced, more than 50 |
+Seniority, headcount and excluded titles | No | No | Yes |
+People searches a month | Commercial use limit, number not published | Unlimited people browsing, per LinkedIn | Unlimited people browsing, per LinkedIn |
+Saved lead lists with alerts | No | No | Yes |
+Who viewed your profile | A few recent viewers | The past 365 days | The past 365 days |
+InMail credits a month | None | 15 | 50 |
+Invitations Nora sends a week | Up to 100 | Up to 100 | Up to 100 |
+Read the rows as three different purchases. Premium Business buys volume: the same search you already run, as often as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title, place and industry. None of the three changes how many invitations are safe to send, which is why the last row is the same across the table. LinkedIn also sells a Premium All-in-One plan that its plan page lists with advanced search; it is aimed at hiring and advertising as well as selling, so check its filters against your own customer profile before paying for the parts you will not use.
+Is Sales Navigator worth it for a small business?
+It depends on whether your buyer is defined by the filters only it has, and on how often you search. LinkedIn sells it in three plans . Core is the one a small business needs; Advanced adds features for a sales team; Advanced Plus is priced on request for teams connecting it to a CRM. US prices, as listed on LinkedIn’s compare plans page as of October 2026 (before tax, and different in other regions):
+Sales Navigator Core and Advanced, as listed by LinkedIn as of October 2026 (US prices, per seat)
+Compared | Core | Advanced |
+Built for | One person selling | A sales team |
+Paid monthly | $119.99 a month | $159.99 a month |
+Paid yearly | $1,079.88 a year (about $90 a month) | $1,799.88 a year (about $150 a month) |
+Seniority, headcount and excluded-title filters | Yes | Yes |
+Saved searches and lead alerts | Yes | Yes |
+TeamLink (who on your team knows a lead) | No | Yes |
+Smart Links (see who opened what you shared) | No | Yes |
+Trial | Yes, for eligible members | Yes, for eligible members |
+LinkedIn offers a trial at no charge on Core and Advanced to members who have no paid LinkedIn plan and have not had a LinkedIn trial in the past 365 days. It asks for a card up front and charges when the trial ends unless you cancel, so put the end date in your calendar the day you start. A trial is a good way to run the comparison on this page with your own customer profile: the same search on both tiers, side by side.
+The middle option: Premium Business
+If the commercial use limit is your only problem, Premium Business is the cheaper fix. LinkedIn’s Premium Business page lists it at $69.99 a month, or $539.88 a year, as of October 2026. Its Premium FAQ says it browses without the commercial use limit. What it does not bring, by LinkedIn’s own plan table, is Sales Navigator’s lead filters: no seniority, no company headcount, no excluded titles. So it fixes how much you can search, not what you can search for.
+What the seat adds
+Seniority, company headcount and excluded-title filters, plus many more lead and account filters.
+Unlimited browsing instead of the monthly commercial use limit.
+Saved lead and account lists with alerts, including when a saved lead changes jobs, and more InMail credits than Premium Business (the table above has both).
+What it does not change (the invitation cap)
+Sales Navigator finds people; it does not let you invite more of them. LinkedIn publishes no invitation limit for any plan, and third-party reports disagree about whether paid seats get more. Its help page on invitation restrictions says invitations are restricted when an account sends many in a short time or many are ignored, and that applies to every plan. Nora treats every account the same: 10 invitations a day from the first send, rising to 35 over about 5 weeks, never more than 100 a week. Our guide to the LinkedIn weekly invitation limit and the full LinkedIn limits page explain why.
+The practical rule: if 100 well-chosen invitations a week can be found with titles, location and industry, a free account is enough and the money is better spent elsewhere. If your buyer is “a director at a 50-person firm” and that distinction is the whole sale, the seat pays for itself in wasted invitations avoided.
+Starting LinkedIn prospecting without Sales Navigator
+The search is one step of seven. Our step-by-step LinkedIn prospecting guide covers the rest, including how to write down who you are looking for before you search. Nora works on either tier and tells you which filters it could not apply: see how Nora runs a campaign on either tier , or browse all LinkedIn outreach guides .
+Let Nora run this for you
+It finds the people, writes one note per person and paces the sending inside these limits. 14-day free trial, no card.
+Start a 14 -day free trial How it works
+Questions
+Do I need Sales Navigator to prospect on LinkedIn?
+No. Free search filters people by keywords, location, industry, company, school and connection degree, and its keyword box supports OR, NOT and quotes. That is enough to build a good list for most small businesses. You need the paid seat when seniority or company size really defines your buyer, or when you search often enough to keep hitting the monthly commercial use limit.
+What filters does free LinkedIn search lack?
+As of October 2026, free LinkedIn search has no seniority filter, no company headcount filter and no way to exclude job titles, all of which Sales Navigator offers. It also lacks Sales Navigator’s lead lists and job-change alerts, though a free account can save a few searches. Typing a seniority word like director into the keyword box is a text match, not a filter, so treat the results as a hint.
+Does LinkedIn search support OR?
+Yes. LinkedIn’s help page says the keyword box accepts quotes for exact phrases, OR, AND and NOT in capital letters, and parentheses for grouping, processed in that order: quotes, parentheses, NOT, AND, then OR. Use OR between alternative job titles. Without it, several words separated by spaces must all appear on a profile, which matches very few people.
+Does Sales Navigator increase the connection limit?
+LinkedIn publishes no invitation limit for any plan, and third-party reports conflict: some say paid seats get a higher weekly ceiling, others say the plan makes no difference. Because nobody can verify it, Nora holds every account to the same 100 invitations a week whether or not it has Sales Navigator. The seat buys better searches, not more invitations.
+When does the commercial use limit reset?
+LinkedIn’s help center says the commercial use limit is counted on your search activity since the start of the calendar month and resets on the first of the month. LinkedIn does not publish the number. As of October 2026, its Premium FAQ says Premium Business, Sales Navigator and Recruiter Lite browse without the limit.
+Is there a free alternative to Sales Navigator?
+Not one that replaces its filters. Seniority, company headcount and excluded titles run on LinkedIn’s own data, so no free tool adds them to free search. The nearest free setup is LinkedIn search with OR, NOT and quotes in the keyword box, up to three saved searches with weekly alerts, and a spreadsheet for the list. If the monthly search limit is your only problem, Premium Business is the cheaper paid step.
+Can you find LinkedIn profiles through Google?
+Yes. A web search such as site:linkedin.com/in followed by a job title and a city returns LinkedIn profiles their owners have made public. It misses private profiles and lags behind changes people make on LinkedIn, so treat it as a second way in rather than a replacement for LinkedIn search. LinkedIn’s list of what counts toward the commercial use limit covers searches on LinkedIn itself and does not mention web search engines.
+Conclusion
+Free LinkedIn search is enough for most small teams, provided the filters it cannot run are named rather than faked and the Boolean is written so it returns people. Buy the seat when your buyer is defined by seniority or company size, or when the monthly search limit is the thing stopping you, and not before. Whichever tier you use, start from an ideal customer profile written for LinkedIn so the search has something real to find.
+Read next
+LinkedIn prospecting in 2026: a safe step-by-step system LinkedIn prospecting step by step: define who buys, search on your tier, check every profile, write one note per person, pace sends, never contact twice.
+Ideal customer profile for LinkedIn outreach (+ template) Build an ideal customer profile for LinkedIn that finds buyers, not competitors: the two fields most templates miss, and how to turn it into a search.
+LinkedIn connection request limits in 2026 Daily and weekly limits, acceptance rate, and the signs before a restriction.
+LinkedIn weekly invitation limit in 2026: reset and recovery How LinkedIn's weekly invitation limit works, when it resets, what to do when you hit it, and why bypass tricks put the account at more risk.

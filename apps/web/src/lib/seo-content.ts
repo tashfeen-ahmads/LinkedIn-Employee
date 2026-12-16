@@ -114,7 +114,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Free LinkedIn search vs Sales Navigator: the filters you lose, the commercial use limit, boolean traps that return nobody, and when the seat is worth it.",
     query: "linkedin prospecting without sales navigator",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     related: ["/guides/linkedin-prospecting", "/guides/ideal-customer-profile-for-linkedin", "/linkedin-automation-limits", "/guides/linkedin-weekly-invitation-limit"],
     owner: "scout",
   },
