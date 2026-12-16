@@ -28,6 +28,6 @@ describe("the Strategy Agent is told LinkedIn's own names", () => {
   });
 
   it("carries a new prompt version", () => {
-    expect(STRATEGY_PROMPT_VERSION).toBe("strategy/2026-12-11-monetization");
+    expect(STRATEGY_PROMPT_VERSION).toBe("strategy/2026-12-17-relearn");
   });
 });

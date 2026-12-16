@@ -14,6 +14,10 @@ export interface StrategyInput {
   want?: number;
   /** Who the owner says they actually sell to, after rejecting the suggestions. */
   guidance?: string;
+  /** What Nora learned from the full read, for a rewrite (rule 80). */
+  learned?: string;
+  /** The unapproved suggestions a rewrite replaces. */
+  replacing?: string[];
 }
 
 /**
@@ -36,6 +40,7 @@ export async function runStrategyAgent(ctx: AgentContext, input: StrategyInput):
     input.websiteUrl ||
     input.description?.trim() ||
     input.websiteText ||
+    input.learned?.trim() ||
     input.existingProfiles?.length;
   if (!hasMaterial) {
     throw new Error(

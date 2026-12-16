@@ -1,6 +1,6 @@
 import { VOICE_RULES } from "@le/shared";
 
-export const STRATEGY_PROMPT_VERSION = "strategy/2026-12-11-monetization";
+export const STRATEGY_PROMPT_VERSION = "strategy/2026-12-17-relearn";
 
 export const STRATEGY_SYSTEM = `You are the Strategy Agent for a B2B sales team. You read what a company publishes about itself and produce the targeting and messaging foundation the rest of the system runs on.
 
@@ -72,8 +72,40 @@ export function strategyUserPrompt(input: {
    * the owner knows who pays them and a website only implies it.
    */
   guidance?: string;
+  /**
+   * What Nora learned by reading the business properly (rule 80): the whole
+   * site, the company's LinkedIn page and the rep's own profile. Present only
+   * on a rewrite, which replaces the suggestions written from the quick read.
+   */
+  learned?: string;
+  /** The unapproved suggestions this rewrite replaces. Only read alongside `learned`. */
+  replacing?: string[];
 }): string {
   const parts: string[] = [];
+  const learned = input.learned?.trim();
+  if (learned) {
+    parts.push(
+      "Nora has now read this business properly: its whole website, its LinkedIn company page and the owner's own LinkedIn profile. What it found is below. The earlier Customer Profiles were written from a quick read of the homepage, before any of this, and nobody approved them.\n",
+      "Write 3 to 5 Customer Profiles again from everything you now know. Keep a segment that still holds, under the same name, sharpened by what was learned; drop one the facts contradict; add one the facts reveal. Every one must still be somebody who would PAY this company, never somebody who does what it does.\n",
+      "These facts were read by us and not yet checked by the owner. Use them to understand what is sold and to whom. Never quote a price, a client or a result from them as certain.\n",
+      `<learned>\n${learned}\n</learned>\n`,
+    );
+    if (input.replacing?.length) {
+      parts.push(`The suggestions being replaced:\n${input.replacing.map((name) => `- ${name}`).join("\n")}\n`);
+    }
+    if (input.existingProfiles?.length) {
+      parts.push(
+        `Already approved or in use, do not repeat:\n${input.existingProfiles.map((p) => `- ${p.name}${p.summary ? `: ${p.summary}` : ""}`).join("\n")}\n`,
+      );
+    }
+    if (input.websiteUrl) parts.push(`Website: ${input.websiteUrl}`);
+    if (input.linkedinCompanyUrl) parts.push(`LinkedIn: ${input.linkedinCompanyUrl}`);
+    if (input.description) parts.push(`\nWhat they told us about themselves:\n${input.description}`);
+    parts.push(
+      "\nOrder the Customer Profiles by priority, 1 being the segment to pursue first. Justify that ordering through the priority field alone; do not add commentary outside the schema.",
+    );
+    return parts.join("\n");
+  }
   const expanding = (input.existingProfiles?.length ?? 0) > 0;
   const guidance = input.guidance?.trim();
   if (guidance) {

@@ -31,3 +31,30 @@ describe("runStrategyAgent's material check", () => {
     await expect(outcome).rejects.not.toThrow(/LinkedIn page alone/);
   });
 });
+
+/*
+ * Rule 80: a rewrite hands Sage what Nora learned, names the suggestions it
+ * replaces, and still forbids repeating anything approved or in use.
+ */
+describe("the rewrite's prompt", () => {
+  it("carries the learned facts, the suggestions it replaces and the ones it must keep", async () => {
+    const { strategyUserPrompt } = await import("../src/prompts/strategy.js");
+    const prompt = strategyUserPrompt({
+      learned: "What they sell:\n- Drain cleaning",
+      replacing: ["Ops leaders"],
+      existingProfiles: [{ name: "Property managers" }],
+    });
+    expect(prompt).toContain("<learned>\nWhat they sell:\n- Drain cleaning\n</learned>");
+    expect(prompt).toMatch(/being replaced:\n- Ops leaders/);
+    expect(prompt).toMatch(/do not repeat:\n- Property managers/);
+    expect(prompt).toMatch(/not yet checked by the owner/);
+    // Not the "write N more" prompt: a rewrite replaces the list.
+    expect(prompt).not.toMatch(/MORE, each reaching/);
+  });
+
+  it("a rewrite carrying only learned facts reaches the model", async () => {
+    const call = vi.fn();
+    const withClient = { client: { models: { writer: "w" }, call } } as never;
+    await expect(runStrategyAgent(withClient, { learned: "What they sell:\n- Drains" })).rejects.not.toThrow(/LinkedIn page alone/);
+  });
+});

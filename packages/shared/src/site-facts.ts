@@ -228,3 +228,76 @@ export function renderSellerBrief(brief: SellerBrief | null | undefined): string
   lines.push(`Pricing: ${brief.pricing}`);
   return lines.join("\n");
 }
+
+/**
+ * What a research run learned, as the lines Sage reads when it rewrites the
+ * strategies (rule 80). Pure.
+ *
+ * Whole facts or none: a list is capped by count, never a fact cut mid-way
+ * (rule 11). These are facts Nora read, not facts the owner confirmed, so
+ * they go only to the agent that writes *suggestions* a person then approves
+ * (rule 9), never to a writer whose words reach a prospect.
+ */
+export function learnedFactsText(facts: SiteFacts): string {
+  const lines: string[] = [];
+  if (facts.services.length) {
+    lines.push(
+      `What they sell:\n${facts.services
+        .slice(0, 12)
+        .map((s) => `- ${s.name}${s.description ? `: ${s.description}` : ""}${s.price ? ` (${s.price})` : ""}`)
+        .join("\n")}`,
+    );
+  }
+  if (facts.whoTheyServe.length) lines.push(`Who they say they serve:\n${facts.whoTheyServe.slice(0, 10).map((w) => `- ${w.text}`).join("\n")}`);
+  if (facts.proof.length) {
+    lines.push(`Proof they show:\n${facts.proof.slice(0, 8).map((p) => `- ${p.client ? `${p.client}: ` : ""}${p.text}`).join("\n")}`);
+  }
+  if (facts.differentiators.length) lines.push(`What they say makes them different:\n${facts.differentiators.slice(0, 6).map((d) => `- ${d.text}`).join("\n")}`);
+  lines.push(`Pricing: ${facts.pricing.published ? facts.pricing.summary : "Not published"}`);
+  return lines.join("\n\n");
+}
+
+/**
+ * What to do with a finished research run the strategies have not been
+ * rewritten from (rule 80). Pure: the worker's automatic rewrite, the button
+ * it offers instead, and the notice on the strategy screens all read it.
+ *
+ * - `none`: nothing to learn from, already done for this run, still reading,
+ *   or no business for Sage to write under yet.
+ * - `offer`: a person decides. Somebody approved a strategy or built a
+ *   campaign from one, so the suggestions are somebody's work now; or the run
+ *   never read LinkedIn, so the deeper read may still be coming.
+ * - `rewrite`: Sage rewrites the suggestions on its own, once.
+ */
+export type RelearnPlan = "none" | "offer" | "rewrite";
+
+export function relearnPlan(input: {
+  /** `countSiteFacts` of the run. */
+  facts: number;
+  /** A rewrite was already queued for this run. */
+  alreadyRelearned: boolean;
+  /** A research run is still reading. */
+  researchRunning: boolean;
+  /** The run read the company's LinkedIn page or the rep's own profile. */
+  readLinkedIn: boolean;
+  hasBusiness: boolean;
+  strategiesApproved: number;
+  /** Campaigns built from any strategy, launched or not. */
+  campaignsFromStrategies: number;
+}): RelearnPlan {
+  if (input.facts <= 0 || input.alreadyRelearned || input.researchRunning || !input.hasBusiness) return "none";
+  if (input.strategiesApproved > 0 || input.campaignsFromStrategies > 0) return "offer";
+  return input.readLinkedIn ? "rewrite" : "offer";
+}
+
+/** The events a rewrite leaves: queued (keyed on the research run) and done. */
+export const RELEARN_QUEUED = "strategy.relearn_queued";
+export const RELEARN_DONE = "strategy.relearned";
+export const RELEARN_SKIPPED = "strategy.relearn_skipped";
+
+/** Whether a run's pages include a LinkedIn read (rule 78): a company page or a personal profile. */
+export function readLinkedInPage(pages: readonly { url?: unknown }[] | null | undefined): boolean {
+  return (pages ?? []).some(
+    (p) => typeof p?.url === "string" && /^https?:\/\/([a-z0-9-]+\.)?linkedin\.com\/(company|showcase|in)\//i.test(p.url),
+  );
+}

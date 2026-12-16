@@ -1,6 +1,6 @@
 import { PITCH_MAX_CHARS, PITCH_VARIANTS_MAX, PITCH_VARIANTS_MIN, VOICE_RULES } from "@le/shared";
 
-export const PITCH_PROMPT_VERSION = "pitch/2026-10-19-human";
+export const PITCH_PROMPT_VERSION = "pitch/2026-12-17-confirmed-facts";
 
 export const PITCH_SYSTEM = `You write the one-line pitches a business uses on LinkedIn.
 

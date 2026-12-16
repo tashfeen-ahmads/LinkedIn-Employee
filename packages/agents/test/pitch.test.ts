@@ -391,3 +391,53 @@ describe("the conversation read reaches the writer", () => {
     expect(prompt).toContain("Reply in English");
   });
 });
+
+/*
+ * Rule 80: the facts the owner confirmed reach the offer and the opener
+ * written at seeding and on request. Unconfirmed, the prompt is exactly what
+ * it was before anybody confirmed anything.
+ */
+describe("confirmed facts in the offer and the opener", () => {
+  const confirmed = {
+    companyName: "Acme",
+    oneLiner: "We do a thing.",
+    services: ["Drain cleaning: Clears drains. (from $149)"],
+    proof: ["Oak Street: 40 units re-piped"],
+    whoWeServe: ["Charlotte homeowners"],
+    differentiators: [],
+    pricing: "Service call $89",
+    confirmed: true,
+  };
+  const unconfirmed = { ...confirmed, services: ["A thing."], proof: [], whoWeServe: [], pricing: "Not published", confirmed: false };
+  const profiles = [{ name: "Homeowners", summary: "People who own homes.", pains: ["Leaks"] }];
+
+  it("the offer gets the confirmed services and proof", async () => {
+    const { ctx, sent } = recordingCtx(SET);
+    await writePitch(ctx, { business, knowledge: [], seller: confirmed });
+    expect(sent[0]!.user).toContain("Drain cleaning: Clears drains. (from $149)");
+    expect(sent[0]!.user).toContain("Oak Street: 40 units re-piped");
+    expect(sent[0]!.user).toMatch(/as the owner confirmed it/);
+  });
+
+  it("the opener gets them as context", async () => {
+    const { ctx, sent } = recordingCtx(HOOK_SET);
+    await writeHooks(ctx, { business, profiles, seller: confirmed });
+    expect(sent[0]!.user).toContain("Charlotte homeowners");
+  });
+
+  it("unconfirmed, the offer's prompt is byte for byte what it was", async () => {
+    const [a, b, c] = [recordingCtx(SET), recordingCtx(SET), recordingCtx(SET)];
+    await writePitch(a.ctx, { business, knowledge: [] });
+    await writePitch(b.ctx, { business, knowledge: [], seller: unconfirmed });
+    await writePitch(c.ctx, { business, knowledge: [], seller: null });
+    expect(b.sent[0]!.user).toBe(a.sent[0]!.user);
+    expect(c.sent[0]!.user).toBe(a.sent[0]!.user);
+  });
+
+  it("unconfirmed, the opener's prompt is byte for byte what it was", async () => {
+    const [a, b] = [recordingCtx(HOOK_SET), recordingCtx(HOOK_SET)];
+    await writeHooks(a.ctx, { business, profiles });
+    await writeHooks(b.ctx, { business, profiles, seller: unconfirmed });
+    expect(b.sent[0]!.user).toBe(a.sent[0]!.user);
+  });
+});

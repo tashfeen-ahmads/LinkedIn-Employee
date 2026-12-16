@@ -1,6 +1,6 @@
 import { HOOK_MAX_CHARS, HOOK_VARIANTS_MAX, HOOK_VARIANTS_MIN, RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
-export const HOOK_PROMPT_VERSION = "hook/2026-12-02-rapport-first";
+export const HOOK_PROMPT_VERSION = "hook/2026-12-17-confirmed-facts";
 
 export const HOOK_SYSTEM = `You write the opening lines a business uses on LinkedIn.
 

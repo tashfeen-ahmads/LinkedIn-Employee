@@ -5,6 +5,8 @@ import {
   PitchSetSchema,
   type BusinessProfile,
   type PitchSet,
+  renderSellerBrief,
+  type SellerBrief,
 } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 import { renderKnowledge } from "./knowledge.js";
@@ -28,6 +30,12 @@ export interface PitchInput {
   instruction?: string;
   /** The lines being rewritten, when there are any. */
   current?: string[];
+  /**
+   * What the seller does (rule 80). Read only when the owner confirmed it:
+   * an unconfirmed brief is the profile's own fields, already above, so the
+   * prompt is exactly what it was before anybody confirmed anything.
+   */
+  seller?: SellerBrief | null;
 }
 
 /**
@@ -54,6 +62,9 @@ export async function writePitch(ctx: AgentContext, input: PitchInput): Promise<
       `Business profile:\n${JSON.stringify(input.business, null, 2)}`,
       input.repName ? `\nThe pitch is sent by ${input.repName}, in the first person.` : "",
       `\nKnowledge base (the only product facts you may state):\n${renderKnowledge(input.knowledge)}`,
+      input.seller?.confirmed
+        ? `\nWhat the business does, as the owner confirmed it (these count as product facts you may state):\n${renderSellerBrief(input.seller)}`
+        : "",
       input.hooks?.length
         ? `\nThe opening angles this workspace already approved. Each pitch should be the natural second line to one of these, so the offer sounds like the person who sent the invitation:\n${input.hooks
             .map((hook) => `- ${hook}`)

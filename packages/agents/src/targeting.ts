@@ -245,6 +245,12 @@ export async function buildCampaign(
      */
     voice?: string;
     extraGuidance?: string;
+    /**
+     * What the seller does, read only when the owner confirmed it (rule 80).
+     * Unconfirmed, the business profile above is all there is, and the prompt
+     * is exactly what it was.
+     */
+    seller?: SellerBrief | null;
   },
 ): Promise<CheckedCampaignPlan> {
   const assets = [
@@ -255,6 +261,9 @@ export async function buildCampaign(
   const context = [
     `Business profile:\n${JSON.stringify(input.business, null, 2)}`,
     `Customer profile being targeted:\n${JSON.stringify(input.profile, null, 2)}`,
+    ...(input.seller?.confirmed
+      ? [`What the business does, as the owner confirmed it (context for what matters to these people; follow the rules on when to pitch):\n${renderSellerBrief(input.seller)}`]
+      : []),
     `The messages are sent by ${input.repName}${input.repTitle ? `, ${input.repTitle}` : ""}.`,
     ctaBrief(input.cta),
     assets.length

@@ -1,7 +1,7 @@
 import { RAPPORT_RULE, VOICE_RULES } from "@le/shared";
 
 export const FIT_SCORE_PROMPT_VERSION = "targeting.fit/2026-12-10-evidence";
-export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-10-no-ask-before-reply";
+export const CAMPAIGN_PROMPT_VERSION = "targeting.campaign/2026-12-17-confirmed-facts";
 export const INVITE_NOTE_PROMPT_VERSION = "targeting.invite-note/2026-12-10-title-is-thin";
 
 export const FIT_SCORE_SYSTEM = `You score how well each LinkedIn prospect matches an ideal customer profile. You are the filter that decides who a real salesperson contacts, so a wrong "high fit" wastes both people's time and burns a LinkedIn account's reputation.

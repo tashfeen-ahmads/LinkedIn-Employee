@@ -113,7 +113,8 @@ export type NeedsYouKind =
   | "invite_backlog"
   | "campaign_finished"
   | "campaign_sharing"
-  | "warm_replies_waiting";
+  | "warm_replies_waiting"
+  | "learned_unconfirmed";
 
 export interface NeedsYouItem {
   kind: NeedsYouKind;
@@ -248,6 +249,12 @@ export interface NeedsYouFacts {
    * failed, auto-send is on, or the plan holds every reply anyway.
    */
   warmRepliesWaiting?: number | null;
+  /**
+   * Nora read the business (site, company page, the rep's own profile) and
+   * nobody has confirmed what it found, so every writer still works from the
+   * one-line offer (rules 74 and 80). Optional: absent is nothing to check.
+   */
+  learnedUnconfirmed?: boolean;
 }
 
 function plural(n: number, one: string, many = `${one}s`): string {
@@ -565,6 +572,23 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
   }
 
   /*
+   * What Nora read about the business, waiting for a yes (rule 80). Until it
+   * is confirmed no message uses it, and on 16 Dec 2026 nobody in production
+   * had confirmed one, so every note fell back to the one-line offer.
+   */
+  if (facts.learnedUnconfirmed) {
+    items.push({
+      kind: "learned_unconfirmed",
+      title: "Check what Nora learned about your business.",
+      why: "Your messages use only what you confirm. Until then Nora describes you in one line.",
+      href: LEARNED_CONFIRM_HREF,
+      action: "Check it",
+      tone: "warning",
+      count: 1,
+    });
+  }
+
+  /*
    * Setup put off. The app opens before launching for somebody whose search
    * failed or who wants to look around first (rule 65), and the steps left are
    * still the only way anything is ever sent. Said once, here, so the way back
@@ -678,4 +702,7 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
  */
 
 /** The sentence for a day with nothing on the list. Never the word "None". */
+/** Where learned facts are confirmed once the app is open (Profile, Company). */
+export const LEARNED_CONFIRM_HREF = "/app/profile/company#website-research";
+
 export const NOTHING_NEEDS_YOU = "Nothing needs your attention. Here is what your agent did.";

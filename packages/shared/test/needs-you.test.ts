@@ -408,3 +408,14 @@ describe("warm replies waiting with auto-send off (audit 14 Dec 2026)", () => {
     expect(kinds(CALM)).toEqual([]);
   });
 });
+
+describe("what Nora learned, unconfirmed (rule 80)", () => {
+  it("is one row pointing at where it is confirmed, and none once confirmed", () => {
+    const row = needsYou({ ...CALM, learnedUnconfirmed: true }).find((i) => i.kind === "learned_unconfirmed")!;
+    expect(row.title).toBe("Check what Nora learned about your business.");
+    expect(row.href).toBe("/app/profile/company#website-research");
+    expect(row.why).toMatch(/only what you confirm/);
+    expect(kinds({ ...CALM, learnedUnconfirmed: false })).not.toContain("learned_unconfirmed");
+    expect(kinds(CALM)).not.toContain("learned_unconfirmed");
+  });
+});

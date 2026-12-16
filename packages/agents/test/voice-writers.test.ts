@@ -273,6 +273,39 @@ describe("the campaign writer rewrites a sequence that reads like a model", () =
   });
 });
 
+describe("the campaign writer and what the owner confirmed (rule 80)", () => {
+  const input = { business, profile, repName: "Rep", dailyInviteCap: 10, cta: { kind: "meeting" as const, label: null, url: null } };
+  const clean = plan("Hi {{first_name}}, thanks for connecting. How long have you been in the trade?");
+  const seller = {
+    companyName: "Acme",
+    oneLiner: "We answer missed calls.",
+    services: ["After-hours line: Answers every call after five."],
+    proof: ["Oak Street Plumbing: 40 calls caught a week"],
+    whoWeServe: ["Plumbing owners"],
+    differentiators: [],
+    pricing: "Not published",
+    confirmed: true,
+  };
+  const prompt = async (extra: Record<string, unknown>) => {
+    const { ctx, systems } = scriptedCtx([clean]);
+    await buildCampaign(ctx, { ...input, ...extra } as never);
+    return JSON.stringify(systems[0]);
+  };
+
+  it("gets the confirmed services and proof", async () => {
+    const text = await prompt({ seller });
+    expect(text).toContain("After-hours line");
+    expect(text).toContain("Oak Street Plumbing: 40 calls caught a week");
+  });
+
+  it("unconfirmed or absent, the prompt is exactly what it was", async () => {
+    const before = await prompt({});
+    expect(await prompt({ seller: { ...seller, confirmed: false } })).toBe(before);
+    expect(await prompt({ seller: null })).toBe(before);
+    expect(before).not.toContain("After-hours line");
+  });
+});
+
 describe("invite notes that read like a template", () => {
   const prospect = {
     providerId: "p1",

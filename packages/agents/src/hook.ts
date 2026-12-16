@@ -6,6 +6,8 @@ import {
   type BusinessProfile,
   type CustomerProfile,
   type HookSet,
+  renderSellerBrief,
+  type SellerBrief,
 } from "@le/shared";
 import { callStructured, type AgentContext } from "./client.js";
 import { HOOK_PROMPT_VERSION, HOOK_SYSTEM } from "./prompts/hook.js";
@@ -19,6 +21,12 @@ export interface HookInput {
   instruction?: string;
   /** The lines being rewritten, when there are any. */
   current?: string[];
+  /**
+   * What the seller does (rule 80). Read only when the owner confirmed it:
+   * an unconfirmed brief is the profile's own fields, already above, so the
+   * prompt is exactly what it was before anybody confirmed anything.
+   */
+  seller?: SellerBrief | null;
 }
 
 /**
@@ -44,6 +52,9 @@ export async function writeHooks(ctx: AgentContext, input: HookInput): Promise<H
       `Business profile:\n${JSON.stringify(input.business, null, 2)}`,
       input.repName ? `\nSent by ${input.repName}, in the first person.` : "",
       `\nWho these open a conversation with:\n${JSON.stringify(input.profiles, null, 2)}`,
+      input.seller?.confirmed
+        ? `\nWhat the business does, as the owner confirmed it (context for who to open with, never pitched in an opener):\n${renderSellerBrief(input.seller)}`
+        : "",
       input.current?.length
         ? `\nThe current openers, which you are rewriting:\n${input.current.map((line) => `- ${line}`).join("\n")}`
         : "",
