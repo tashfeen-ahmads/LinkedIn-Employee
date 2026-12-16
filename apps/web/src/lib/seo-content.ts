@@ -158,7 +158,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "What AI SDRs cost in 2026 by type of tool, what a human or outsourced SDR really costs, the hidden costs both carry, and where to start free.",
     query: "ai sdr pricing",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-16",
     related: ["/pricing", "/guides/ai-sdr-vs-human-sdr", "/alternatives", "/guides/best-ai-sdr-for-linkedin"],
     owner: "sage",
   },

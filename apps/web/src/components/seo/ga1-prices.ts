@@ -90,6 +90,8 @@ export const PLAN_FIGURES = {
   agentTop: 3_750,
   /** One sender on a cloud LinkedIn sequencer, per month. */
   sequencerSender: 79,
+  /** One seat on a LinkedIn-first AI SDR, top of the published per-seat range, per month. */
+  linkedinFirstSeat: 199,
 } as const;
 
 /*
