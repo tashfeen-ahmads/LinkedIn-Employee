@@ -1,0 +1,20 @@
+{
+  "property": "sc-domain:norasdr.com",
+  "rows": [],
+  "totals": {
+    "clicks": 0,
+    "impressions": 0,
+    "ctr": 0,
+    "position": 0
+  },
+  "totals_source": null,
+  "totals_complete": false,
+  "quick_wins": [],
+  "warnings": [],
+  "row_count": 0,
+  "error": "Permission denied for property 'sc-domain:norasdr.com'. The signed-in Google account has no access to it: add that account (a service account email, or your own) in Google Search Console > Settings > Users and permissions, or use your own account with CLAUDE_SEO_GOOGLE_AUTH=adc after gcloud auth application-default login.",
+  "date_range": {
+    "start": "2026-09-15",
+    "end": "2026-12-13"
+  }
+}

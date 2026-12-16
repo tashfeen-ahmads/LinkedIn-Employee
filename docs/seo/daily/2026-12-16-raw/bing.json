@@ -1,0 +1,11 @@
+{
+ "GetQueryStats": [],
+ "GetPageStats": [],
+ "GetRankAndTrafficStats": [],
+ "GetCrawlStats": [],
+ "GetUrlSubmissionQuota": {
+  "__type": "UrlSubmissionQuota:#Microsoft.Bing.Webmaster.Api",
+  "DailyQuota": 100,
+  "MonthlyQuota": 1600
+ }
+}

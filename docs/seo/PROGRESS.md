@@ -2,6 +2,18 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-16 (later): Batch 3 + launch funnel fixes (deployed b96c5b1)
+
+**Daily pull:** GSC and Bing 0 data (verified today; GSC says "processing data"). URL Inspection: 44 of 50 indexed. Report `docs/seo/daily/2026-12-16.md`. GA4 still not installed (owner decision pending).
+
+**Batch 3** (body-only, 6 agents each, every rater dimension 90+, gatekeeper READY): linkedin-prospecting, linkedin-prospecting-without-sales-navigator, best-ai-sdr-for-linkedin, ai-sdr-pricing, ai-sdr-vs-human-sdr. Owner items: linkedin-prospecting about 4,760 words (about 2x SERP median) and without-sales-navigator about 3,300 (median about 2,000); left uncut.
+
+**Live check:** 5 URLs 200, self canonical, index/follow, in sitemap; app.norasdr.com/pricing 301; edge cache hit. IndexNow 200 (5 URLs). Bing SubmitUrlBatch 200 (all 50 sitemap URLs earlier today, then the 5). GSC Request indexing: best-ai-sdr-for-linkedin done; quota exceeded after that.
+
+**GSC queue for 2026-12-17:** linkedin-prospecting, ai-sdr-vs-human-sdr, withdraw-pending-linkedin-invitations, linkedin-automation-tool-bans, tools/connection-note-checker.
+
+**Product (same deploy, rule 79):** launch step launches every built list; first launch works on the campaign page; reconnect banner keeps a built list on the launch step; stuck LinkedIn sign-in offers Try again after 30 min; `launch.blocked` events; "Your list is ready" email; idle release waits 30 days for workspaces that never launched, with a warning email 3 days first; plain wording on the launch step.
+
 ## 2026-12-16: Search Console and Bing verified
 
 - **Google:** URL-prefix property `https://norasdr.com/` (account A, beside implenix.net). Verified by the HTML file `apps/web/public/googleb8fa6336a30fd348.html`. **Never delete that file**, or the property loses verification. A Domain property was not possible: norasdr.com DNS is on Vercel nameservers in an account we cannot reach. `sitemap.xml` submitted.
