@@ -197,6 +197,31 @@ export function launchCampaignEmail(input: MarketingInput & { hasCampaign: boole
   });
 }
 
+/**
+ * A day after somebody reached setup's launch step and did not launch
+ * (rule 79). Keyed to the list, not to the signup: 21 drafts sat built and
+ * queued on 16 Dec 2026, and the day-three email had long gone stale for most
+ * of the people who built them.
+ */
+export function listReadyEmail(input: MarketingInput & { people: number; lists: number }): EmailMessage {
+  const who = input.people === 1 ? "1 person" : `${input.people} people`;
+  const lines = [
+    input.lists > 1
+      ? `Your ${input.lists} lists are built: ${who}, each with a note written for them from their own profile.`
+      : `Your list is built: ${who}, each with a note written for them from their own profile.`,
+    "Nothing has been sent. Read the names and the notes, choose who answers replies, and launch when you are happy.",
+    `It starts gently: ${LINKEDIN_LIMITS.invitesPerDayStart} invitations on the first day, spread across your working hours.`,
+  ];
+  return marketing(input, {
+    subject: `Your list of ${who} is ready`,
+    title: "Your list is ready to launch",
+    preheader: "Read it, then launch. Nothing goes out until you do.",
+    body: [paragraph(greet(input)), ...lines.map(paragraph)].join(""),
+    cta: { label: "Review and launch", path: "/onboarding?step=launch" },
+    text: [greet(input), "", ...lines],
+  });
+}
+
 /** Day five: Sales Navigator versus regular, and how pacing protects the account. */
 export function tipsEmail(input: MarketingInput): EmailMessage {
   const L = LINKEDIN_LIMITS;
