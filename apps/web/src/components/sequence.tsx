@@ -109,7 +109,7 @@ const VARIABLE_LABEL: Record<string, string> = {
   company: "company",
 };
 
-function withVariables(body: string): React.ReactNode {
+export function withVariables(body: string): React.ReactNode {
   const parts = body.split(/\{\{\s*(\w+)\s*\}\}/g);
   if (parts.length === 1) return body;
   return parts.map((part, i) =>

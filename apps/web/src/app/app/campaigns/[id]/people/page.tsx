@@ -10,6 +10,7 @@ import { label } from "@/lib/labels";
 import { FIND_MORE_BATCH, listInWords, loadCampaign, nameOf, personOf, ruleStrings } from "../data";
 import { findMore, removeFromCampaign, retryFailed, saveInviteNote } from "../actions";
 import { sectionHref } from "../sections";
+import { PersonAvatar } from "@/components/person";
 
 /**
  * Who is on the list, and what each of them receives.
@@ -211,7 +212,7 @@ export default async function CampaignPeoplePage({
         ) : shown.length === 0 ? (
           <Empty title="Nobody here.">Nobody on this list is in that state right now.</Empty>
         ) : (
-          <ul className="prospect-list">
+          <ul className="pp-list">
             {shown.map((row) => {
               const prospect = personOf(row);
               if (!prospect) return null;
@@ -230,15 +231,28 @@ export default async function CampaignPeoplePage({
               });
 
               return (
-                <li key={row.id} className="card prospect-card">
-                  <div className="between">
-                    <div className="stack-1 grow">
-                      <div className="cluster">
+                <li key={row.id} className="pp-card">
+                  {/* A profile card the way LinkedIn draws one: a band of
+                      colour, the person's mark over its edge, the name in
+                      bold and what they do under it. Our colours. */}
+                  <span className="pp-cover" aria-hidden="true" />
+                  <div className="pp-top">
+                    <PersonAvatar name={name} size="lg" />
+                    <div className="pp-who">
+                      <p className="pp-name">
                         <a href={profileHref(prospect.linkedin_url) ?? undefined} target="_blank" rel="noreferrer">
-                          <strong>{name}</strong>
+                          {name}
                         </a>
+                      </p>
+                      <p className="pp-headline">{prospect.title ?? prospect.headline ?? "No title given"}</p>
+                      {prospect.company || prospect.location ? (
+                        <p className="pp-meta">
+                          {[prospect.company, prospect.location].filter(Boolean).join(" · ")}
+                        </p>
+                      ) : null}
+                      <div className="pp-chips">
                         {prospect.fit_score !== null ? (
-                          <span className="pill plain tiny nums" title="How closely they match the strategy, out of 100">
+                          <span className="pill accent tiny nums" title="How closely they match the strategy, out of 100">
                             Match {prospect.fit_score}
                           </span>
                         ) : null}
@@ -246,14 +260,9 @@ export default async function CampaignPeoplePage({
                           {label(row.status)}
                         </span>
                       </div>
-                      <p className="small muted">
-                        {prospect.title ?? prospect.headline ?? "No title given"}
-                        {prospect.company ? ` · ${prospect.company}` : ""}
-                        {prospect.location ? ` · ${prospect.location}` : ""}
-                      </p>
                     </div>
                     {queued ? (
-                      <form action={removeFromCampaign}>
+                      <form action={removeFromCampaign} className="pp-remove">
                         <input type="hidden" name="campaignProspectId" value={row.id} />
                         <input type="hidden" name="campaignId" value={campaign.id} />
                         <input type="hidden" name="prospectName" value={name} />
@@ -267,7 +276,7 @@ export default async function CampaignPeoplePage({
                   </div>
 
                   {prospect.fit_reasons?.length ? (
-                    <div className="stack-1">
+                    <div className="stack-1 pp-why">
                       <p className="tiny subtle">Why this person</p>
                       <ul className="bullets small muted">
                         {prospect.fit_reasons.map((reason) => (
@@ -280,7 +289,7 @@ export default async function CampaignPeoplePage({
                   {/* What this person actually receives. Until notes existed
                       everyone in a campaign got identical words, and this is
                       the screen where that is now visible before it is sent. */}
-                  <div className="stack-2">
+                  <div className="stack-2 pp-note">
                     <div className="cluster">
                       <p className="tiny subtle">Their connection note</p>
                       {row.invite_note_edited ? (

@@ -1,6 +1,6 @@
 import { BRAND } from "@le/shared";
 import { NavIcon } from "./icons";
-import type { SequenceStep } from "./sequence";
+import { withVariables, type SequenceStep } from "./sequence";
 
 /*
  * The application's drawing of a sequence, kept apart from `sequence.tsx` so
@@ -19,39 +19,43 @@ function stepIcon(step: SequenceStep, i: number, steps: SequenceStep[]): string 
 }
 
 /**
- * The sequence as a numbered path: one row per step, its timing on the right,
- * and a lock beside every timing the product sets rather than the person. The
- * reason a timing is fixed is written under the step, never left to a tooltip,
- * because rule 52 says the steps the product owns carry the reason they are
- * not editable. Message bodies live in the copy form, where they are edited.
+ * The sequence as a vertical timeline: a spine with one node per step, each
+ * step a card saying what it is, when it happens and, for a message, how it
+ * reads, drawn as the bubble it arrives as. A lock sits beside every timing
+ * the product sets rather than the person, and the reason is written under
+ * the step, never left to a tooltip (rule 52: the steps the product owns
+ * carry the reason they are not editable). The words are edited in the form
+ * below the drawing; the bubble is a preview of what is saved.
  */
 export function SequencePath({ steps }: { steps: SequenceStep[] }) {
   return (
-    <ol className="seq">
+    <ol className="tl">
       {steps.map((step, i) => (
-        <li key={`${step.label}-${i}`} className="seq-step">
-          <span className="seq-num" aria-hidden="true">
-            {i + 1}
-          </span>
-          <span className="seq-icon" aria-hidden="true">
+        <li key={`${step.label}-${i}`} className="tl-step" data-kind={step.kind ?? "message"}>
+          <span className="tl-node" aria-hidden="true">
             <NavIcon name={stepIcon(step, i, steps)} />
           </span>
-          <div className="seq-body">
-            <p className="seq-label">
-              {step.label}
-              {step.variant ? <span className="pill plain tiny">{step.variant}</span> : null}
+          <div className="tl-card">
+            <div className="tl-head">
+              <span className="tl-num">Step {i + 1}</span>
+              <p className="tl-label">
+                {step.label}
+                {step.variant ? <span className="pill plain tiny">{step.variant}</span> : null}
+              </p>
+              {step.fixed ? (
+                <span className="tl-owner">
+                  <NavIcon name="lock" className="tl-lock" />
+                  Set by {BRAND.name}
+                </span>
+              ) : null}
+            </div>
+            <p className="tl-when">
+              <NavIcon name="clock" className="tl-clock" />
+              {step.when}
             </p>
+            {step.body ? <p className="tl-bubble">{withVariables(step.body)}</p> : null}
+            {step.fixed ? <p className="tl-why">{step.fixed}</p> : null}
           </div>
-          <div className="seq-when">
-            <span className="small">{step.when}</span>
-            {step.fixed ? (
-              <span className="tiny subtle seq-fixed">
-                <NavIcon name="lock" className="seq-lock" />
-                Set by {BRAND.name}
-              </span>
-            ) : null}
-          </div>
-          {step.fixed ? <p className="seq-why tiny subtle prose">{step.fixed}</p> : null}
         </li>
       ))}
     </ol>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { CTA_DEFINITIONS, campaignRunLabel } from "@le/shared";
+import { CTA_DEFINITIONS, campaignRunLabel, stagesFor } from "@le/shared";
+import { CampaignBand, shareNote } from "@/components/campaign-band";
 import { PageHeader } from "@/components/page";
 import { NavIcon } from "@/components/icons";
 import { SectionLayout, SectionNav, type SectionNavItem } from "@/components/section-nav";
@@ -39,8 +40,23 @@ export default async function CampaignLayout({
   // (rule 79), so the header's button takes somebody there to answer it.
   const first = campaign.status === "draft" ? (await readFirstLaunch(await createClient(), view.session.workspaceId)).first : false;
 
+  // The goal decides the last number, as it decides the funnel (rule 29).
+  const lastStage = stagesFor(view.cta.kind).some((stage) => stage.key === "meetings")
+    ? { label: "Meetings", value: view.counts.meetings }
+    : { label: "Interested", value: view.counts.positive };
+
   return (
     <>
+      <CampaignBand
+        stats={[
+          { label: "On the list", value: view.rows.length },
+          { label: "Still to invite", value: view.actionable },
+          { label: "Invited", value: view.counts.invited },
+          { label: "Accepted", value: view.counts.accepted, note: shareNote(view.counts.accepted, view.counts.invited, "invited") },
+          { label: "Replied", value: view.counts.replied, note: shareNote(view.counts.replied, view.counts.accepted, "accepted") },
+          lastStage,
+        ]}
+      >
       <PageHeader
         crumbs={[{ href: "/app/campaigns", label: "Campaigns" }]}
         title={campaign.name}
@@ -132,6 +148,7 @@ export default async function CampaignLayout({
           </>
         }
       />
+      </CampaignBand>
       <SectionLayout nav={<SectionNav label="Campaign sections" items={menuItems(view)} />}>{children}</SectionLayout>
     </>
   );

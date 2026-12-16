@@ -21,6 +21,7 @@ import { FirstLaunchFields } from "@/components/first-launch";
 import { readFirstLaunch } from "@/lib/launch-lines";
 import { AUTONOMY_ROLES } from "@/lib/autonomy";
 import { createClient } from "@/lib/supabase-server";
+import { PersonHead } from "@/components/person";
 
 /**
  * A campaign's overview: is it sending, how is it doing, and what happens
@@ -282,75 +283,34 @@ export default async function CampaignOverviewPage({
             Nobody is on this list yet. Nothing is sent until you launch.
           </p>
         ) : (
-          <div className="table-scroll table-flush card-rows">
-            <table>
-              <thead>
-                <tr>
-                  <th>Prospect</th>
-                  <th>Company</th>
-                  <th>Stage</th>
-                  <th>Last touch</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recent.map(({ row, prospect, touched }) => {
-                  const name = nameOf(prospect);
-                  return (
-                    <tr key={row.id}>
-                      <td data-label="Prospect">
-                        <span className="prospect-who">
-                          <span
-                            className="prospect-initials"
-                            aria-hidden="true"
-                          >
-                            {initialsOf(name)}
-                          </span>
-                          <span className="strongish">{name}</span>
-                        </span>
-                      </td>
-                      <td
-                        data-label="Company"
-                        className="muted prospect-company"
-                      >
-                        {prospect.company ?? ""}
-                      </td>
-                      <td data-label="Stage">
-                        <span
-                          className={`pill plain tiny ${stageTone(row.status)}`}
-                        >
-                          {label(row.status)}
-                        </span>
-                      </td>
-                      <td data-label="Last touch" className="muted nums">
-                        {touched ? (
-                          <time dateTime={isoAttr(touched)} title={formatDate(touched, viewerTimezone)}>
-                            {formatWhen(touched, viewerTimezone)}
-                          </time>
-                        ) : (
-                          "Not yet"
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="cd-people">
+            {recent.map(({ row, prospect, touched }) => {
+              const name = nameOf(prospect);
+              return (
+                <li key={row.id} className="cd-person">
+                  <PersonHead
+                    label={name}
+                    name={<span>{name}</span>}
+                    headline={[prospect.title, prospect.company].filter(Boolean).join(" at ") || undefined}
+                  />
+                  <span className={`pill plain tiny ${stageTone(row.status)}`}>{label(row.status)}</span>
+                  <span className="cd-person-when tiny subtle nums">
+                    {touched ? (
+                      <time dateTime={isoAttr(touched)} title={formatDate(touched, viewerTimezone)}>
+                        {formatWhen(touched, viewerTimezone)}
+                      </time>
+                    ) : (
+                      "Not yet"
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </Section>
     </>
   );
-}
-
-/** Two letters for a prospect's mark, never an empty circle. */
-function initialsOf(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean);
-  return (
-    parts
-      .slice(0, 2)
-      .map((part) => part[0]!)
-      .join("") || "?"
-  ).toUpperCase();
 }
 
 /**
