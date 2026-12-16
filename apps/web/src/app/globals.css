@@ -94,6 +94,51 @@
   --ink-band-text:   #F4F5F9;
   --ink-band-muted:  #A7ADBF;
 
+  /*
+   * The dark world of the marketing site: the home hero, every second band of
+   * the home page, the closing band, the header and the footer. One world in
+   * both themes, like the auth panel, because it is the brand's own ground and
+   * not the reader's preference. A deep ink rather than black, so a glow can
+   * still be seen on it, and an electric violet travelling to cyan for the
+   * one highlight a band gets. `.nx-dark` maps the page's own tokens onto
+   * these, so a component inside a dark band needs no second set of rules.
+   */
+  --nx-ink-0:         #04061A;
+  --nx-ink-1:         #080C24;
+  --nx-ink-2:         #10163A;
+  --nx-ink-3:         #182050;
+  --nx-line:          #252E5C;
+  --nx-line-strong:   #3A4580;
+  --nx-text:          #F2F3FF;
+  --nx-text-muted:    #B2B8D9;
+  --nx-text-subtle:   #8F96BC;
+  --nx-violet:        #7C5CFF;
+  --nx-violet-ink:    #B9AEFF;
+  --nx-violet-hover:  #D2CBFF;
+  --nx-violet-soft:   #221D5C;
+  --nx-violet-line:   #4A3FA8;
+  --nx-cyan:          #22D3EE;
+  --nx-cyan-ink:      #6BE6F5;
+  --nx-magenta:       #C155FF;
+  /* Text on the button gradient is white, so the gradient stays deep enough
+     to hold 4.5:1 at both ends. */
+  --nx-btn-grad:      linear-gradient(110deg, #6A45FF 0%, #3D5BF0 100%);
+  --nx-grad-text:     linear-gradient(100deg, #B9A6FF 0%, #8FB0FF 48%, #6BE6F5 100%);
+  /* The product, drawn: mockup cards are light in both themes, the way the
+     product's own screens look, floating on the dark ground. */
+  --nx-mock:          #FFFFFF;
+  --nx-mock-ink:      #0F1117;
+  --nx-mock-muted:    #4F5770;
+  --nx-mock-line:     #E4E7F0;
+  --nx-mock-sunken:   #F2F4F9;
+  /* The connect button in a drawn profile card: our blue, not the network's. */
+  --nx-connect:       #4F46E5;
+  --nx-connect-ink:   #FFFFFF;
+  --nx-mark-bg:       #EDE9FF;
+  --nx-mark-ink:      #4B32D9;
+  --nx-ok-bg:         #DDF6EE;
+  --nx-ok-ink:        #0B7A66;
+
   /* The operator console's rail: one dark world in both themes, so an operator
      can tell at a glance they are in the console and not in a customer's app. */
   --console-rail:             #0E1222;
@@ -4196,15 +4241,51 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 
 /* ------------------------------------------------------------ the header */
 
-/* A full-width bar on the page's own ground, one line on a laptop and 68px
-   tall. Sticky, so it carries its own surface and a hairline beneath it. */
+/*
+ * The dark world, as a set of token values. Anything inside reads `--text`,
+ * `--border` and `--accent` as usual and gets the dark band's versions, which
+ * is what lets the ramp chart, the buttons and the menu sit on a dark band
+ * without a second rule each. Values only: what a dark band looks like is the
+ * band's own rule.
+ */
+.nx-dark {
+  color-scheme: dark;
+  --text: var(--nx-text);
+  --text-muted: var(--nx-text-muted);
+  --text-subtle: var(--nx-text-subtle);
+  --text-inverse: var(--nx-ink-0);
+  --border: var(--nx-line);
+  --border-strong: var(--nx-line-strong);
+  --surface: var(--nx-ink-2);
+  --surface-raised: var(--nx-ink-2);
+  --surface-sunken: var(--nx-ink-1);
+  --accent: var(--nx-violet-ink);
+  --accent-hover: var(--nx-violet-hover);
+  --accent-soft: var(--nx-violet-soft);
+  --accent-border: var(--nx-violet-line);
+  --accent-2: var(--nx-cyan-ink);
+  --logo-ink: var(--nx-ink-0);
+  color: var(--text);
+}
+
+/* A full-width bar in the dark world, one line on a laptop and 68px tall.
+   Sticky, so it carries its own surface and a hairline beneath it. Over the
+   home page's dark hero it is transparent until the page scrolls. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: saturate(140%) blur(12px);
+  background: color-mix(in srgb, var(--nx-ink-0) 84%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--nx-line) 80%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+.site-header:has(~ main .hm-hero):not([data-scrolled]) {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .site-header-inner {
   display: grid;
@@ -4221,15 +4302,18 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .site-nav-link {
   font-size: 0.9375rem;
   font-weight: 500;
-  color: var(--text);
+  color: var(--text-muted);
   padding: 0.45rem 0.85rem;
   border-radius: var(--radius-sm);
   transition: background-color 130ms ease, color 130ms ease;
 }
-.site-nav-link:hover { background: var(--surface); text-decoration: none; }
+.site-nav-link:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); text-decoration: none; }
 /* The page you are on, said in the accent rather than a second weight. */
 .site-nav-link[aria-current] { color: var(--accent); }
 .site-header-actions { display: flex; align-items: center; gap: var(--space-2); justify-self: end; }
+/* The one filled control on the bar: light on the dark ground. */
+.btn.site-cta { background: var(--nx-text); color: var(--nx-ink-0); }
+.btn.site-cta:hover { background: var(--nx-violet-hover); }
 
 @media (max-width: 900px) {
   .site-header-inner { grid-template-columns: auto auto; justify-content: space-between; }
@@ -5228,53 +5312,94 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .mk-faq-head { position: static; }
 }
 
+/* The home page's FAQ: the heading on its own row, the questions in two
+   columns that each flow on their own. */
+.mk-faq-wide { display: flex; flex-direction: column; gap: clamp(2rem, 4vw, 3rem); }
+.mk-faq-top { display: flex; flex-direction: column; gap: var(--space-4); }
+.mk-faq-list.is-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 4.5rem); align-items: start; }
+@media (max-width: 860px) {
+  .mk-faq-list.is-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ------------------------------------------------- the closing band */
 
-.mk-cta { padding-block: 0 clamp(2rem, 4vw, 3rem); }
-/* Compact: headline and button on one row on a laptop (about 180px tall),
-   stacked and left-aligned on a phone. */
+/* One ask, in the dark world, edge to edge and running into the footer:
+   headline and button on one row on a laptop, stacked on a phone. */
+.mk-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(4rem, 8vw, 6.5rem);
+  background:
+    radial-gradient(45% 90% at 12% 0%, color-mix(in srgb, var(--nx-violet) 32%, transparent) 0%, transparent 70%),
+    radial-gradient(40% 80% at 92% 100%, color-mix(in srgb, var(--nx-cyan) 18%, transparent) 0%, transparent 70%),
+    var(--nx-ink-1);
+}
+.mk-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--nx-text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-text) 5%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(60% 90% at 30% 30%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(60% 90% at 30% 30%, #000 0%, transparent 80%);
+}
 .mk-cta-band {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
-  padding: clamp(1.75rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
-  background: var(--ink-band);
-  color: var(--ink-band-text);
-  border-radius: var(--radius-lg);
+  gap: var(--space-5) var(--space-7);
 }
-.mk-cta-copy { display: flex; flex-direction: column; gap: var(--space-2); }
-.mk-cta-band h2 { max-width: 20ch; font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); line-height: 1.15; letter-spacing: -0.025em; }
-.mk-cta-band p { font-size: 0.875rem; color: var(--ink-band-muted); }
-.mk-cta-band :focus-visible { outline-color: var(--ink-band-text); }
-.btn.mk-btn-invert { background: var(--ink-band-text); color: var(--ink-band); }
-.btn.mk-btn-invert:hover { background: color-mix(in srgb, var(--ink-band-text) 86%, var(--ink-band)); }
+.mk-cta-copy { display: flex; flex-direction: column; gap: var(--space-3); }
+.mk-cta-band h2 { max-width: 18ch; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); line-height: 1.04; letter-spacing: -0.038em; font-weight: 650; }
+.mk-cta-band p { font-size: 1rem; color: var(--text-muted); }
+.mk-cta-band :focus-visible { outline-color: var(--nx-text); }
+.btn.mk-btn-invert {
+  background: var(--nx-text);
+  color: var(--nx-ink-0);
+  box-shadow: 0 16px 40px -14px color-mix(in srgb, var(--nx-violet) 85%, transparent);
+}
+.btn.mk-btn-invert:hover { background: var(--nx-violet-hover); }
 
 /* ------------------------------------------------------------- the footer */
 
-.site-footer { padding-block: clamp(2rem, 4vw, 3rem) var(--space-6); }
+.site-footer {
+  padding-block: clamp(3rem, 6vw, 4.5rem) var(--space-6);
+  background: var(--nx-ink-0);
+  border-top: 1px solid var(--nx-line);
+}
 .footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
 }
-.footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
-.footer-brand p { max-width: 32ch; font-size: 0.875rem; color: var(--text-muted); }
+.footer-brand { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.footer-brand p { max-width: 30ch; font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
 .footer-column { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-.footer-title { margin-bottom: var(--space-1); font-size: 0.875rem; font-weight: 600; }
-.footer-link { font-size: 0.875rem; color: var(--text-muted); }
-.footer-link:hover { color: var(--text); }
-.footer-consent { background: none; border: 0; padding: 0; font: inherit; font-size: 0.875rem; text-align: left; cursor: pointer; min-height: 44px; }
-/* The copyright, then the one line owed to LinkedIn under it: both read from
-   the left edge, where the eye already is after the columns. */
+.footer-title {
+  margin-bottom: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+.footer-link { font-size: 0.9rem; color: var(--text-muted); transition: color 130ms ease; }
+.footer-link:hover { color: var(--text); text-decoration: none; }
+.footer-consent { background: none; border: 0; padding: 0; font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; min-height: 44px; }
+/* The copyright, then the one line owed to LinkedIn beside it. */
 .footer-base {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  margin-top: var(--space-6);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
   padding-top: var(--space-5);
   border-top: 1px solid var(--border);
   font-size: 0.8125rem;
@@ -5285,18 +5410,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .footer-brand { grid-column: 1 / -1; }
 }
 /*
- * Two columns on a phone, each one flowing on its own.
- *
- * A two-track grid lined every column up on shared rows, so a short link sat
- * beside a wrapped one and each row was as tall as the taller of the pair.
- * Multi-column flow has no rows: a column ends where its links end and the
- * next one starts straight under it.
- */
-/*
  * On a phone: two columns in pairs of similar length (Product beside Guides,
  * Free tools beside Company), so neither column runs on alone under an empty
- * one. Multi-column flow put Product and Guides, the two longest, in the same
- * column and left the other half of the screen blank below Company.
+ * one.
  *
  * Each link's tap area is padding around its text rather than a 44px floor:
  * a floor gave a one-line label 25px of air and a wrapped one 12px, so the
@@ -5308,6 +5424,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .footer-brand { grid-column: 1 / -1; }
   .footer-column { gap: 0; }
   .footer-column .footer-link { min-height: 0; padding-block: 0.5rem; line-height: 1.35; }
+  .footer-base { flex-direction: column; }
 }
 
 /* --------------------------------------------------- inner pages: frame */

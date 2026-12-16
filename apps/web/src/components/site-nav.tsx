@@ -116,3 +116,20 @@ export function SiteMenu({ links, signInHref }: { links: ReadonlyArray<NavLink>;
     </details>
   );
 }
+
+/**
+ * The header's one moving part: transparent over the home page's dark hero,
+ * solid with a blur once the page has scrolled. The bar is rendered by the
+ * server; this only marks it, so without a script it keeps its resting look.
+ */
+export function HeaderScroll() {
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>(".site-header");
+    if (!bar) return;
+    const update = () => bar.toggleAttribute("data-scrolled", window.scrollY > 12);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  return null;
+}

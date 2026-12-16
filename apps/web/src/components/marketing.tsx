@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { SiteMenu, SiteNav } from "./site-nav";
+import { HeaderScroll, SiteMenu, SiteNav } from "./site-nav";
 import { BRAND, FREE_NOTES_PER_MONTH, POWERED_BY, LINKEDIN_LIMITS, RAMP_SENTENCE, alwaysHoldsSentence } from "@le/shared";
 import { GA4_ID, SITE } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/plans";
@@ -30,9 +30,16 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
+/*
+ * The bar sits in the dark world on every page. Over the home page's dark
+ * hero it starts transparent (CSS reads that from the page, `:has()`), and
+ * once the page scrolls `HeaderScroll` marks it and it turns solid with a
+ * blur, so nothing on a light band below ever shows through it.
+ */
 export function SiteHeader() {
   return (
-    <header className="site-header">
+    <header className="site-header nx-dark">
+      <HeaderScroll />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -52,7 +59,7 @@ export function SiteHeader() {
           <Link href={`${SITE.app}/login`} className="site-nav-link site-signin">
             Sign in
           </Link>
-          <Link href={`${SITE.app}/signup`} className="btn">
+          <Link href={`${SITE.app}/signup`} className="btn site-cta">
             Start free trial
           </Link>
           {/* Below 900px the nav is hidden and below 480px so is Sign in; the
@@ -182,51 +189,75 @@ export function Faq({
   title = "Questions people ask first",
   eyebrow,
   id,
+  wide = false,
 }: {
   items?: ReadonlyArray<{ q: string; a: string }>;
   title?: string;
   eyebrow?: string;
   id?: string;
+  /**
+   * The home page's version: the heading on its own row and the questions in
+   * two columns under it, so a sticky heading never sits beside an empty
+   * column the length of the answers.
+   */
+  wide?: boolean;
 }) {
   return (
     <section className="mk-section" id={id}>
-      <div className="container mk-faq">
-        <div className="mk-faq-head">
+      <div className={wide ? "container mk-faq-wide" : "container mk-faq"}>
+        <div className={wide ? "mk-faq-top" : "mk-faq-head"}>
           {eyebrow ? <p className="mk-eyebrow">{eyebrow}</p> : null}
           <h2 className="mk-h2">{title}</h2>
         </div>
-        <div className="mk-faq-list">
-          {items.map((item, index) => (
-            <details key={item.q} open={index === 0}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </div>
+        {wide ? (
+          // Two columns, each flowing on its own, so opening an answer moves
+          // only the questions under it. Each column opens its first answer,
+          // so the two start the same height.
+          <div className="mk-faq-list is-cols">
+            {[items.slice(0, Math.ceil(items.length / 2)), items.slice(Math.ceil(items.length / 2))].map((column, c) => (
+              <div key={c}>
+                {column.map((item, index) => (
+                  <details key={item.q} open={index === 0}>
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mk-faq-list">
+            {items.map((item, index) => (
+              <details key={item.q} open={index === 0}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
 /**
- * The last thing on every page: one ask, on the one dark ground the site has.
- * A band, not a second hero: the headline and the button side by side, and
- * what it costs in one small line, because by the end of a page the reader
- * needs a way in, not another paragraph.
+ * The last thing on every page: one ask, in the dark world, running edge to
+ * edge into the footer. A band, not a second hero: the headline and the
+ * button side by side on a laptop, and what it costs in one small line,
+ * because by the end of a page the reader needs a way in, not another
+ * paragraph.
  */
 export function ClosingCta() {
   return (
-    <section className="mk-cta" aria-labelledby="mk-cta-title">
-      <div className="container">
-        <div className="mk-cta-band">
-          <div className="mk-cta-copy">
-            <h2 id="mk-cta-title">Your first meetings, at a careful pace.</h2>
-            <p>{TRIAL_LINE}</p>
-          </div>
-          <Link href={`${SITE.app}/signup`} className="btn large mk-btn-invert">
-            Start a {TRIAL_DAYS}-day free trial
-          </Link>
+    <section className="mk-cta nx-dark" aria-labelledby="mk-cta-title">
+      <div className="container mk-cta-band">
+        <div className="mk-cta-copy">
+          <h2 id="mk-cta-title">Your first meetings, at a careful pace.</h2>
+          <p>{TRIAL_LINE}</p>
         </div>
+        <Link href={`${SITE.app}/signup`} className="btn large mk-btn-invert">
+          Start a {TRIAL_DAYS}-day free trial
+        </Link>
       </div>
     </section>
   );
@@ -294,7 +325,7 @@ const DISCLAIMER =
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer nx-dark">
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
