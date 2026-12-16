@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
 import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
-import { KIND_ORDER, KIND_PRICES, PRICES_CHECKED, type ToolKind } from "@/components/seo/ga1-prices";
+import { CostBars, type CostBar } from "@/components/seo/ga1-diagrams";
+import { KIND_ORDER, KIND_PRICES, PLAN_FIGURES, PRICES_CHECKED, SALES_NAV_MONTHLY, type ToolKind } from "@/components/seo/ga1-prices";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { PUBLIC_LIMITS } from "@/lib/site";
 
@@ -37,7 +38,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "How much does an AI SDR cost?",
-    a: `As of October 2026, from about $40 a month to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, LinkedIn-first AI SDRs about $149 to $199 a seat, self-serve email-first agents start around $250 a month, and the priciest published entry tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a ${TRIAL_DAYS}-day free trial with no card, and its plans are on the pricing page.`,
+    a: `As of October 2026, from free plans and about $40 a month up to about $45,000 a year at entry pricing. LinkedIn sequence tools cost roughly $40 to $100 per account a month, LinkedIn-first AI SDRs about $149 to $199 a seat, self-serve email-first agents start around $250 a month, and the priciest published entry tier is $3,750 a month billed annually. Larger volumes are quoted. Nora starts with a ${TRIAL_DAYS}-day free trial with no card, and its plans are on the pricing page.`,
   },
 ];
 
@@ -47,6 +48,24 @@ const PRICES = [
     values: [KIND_PRICES[kind].model, KIND_PRICES[kind].price, KIND_PRICES[kind].billing],
   })),
   { label: "Nora", values: ["Two plans", "See the pricing page", `Monthly or yearly, after a ${TRIAL_DAYS}-day free trial with no card`] },
+];
+
+/*
+ * The low end of each range in KIND_PRICES, a month, drawn on one yearly
+ * scale so the spread the FAQ describes is visible. The two agent figures come
+ * from PLAN_FIGURES; the others are the low ends written in KIND_PRICES.
+ * Nora has no bar: its plans are on /pricing, linked once in the body.
+ */
+const ENTRY_MONTHLY = { sequencer: 39, linkedinFirst: 149, data: 185, perContact: 500 } as const;
+/** Weeks one account needs to invite the people a contact-priced plan works in a month, at Nora's weekly cap. */
+const WEEKS_FOR_ENTRY_CONTACTS = Math.ceil(1_000 / PUBLIC_LIMITS.invitesPerWeek);
+const ENTRY_BARS: readonly CostBar[] = [
+  { label: "LinkedIn sequence tool, one account", value: ENTRY_MONTHLY.sequencer * 12, note: "You write the copy and answer the replies" },
+  { label: "LinkedIn-first AI SDR, one seat", value: ENTRY_MONTHLY.linkedinFirst * 12, note: "Monthly or quarterly" },
+  { label: "Data and enrichment platform", value: ENTRY_MONTHLY.data * 12, note: "Sends nothing itself; free plans exist" },
+  { label: "Email-first AI SDR, self-serve plan", value: PLAN_FIGURES.agentSelfServe * 12, note: "Monthly on some plans" },
+  { label: "AI SDR priced by active contacts", value: ENTRY_MONTHLY.perContact * 12, note: "For 1,000 active contacts a month" },
+  { label: "Email-first AI SDR, annual entry tier", value: PLAN_FIGURES.agentTop * 12, note: "Billed annually" },
 ];
 
 /*
@@ -234,9 +253,10 @@ export default function Page() {
       <p>
         LinkedIn&rsquo;s{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">
-          rules on automated activity
+          help page on automated activity
         </a>{" "}
-        prohibit automated sending, so no tool can promise zero risk. These questions decide how much risk a
+        says, as of December 2026, that it does not allow unauthorized software that automates activity on the site, so
+        no tool can promise zero risk. These questions decide how much risk a
         tool adds. Ask them in the demo and ask to be shown, not told.
       </p>
 
@@ -299,8 +319,8 @@ export default function Page() {
       </p>
       <Callout tone="safety">
         <p>
-          Our guide to the <Link href="/guides/safest-linkedin-automation-tool">safest LinkedIn automation tool</Link> turns these
-          into eight checks and a table of what each vendor publishes.{" "}
+          The guide to the safest LinkedIn automation tool, linked at the end of this page, turns these into eight checks
+          and a table of what each vendor publishes.{" "}
           <Link href="/guides/cloud-vs-browser-extension-linkedin-automation">Cloud vs Chrome extension automation</Link> covers
           the architecture question, which matters less than these.
         </p>
@@ -398,9 +418,25 @@ export default function Page() {
         columns={["Pricing model", "Reported price", "Billing"]}
         rows={PRICES}
       />
+      <CostBars
+        caption={`The lowest published entry price of each kind of tool, as a yearly cost, as of ${PRICES_CHECKED}`}
+        bars={ENTRY_BARS}
+      />
       <p>
-        Price the plan at the volume your account can safely send, not the volume the plan allows: a single LinkedIn account
-        should not send more than about {PUBLIC_LIMITS.invitesPerWeek} invitations a week, however many credits a plan includes.
+        Read the bars as floors, not quotes. The sequence tool bar is one account without Sales Navigator, which adds
+        about ${SALES_NAV_MONTHLY} a month if you need its filters. The contact-priced bar covers 1,000 people a month, and
+        on LinkedIn alone one account needs {WEEKS_FOR_ENTRY_CONTACTS} weeks to invite that many at{" "}
+        {PUBLIC_LIMITS.invitesPerWeek} a week. The annual tier is paid for the year, so the first-year commitment is the
+        full bar whatever the tool delivers.
+      </p>
+      <p>
+        Price the plan at the volume your account can safely send, not the volume the plan allows. LinkedIn limits how many
+        invitations an account can send, and its{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a550555" rel="nofollow noopener" target="_blank">
+          help page on reaching the invitation limit
+        </a>{" "}
+        gives no number as of December 2026. Nora never sends more than {PUBLIC_LIMITS.invitesPerWeek} a week from one
+        account, however many credits a plan includes.
         The pricing guide compares these with the cost of hiring, including a worked cost-per-meeting example, and{" "}
         <Link href="/guides/ai-sdr-vs-human-sdr">AI SDR vs human SDR</Link> covers when a person is still the better hire.
       </p>
@@ -462,10 +498,6 @@ export default function Page() {
           cannot be filtered, and the campaign names the filters it dropped before you launch.
         </li>
       </ul>
-      <p>
-        Head-to-head comparisons with the best-known tools of each kind are on the{" "}
-        <Link href="/alternatives">alternatives hub</Link>.
-      </p>
 
       <h2 id="test">A 30-minute test you can run on any tool</h2>
       <p>
