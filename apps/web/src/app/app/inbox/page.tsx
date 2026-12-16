@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { Empty, PageHeader } from "@/components/page";
+import { PersonAvatar, PersonHead } from "@/components/person";
 import { requireSession } from "@/lib/workspace";
 import { waitingFor } from "@/lib/waiting";
 import { createClient } from "@/lib/supabase-server";
@@ -298,6 +299,13 @@ function stageOf(row: InboxStageRow): Exclude<StageKey, "waiting"> | null {
   return inboxStageOf(row);
 }
 
+/** What a hold asks for, as the chip on its row (rule 50's three kinds). */
+const HOLD_KINDS: Record<string, { key: string; label: string }> = {
+  reply: { key: "reply", label: "Needs a reply" },
+  booking: { key: "booking", label: "Finish the booking" },
+  copy: { key: "copy", label: "Approve a pitch" },
+};
+
 function nameOf(p: { first_name?: string | null; last_name?: string | null } | undefined): string {
   return `${p?.first_name ?? ""} ${p?.last_name ?? ""}`.trim() || "Prospect";
 }
@@ -311,7 +319,7 @@ export default async function InboxPage({
 }: {
   // NoticeParams is itself a Promise, so wrapping it again made `await`
   // unwrap straight past `stage`. Declared flat instead.
-  searchParams: Promise<{ error?: string; notice?: string; stage?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string; stage?: string; c?: string }>;
 }) {
   const params = await searchParams;
   const session = await requireSession();
@@ -450,6 +458,9 @@ export default async function InboxPage({
   }, {});
 
   const listed = (funnelRows ?? []).filter((r) => stageOf(r) === stage);
+  // The open conversation: the one asked for, else the oldest waiting.
+  const selectedId = conversationIds.includes(params.c ?? "") ? (params.c as string) : conversationIds[0];
+  const stageHref = (key: string) => (key === "waiting" ? "/app/inbox" : `/app/inbox?stage=${key}`);
 
   return (
     <>
@@ -475,7 +486,7 @@ export default async function InboxPage({
         {stages.map((s) => (
           <Link
             key={s.key}
-            href={s.key === "waiting" ? "/app/inbox" : `/app/inbox?stage=${s.key}`}
+            href={stageHref(s.key)}
             className={`pill ${s.key === stage ? "accent" : ""}`}
             aria-current={s.key === stage ? "page" : undefined}
           >
@@ -555,8 +566,73 @@ export default async function InboxPage({
               : "Anything Reese will not answer on its own (a price, a legal question, anything negative, or simply low confidence) is held here rather than guessed at. Use the stages above to see everyone you have written to."}
           </Empty>
         ) : (
-          <div className="grid">
-        {conversationIds.map((conversationId) => {
+          /*
+            A messaging screen, the shape every LinkedIn user already knows:
+            conversations down the left, the open one on the right with its
+            composer at the foot. Every held conversation is in the list
+            (rule 10), each with the kind of hold it is (rule 50), so a booking
+            to finish by hand never reads as a reply to write.
+          */
+          <div className="ib-split" data-open={params.c ? "thread" : "list"}>
+            <aside className="ib-list" aria-label="Conversations waiting on you">
+              <ul>
+                {conversationIds.map((conversationId) => {
+                  const hold = heldById.get(conversationId);
+                  const person = prospectByConversation.get(conversationId);
+                  const thread = (messages ?? []).filter((m) => m.conversation_id === conversationId);
+                  const last = thread[thread.length - 1];
+                  // Unread: the last word in the thread is theirs.
+                  const theirTurn = last?.direction !== "outbound" && Boolean(last);
+                  const kind = HOLD_KINDS[(hold?.needs_human_kind as string) ?? "reply"] ?? HOLD_KINDS.reply!;
+                  const at = last?.created_at ?? hold?.last_message_at ?? null;
+                  const name = nameOf(person as never);
+                  return (
+                    <li key={conversationId} className={`ib-item${conversationId === selectedId ? " is-active" : ""}`}>
+                      {conversationIds.length > 1 ? (
+                        <input
+                          className="ib-check"
+                          type="checkbox"
+                          name="conversationId"
+                          value={conversationId}
+                          form="inbox-bulk"
+                          aria-label={`Select the conversation with ${name}`}
+                        />
+                      ) : null}
+                      <Link
+                        className="ib-link"
+                        href={`/app/inbox?c=${conversationId}`}
+                        aria-current={conversationId === selectedId ? "true" : undefined}
+                      >
+                        <PersonAvatar name={name} size="md" />
+                        <span className="ib-text">
+                          <span className="ib-row">
+                            <span className="ib-name">{name}</span>
+                            {at ? (
+                              <time className="ib-when" dateTime={isoAttr(at)} title={formatDateTime(at, timezone)}>
+                                {formatDate(at, timezone)}
+                              </time>
+                            ) : null}
+                          </span>
+                          <span className="ib-snippet">
+                            {last ? `${last.direction === "outbound" ? "You: " : ""}${last.body}` : "No messages recorded yet"}
+                          </span>
+                          <span className="ib-row">
+                            <span className={`ib-kind is-${kind.key}`}>{kind.label}</span>
+                            {theirTurn ? (
+                              <span className="ib-unread">
+                                <span className="ib-dot" aria-hidden="true" />
+                                <span className="sr-only">Their message is unanswered</span>
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </aside>
+        {(selectedId ? [selectedId] : []).map((conversationId) => {
           const hold = heldById.get(conversationId);
           const draft = draftByConversation.get(conversationId);
           const prospect = prospectByConversation.get(conversationId);
@@ -576,30 +652,24 @@ export default async function InboxPage({
           const closed = unreplyableBy.get(conversationId) ?? null;
 
           return (
-            <article key={conversationId} className="card">
-              <header className="between">
-                <div className="cluster top">
-                  {conversationIds.length > 1 ? (
-                    <input
-                      type="checkbox"
-                      name="conversationId"
-                      value={conversationId}
-                      form="inbox-bulk"
-                      aria-label={`Select the conversation with ${nameOf(prospect as never)}`}
-                    />
-                  ) : null}
-                <div>
-                  <strong>
-                    {prospect
-                      ? `${prospect.first_name ?? ""} ${prospect.last_name ?? ""}`.trim() || "Prospect"
-                      : "Prospect"}
-                  </strong>
-                  <p className="small muted">
-                    {[prospect?.title, prospect?.company].filter(Boolean).join(" · ") || "—"}
-                  </p>
-                </div>
-                </div>
-                <div className="cluster top">
+            <article key={conversationId} className="ib-pane">
+              <header className="ib-pane-head">
+                {/* Phone: the thread replaces the list, so it needs a way back. */}
+                <Link className="ib-back small" href={stageHref("waiting")}>
+                  ← All conversations
+                </Link>
+                <PersonHead
+                  label={nameOf(prospect as never)}
+                  name={
+                    prospect?.linkedin_url ? (
+                      <a href={profileHref(prospect.linkedin_url as string) ?? undefined} target="_blank" rel="noreferrer">
+                        {nameOf(prospect as never)}
+                      </a>
+                    ) : undefined
+                  }
+                  headline={[prospect?.title, prospect?.company].filter(Boolean).join(" · ") || "—"}
+                />
+                <div className="ib-pane-chips">
                   {waited ? <span className={`pill ${waited.tone}`}>{waited.label}</span> : null}
                   {hold?.needs_human_reason && !closed ? (
                     <span className={`pill ${booking ? "danger" : "warning"}`}>{hold.needs_human_reason}</span>
@@ -624,7 +694,7 @@ export default async function InboxPage({
                 // Focusable and named, so a keyboard can scroll a long thread
                 // and a screen reader knows whose it is.
                 <div
-                  className="panel scroll inbox-thread"
+                  className="ib-thread inbox-thread"
                   tabIndex={0}
                   role="region"
                   aria-label={`Conversation with ${nameOf(prospect as never)}`}
@@ -749,61 +819,52 @@ export default async function InboxPage({
             </article>
           );
         })}
-        </div>
+          </div>
         )
       ) : listed.length === 0 ? (
         <Empty title={`Nobody is at “${STAGES.find((s) => s.key === stage)?.label}” yet.`}>
           This is history, not a queue. Nothing here needs a decision from you.
         </Empty>
       ) : (
-        <div className="table-scroll card-rows">
-          <table>
-            <thead>
-              <tr>
-                <th>Person</th>
-                <th>Company</th>
-                <th>Stage</th>
-                <th>When</th>
-              </tr>
-            </thead>
-            <tbody>
-              {listed.map((row) => {
-                const p = prospectById.get(row.prospect_id);
-                const when = whenOf(row);
-                return (
-                  <tr key={row.id}>
-                    <td data-label="Person">
-                      {p?.linkedin_url ? (
-                        <a href={profileHref(p.linkedin_url as string) ?? undefined} target="_blank" rel="noreferrer">
-                          {nameOf(p as never)}
-                        </a>
-                      ) : (
-                        nameOf(p as never)
-                      )}
-                    </td>
-                    <td data-label="Company" className="muted">{(p?.company as string) || "—"}</td>
-                    <td data-label="Stage">
-                      {STAGES.find((s) => s.key === stageOf(row))?.label ?? label(row.status)}
-                      {/* Where they got to, and that it has since ended. */}
-                      {["closed", "failed", "opted_out", "negative"].includes(row.status) ? (
-                        <span className="muted"> · {label(row.status)}</span>
-                      ) : null}
-                    </td>
-                    <td data-label="When" className="muted">
-                      {when ? (
-                        <time dateTime={isoAttr(when)} title={formatDateTime(when, timezone)}>
-                          {formatDate(when, timezone)}
-                        </time>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="ib-people">
+          {listed.map((row) => {
+            const p = prospectById.get(row.prospect_id);
+            const when = whenOf(row);
+            const name = nameOf(p as never);
+            const ended = ["closed", "failed", "opted_out", "negative"].includes(row.status);
+            return (
+              <li key={row.id} className="ib-person">
+                <PersonHead
+                  label={name}
+                  name={
+                    p?.linkedin_url ? (
+                      <a href={profileHref(p.linkedin_url as string) ?? undefined} target="_blank" rel="noreferrer">
+                        {name}
+                      </a>
+                    ) : undefined
+                  }
+                  headline={[p?.title as string | null, p?.company as string | null].filter(Boolean).join(" · ") || "—"}
+                />
+                <span className="ib-person-stage">
+                  <span className={`pill ${stageOf(row) === "booked" ? "positive" : stageOf(row) === "replied" ? "accent" : "plain"}`}>
+                    {STAGES.find((s) => s.key === stageOf(row))?.label ?? label(row.status)}
+                  </span>
+                  {/* Where they got to, and that it has since ended. */}
+                  {ended ? <span className="tiny subtle">{label(row.status)}</span> : null}
+                </span>
+                <span className="ib-person-when small subtle">
+                  {when ? (
+                    <time dateTime={isoAttr(when)} title={formatDateTime(when, timezone)}>
+                      {formatDate(when, timezone)}
+                    </time>
+                  ) : (
+                    "Not yet"
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </>
   );
