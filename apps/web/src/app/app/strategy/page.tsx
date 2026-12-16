@@ -14,6 +14,8 @@ import { StrategyStatus } from "@/components/strategy-status";
 import { StrategyDetailsForm, StrategyRetryButton } from "@/components/strategy-retry";
 import { hasStrategySource, readOnboardingStash } from "@/lib/onboarding-stash";
 import { formatDateTime, isoAttr } from "@/lib/format";
+import { RelearnOffer } from "@/components/learned-confirm";
+import { readRelearn } from "@/lib/relearn";
 import { businessLabel, loadStrategyMenu, strategyName, strategyState } from "./data";
 
 /**
@@ -137,6 +139,7 @@ export default async function StrategyPage({
   const waiting = profiles.filter((row) => strategyState(row) === "waiting" && row.name?.trim()).length;
   const approvedCount = profiles.filter((row) => strategyState(row) === "approved").length;
   const firstWaiting = profiles.find((row) => strategyState(row) === "waiting" && row.name?.trim()) ?? null;
+  const relearn = await readRelearn(supabase as never, session.workspaceId);
   const foundTotal = profiles.reduce((sum, row) => sum + (yieldByStrategy.get(row.id)?.found ?? 0), 0);
 
   return (
@@ -153,6 +156,15 @@ export default async function StrategyPage({
       />
 
       <PageNotice error={params.error} notice={params.notice} />
+
+      {/* What Nora learned since Sage wrote these (rule 80). */}
+      {relearn.rewriting ? (
+        <div className="notice accent" role="status">
+          <p>Nora learned more about your business, so Sage is rewriting the suggestions. They arrive here in a minute or two.</p>
+        </div>
+      ) : relearn.plan === "offer" && ["owner", "admin"].includes(session.role) ? (
+        <RelearnOffer returnTo="/app/strategy" />
+      ) : null}
 
       {/*
         Silent for a workspace with one business, which is almost all of them.

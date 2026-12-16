@@ -7,7 +7,7 @@ import { checkSiteFacts, SiteFactsSchema, type SiteFacts } from "@le/shared";
  */
 
 /** The only places the panel lives, so a posted `returnTo` cannot send anybody elsewhere. */
-export const SITE_RESEARCH_RETURNS = ["/app/profile/company", "/onboarding?step=business"] as const;
+export const SITE_RESEARCH_RETURNS = ["/app/profile/company", "/onboarding?step=business", "/onboarding?step=strategy"] as const;
 
 export function safeReturn(value: unknown): string {
   return SITE_RESEARCH_RETURNS.find((r) => r === value) ?? SITE_RESEARCH_RETURNS[0];

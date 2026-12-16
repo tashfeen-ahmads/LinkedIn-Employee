@@ -30,6 +30,7 @@ const ICON: Record<NeedsYouKind, string> = {
   campaign_finished: "campaigns",
   campaign_sharing: "campaigns",
   warm_replies_waiting: "inbox",
+  learned_unconfirmed: "profile",
 };
 
 /**

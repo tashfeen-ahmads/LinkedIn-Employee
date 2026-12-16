@@ -7,6 +7,8 @@ import {
   PACING_STALE_MS,
   ctaLinkMissing,
   campaignRunState,
+  countSiteFacts,
+  SiteFactsSchema,
   FINISHED_AFTER_DAYS,
   STARVED_AFTER_DAYS,
   needsYou,
@@ -290,6 +292,8 @@ export async function loadNeedsYou(
     now,
   );
 
+  const learnedUnconfirmed = await readLearnedUnconfirmed(supabase, workspaceId);
+
   const facts: NeedsYouFacts = {
     loopStalled: stamped === null || now.getTime() - stamped > PACING_STALE_MS,
     linkedInConnected: (account.count ?? 0) > 0,
@@ -326,9 +330,27 @@ export async function loadNeedsYou(
     campaignsFinished: quietRunning.finished,
     campaignsSharing: quietRunning.sharing,
     warmRepliesWaiting,
+    learnedUnconfirmed,
   };
 
   return { items: needsYou(facts), facts };
+}
+
+/**
+ * The newest read of the business finished, found something, and nobody
+ * confirmed it (rule 80). A read that failed says nothing, so it raises nothing.
+ */
+export async function readLearnedUnconfirmed(supabase: SupabaseClient<Database>, workspaceId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("website_research")
+    .select("status, facts, confirmed_at")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const run = data?.[0];
+  if (error || !run || run.status !== "done" || run.confirmed_at) return false;
+  const facts = SiteFactsSchema.safeParse(run.facts);
+  return facts.success && countSiteFacts(facts.data) > 0;
 }
 
 type RunningCampaign = {

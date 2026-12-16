@@ -44,6 +44,8 @@ import {
 } from "@/lib/wizard";
 import { describeRepair, type RefreshResult } from "@/app/app/team/repair";
 import { SiteResearchPanel } from "@/components/site-research";
+import { LearnedConfirm, RelearnOffer } from "@/components/learned-confirm";
+import { readRelearn, type RelearnReading } from "@/lib/relearn";
 import { inProgress, latestRun, SITE_RESEARCH_ONBOARDING_ERROR } from "@/lib/site-research";
 import {
   BusinessEdit,
@@ -599,7 +601,11 @@ async function stepBody(
             <p>Sage could not write new suggestions that time. Say who you sell to again and it will try once more.</p>
           </div>
         ) : null}
-        <LearnedReminder run={await latestRun(supabase as never, workspaceId)} />
+        <LearnedReminder
+          run={await latestRun(supabase as never, workspaceId)}
+          relearn={await readRelearn(supabase as never, workspaceId)}
+          canEdit={["owner", "admin"].includes(wizard.role ?? "")}
+        />
         <StrategyCards cards={cards} />
         {wizard.facts.hasApprovedStrategy ? <ContinueLink /> : null}
         {/* Always offered. Once one strategy was approved the form went away,
@@ -712,29 +718,41 @@ async function stepBody(
 }
 
 /**
- * Before anybody is targeted: what Nora learned (the website, and the LinkedIn
- * page read once LinkedIn connected, rule 78) is checked. A run that finished
- * after the business step, which is the usual case for the LinkedIn page, is
- * pointed at here rather than left for the owner to stumble on.
+ * Before anybody is targeted: what Nora learned (the website, the company
+ * page and the rep's own profile, read once LinkedIn connected, rule 78) is
+ * checked here, inline, because nobody went back to the first step to do it
+ * (rule 80). While Sage rewrites the suggestions from it the page says so,
+ * and where the rewrite stood aside (a strategy approved) it is offered.
  */
-function LearnedReminder({ run }: { run: Awaited<ReturnType<typeof latestRun>> }) {
-  if (!run) return null;
-  if (inProgress(run)) {
-    return (
-      <div className="notice" role="status">
-        <p>Nora is still reading your business. Its facts appear on the first step in a minute.</p>
-      </div>
-    );
-  }
-  if (run.status !== "done" || run.confirmed_at || !run.facts) return null;
+function LearnedReminder({
+  run,
+  relearn,
+  canEdit,
+}: {
+  run: Awaited<ReturnType<typeof latestRun>>;
+  relearn: RelearnReading;
+  canEdit: boolean;
+}) {
   return (
-    <div className="notice accent" role="status">
-      <p>
-        <strong>Nora learned more about your business.</strong> Check the facts before you approve a strategy, so
-        every note uses them.{" "}
-        <Link href="/onboarding?step=business#website-research">Check what Nora learned</Link>
-      </p>
-    </div>
+    <>
+      {relearn.rewriting ? (
+        <>
+          <div className="notice accent" role="status">
+            <p>Nora learned more about your business, so Sage is rewriting these suggestions. They appear here in a minute or two.</p>
+          </div>
+          <AutoRefresh seconds={10} />
+        </>
+      ) : relearn.plan === "offer" && canEdit ? (
+        <RelearnOffer returnTo="/onboarding?step=strategy" />
+      ) : null}
+      {run && inProgress(run) ? (
+        <div className="notice" role="status">
+          <p>Nora is still reading your business. What it learns appears here to check in a minute.</p>
+        </div>
+      ) : run ? (
+        <LearnedConfirm run={run} canConfirm={canEdit} />
+      ) : null}
+    </>
   );
 }
 

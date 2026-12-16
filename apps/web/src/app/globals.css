@@ -8051,6 +8051,49 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .fact-edit[open] > summary { margin-bottom: var(--space-2); }
 .brief-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 
+/* "Is this right about your business?" on setup's strategy step (rule 80). */
+.lc-card {
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-5); border: 1px solid var(--accent-border); border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface-raised) 7rem);
+}
+.lc-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.lc-head h3 { margin: 0; }
+.lc-head p { margin: 0; }
+.lc-eyebrow { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.lc-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.lc-group { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.lc-group > legend { padding: 0; margin-bottom: var(--space-2); font-size: 0.8125rem; font-weight: 600; color: var(--text-muted); }
+.lc-facts { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.lc-fact {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-raised);
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+.lc-fact-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.lc-fact-body p { margin: 0; overflow-wrap: anywhere; }
+.lc-fact-text { font-weight: 550; }
+.lc-fact:has(input[value="on"]:checked) { border-style: dashed; opacity: 0.6; }
+.lc-fact:has(input[value="on"]:checked) .lc-fact-text { text-decoration: line-through; color: var(--text-subtle); }
+.lc-toggle { display: inline-flex; flex: none; padding: 2px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--border); }
+.lc-toggle label { position: relative; cursor: pointer; }
+.lc-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.lc-toggle span { display: block; padding: 0.25rem 0.7rem; border-radius: var(--radius-pill); font-size: 0.8125rem; color: var(--text-muted); }
+.lc-toggle input:checked + span { background: var(--accent); color: var(--text-inverse); font-weight: 600; }
+.lc-toggle input[value="on"]:checked + span { background: var(--danger); }
+.lc-toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lc-price { margin: 0; }
+.lc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.lc-offer {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius);
+  border: 1px solid var(--accent-border); background: var(--accent-soft);
+}
+.lc-offer p { margin: 0; }
+.lc-offer > p:first-child { flex: 1 1 18rem; }
+.lc-offer > p.small { flex-basis: 100%; order: 3; }
+@media (max-width: 40em) { .lc-fact { flex-direction: column; } }
+
 /* Setup steps on a phone: the rail is hidden under 60em, so the steps ride as a scrolling strip. */
 .wz-chips {
   display: flex; gap: var(--space-2); overflow-x: auto; margin: 0 calc(-1 * var(--space-2)); padding: 2px var(--space-2) var(--space-2);

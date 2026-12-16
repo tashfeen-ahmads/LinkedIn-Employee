@@ -119,7 +119,7 @@ function isLinkedInProfile(url: string): boolean {
   return /^https?:\/\/(www\.)?linkedin\.com\/in\//i.test(url);
 }
 
-function Source({ url }: { url: string }) {
+export function Source({ url }: { url: string }) {
   const li = isLinkedInPage(url);
   return (
     <a className={`fact-source${li ? " is-linkedin" : ""}`} href={url} target="_blank" rel="noreferrer">
