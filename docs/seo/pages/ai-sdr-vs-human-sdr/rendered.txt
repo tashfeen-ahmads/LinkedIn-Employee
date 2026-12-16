@@ -1,0 +1,162 @@
+Skip to content Nora How it works Safety Pricing Guides About
+Sign in Start free trial Menu
+How it works Safety Pricing Guides About Sign in
+Home
+Guides
+AI SDR vs human SDR vs agency: cost, ramp and risk compared
+In the AI SDR vs human SDR question, AI wins on cost, speed and volume of research and writing, and a human wins on judgment, live conversations and relationships; an agency sits between, buying people and process without a hire. For most small teams the best answer is the supervised one: an AI SDR does the work and a person approves what goes out.
+S From Sage , strategist on Nora's team. Updated Dec 16, 2026
+AI SDR vs human SDR: the short answer
+AI SDR, in-house SDR and SDR agency compared, as of October 2026
+Compared
+In-house SDR
+Outsourced SDR or agency
+AI SDR
+Yearly cost
+About $117,000 fully loaded, before tools
+Roughly $48,000 to $216,000 at $4,000 to $18,000 a month
+From free to about $45,000 at the best-known agents' entry prices
+Time to first meetings
+Months: the hire, then about 3 months of ramp
+Weeks, by agencies' own estimates
+Sending within days of approving a campaign; meetings follow acceptances and replies
+Best at
+Judgment, calls, relationships
+Process and channels you do not have
+Research, writing and consistency at volume
+Weakest at
+Cost, churn, consistency
+Knowing your product as well as you do
+Ambiguity, nuance and anything it was not told
+Who controls the words
+You, through coaching
+The agency, unless you insist on approval
+Depends on the tool: ask
+Most comparisons of the three are written by somebody selling one of the answers. The AI vendors conclude that AI wins; outsourcers conclude that people do. We sell Nora, an AI SDR for LinkedIn , so read this with that in mind. We have tried to say where each option is genuinely better, and to cite the numbers rather than assert them.
+What each option actually does day to day
+An in-house SDR researches accounts, builds lists, writes emails and LinkedIn messages, makes calls, follows up, qualifies interest and books meetings for an account executive or founder. They learn your product deeply and get better every quarter, and they need managing, coaching and tools to do it.
+An outsourced SDR or agency does the same work with its own people, playbooks and software, usually across several clients. You trade some control of the message and the list for speed and the absence of a hire. The meetings are only as good as the agency’s understanding of who you sell to.
+An AI SDR does the research and writing parts in software: it builds an audience, finds people, writes to each, follows up and handles replies, at a volume and consistency no person matches. What it does with judgment calls depends entirely on how it is built. Some send everything themselves; others hold anything uncertain for a person.
+Cost and ramp time, with the numbers behind them
+In-house SDR
+Median on-target earnings of $80,000 in the Bridge Group’s 2025 SDR report come to about $117,000 a year once taxes and benefits are added at the federal share of pay in employer compensation costs , before tools, recruiting and management time. The same report puts average ramp at 3.0 months, tenure at 1.9 years and only 60% of SDRs at quota. The arithmetic, line by line, is in our AI SDR pricing guide .
+Outsourced SDR or agency
+Outsourcers publish ranges, not prices. As of October 2026 the firms themselves put programs at $4,000 to $18,000 a month, and setup fees and three to six month minimums are common. Agencies claim first meetings within weeks; independent measurements of how long they take to learn a market well do not exist that we could find, and the published estimates disagree.
+AI SDR
+Entry prices run from free to $3,750 a month as of October 2026, from monthly self-serve plans to annual contracts, and our pricing guide lists them by type of tool. Setup takes days, not months. On LinkedIn, though, an AI SDR cannot simply run at full speed from day one: a new account should ramp slowly however fast the software is. In Nora an account starts at 10 connection requests a day and reaches 35 after about 5 weeks. The AI’s ramp is the account’s ramp.
+Cost per meeting, not cost per month
+Monthly price is the wrong comparison, because the options do not book the same number of meetings, and nobody publishes independent meeting rates for AI SDRs that we could find. What you can do is ask how many more meetings the expensive option must book to come out level. At the prices above, a fully loaded SDR costs about 2.6 times as much as the most expensive published AI SDR tier, so they need to book that many times as many meetings to match it per meeting. Our pricing guide has a worked cost-per-meeting example with its assumptions stated, which you can redo with your own numbers.
+Agency, top of the published range $216,000 a year
+Seniority and scope set where in the range you land
+In-house SDR, fully loaded $117,000 a year
+Before tools, recruiting and management time
+Agency, bottom of the published range $48,000 a year
+Before setup fees and minimum terms
+AI SDR, highest published entry tier $45,000 a year
+Billed annually
+AI SDR, a mid-tier plan $10,800 a year
+Billed quarterly, or less billed annually
+Nora See pricing
+14-day free trial, no card
+Yearly cost of each option at the published figures above, as of October 2026. The person approving the work is not counted in any of them.
+Where AI is better and where it is worse
+Research and drafting at scale
+This is where software is simply better. Reading a hundred profiles and writing a note to each from that person’s own headline, role and company is tedious for a person and trivial for a model, and the model does the hundredth as carefully as the first. In Nora, each connection note is written for one person, stays within LinkedIn’s 200-character limit, and shows which of the prospect’s details it used, so “personalized” is something you can check rather than take on trust. Software is also better at rules that must never slip: nobody contacted twice, every opt-out honored, every send inside the day’s cap.
+Judgment, relationships and edge cases
+This is where people are better, and where unsupervised AI does damage. A model will answer a pricing question fluently whether or not it knows your prices. It will propose “Tuesday at 3” whether or not you are free. It can misread sarcasm, a polite no or a reply about a colleague. And it cannot build the slow trust a large deal needs. Gartner’s July 2026 prediction , quoted in the next section, captures the same tension from the seller’s side.
+Is AI replacing SDRs?
+It is replacing tasks faster than jobs. Gartner’s advice to sales leaders in a research note of 30 July 2026 is titled “Stop Replacing SDRs With AI”, and it argues for redesigning the role around how buyers buy: software takes the routine early work, and SDRs guide buyers once they engage. In practice the split looks like this.
+Moving to software: finding and researching accounts, building lists, first drafts of notes, timing follow-ups and logging every touch.
+Staying with people: discovery calls, replies that need a decision, deals with several buyers, and choosing who the company should sell to in the first place.
+So the role is shrinking at the top of the funnel and getting more senior where conversations start. Teams that cut SDRs keep one job no tool removes: somebody still has to own the decisions the software is not trusted with. In a company without SDRs, that person is usually the founder. The same firm predicted in July 2026 that AI agents will outnumber sellers ten to one by 2028, while fewer than 40% of sellers will say the agents made them more productive: more software, and no less need for someone to steer it.
+The supervised option: AI does the work, a human approves
+Most comparisons present a choice between a person and a machine. The option they leave out is the one that combines what each does best: software does the research, writing and sending, and a person makes the decisions that carry the risk. That is how Nora is built.
+You approve the strategy. Nora reads your website and drafts customer profiles. Nothing is searched for until a person approves one; the agent writes strategies and cannot approve them.
+You approve the copy and the launch. Every note is on a review screen before launch, and nothing is sent until someone presses the button.
+You choose which replies wait for you. By default Nora drafts each reply from your documents and you approve it before it goes. You can switch on autopilot so clean replies go out on their own, while replies about pricing, legal questions and negative replies still wait for a person; a workspace can release those too. Whatever the setting: anybody who asks to be removed stops everything, for good; a prospect who asks to speak to a person waits for you; a message the agent is not sure it understood waits for you; a reply carrying a link the agent was not given is held; a meeting time that was never offered, or is no longer free, is held; a follow up built on an offer nobody has approved waits until one is.
+The agent cannot invent facts. It answers only from the documents you give it, offers only meeting times it has actually checked, and a draft containing a link it was not given is held for you rather than sent.
+The person approving does not need to be an SDR. In a small company it is usually the founder, spending a few minutes a day in the inbox rather than hours writing. See how Nora works step by step .
+Whichever you choose, somebody’s LinkedIn account does the sending, and LinkedIn’s User Agreement prohibits automated access. Ask every option how many requests a day it sends and who approves them.
+Done-for-you agency vs AI SDR vs doing it yourself
+The comparison so far sets software against a hire. For most small companies the real choice is different: pay an agency to do the outreach, let an AI SDR do it under your eye, or do it yourself from your own LinkedIn account. The three split the same jobs in very different ways.
+Who does each part of LinkedIn outreach in each setup
+Compared
+Done-for-you agency
+AI SDR you supervise
+Doing it yourself
+Decides who to contact
+The agency, from a brief you give it
+The software drafts profiles; you approve them
+You
+Finds the people
+The agency's researchers and data tools
+The software
+You, in LinkedIn search
+Writes each note
+The agency's writers, often from templates
+The software, one note per person, reviewed before launch
+You
+Answers replies
+The agency, which passes warm leads to you
+The software drafts; you approve the ones that matter
+You
+The account that sends
+Often yours, or a profile the agency runs
+Yours
+Yours
+What you keep if you stop
+The meetings booked; the lessons stay with the agency unless written down
+Your campaigns, notes and reply history
+Every conversation and everything you learned
+Doing it yourself costs no money, but it costs hours. Take the pace Nora treats as safe, 100 invitations a week. If reading a profile and writing a real note takes you 3 minutes, that is 5 hours a week on notes alone. If 30% accept, the floor Nora treats as healthy, a first message to each of the 30 new connections at 2 minutes brings it to about 6 hours a week, before a single reply is answered. Swap in your own minutes. The writing is most of the time, and writing is the part software does well.
+Each setup fits a different gap. An agency fits when you have budget but no time, and want phone and email covered as well as LinkedIn. Doing it yourself fits when you have more time than money and are still learning what to say; our connection request templates are a fair place to start. A supervised AI SDR sits between the two: the writing hours go to software and the decisions stay with you. Whichever you pick, the account has the same LinkedIn limits , and a person sending by hand can hit them as easily as a tool can.
+Which to choose, by stage of company
+You, with an AI SDR drafting
+Founder-led, before a repeatable sale
+Do the conversations yourself, because what you learn from them is the point. Let software find people and draft the first message so your hours go into replies. See Nora for small businesses .
+A supervised AI SDR
+Early sales motion, no sales team
+Cover the top of the funnel while you test which customer profiles and angles work, before you commit $117,000 a year to a hire.
+Hire SDRs, give them AI
+Repeatable motion, larger deals
+Their judgment is worth the cost once each meeting is worth a lot. Software takes the research and drafting.
+An agency
+Coverage now, across channels, without hiring
+The right answer, especially for phone-heavy outreach. Insist on approving the messages and the list.
+Comparing AI tools next? The guide to choosing an AI SDR for LinkedIn gives seven questions to put to any vendor.
+Let Nora run this for you
+It finds the people, writes one note per person and paces the sending inside these limits. 14-day free trial, no card.
+Start a 14-day free trial How it works
+Questions
+Is an AI SDR better than an SDR agency?
+It is cheaper and faster to start, and you keep control of the messages. An agency brings people who can make calls, judge replies and run several channels, and some bring industry experience you do not have. If your problem is volume and consistency, an AI SDR usually wins; if it is judgment and conversations, an agency or a hire does.
+What can an AI SDR not do?
+It cannot know what it was not told, so it should never invent a price, a date or a link. It cannot pick up the phone, read the room in a live conversation or build a relationship over months. It also cannot decide your strategy for you: a good one drafts customer profiles and copy and waits for a person to approve them.
+How long does an outsourced SDR take to ramp?
+Agencies often promise first meetings within weeks, because they arrive with process and tools. Learning your market well enough to qualify properly takes longer, and published estimates disagree, from a few weeks to three or four months. For comparison, the Bridge Group's 2025 report puts an in-house SDR's average ramp at 3.0 months.
+Is an AI SDR the same as a virtual SDR?
+Usually not. A virtual SDR most often means a remote person, supplied by an outsourcing firm, who works your accounts with your tools from somewhere else. Some software makers use the same phrase for their AI, so ask the plain question before you sign: does a person or a program write and send the messages?
+Can an AI SDR hold a conversation like a person?
+In writing, a good one comes close, as long as the answer is in what it was given. It falls short on a reply that needs a fact it does not have or a decision about the deal, and those are the replies to keep for a person. Nora works in LinkedIn messages only and does not make calls.
+Do AI SDRs work?
+They work at the parts of the job that are research and writing, and they fail when left alone with judgment calls. The results people report vary widely, and most published numbers come from vendors. The safest way to find out is a small campaign on one account, with every message read before it goes out.
+Conclusion
+None of the three wins on every line of the table, which is why the question is really about which weakness you can afford. Software is cheap and tireless but needs someone to own its judgment calls, a hire brings judgment at a price and a ramp, and an agency rents you both for a contract term. If you start with software, keep a person approving what goes out, the way Nora is built to work .
+Read next
+AI SDR pricing in 2026 vs the cost of hiring an SDR What AI SDRs cost in 2026 by type of tool, what a human or outsourced SDR really costs, the hidden costs both carry, and where to start free.
+Best AI SDR tools for LinkedIn in 2026: how to choose The best AI SDR tools for LinkedIn: what an AI SDR should do, seven safety questions to ask, what each type costs, and which kind suits which team.
+How an AI SDR for LinkedIn works Three decisions are yours. The rest runs on its own, inside your limits.
+LinkedIn lead generation for small business, no sales team LinkedIn lead generation with no sales team: find buyers, send each a personal note and book calls with an AI SDR, free for 14 days, inside safe limits.
+Your first meetings, at a careful pace.
+14-day free trial, no card.
+Start a 14-day free trial
+Nora An AI SDR for LinkedIn, built inside the limits that keep an account alive.
+Product
+How it works Safety and limits Pricing Free LinkedIn automation Who it is for Compare tools
+Guides
+LinkedIn prospecting Connection request templates Book meetings from LinkedIn Is LinkedIn automation safe? Account restricted Best AI SDR tools All guides
+Free tools
+Limit calculator Connection note checker All free tools
+Company
+About Security and data Privacy Terms Sign in
+© 2026 Nora. Powered by Nova First Technologies. Not affiliated with LinkedIn Corporation. LinkedIn is a trademark of LinkedIn Corporation.

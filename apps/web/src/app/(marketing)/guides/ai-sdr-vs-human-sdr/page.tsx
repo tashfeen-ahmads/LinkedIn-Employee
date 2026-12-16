@@ -24,12 +24,21 @@ const AGENT_ENTRY_YEARLY = PLAN_FIGURES.agentMid * 12;
 const GARTNER =
   "https://www.gartner.com/en/newsroom/press-releases/2026-07-28-gartner-predicts-ai-agents-will-outnumber-sellers-10-to-1-by-2028-yet-fewer-than-40-percent-of-sellers-will-say-agents-improved-productivity";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
+const GARTNER_SDR_NOTE = "https://www.gartner.com/en/documents/8202329";
+
+/*
+ * The do-it-yourself illustration. Minutes per task are stated assumptions a
+ * reader replaces with their own; the volume and the acceptance floor are
+ * Nora's own numbers from code.
+ */
+const MIN_PER_NOTE = 3;
+const MIN_PER_FIRST_MESSAGE = 2;
+const DIY_ACCEPTED = Math.round((PUBLIC_LIMITS.invitesPerWeek * PUBLIC_LIMITS.healthyAcceptance) / 100);
+const hours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
+const DIY_NOTE_HOURS = hours(PUBLIC_LIMITS.invitesPerWeek * MIN_PER_NOTE);
+const DIY_TOTAL_HOURS = hours(PUBLIC_LIMITS.invitesPerWeek * MIN_PER_NOTE + DIY_ACCEPTED * MIN_PER_FIRST_MESSAGE);
 
 const FAQ: readonly Faq[] = [
-  {
-    q: "Will AI replace SDRs?",
-    a: "Parts of the job, yes; the whole job, not soon. Research, list building and first drafts are already done well by software. Reading an ambiguous reply, handling a hard objection and building trust with a buying committee still need a person. Gartner predicted in July 2026 that AI agents will outnumber sellers ten to one by 2028, while fewer than 40% of sellers will say agents made them more productive.",
-  },
   {
     q: "Is an AI SDR better than an SDR agency?",
     a: "It is cheaper and faster to start, and you keep control of the messages. An agency brings people who can make calls, judge replies and run several channels, and some bring industry experience you do not have. If your problem is volume and consistency, an AI SDR usually wins; if it is judgment and conversations, an agency or a hire does.",
@@ -41,6 +50,14 @@ const FAQ: readonly Faq[] = [
   {
     q: "How long does an outsourced SDR take to ramp?",
     a: `Agencies often promise first meetings within weeks, because they arrive with process and tools. Learning your market well enough to qualify properly takes longer, and published estimates disagree, from a few weeks to three or four months. For comparison, the Bridge Group's 2025 report puts an in-house SDR's average ramp at ${SDR.rampMonths}.0 months.`,
+  },
+  {
+    q: "Is an AI SDR the same as a virtual SDR?",
+    a: "Usually not. A virtual SDR most often means a remote person, supplied by an outsourcing firm, who works your accounts with your tools from somewhere else. Some software makers use the same phrase for their AI, so ask the plain question before you sign: does a person or a program write and send the messages?",
+  },
+  {
+    q: "Can an AI SDR hold a conversation like a person?",
+    a: "In writing, a good one comes close, as long as the answer is in what it was given. It falls short on a reply that needs a fact it does not have or a decision about the deal, and those are the replies to keep for a person. Nora works in LinkedIn messages only and does not make calls.",
   },
   {
     q: "Do AI SDRs work?",
@@ -92,8 +109,8 @@ export default function Page() {
       />
       <p>
         Most comparisons of the three are written by somebody selling one of the answers. The AI
-        vendors conclude that AI wins; outsourcers conclude that people do. We sell an AI SDR, so read
-        this with that in mind. We have tried to say where each option is genuinely better, and to cite
+        vendors conclude that AI wins; outsourcers conclude that people do. We sell{" "}
+        <Link href="/">Nora, an AI SDR for LinkedIn</Link>, so read this with that in mind. We have tried to say where each option is genuinely better, and to cite
         the numbers rather than assert them.
       </p>
 
@@ -194,8 +211,33 @@ export default function Page() {
         pricing question fluently whether or not it knows your prices. It will propose &ldquo;Tuesday
         at 3&rdquo; whether or not you are free. It can misread sarcasm, a polite no or a reply about a
         colleague. And it cannot build the slow trust a large deal needs. Gartner&rsquo;s{" "}
-        <Ext href={GARTNER}>July 2026 prediction</Ext>, quoted in the questions below, captures the
+        <Ext href={GARTNER}>July 2026 prediction</Ext>, quoted in the next section, captures the
         same tension from the seller&rsquo;s side.
+      </p>
+
+      <h2 id="replacing-sdrs">Is AI replacing SDRs?</h2>
+      <p>
+        It is replacing tasks faster than jobs. Gartner&rsquo;s advice to sales leaders in a{" "}
+        <Ext href={GARTNER_SDR_NOTE}>research note of 30 July 2026</Ext> is titled &ldquo;Stop Replacing SDRs With
+        AI&rdquo;, and it argues for redesigning the role around how buyers buy: software takes the routine early
+        work, and SDRs guide buyers once they engage. In practice the split looks like this.
+      </p>
+      <ul>
+        <li>
+          <strong>Moving to software:</strong> finding and researching accounts, building lists, first drafts of
+          notes, timing follow-ups and logging every touch.
+        </li>
+        <li>
+          <strong>Staying with people:</strong> discovery calls, replies that need a decision, deals with several
+          buyers, and choosing who the company should sell to in the first place.
+        </li>
+      </ul>
+      <p>
+        So the role is shrinking at the top of the funnel and getting more senior where conversations start. Teams
+        that cut SDRs keep one job no tool removes: somebody still has to own the decisions the software is not
+        trusted with. In a company without SDRs, that person is usually the founder. The same firm predicted in
+        July 2026 that AI agents will outnumber sellers ten to one by 2028, while fewer than 40% of sellers will say
+        the agents made them more productive: more software, and no less need for someone to steer it.
       </p>
 
       <h2 id="supervised">The supervised option: AI does the work, a human approves</h2>
@@ -235,6 +277,43 @@ export default function Page() {
         Whichever you choose, somebody&rsquo;s LinkedIn account does the sending, and LinkedIn&rsquo;s{" "}
         <Ext href={LI_AGREEMENT}>User Agreement</Ext> prohibits automated access. Ask every option how many requests
         a day it sends and who approves them.
+      </p>
+
+      <h2 id="agency-ai-diy">Done-for-you agency vs AI SDR vs doing it yourself</h2>
+      <p>
+        The comparison so far sets software against a hire. For most small companies the real choice is
+        different: pay an agency to do the outreach, let an AI SDR do it under your eye, or do it yourself from your
+        own LinkedIn account. The three split the same jobs in very different ways.
+      </p>
+      <CompareTable
+        caption="Who does each part of LinkedIn outreach in each setup"
+        columns={["Done-for-you agency", "AI SDR you supervise", "Doing it yourself"]}
+        rows={[
+          { label: "Decides who to contact", values: ["The agency, from a brief you give it", "The software drafts profiles; you approve them", "You"] },
+          { label: "Finds the people", values: ["The agency's researchers and data tools", "The software", "You, in LinkedIn search"] },
+          { label: "Writes each note", values: ["The agency's writers, often from templates", "The software, one note per person, reviewed before launch", "You"] },
+          { label: "Answers replies", values: ["The agency, which passes warm leads to you", "The software drafts; you approve the ones that matter", "You"] },
+          { label: "The account that sends", values: ["Often yours, or a profile the agency runs", "Yours", "Yours"] },
+          { label: "What you keep if you stop", values: ["The meetings booked; the lessons stay with the agency unless written down", "Your campaigns, notes and reply history", "Every conversation and everything you learned"] },
+        ]}
+      />
+      <p>
+        Doing it yourself costs no money, but it costs hours. Take the pace Nora treats as safe,{" "}
+        {PUBLIC_LIMITS.invitesPerWeek} invitations a week. If reading a profile and writing a real note takes you{" "}
+        {MIN_PER_NOTE} minutes, that is {DIY_NOTE_HOURS} hours a week on notes alone. If{" "}
+        {PUBLIC_LIMITS.healthyAcceptance}% accept, the floor Nora treats as healthy, a first message to each of
+        the {DIY_ACCEPTED} new connections at {MIN_PER_FIRST_MESSAGE} minutes brings it to about{" "}
+        {DIY_TOTAL_HOURS} hours a week, before a single reply is answered. Swap in your own minutes. The writing is most of the time, and writing is the
+        part software does well.
+      </p>
+      <p>
+        Each setup fits a different gap. An agency fits when you have budget but no time, and want phone and email
+        covered as well as LinkedIn. Doing it yourself fits when you have more time than money and are still
+        learning what to say; our <Link href="/guides/linkedin-connection-request-templates">connection request
+        templates</Link> are a fair place to start. A supervised AI SDR sits between the two: the writing hours go
+        to software and the decisions stay with you. Whichever you pick, the account has the same{" "}
+        <Link href="/linkedin-automation-limits">LinkedIn limits</Link>, and a person sending by hand can hit them
+        as easily as a tool can.
       </p>
 
       <h2 id="by-stage">Which to choose, by stage of company</h2>
