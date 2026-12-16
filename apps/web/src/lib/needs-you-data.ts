@@ -191,6 +191,22 @@ export async function loadNeedsYou(
   const unlaunchedCtas = await campaignCtas(supabase, workspaceId, (unlaunched ?? []) as CampaignCtaColumns[]);
 
   const unlaunchedIds = (unlaunched ?? []).map((c) => c.id);
+  // A draft is a list once somebody is on it (rule 79): an empty one is a
+  // search still building, and "ready but not launched" over it is untrue.
+  // Counted per draft, so a thousand-row cap never hides one.
+  const readyLists = (
+    await Promise.all(
+      unlaunchedIds.slice(0, 50).map(async (id) => {
+        const { count } = await supabase
+          .from("campaign_prospects")
+          .select("id", { count: "exact", head: true })
+          .eq("workspace_id", workspaceId)
+          .eq("campaign_id", id)
+          .eq("status", "queued");
+        return (count ?? 0) > 0;
+      }),
+    )
+  ).filter(Boolean).length;
   const { data: steps } = unlaunchedIds.length
     ? await supabase
         .from("campaign_steps")
@@ -291,7 +307,7 @@ export async function loadNeedsYou(
     strategiesApproved: approvedStrategies.count ?? 0,
     meetingHoursUnset,
     calendarFailing,
-    campaignsUnlaunched: (unlaunched ?? []).length,
+    campaignsUnlaunched: readyLists,
     campaignsWithThinNotes: thinNotes.total,
     campaignsWithThinNotesDraft: thinNotes.drafts,
     campaignsMissingCta,

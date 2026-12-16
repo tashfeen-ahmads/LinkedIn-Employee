@@ -16,6 +16,11 @@ import { label } from "@/lib/labels";
 import { SKIPPED_AT_SEND_REASONS } from "@/lib/campaign";
 import { loadCampaign, nameOf, personOf } from "./data";
 import { sectionHref } from "./sections";
+import { setStatus } from "./actions";
+import { FirstLaunchFields } from "@/components/first-launch";
+import { readFirstLaunch } from "@/lib/launch-lines";
+import { AUTONOMY_ROLES } from "@/lib/autonomy";
+import { createClient } from "@/lib/supabase-server";
 
 /**
  * A campaign's overview: is it sending, how is it doing, and what happens
@@ -53,7 +58,12 @@ export default async function CampaignOverviewPage({
     ownBookingLink,
     steps,
     viewerTimezone,
+    session,
   } = await loadCampaign(id);
+
+  // A workspace's first launch is made here, with its two questions (rule 79).
+  const firstLaunch =
+    campaign.status === "draft" ? await readFirstLaunch(await createClient(), session.workspaceId) : null;
 
   /*
    * The ten people touched most recently, for the glance table. Last touch is
@@ -127,6 +137,26 @@ export default async function CampaignOverviewPage({
             ))}
           </ul>
         </div>
+      ) : null}
+
+      {firstLaunch?.first ? (
+        <Section
+          framed
+          id="first-launch"
+          title="Launch your first campaign"
+          description="Read the list on People and the messages on Follow-ups first. Nothing is sent until you press Launch."
+        >
+          <form action={setStatus}>
+            <FirstLaunchFields
+              campaignId={campaign.id}
+              extra={{ status: "running" }}
+              handling={firstLaunch.handling}
+              canSetWorkspace={(AUTONOMY_ROLES as readonly string[]).includes(session.role ?? "")}
+              lines={firstLaunch.lines}
+              ready={blockers.length === 0}
+            />
+          </form>
+        </Section>
       ) : null}
 
       {sendingPlan === "basic" && campaign.status !== "archived" ? (

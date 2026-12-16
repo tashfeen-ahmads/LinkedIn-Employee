@@ -9,6 +9,10 @@ import { fakeSupabase, type FakeCall, type FakeResult } from "./fake-supabase";
 const h = vi.hoisted(() => ({
   client: null as unknown,
   blockers: [] as string[],
+  /** Blockers for one campaign id only, when set. */
+  blockedIds: [] as string[],
+  launched: [] as string[],
+  refusals: [] as Array<{ campaignId: string; codes: string[]; source: string }>,
   launchOutcome: { status: "launched", kicked: true } as unknown,
   replyHandlingOk: true,
   rebuildCalls: [] as unknown[],
@@ -26,7 +30,13 @@ vi.mock("@/lib/availability", () => ({
   availabilityProblem: () => null,
   saveAvailability: async () => true,
 }));
-vi.mock("@/lib/campaign", () => ({ launchBlockers: () => h.blockers }));
+vi.mock("@/lib/campaign", () => ({
+  launchBlockers: () => h.blockers,
+  launchBlockerList: (state: { id?: string }) =>
+    (h.blockedIds.length ? (h.blockedIds.includes(state.id ?? "") ? ["Nobody is on the list."] : []) : h.blockers).map(
+      (text) => ({ code: "no_people", text }),
+    ),
+}));
 vi.mock("@/lib/rebuild-business", () => ({
   rebuildBusiness: async (...args: unknown[]) => {
     h.rebuildCalls.push(args);
@@ -34,8 +44,14 @@ vi.mock("@/lib/rebuild-business", () => ({
   },
 }));
 vi.mock("@/lib/launch", () => ({
-  launchState: async () => ({}),
-  launch: async () => h.launchOutcome,
+  launchState: async (id: string) => ({ id, prospectCount: 12 }),
+  launch: async (id: string) => {
+    h.launched.push(id);
+    return h.launchOutcome;
+  },
+  recordLaunchBlocked: async (_db: unknown, input: { campaignId: string; codes: string[]; source: string }) => {
+    h.refusals.push(input);
+  },
 }));
 vi.mock("@/lib/autonomy", () => ({
   AUTONOMY_ROLES: ["owner", "admin", "manager"],
@@ -88,6 +104,9 @@ beforeEach(() => {
   h.rebuildCalls = [];
   h.rebuildOutcome = { ok: true, data: {} };
   h.blockers = [];
+  h.blockedIds = [];
+  h.launched = [];
+  h.refusals = [];
   h.launchOutcome = { status: "launched", kicked: true };
   h.replyHandlingOk = true;
 });
@@ -175,6 +194,55 @@ describe("every launch-step refusal reloads onto the same campaign", () => {
     useDb(draftDb);
     const res = await post({ action: "launch", campaignId: CAMPAIGN, handling: "check" });
     expect(res.headers.get("Location")).toBe("/app?tour=1&launched=1");
+  });
+});
+
+/*
+ * Rule 79: every approved strategy builds its own draft, and the launch step
+ * showed one. 21 drafts stood built and queued on 16 Dec 2026.
+ */
+describe("the launch step launches every ticked list", () => {
+  const OTHER = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+  const THIRD = "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e";
+
+  function postMany(ids: string[], extra: Record<string, string> = {}) {
+    const form = new FormData();
+    form.set("action", "launch");
+    for (const id of ids) form.append("campaignId", id);
+    for (const [k, v] of Object.entries(extra)) form.set(k, v);
+    return POST(new Request("http://localhost/onboarding/save", { method: "POST", body: form }) as never);
+  }
+
+  it("launches each one through the same helper, once", async () => {
+    useDb(draftDb);
+    const res = await postMany([CAMPAIGN, OTHER, CAMPAIGN], { handling: "check" });
+    expect(h.launched).toEqual([CAMPAIGN, OTHER]);
+    expect(res.headers.get("Location")).toBe("/app?tour=1&launched=1");
+  });
+
+  it("asks for at least one tick", async () => {
+    useDb(draftDb);
+    const res = await postMany([], { handling: "check" });
+    expect(res.headers.get("Location")).toBe("/onboarding?step=launch&error=launch-none");
+    expect(h.launched).toEqual([]);
+  });
+
+  it("launches the ready ones, records why the other was refused, and says one is waiting", async () => {
+    useDb(draftDb);
+    h.blockedIds = [OTHER];
+    const res = await postMany([CAMPAIGN, OTHER, THIRD], { handling: "nora" });
+    expect(h.launched).toEqual([CAMPAIGN, THIRD]);
+    expect(h.refusals).toEqual([expect.objectContaining({ campaignId: OTHER, codes: ["no_people"], source: "onboarding" })]);
+    expect(res.headers.get("Location")).toBe("/app?tour=1&launched=1&waiting=1");
+  });
+
+  it("records a refusal when nothing can launch, and writes nothing else", async () => {
+    const db = useDb(draftDb);
+    h.blockers = ["Nobody is on the list."];
+    await postMany([CAMPAIGN], { handling: "check" });
+    expect(h.refusals).toHaveLength(1);
+    expect(h.launched).toEqual([]);
+    expect(db.calls.some((c) => c.op === "update")).toBe(false);
   });
 });
 

@@ -20,6 +20,9 @@ import { GOAL_LABELS } from "@/app/app/campaigns/[id]/goal-labels";
 import { describeLastSearch, STALLED_MS } from "@/lib/last-search";
 import { launchState } from "@/lib/launch";
 import { launchBlockers } from "@/lib/campaign";
+import { readFirstLaunch } from "@/lib/launch-lines";
+import { AUTONOMY_ROLES } from "@/lib/autonomy";
+import { ReplyHandlingChoice, ShownLines } from "@/components/reply-handling-choice";
 import { campaignBookingUrl } from "@/lib/booking-link";
 import { campaignCtas } from "@/lib/campaign-cta";
 import { label } from "@/lib/labels";
@@ -270,6 +273,7 @@ export default async function NewCampaignPage({ searchParams }: { searchParams: 
           <Review
             campaign={campaign}
             workspaceId={session.workspaceId}
+            canSetWorkspace={(AUTONOMY_ROLES as readonly string[]).includes(session.role ?? "")}
             people={people ?? 0}
             goalLabel={goal ? `${CTA_DEFINITIONS[goal.kind].label}${goal.label ? ` (“${goal.label}”)` : ""}` : "Not chosen"}
             agentName={agentName}
@@ -612,18 +616,23 @@ async function Searching({ workspaceId, strategyId, since }: { workspaceId: stri
 async function Review({
   campaign,
   workspaceId,
+  canSetWorkspace,
   people,
   goalLabel,
   agentName,
 }: {
   campaign: { id: string; name: string; reply_mode: string; warm_up: boolean; daily_invite_cap: number; status: string };
   workspaceId: string;
+  canSetWorkspace: boolean;
   people: number;
   goalLabel: string;
   agentName: string | null;
 }) {
   const state = await launchState(campaign.id, workspaceId);
   const blockers = state ? launchBlockers(state) : ["This campaign could not be read. Reload the page."];
+  // A workspace's first launch answers who handles replies here, rather than
+  // being sent back into setup to press Launch again (rule 79).
+  const firstLaunch = await readFirstLaunch(await createClient(), workspaceId);
   const facts: Array<{ term: string; value: string; href: string }> = [
     { term: "Name", value: campaign.name, href: builderHref(campaign.id, "details") },
     { term: "List", value: `${people} ${people === 1 ? "person" : "people"}, each with their own note`, href: `/app/campaigns/${campaign.id}/people` },
@@ -678,6 +687,12 @@ async function Review({
         </p>
         <form action={launchFromBuilder}>
           <input type="hidden" name="campaignId" value={campaign.id} />
+          {firstLaunch.first ? (
+            <div className="stack-4">
+              <ShownLines lines={firstLaunch.lines} />
+              <ReplyHandlingChoice handling={firstLaunch.handling} canSetWorkspace={canSetWorkspace} />
+            </div>
+          ) : null}
           <div className="campaign-step-buttons">
             <Link className="btn secondary" href={`/app/campaigns/${campaign.id}`}>
               Keep as a draft

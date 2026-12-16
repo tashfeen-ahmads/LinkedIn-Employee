@@ -13,7 +13,9 @@ import { profileSources } from "./profile-sources";
  */
 const SRC = join(__dirname, "..", "src", "app");
 // The onboarding page and its step screens, read together.
-const onboarding = ["page.tsx", "steps.tsx"].map((f) => readFileSync(join(SRC, "onboarding", f), "utf8")).join("\n");
+const onboarding = [join(SRC, "onboarding", "page.tsx"), join(SRC, "onboarding", "steps.tsx"), join(SRC, "..", "components", "reply-handling-choice.tsx")]
+  .map((f) => readFileSync(f, "utf8"))
+  .join("\n");
 // Every section of the profile, read as the one screen it is.
 const profile = profileSources();
 // The strategy screens: the business profile, each strategy's own page (where

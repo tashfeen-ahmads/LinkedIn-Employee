@@ -9,6 +9,9 @@ import { loadCampaign, type CampaignView } from "./data";
 import { deleteCampaign, retryFailed, sendOneNow, setStatus } from "./actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { CAMPAIGN_SECTIONS, sectionHref, type CampaignSection } from "./sections";
+import Link from "next/link";
+import { readFirstLaunch } from "@/lib/launch-lines";
+import { createClient } from "@/lib/supabase-server";
 
 /**
  * The frame of one campaign: its name, its state and what can be done to the
@@ -32,6 +35,9 @@ export default async function CampaignLayout({
   // "Running" only while it is: a campaign waiting for a plan, with nobody
   // left, or starved by its siblings says which (`campaignRunState`).
   const quiet = runState !== "sending" && runState !== "not_running";
+  // A workspace's first launch asks who answers replies, on the overview
+  // (rule 79), so the header's button takes somebody there to answer it.
+  const first = campaign.status === "draft" ? (await readFirstLaunch(await createClient(), view.session.workspaceId)).first : false;
 
   return (
     <>
@@ -79,6 +85,10 @@ export default async function CampaignLayout({
                   Pause
                 </SubmitButton>
               </form>
+            ) : first ? (
+              <Link className="btn" href={`${sectionHref(campaign.id)}#first-launch`}>
+                Launch campaign
+              </Link>
             ) : (
               /*
                 Launch saves nothing: every section that edits copy saves with

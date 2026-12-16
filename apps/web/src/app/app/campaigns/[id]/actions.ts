@@ -154,7 +154,7 @@ export async function saveCampaign(formData: FormData) {
 export async function saveAndLaunch(formData: FormData) {
   const session = await requireSession();
   const { campaignId } = await applyCampaignEdits(formData, session.workspaceId);
-  await launchCampaign(campaignId, session);
+  await launchCampaign(campaignId, session, formData);
 }
 
 export async function removeFromCampaign(formData: FormData) {
@@ -305,7 +305,8 @@ export async function setStatus(formData: FormData) {
 
   const session = await requireSession();
   if (status === "running") {
-    await launchCampaign(campaignId, session);
+    // The form carries a first launch's answers, when it is one (rule 79).
+    await launchCampaign(campaignId, session, formData);
     return;
   }
 

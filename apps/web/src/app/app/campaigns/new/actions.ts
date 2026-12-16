@@ -500,8 +500,9 @@ export async function saveBuilderAgent(formData: FormData) {
  * Step 4: launch, through the one launch there is.
  *
  * Refused until steps 2 and 3 are stored, on the server as well as on the
- * screen; `launchCampaign` then re-checks every blocker and sends a first
- * launch to setup's own launch step, exactly as the campaign's Launch does.
+ * screen; `launchCampaign` then re-checks every blocker, and a workspace's
+ * first launch carries who answers replies from this step's own form, exactly
+ * as the campaign's Launch does (rule 79).
  */
 export async function launchFromBuilder(formData: FormData) {
   const session = await requireSession();
@@ -511,5 +512,6 @@ export async function launchFromBuilder(formData: FormData) {
   const stamps = readStamps(draft.rules);
   if (!stamps.goal) redirect(builderHref(campaignId, "goal"));
   if (!stamps.agent) redirect(builderHref(campaignId, "agent"));
-  await launchCampaign(campaignId, session);
+  // A first launch is answered here, on the review step (rule 79).
+  await launchCampaign(campaignId, session, formData, "builder", builderHref(campaignId, "review"));
 }

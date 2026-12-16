@@ -1,7 +1,7 @@
 import "server-only";
 import type { Db } from "@le/db";
 import { readConfirmations, readOnboardingStash, type OnboardingStash, type StepConfirmations } from "@/lib/onboarding-stash";
-import type { WizardFacts } from "@/lib/wizard";
+import { connectAbandoned, type WizardFacts } from "@/lib/wizard";
 
 /** This person's own LinkedIn account row, as the onboarding steps read it. */
 export interface WizardAccount {
@@ -9,6 +9,8 @@ export interface WizardAccount {
   status: string;
   status_detail: string | null;
   provider_account_id: string | null;
+  pending_provider_account_id: string | null;
+  created_at: string | null;
   display_name: string | null;
   has_premium: boolean | null;
   has_sales_navigator: boolean | null;
@@ -30,6 +32,12 @@ export interface WizardRead {
   /** This person's own confirmations for this workspace, from their profile row. */
   confirmations: StepConfirmations;
   account: WizardAccount | null;
+  /**
+   * The account row is `connecting` from a sign-in that never came back
+   * (`connectAbandoned`): the LinkedIn step reads it as not started and says
+   * the sign-in did not finish (rule 79).
+   */
+  connectAbandoned: boolean;
   facts: WizardFacts;
 }
 
@@ -58,6 +66,7 @@ export async function readWizard(supabase: Db, userId: string): Promise<WizardRe
       stash: empty,
       confirmations: {},
       account: null,
+      connectAbandoned: false,
       facts: {
         hasWorkspace: false,
         linkedInActive: false,
@@ -76,7 +85,9 @@ export async function readWizard(supabase: Db, userId: string): Promise<WizardRe
     supabase.from("workspaces").select("name, onboarding").eq("id", workspaceId).maybeSingle(),
     supabase
       .from("linkedin_accounts")
-      .select("id, status, status_detail, provider_account_id, display_name, has_premium, has_sales_navigator, working_hours")
+      .select(
+        "id, status, status_detail, provider_account_id, pending_provider_account_id, created_at, display_name, has_premium, has_sales_navigator, working_hours",
+      )
       .eq("workspace_id", workspaceId)
       .eq("user_id", userId)
       .maybeSingle(),
@@ -123,6 +134,7 @@ export async function readWizard(supabase: Db, userId: string): Promise<WizardRe
     stash,
     confirmations: mine,
     account: row ?? null,
+    connectAbandoned: connectAbandoned(row, mine.linkedinStarted),
     facts: {
       hasWorkspace: true,
       // A row with no provider account behind it is not connected, whatever

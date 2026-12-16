@@ -188,7 +188,7 @@ export interface NeedsYouFacts {
    * it until it is reconnected (rule 76). Optional so older callers read as false.
    */
   calendarFailing?: boolean;
-  /** Campaigns with a reviewed list that were never launched. */
+  /** Drafts with somebody queued on them, never launched: a list ready to go (rule 79). */
   campaignsUnlaunched: number;
   /**
    * Campaigns whose queued notes fell back to the template (no personal note
@@ -582,13 +582,19 @@ export function needsYou(facts: NeedsYouFacts): NeedsYouItem[] {
     });
   }
 
+  /*
+   * Lists with people on them that nobody launched (rule 79). 21 sat built,
+   * noted and queued on 16 Dec 2026, most of them the second or third
+   * strategy somebody approved in setup, whose launch step showed only one.
+   */
   if (facts.campaignsUnlaunched > 0) {
+    const n = facts.campaignsUnlaunched;
     items.push({
       kind: "campaign_unlaunched",
-      title: `${plural(facts.campaignsUnlaunched, "campaign")} ${isare(facts.campaignsUnlaunched)} built and never launched.`,
-      why: "The list is picked and the notes are written. Nobody is invited until you launch it.",
+      title: `${n === 1 ? "1 list is" : `${n} lists are`} ready but not launched.`,
+      why: "The people are found and each has a note. Nobody is invited until you launch.",
       href: "/app/campaigns",
-      action: "Review and launch",
+      action: "Launch",
       tone: "warning",
       count: facts.campaignsUnlaunched,
     });
