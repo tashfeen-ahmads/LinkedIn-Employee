@@ -220,6 +220,20 @@ describe("the launch step launches every ticked list", () => {
     expect(res.headers.get("Location")).toBe("/app?tour=1&launched=1");
   });
 
+  it("lends the opener approved here to the first list only, never to another audience's", async () => {
+    // Rule 40: each list's strategy keeps its own openers.
+    const db = useDb(draftDb);
+    await postMany([CAMPAIGN, OTHER, THIRD], {
+      handling: "check",
+      lineTable: "hooks",
+      lineId: "hook-1",
+      lineBody: "Who sent you your last client?",
+    });
+    const attaches = db.calls.filter((c) => c.table === "campaign_variants" && c.op === "update");
+    expect(attaches).toHaveLength(1);
+    expect(attaches[0]?.filters).toContainEqual(["eq", "campaign_id", CAMPAIGN]);
+  });
+
   it("asks for at least one tick", async () => {
     useDb(draftDb);
     const res = await postMany([], { handling: "check" });

@@ -429,7 +429,12 @@ export async function POST(request: NextRequest) {
       // The opener and offer shown on this screen, approved as shown (rule 40).
       const lines = await approveShownLines(supabase, workspaceId, user.id, postedLines(form));
       if (!lines.ok) return again("copy-changed");
-      if (lines.opener) for (const id of ready) await attachOpener(supabase, workspaceId, id, lines.opener);
+      // The opener approved here was read beside the first list only, so it
+      // is attached to that one campaign. Every other list keeps its own
+      // strategy's openers: one audience's line is never lent to another
+      // (rule 40), which is how a founders question once reached recruiters.
+      const primary = posted[0];
+      if (lines.opener && primary && ready.includes(primary)) await attachOpener(supabase, workspaceId, primary, lines.opener);
 
       const outcomes: Array<{ id: string; outcome: Awaited<ReturnType<typeof launch>> }> = [];
       for (const id of ready) outcomes.push({ id, outcome: await launch(id, { workspaceId, userId: user.id }, "onboarding") });
