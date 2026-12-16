@@ -34,6 +34,31 @@ const SEQUENCER_MONTHLY = PLAN_FIGURES.sequencerSender + SALES_NAV_MONTHLY;
 const perMeeting = (monthly: number) => usd(Math.round(monthly / MEETINGS_ASSUMED));
 const timesAsMany = (monthly: number) => (IN_HOUSE_MONTHLY / monthly).toFixed(1);
 
+/*
+ * "Are AI SDRs worth it": the same booked meetings, discounted to the ones
+ * that fit and turn up, set against what one of them is worth. Every input is
+ * an assumption named on the page, for the reader to replace.
+ */
+const QUALIFIED_SHARE = 0.75;
+const SHOW_RATE = 0.8;
+// Rounded to one decimal so floating point cannot pull 187.5 down to 187.
+const QUALIFIED_HELD = Math.round(MEETINGS_ASSUMED * QUALIFIED_SHARE * SHOW_RATE * 10) / 10;
+const DEAL_VALUE = 12_000;
+const CLOSE_RATE = 0.2;
+const MEETING_VALUE = DEAL_VALUE * CLOSE_RATE;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const perQualified = (monthly: number) => usd(Math.round(monthly / QUALIFIED_HELD));
+const breakEven = (monthly: number) => (monthly / MEETING_VALUE).toFixed(1);
+const MARKET_EXAMPLE = 1_000;
+
+/*
+ * "LinkedIn outreach cost": one LinkedIn account sends at most the weekly cap,
+ * whoever is paid to press send. Monthly ceiling = weekly cap x 52 / 12.
+ */
+const INVITES_MONTHLY = Math.round((PUBLIC_LIMITS.invitesPerWeek * 52) / 12);
+const perInvite = (monthly: number) => `$${(monthly / INVITES_MONTHLY).toFixed(2)}`;
+const MONTHS_TO_REACH = (MARKET_EXAMPLE / INVITES_MONTHLY).toFixed(1);
+
 const FAQ: readonly Faq[] = [
   {
     q: "How much does an AI SDR cost per month?",
@@ -54,6 +79,14 @@ const FAQ: readonly Faq[] = [
   {
     q: "Is there a free AI SDR?",
     a: "Nora offers a 14-day free trial of the whole product, with no card, and then a paid plan. It is LinkedIn only: it drafts customer profiles from your website, finds people, writes one note per person, follows up, drafts replies from your documents for you to approve and books meetings, with you approving the strategy, the copy and the launch. Several other tools offer time-limited trials or a free plan with a small quota.",
+  },
+  {
+    q: "Is per-meeting pricing better than a flat monthly fee?",
+    a: "Per-meeting pricing puts the risk on the seller, which sounds safer, but you pay for every meeting the contract calls qualified. Read that definition first: who decides a meeting fits, and whether a no-show is still billed. A flat fee is easier to budget and leaves the risk with you. Either way, compare the two on cost per qualified meeting held, not on the headline rate.",
+  },
+  {
+    q: "How long does an AI SDR take to pay for itself?",
+    a: `Longer than the first invoice suggests. The first meetings come after the list is built and the first messages are answered, then each deal still runs your normal sales cycle before it pays. On LinkedIn the account sets the pace too: in Nora a new account starts at ${PUBLIC_LIMITS.invitesPerDayStart} invitations a day and reaches ${PUBLIC_LIMITS.invitesPerDayMax} over about ${PUBLIC_LIMITS.warmupWeeks} weeks. Judge it on qualified meetings held in the first two to three months, and on revenue once your usual cycle has passed.`,
   },
 ];
 
@@ -95,7 +128,9 @@ export default function Page() {
       <p>
         Each figure carries caveats, covered below. The tool prices are ranges read off vendors&rsquo; own published
         pricing pages, and the human figures come from salary research and federal statistics linked where they are
-        used. And the monthly sticker is rarely the whole bill on either side.
+        used. And the monthly sticker is rarely the whole bill on either side. Nora, the{" "}
+        <Link href="/">AI SDR for LinkedIn</Link> that publishes this guide, appears in each table without a figure,
+        because its plans are listed on one page and nowhere else.
       </p>
 
       <h2 id="ai-sdr-prices">AI SDR pricing by type of tool, as of October 2026</h2>
@@ -239,6 +274,92 @@ export default function Page() {
           { label: "Nora", value: null, note: "14-day free trial, no card" },
         ]}
       />
+
+      <h2 id="worth-it">Are AI SDRs worth it? Cost per qualified meeting</h2>
+      <p>
+        An AI SDR is worth it when the meetings it produces are worth more than everything it costs. The example above
+        counts every booked meeting, and not every booked meeting is a sale waiting to happen. Some people book who
+        will never buy, and some never turn up. So the number to judge any option on is the cost per qualified
+        meeting held: a meeting with somebody who fits your customer profile, has the problem you solve, and shows up.
+      </p>
+      <Callout tone="info">
+        <p>
+          <strong>Assumptions, for you to replace.</strong> The same {MEETINGS_ASSUMED} booked meetings a month as
+          above, {pct(QUALIFIED_SHARE)} of them qualified and {pct(SHOW_RATE)} of those held, which leaves{" "}
+          {QUALIFIED_HELD.toFixed(1)} qualified meetings a month. A first-year deal worth {usd(DEAL_VALUE)} and{" "}
+          {pct(CLOSE_RATE)} of qualified meetings closing makes each one worth about {usd(MEETING_VALUE)} in revenue.
+          None of these is a benchmark.
+        </p>
+      </Callout>
+      <CompareTable
+        caption={`Cost per qualified meeting held, and how many a month each option needs to pay for itself (illustration, prices as of ${PRICES_CHECKED})`}
+        columns={["Monthly cost", "Per qualified meeting held", "Qualified meetings to break even"]}
+        rows={[
+          { label: "In-house SDR, fully loaded", values: [usd(IN_HOUSE_MONTHLY), perQualified(IN_HOUSE_MONTHLY), breakEven(IN_HOUSE_MONTHLY)] },
+          { label: "Agency, low end of the published range", values: [usd(OUTSOURCED.lowMonthly), perQualified(OUTSOURCED.lowMonthly), breakEven(OUTSOURCED.lowMonthly)] },
+          { label: "AI SDR agent, highest published entry tier", values: [usd(AGENT_TOP), perQualified(AGENT_TOP), breakEven(AGENT_TOP)] },
+          { label: "AI SDR agent, a mid-tier plan", values: [usd(AGENT_ENTRY), perQualified(AGENT_ENTRY), breakEven(AGENT_ENTRY)] },
+          { label: "LinkedIn sequencer, one sender", values: [usd(SEQUENCER_MONTHLY), perQualified(SEQUENCER_MONTHLY), `${breakEven(SEQUENCER_MONTHLY)}, plus your hours`] },
+        ]}
+      />
+      <p>
+        Two things stand out. Cutting the booked meetings down to qualified ones held raises every cost per meeting by
+        the same factor, so the order of the options does not change. What changes is the bar each one has to clear:
+        at these assumptions a fully loaded SDR has to produce about {breakEven(IN_HOUSE_MONTHLY)} qualified meetings a
+        month just to cover their cost, while the mid-tier agent plan needs well under one. Swap in your own deal size
+        and close rate; a small deal value is what turns a cheap tool into a poor buy.
+      </p>
+      <p>An AI SDR is usually not worth it yet when:</p>
+      <ul>
+        <li>
+          Your market is small. At one LinkedIn account&rsquo;s weekly cap you would reach{" "}
+          {MARKET_EXAMPLE.toLocaleString("en-US")} people in about {MONTHS_TO_REACH} months, and a few hundred in weeks.
+          After that the tool has nobody new to write to.
+        </li>
+        <li>Each deal is worth less than a few months of the tool. No cost per meeting saves a sale that small.</li>
+        <li>Nobody has time for the replies. Somebody has to approve the copy and answer the people who want to talk.</li>
+        <li>
+          You cannot say who buys and why. Software sends what it is told to send, at volume, so an unclear offer fails
+          faster, not slower.
+        </li>
+      </ul>
+
+      <h2 id="linkedin-outreach-cost">LinkedIn outreach cost: tool vs agency vs SDR</h2>
+      <p>
+        On LinkedIn, paying more does not buy more reach from one profile. Whoever presses send, LinkedIn limits how
+        many invitations one account can send, and as of December 2026 its Help Center says{" "}
+        <Ext href="https://www.linkedin.com/help/linkedin/answer/a550555">an account that goes over is typically restricted for a week</Ext>.
+        Nora caps every account at {PUBLIC_LIMITS.invitesPerWeek} connection requests in any seven days,
+        which works out to about {INVITES_MONTHLY} a month, and our page on{" "}
+        <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> explains where that number comes from.
+        Divide each option&rsquo;s monthly cost by that ceiling and you see what one profile&rsquo;s outreach costs
+        under each.
+      </p>
+      <CompareTable
+        caption={`What one LinkedIn profile's outreach costs under each option, at about ${INVITES_MONTHLY} invitations a month (prices as of ${PRICES_CHECKED})`}
+        columns={["Monthly cost", "Per invitation at the cap", "Who writes and answers"]}
+        rows={[
+          { label: "LinkedIn sequencer, one sender", values: [usd(PLAN_FIGURES.sequencerSender), perInvite(PLAN_FIGURES.sequencerSender), "You do"] },
+          { label: "LinkedIn-first AI SDR, one seat", values: [usd(PLAN_FIGURES.linkedinFirstSeat), perInvite(PLAN_FIGURES.linkedinFirstSeat), "The software drafts; you approve or let it reply"] },
+          { label: "Agency, low end of the published range", values: [usd(OUTSOURCED.lowMonthly), perInvite(OUTSOURCED.lowMonthly), "The agency, under your name"] },
+          { label: "In-house SDR, fully loaded", values: [usd(IN_HOUSE_MONTHLY), perInvite(IN_HOUSE_MONTHLY), "The SDR"] },
+        ]}
+      />
+      <p>
+        The two software rows leave out a Sales Navigator seat, covered under hidden costs below; the SDR row includes
+        one. The per-invitation figure is only the LinkedIn view. An SDR or an agency also writes email, makes calls and
+        qualifies the people who answer, so their cost is not all LinkedIn cost. But if LinkedIn is the channel you are
+        buying, the table shows what the higher price pays for: somebody else&rsquo;s time and judgment, not more
+        invitations from your profile.
+      </p>
+      <p>
+        Agencies that promise more volume usually get it by sending from more profiles. LinkedIn&rsquo;s{" "}
+        <Ext href="https://www.linkedin.com/legal/user-agreement">User Agreement, effective November 3, 2025</Ext>, says
+        each member may have only one account, in their real name, and may not create a profile for anyone other than
+        themselves. So extra volume means extra real people lending their accounts, and each of those accounts carries
+        its own risk. Our page on <Link href="/for/agencies">LinkedIn outreach for agencies</Link> covers how that works
+        when you send for clients.
+      </p>
 
       <h2 id="hidden-costs">Hidden costs nobody lists</h2>
 
