@@ -15,6 +15,7 @@ import { fetchAllRows } from "@/lib/rows";
 import { label } from "@/lib/labels";
 import { inboxStageOf, type InboxStage } from "@/lib/inbox-stage";
 import { displayName, loadProspectMenu, shortName } from "./data";
+import { PersonHead } from "@/components/person";
 
 /** How many rows the list reads at once. Said on screen when there are more. */
 const PAGE_LIMIT = 200;
@@ -347,65 +348,19 @@ export default async function ProspectsPage({
           Folded into one row they read as alternatives, and "Contacted" would
           look like a strategy.
         */}
-        <div className="stack-3">
-          {strategyList.length > 0 ? (
-            <nav className="tabs" aria-label="Which strategy found them">
-              <Link
-                className={`pill ${strategy ? "" : "accent"}`}
-                href={listHref({ show: showing, q: search })}
-                aria-current={strategy ? undefined : "page"}
-              >
-                All strategies ({perStrategy.length})
-              </Link>
-              {strategyList.map((s) => (
-                <Link
-                  key={s.id}
-                  className={`pill ${strategy?.id === s.id ? "accent" : ""}`}
-                  href={listHref({ strategy: s.id, show: showing, q: search })}
-                  aria-current={strategy?.id === s.id ? "page" : undefined}
-                  title={s.name}
-                >
-                  {shortName(s.name)} ({countByStrategy.get(s.id) ?? 0})
-                </Link>
-              ))}
-              {countByStrategy.get("none") ? (
-                // Named rather than hidden. These are people found before the
-                // link existed, and a count that does not add up is its own
-                // question somebody has to chase.
-                <span className="pill" title="Found before prospects recorded their strategy">
-                  No strategy ({countByStrategy.get("none")})
-                </span>
-              ) : null}
-            </nav>
-          ) : null}
-
-          <nav className="tabs" aria-label="Which prospects to show">
-            {(
-              [
-                { key: "all", label: `Everyone (${totalCount ?? 0})` },
-                { key: "contacted", label: `Contacted (${contactedCount ?? 0})` },
-                { key: "new", label: `Not yet contacted (${Math.max(0, (totalCount ?? 0) - (contactedCount ?? 0))})` },
-              ] as const
-            ).map((tab) => (
-              <Link
-                key={tab.key}
-                className={`pill ${showing === tab.key ? "accent" : ""}`}
-                href={listHref({ strategy: strategy?.id, show: tab.key, q: search })}
-                aria-current={showing === tab.key ? "page" : undefined}
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </nav>
-
+        <div className="px-toolbar">
           {/* The search box, here as well as in the top bar, so a filtered
               list can be narrowed without losing its filters. */}
-          <form method="get" action="/app/prospects" className="prospect-search" role="search">
+          <form method="get" action="/app/prospects" className="px-search" role="search">
             {strategy ? <input type="hidden" name="strategy" value={strategy.id} /> : null}
             {showing !== "all" ? <input type="hidden" name="show" value={showing} /> : null}
             <label className="sr-only" htmlFor="prospect-q">
               Search prospects
             </label>
+            <svg className="px-search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
+              <path d="m16 16 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
             <input
               id="prospect-q"
               type="search"
@@ -415,11 +370,64 @@ export default async function ProspectsPage({
               spellCheck={false}
               placeholder="Name, company or job title…"
             />
+            {search ? <Link className="px-clear small" href={listHref({ strategy: strategy?.id, show: showing })}>Clear</Link> : null}
             <button className="btn secondary small" type="submit">
               Search
             </button>
-            {search ? <Link href={listHref({ strategy: strategy?.id, show: showing })}>Clear</Link> : null}
           </form>
+
+          <nav className="px-seg" aria-label="Which prospects to show">
+            {(
+              [
+                { key: "all", label: "Everyone", n: totalCount ?? 0 },
+                { key: "contacted", label: "Contacted", n: contactedCount ?? 0 },
+                { key: "new", label: "Not yet contacted", n: Math.max(0, (totalCount ?? 0) - (contactedCount ?? 0)) },
+              ] as const
+            ).map((tab) => (
+              <Link
+                key={tab.key}
+                className={showing === tab.key ? "is-active" : undefined}
+                href={listHref({ strategy: strategy?.id, show: tab.key, q: search })}
+                aria-current={showing === tab.key ? "page" : undefined}
+              >
+                {tab.label} <span className="nums px-count">{tab.n}</span>
+              </Link>
+            ))}
+          </nav>
+
+          {/*
+            Two filters, kept apart because they answer different questions:
+            which market a person came from, and whether we have written to
+            them. Folded into one control "Contacted" would look like a strategy.
+          */}
+          {strategyList.length > 0 ? (
+            <nav className="px-chips" aria-label="Which strategy found them">
+              <span className="px-chips-label tiny subtle">Strategy</span>
+              <Link
+                className={`px-chip${strategy ? "" : " is-active"}`}
+                href={listHref({ show: showing, q: search })}
+                aria-current={strategy ? undefined : "page"}
+              >
+                All <span className="nums px-count">{perStrategy.length}</span>
+              </Link>
+              {strategyList.map((s) => (
+                <Link
+                  key={s.id}
+                  className={`px-chip${strategy?.id === s.id ? " is-active" : ""}`}
+                  href={listHref({ strategy: s.id, show: showing, q: search })}
+                  aria-current={strategy?.id === s.id ? "page" : undefined}
+                  title={s.name}
+                >
+                  {shortName(s.name)} <span className="nums px-count">{countByStrategy.get(s.id) ?? 0}</span>
+                </Link>
+              ))}
+              {countByStrategy.get("none") ? (
+                <span className="px-chip is-static" title="Found before prospects recorded their strategy">
+                  No strategy <span className="nums px-count">{countByStrategy.get("none")}</span>
+                </span>
+              ) : null}
+            </nav>
+          ) : null}
         </div>
 
         {shown === 0 ? (
@@ -454,181 +462,145 @@ export default async function ProspectsPage({
         ) : null}
 
         {shown > 0 ? (
-          <div className="table-scroll card-rows prospect-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Person</th>
-                  <th>Company</th>
-                  <th className="num">Fit</th>
-                  {/*
-                    Intent and its reasons arrive together or not at all.
-                    Signals come from campaign activity, so a workspace in its
-                    first fortnight has none, and two columns of zeros and
-                    blanks stood on the screen a rep reads to decide who to
-                    write to next. They come back the moment there is anything
-                    to put in them, together, because a score with no reason
-                    beside it is a number nobody can act on.
-                  */}
-                  {anySignals ? <th className="num">Intent</th> : null}
-                  {anySignals ? <th>Why</th> : null}
-                  <th>Stage</th>
-                  <th>Last contact</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {(prospects ?? []).map((prospect) => {
-                  const signals = Array.isArray(prospect.signals) ? (prospect.signals as unknown as Signal[]) : [];
-                  const reasons = Array.isArray(prospect.fit_reasons) ? (prospect.fit_reasons as string[]) : [];
-                  const placed = placementByProspect.get(prospect.id);
-                  const campaign = placed ? campaignById.get(placed.row.campaign_id) : undefined;
-                  const scoredAgainst = prospect.customer_profile_id
-                    ? strategyNames.get(prospect.customer_profile_id)
-                    : undefined;
-                  const name = displayName(prospect);
-                  return (
-                    <tr key={prospect.id}>
-                      <td data-label="Person">
-                        {/* A name is whatever we actually know; the headline
-                            stands in when the search returned none. Not every
-                            profile has a public address: LinkedIn hides the
-                            vanity URL outside your network, and a link to the
-                            provider id 404s, which reads as an invented list. */}
-                        {isPublicProfileUrl(prospect.linkedin_url, prospect.provider_id) ? (
-                          <a
-                            className="strongish"
-                            href={profileHref(prospect.linkedin_url) ?? undefined}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                          >
+          /*
+            People as a network lists them: the mark, the name in bold, the
+            headline under it, and where they work. A fit score is never shown
+            without the strategy it was scored against (rule 26): 87 against
+            "small B2B agencies" says nothing about "chamber leaders". Intent
+            and its reasons arrive together or not at all, because signals come
+            from campaign activity and a workspace's first fortnight has none.
+          */
+          <ul className="px-list">
+            {(prospects ?? []).map((prospect) => {
+              const signals = Array.isArray(prospect.signals) ? (prospect.signals as unknown as Signal[]) : [];
+              const reasons = Array.isArray(prospect.fit_reasons) ? (prospect.fit_reasons as string[]) : [];
+              const placed = placementByProspect.get(prospect.id);
+              const campaign = placed ? campaignById.get(placed.row.campaign_id) : undefined;
+              const scoredAgainst = prospect.customer_profile_id
+                ? strategyNames.get(prospect.customer_profile_id)
+                : undefined;
+              const name = displayName(prospect);
+              const headline = prospect.headline && prospect.headline !== name ? prospect.headline : prospect.title;
+              const meta = [prospect.company, headline === prospect.title ? null : prospect.title].filter(Boolean).join(" · ");
+              return (
+                <li key={prospect.id} className="px-row">
+                  <div className="px-person">
+                    <PersonHead
+                      label={name}
+                      name={
+                        /* A name is whatever we actually know. Not every
+                           profile has a public address: LinkedIn hides the
+                           vanity URL outside your network, and a link to the
+                           provider id 404s, which reads as an invented list. */
+                        isPublicProfileUrl(prospect.linkedin_url, prospect.provider_id) ? (
+                          <a href={profileHref(prospect.linkedin_url) ?? undefined} target="_blank" rel="noreferrer noopener">
                             {name}
                           </a>
                         ) : (
-                          <span
-                            className="strongish"
-                            title="This profile has no public LinkedIn address. They can still be invited and messaged."
-                          >
+                          <span title="This profile has no public LinkedIn address. They can still be invited and messaged.">
                             {name}
                           </span>
-                        )}
-                        {prospect.headline && prospect.headline !== name ? (
-                          <span className="prospect-headline small muted" title={prospect.headline}>{prospect.headline}</span>
-                        ) : null}
-                      </td>
-                      <td data-label="Company">
-                        {prospect.company || prospect.title ? (
-                          <>
-                            {prospect.company ?? ""}
-                            {prospect.title ? <span className="tiny subtle block">{prospect.title}</span> : null}
-                          </>
-                        ) : (
-                          <span className="subtle">—</span>
-                        )}
-                      </td>
-                      {/*
-                        A fit score is a fact about a person AND a strategy: 87
-                        against "small B2B agencies" says nothing about how well
-                        they fit "chamber leaders" (rule 26). So the score is
-                        never shown without the strategy it was scored against.
-                        `num`, not `mono`: Geist has real tabular figures, and
-                        a monospace would set the strategy's name like code.
-                      */}
-                      <td data-label="Fit" className="num">
-                        {prospect.fit_score ?? "—"}
-                        {scoredAgainst ? (
-                          <Link
-                            className="tiny subtle prospect-fit-vs"
-                            href={`/app/strategy/${prospect.customer_profile_id}`}
-                            title={scoredAgainst}
-                          >
-                            for {shortName(scoredAgainst)}
+                        )
+                      }
+                      headline={headline ? <span title={headline}>{headline}</span> : undefined}
+                      meta={meta || undefined}
+                    />
+                    {anySignals && (signals.length || reasons.length) ? (
+                      <div className="px-why">
+                        {signals.slice(0, 3).map((signal, index) => (
+                          <span key={index} className="pill accent tiny" title={signal.detail}>
+                            {SIGNAL_LABELS[signal.type] ?? signal.type}
+                          </span>
+                        ))}
+                        {reasons.length ? <span className="tiny muted">{reasons.join("; ")}</span> : null}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="px-fit">
+                    <span
+                      className="px-ring nums"
+                      style={{ ["--fit" as string]: Math.max(0, Math.min(100, prospect.fit_score ?? 0)) }}
+                      aria-label={prospect.fit_score === null ? "No fit score" : `Fit ${prospect.fit_score} of 100`}
+                    >
+                      {prospect.fit_score ?? "—"}
+                    </span>
+                    <span className="px-fit-text">
+                      <span className="tiny subtle">Fit</span>
+                      {scoredAgainst ? (
+                        <Link
+                          className="tiny px-fit-vs"
+                          href={`/app/strategy/${prospect.customer_profile_id}`}
+                          title={scoredAgainst}
+                        >
+                          for {shortName(scoredAgainst)}
+                        </Link>
+                      ) : (
+                        <span className="tiny subtle">No strategy</span>
+                      )}
+                      {anySignals ? <span className="tiny subtle nums">Intent {prospect.intent_score ?? 0}</span> : null}
+                    </span>
+                  </div>
+
+                  <div className="px-stage">
+                    {prospect.do_not_contact ? (
+                      <span className="pill danger">Do not contact</span>
+                    ) : placed ? (
+                      <>
+                        <span
+                          className={`pill ${placed.stage === "booked" || placed.row.status === "positive" ? "positive" : placed.stage === "replied" ? "accent" : "plain"}`}
+                        >
+                          {placed.stage && ENDED.has(placed.row.status)
+                            ? `${STAGE_LABELS[placed.stage]} · ${label(placed.row.status)}`
+                            : label(placed.row.status)}
+                        </span>
+                        {campaign ? (
+                          <Link className="tiny subtle px-campaign" href={`/app/campaigns/${campaign.id}`}>
+                            {campaign.name}
+                            {campaign.status === "draft" ? " · not launched" : ""}
                           </Link>
-                        ) : (
-                          <span className="tiny subtle block">No strategy</span>
-                        )}
-                      </td>
-                      {anySignals ? (
-                        <td data-label="Intent" className="num">
-                          {prospect.intent_score ?? 0}
-                        </td>
-                      ) : null}
-                      {anySignals ? (
-                        <td data-label="Why" className="medium">
-                          <div className="cluster">
-                            {signals.slice(0, 3).map((signal, index) => (
-                              <span key={index} className="pill accent" title={signal.detail}>
-                                {SIGNAL_LABELS[signal.type] ?? signal.type}
-                              </span>
-                            ))}
-                          </div>
-                          <span className="small muted">{reasons.join("; ")}</span>
-                        </td>
-                      ) : null}
-                      <td data-label="Stage">
-                        {prospect.do_not_contact ? (
-                          <span className="pill danger">Do not contact</span>
-                        ) : placed ? (
-                          <>
-                            <span
-                              className={`pill ${placed.stage === "booked" || placed.row.status === "positive" ? "positive" : placed.stage === "replied" ? "accent" : "plain"}`}
-                            >
-                              {placed.stage && ENDED.has(placed.row.status)
-                                ? `${STAGE_LABELS[placed.stage]} · ${label(placed.row.status)}`
-                                : label(placed.row.status)}
-                            </span>
-                            {campaign ? (
-                              <Link className="tiny subtle block" href={`/app/campaigns/${campaign.id}`}>
-                                {campaign.name}
-                                {campaign.status === "draft" ? " · not launched" : ""}
-                              </Link>
-                            ) : null}
-                          </>
-                        ) : (
-                          <span className="pill plain">Not on a campaign</span>
-                        )}
-                      </td>
-                      <td data-label="Last contact">
-                        {prospect.last_contacted_at ? (
-                          // The date, not just the fact. "Contacted" alone cannot
-                          // answer the question somebody opens this page with,
-                          // which is when, and therefore whether it was this
-                          // campaign or one from two months ago.
-                          <time
-                            dateTime={isoAttr(prospect.last_contacted_at)}
-                            title={formatDateTime(prospect.last_contacted_at, timezone)}
-                          >
-                            {formatDate(prospect.last_contacted_at, timezone)}
-                          </time>
-                        ) : (
-                          <span className="small subtle">Not yet</span>
-                        )}
-                      </td>
-                      <td data-label="Actions">
-                        {prospect.do_not_contact ? null : (
-                          <form
-                            action={eraseProspect}
-                            title="Delete everything we hold about this person, keeping only a do-not-contact record"
-                          >
-                            <input type="hidden" name="prospectId" value={prospect.id} />
-                            <input type="hidden" name="prospectName" value={name} />
-                            <input type="hidden" name="back" value={here} />
-                            {/* Two presses: erasure cannot be undone, and it sat
-                                one misclick away on every row of the list. */}
-                            <ConfirmButton className="btn ghost small" confirmLabel="Erase for good" pendingLabel="Erasing…">
-                              Erase<span className="sr-only"> {name}</span>
-                            </ConfirmButton>
-                          </form>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="pill plain">Not on a campaign</span>
+                    )}
+                    <span className="px-when tiny subtle">
+                      Last contact{" "}
+                      {prospect.last_contacted_at ? (
+                        <time
+                          dateTime={isoAttr(prospect.last_contacted_at)}
+                          title={formatDateTime(prospect.last_contacted_at, timezone)}
+                        >
+                          {formatDate(prospect.last_contacted_at, timezone)}
+                        </time>
+                      ) : (
+                        "not yet"
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="px-actions">
+                    {prospect.do_not_contact ? null : (
+                      <form
+                        action={eraseProspect}
+                        className="px-erase"
+                        title="Delete everything we hold about this person, keeping only a do-not-contact record"
+                      >
+                        <input type="hidden" name="prospectId" value={prospect.id} />
+                        <input type="hidden" name="prospectName" value={name} />
+                        <input type="hidden" name="back" value={here} />
+                        {/* Two presses: erasure cannot be undone, and it sat
+                            one misclick away on every row of the list. */}
+                        <ConfirmButton className="btn ghost small" confirmLabel="Erase for good" pendingLabel="Erasing…">
+                          Erase<span className="sr-only"> {name}</span>
+                        </ConfirmButton>
+                      </form>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : null}
       </SectionLayout>
     </>
