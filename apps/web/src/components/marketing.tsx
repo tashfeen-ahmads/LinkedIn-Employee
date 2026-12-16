@@ -106,7 +106,7 @@ export function PageHero({
     </div>
   );
   return (
-    <section className="mk-page-hero hero-wash">
+    <section className="mk-page-hero hero-wash nx-dark">
       {aside ? (
         <div className="container mk-page-hero-split">
           {copy}
@@ -134,7 +134,7 @@ export function Glance({
   foot?: ReactNode;
 }) {
   return (
-    <div className="mk-glance">
+    <div className="mk-glance hm-glass nx-dark">
       <p className="mk-glance-title">{title}</p>
       <dl className="mk-glance-list">
         {items.map((item) => (

@@ -16,7 +16,17 @@ import { useEffect, type ReactNode } from "react";
  * same transform and nothing is patched up at hydration. Reduced motion never
  * attaches the listener, and a touch screen has no pointer to follow.
  */
-export function HeroStage({ children, label }: { children: ReactNode; label: string }) {
+export function HeroStage({
+  children,
+  label,
+  className,
+}: {
+  children: ReactNode;
+  /** Omitted when the scene is decoration inside an `aria-hidden` wrapper. */
+  label?: string;
+  /** A smaller stage (the article hero) sets its own height through `--stage-h`. */
+  className?: string;
+}) {
   const reduced = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -37,7 +47,7 @@ export function HeroStage({ children, label }: { children: ReactNode; label: str
   }, [reduced, x, y]);
 
   return (
-    <figure className="hm-stage" aria-label={label}>
+    <figure className={className ? `hm-stage ${className}` : "hm-stage"} aria-label={label}>
       <motion.div className="hm-stage-lean" style={{ rotateX, rotateY }}>
         <div className="hm-stage-plane">{children}</div>
       </motion.div>

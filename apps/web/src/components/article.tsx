@@ -20,6 +20,8 @@ import { formatDate } from "@/lib/format";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { BRAND, INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS, WEEKS_TO_CEILING } from "@le/shared";
 import { RampChart } from "./diagrams";
+import { ArticleToc } from "./article-toc";
+import { ArticleVisual } from "./article-visual";
 
 /**
  * The frame every search-facing page wears: guides, alternatives, tools and
@@ -155,38 +157,59 @@ export function ArticleLayout({
         />
       ) : null}
 
-      <header className="article-head">
-        {trail.length > 2 ? (
-          <nav aria-label="Breadcrumb" className="article-crumbs">
-            <ol>
-              {trail.slice(0, -1).map((crumb) => (
-                <li key={crumb.path}>
-                  <Link href={crumb.path}>{crumb.name}</Link>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ) : null}
-        <h1>{page.title}</h1>
-        <p className="article-lede">{lede}</p>
-        {/* A use-case page is a landing page, not an essay: a byline there reads as a blog post. */}
-        {page.kind === "audience" || page.kind === "landing" ? null : (
-          <p className="article-meta">
-            <span
-              className={`article-owner is-${page.owner}`}
-              aria-hidden="true"
-            >
-              {TEAM_MEMBER[page.owner].name[0]}
-            </span>
-            <span>
-              From{" "}
-              <Link href="/how-it-works">{TEAM_MEMBER[page.owner].name}</Link>,{" "}
-              {TEAM_MEMBER[page.owner].role.toLowerCase()} on Nora&apos;s team.
-              Updated{" "}
-              <time dateTime={page.updated}>{formatDate(page.updated)}</time>
-            </span>
-          </p>
-        )}
+      {/*
+        The opening in the dark world, like every page's: the title, the answer
+        and who wrote it on the left, and on the right either the free tool
+        itself (on a light panel, so it reads as the product) or a drawing of
+        what the page is about. The H1 stays the largest paint.
+      */}
+      <header className={`article-head nx-dark${aside ? " has-tool" : ""}`}>
+        <div className="container ar-hero-grid">
+          <div className="ar-hero-copy">
+            {trail.length > 2 ? (
+              <nav aria-label="Breadcrumb" className="article-crumbs">
+                <ol>
+                  {trail.slice(0, -1).map((crumb) => (
+                    <li key={crumb.path}>
+                      <Link href={crumb.path}>{crumb.name}</Link>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ) : null}
+            <h1>{page.title}</h1>
+            <p className="article-lede">{lede}</p>
+            {/* A use-case page is a landing page, not an essay: a byline there reads as a blog post. */}
+            {page.kind === "audience" || page.kind === "landing" ? null : (
+              <p className="article-meta">
+                <span
+                  className={`article-owner is-${page.owner}`}
+                  aria-hidden="true"
+                >
+                  {TEAM_MEMBER[page.owner].name[0]}
+                </span>
+                <span>
+                  From{" "}
+                  <Link href="/how-it-works">{TEAM_MEMBER[page.owner].name}</Link>,{" "}
+                  {TEAM_MEMBER[page.owner].role.toLowerCase()} on Nora&apos;s team.
+                  Updated{" "}
+                  <time dateTime={page.updated}>{formatDate(page.updated)}</time>
+                </span>
+              </p>
+            )}
+            {/* A tool's offer sits under its title, so the column beside the tool is not empty. */}
+            {page.kind === "tool" ? (
+              <div className="ar-hero-cta">
+                <ArticleCta compact hero />
+              </div>
+            ) : null}
+          </div>
+          {aside ? (
+            <div className="article-aside ar-tool-glass nx-light">{aside}</div>
+          ) : (
+            <ArticleVisual kind={page.kind} owner={page.owner} />
+          )}
+        </div>
       </header>
 
       {/*
@@ -194,47 +217,59 @@ export function ArticleLayout({
         image and sitemap image, and is not repeated on the page: under the H1
         it restated the headline in other words and pushed the answer below
         the fold.
+
+        The reading column stays about 72 characters wide; beside it on a
+        laptop a rail says where you are in the page, so the screen has no
+        blank side (owner rule: no empty space).
       */}
-      {COMMERCIAL.has(page.kind) ? <ArticleCta compact /> : null}
+      <div className="container ar-layout">
+        <div className="ar-main">
+          {COMMERCIAL.has(page.kind) && page.kind !== "tool" ? <ArticleCta compact /> : null}
 
-      {aside ? <div className="article-aside">{aside}</div> : null}
+          <div className="article-body">{children}</div>
 
-      <div className="article-body">{children}</div>
+          {COMMERCIAL.has(page.kind) ? null : <ArticleCta />}
 
-      {COMMERCIAL.has(page.kind) ? null : <ArticleCta />}
+          {faq?.length ? (
+            <section className="article-faq" aria-labelledby="article-faq-heading">
+              <h2 id="article-faq-heading">Questions</h2>
+              {faq.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </section>
+          ) : null}
 
-      {faq?.length ? (
-        <section className="article-faq" aria-labelledby="article-faq-heading">
-          <h2 id="article-faq-heading">Questions</h2>
-          {faq.map((item) => (
-            <details key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
-        </section>
-      ) : null}
+          <section className="article-conclusion" aria-labelledby="article-conclusion-heading">
+            <h2 id="article-conclusion-heading">Conclusion</h2>
+            {conclusion}
+          </section>
 
-      <section className="article-conclusion" aria-labelledby="article-conclusion-heading">
-        <h2 id="article-conclusion-heading">Conclusion</h2>
-        {conclusion}
-      </section>
+          {next.length ? (
+            <nav className="article-next" aria-labelledby="article-next-heading">
+              <h2 id="article-next-heading">Read next</h2>
+              <ul>
+                {next.map((card) => (
+                  <li key={card.path}>
+                    <Link href={card.path}>
+                      <strong>{card.title}</strong>
+                      <span>{card.description}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+        </div>
 
-      {next.length ? (
-        <nav className="article-next" aria-labelledby="article-next-heading">
-          <h2 id="article-next-heading">Read next</h2>
-          <ul>
-            {next.map((card) => (
-              <li key={card.path}>
-                <Link href={card.path}>
-                  <strong>{card.title}</strong>
-                  <span>{card.description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
+        <aside className="ar-rail-border" aria-label="On this page">
+          <div className="ar-rail-glass">
+            <ArticleToc />
+          </div>
+        </aside>
+      </div>
     </article>
   );
 }
@@ -244,9 +279,12 @@ export function ArticleLayout({
  * fold on pages where the reader came to choose a tool; after the body on
  * guides, where they came to learn something first.
  */
-function ArticleCta({ compact = false }: { compact?: boolean }) {
+function ArticleCta({ compact = false, hero = false }: { compact?: boolean; hero?: boolean }) {
+  // Three looks for one offer: a quiet card in the light body, a glass panel
+  // in a tool's dark opening, and a small dark band after a guide.
+  const look = hero ? " is-hero hm-glass" : compact ? " is-compact" : " nx-dark";
   return (
-    <div className={`article-cta${compact ? " is-compact" : ""}`}>
+    <div className={`article-cta${look}`}>
       <div>
         <p className="article-cta-title">
           {compact ? `Try Nora free for ${TRIAL_DAYS} days` : "Let Nora run this for you"}
@@ -462,18 +500,21 @@ export function HubLayout({
       />
       {/* The same opening every inner page wears, so a hub is not the one
           page in the site whose title sits higher and on a flat ground. */}
-      <section className="mk-page-hero hero-wash">
-        <div className="container mk-page-hero-inner">
-          <nav className="mk-crumb" aria-label="Breadcrumb">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{HUB_CRUMB[kind]}</span>
-          </nav>
-          {/* The H1 is the hub's title word for word (owner rule, docs/seo/RULEBOOK.md). */}
-          <h1>{hub.title}</h1>
-          <div className="mk-page-lede">
-            <p>{hubLede(kind, pages.length)}</p>
+      <section className="mk-page-hero hero-wash nx-dark">
+        <div className="container hub-hero-grid">
+          <div className="mk-page-hero-inner">
+            <nav className="mk-crumb" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{HUB_CRUMB[kind]}</span>
+            </nav>
+            {/* The H1 is the hub's title word for word (owner rule, docs/seo/RULEBOOK.md). */}
+            <h1>{hub.title}</h1>
+            <div className="mk-page-lede">
+              <p>{hubLede(kind, pages.length)}</p>
+            </div>
           </div>
+          <ArticleVisual kind={kind} owner="quinn" hub />
         </div>
       </section>
 
