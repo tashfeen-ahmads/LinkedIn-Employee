@@ -66,7 +66,7 @@ const WARM_SIGNALS = [
   {
     label: "Profile viewers",
     values: [
-      "Who viewed your profile, from your own profile. A free account sees only a few recent viewers.",
+      "Who viewed your profile, from your own profile. A free account sees only the three most recent.",
       "Nothing about the view itself. Mention the work you have in common.",
     ],
   },
@@ -191,22 +191,22 @@ export default function Page() {
       <h2 id="warm-signals">Warm signals: profile viewers, post engagers and event attendees</h2>
       <p>
         A warm signal is anything a person did that put your name, your company or your topic in front of them before you
-        wrote. Start every week with these people, then fill the rest of the day from search.
+        wrote. Start each day with these people, then fill the rest of the allowance from search.
       </p>
       <ul>
         <li>
           <strong>Profile viewers.</strong> Someone who looked at your profile has already met your name. As of October 2026,
           LinkedIn&rsquo;s help page on{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/a548046" rel="nofollow noopener" target="_blank">who viewed your profile</a> says a free account sees
-          only a few of its most recent viewers, while Premium shows up to
-          365 days of them.
+          only its three most recent viewers from the last 90 days, while Premium shows the full list for up to
+          365 days.
         </li>
         <li>
           <strong>People who engage with your posts.</strong> Likes and comments on your own posts are visible on any account,
           and a commenter who fits your buyer profile is the easiest invitation you will send all week.
         </li>
         <li>
-          <strong>Event attendees.</strong> An event you both chose to attend is a shared context the other person can check.
+          <strong>Event attendees.</strong> People who confirmed the same event picked your topic for themselves.
           As of December 2026, LinkedIn&rsquo;s page on{" "}
           <a href="https://www.linkedin.com/help/linkedin/answer/a548295" rel="nofollow noopener" target="_blank">viewing an event&rsquo;s attendee list</a> says
           you see the full list only once you confirm your own attendance, and its page on{" "}
@@ -263,8 +263,7 @@ export default function Page() {
         Nora&rsquo;s customer profiles carry both fields, and the approval screen compares each
         segment against the competitors your own business profile names. It warns rather than
         blocks, because some companies really do sell to their competitors. The full method,
-        with a template, is in our guide to{" "}
-        <Link href="/guides/ideal-customer-profile-for-linkedin">building an ideal customer profile for LinkedIn outreach</Link>.
+        with a template, is in our guide to building an ideal customer profile, linked in the conclusion below.
       </p>
 
       <h2 id="search">Step 2: turn that into a LinkedIn search</h2>
@@ -367,8 +366,7 @@ export default function Page() {
       </ol>
       <p>
         What the seat costs, which filters a free account lacks and whether it is worth it for a small business are covered
-        once, in our comparison of{" "}
-        <Link href="/guides/linkedin-prospecting-without-sales-navigator#worth-it">free search and Sales Navigator</Link>.
+        once, in the guide to prospecting without Sales Navigator linked in step 2.
       </p>
 
       <h2 id="check-profiles">Step 3: check every profile before it enters a list</h2>
@@ -458,7 +456,7 @@ export default function Page() {
           than from when it connected. It is at {CAP_DAY_8} a day after a week, {CAP_DAY_22} after
           three, and {PUBLIC_LIMITS.invitesPerDayMax} after about {PUBLIC_LIMITS.warmupWeeks} weeks,
           with a hard ceiling of {PUBLIC_LIMITS.invitesPerWeek} in any rolling seven days across all campaigns.
-          Follow-up messages are capped separately at {PUBLIC_LIMITS.messagesPerDay} a day.
+          Messages, counting follow-ups and replies together, are capped separately at {PUBLIC_LIMITS.messagesPerDay} a day.
         </li>
         <li>
           <strong>How spread out:</strong> the day&rsquo;s allowance is spread across the working

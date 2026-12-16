@@ -25,10 +25,10 @@ InMail lets a paid account message someone it is not connected to, metered by cr
 Groups and events
 A group you genuinely take part in, or an event you both attended, is a shared context and a reason to connect that the other person can check. Use it that way: a note that mentions the session you were both at. Treating a large group as a list of people to message is the same cold outreach through a side door, and it draws the same reaction.
 Warm signals: profile viewers, post engagers and event attendees
-A warm signal is anything a person did that put your name, your company or your topic in front of them before you wrote. Start every week with these people, then fill the rest of the day from search.
-Profile viewers. Someone who looked at your profile has already met your name. As of October 2026, LinkedIn’s help page on who viewed your profile says a free account sees only a few of its most recent viewers, while Premium shows up to 365 days of them.
+A warm signal is anything a person did that put your name, your company or your topic in front of them before you wrote. Start each day with these people, then fill the rest of the allowance from search.
+Profile viewers. Someone who looked at your profile has already met your name. As of October 2026, LinkedIn’s help page on who viewed your profile says a free account sees only its three most recent viewers from the last 90 days, while Premium shows the full list for up to 365 days.
 People who engage with your posts. Likes and comments on your own posts are visible on any account, and a commenter who fits your buyer profile is the easiest invitation you will send all week.
-Event attendees. An event you both chose to attend is a shared context the other person can check. As of December 2026, LinkedIn’s page on viewing an event’s attendee list says you see the full list only once you confirm your own attendance, and its page on messaging event attendees says an attendee can message only the attendees they are already connected to. So the event gives you the reason; the connection request is still the way in.
+Event attendees. People who confirmed the same event picked your topic for themselves. As of December 2026, LinkedIn’s page on viewing an event’s attendee list says you see the full list only once you confirm your own attendance, and its page on messaging event attendees says an attendee can message only the attendees they are already connected to. So the event gives you the reason; the connection request is still the way in.
 Job changes. A buyer in a new role is often reviewing what the last person bought. Sales Navigator can alert you when a saved lead changes jobs ; on a free account, the same signal shows up as a new-position post in your feed.
 Where to find each warm signal, and what to say about it (LinkedIn Help, December 2026)
 Compared
@@ -36,7 +36,7 @@ Where to find it
 What to say in the note
 
 Profile viewers
-Who viewed your profile, from your own profile. A free account sees only a few recent viewers.
+Who viewed your profile, from your own profile. A free account sees only the three most recent.
 Nothing about the view itself. Mention the work you have in common.
 
 People who engage with your posts
@@ -62,7 +62,7 @@ We saw this happen inside a single strategy. A business listed networking groups
 Two questions separate a buyer from a peer, and every segment should answer both in plain words:
 What do they pay you for? In their words, not yours. Somebody who sells what you sell has no answer.
 What do they do about the problem today? A tool, a spreadsheet, a freelancer, or nothing. That is what your offer replaces, and it is the most useful line you will ever write in a connection note.
-Nora’s customer profiles carry both fields, and the approval screen compares each segment against the competitors your own business profile names. It warns rather than blocks, because some companies really do sell to their competitors. The full method, with a template, is in our guide to building an ideal customer profile for LinkedIn outreach .
+Nora’s customer profiles carry both fields, and the approval screen compares each segment against the competitors your own business profile names. It warns rather than blocks, because some companies really do sell to their competitors. The full method, with a template, is in our guide to building an ideal customer profile, linked in the conclusion below.
 Step 2: turn that into a LinkedIn search
 A profile is a description. LinkedIn needs a query, and the translation loses more than people expect. Three things decide whether the query returns the people you described.
 Classic search versus Sales Navigator
@@ -87,7 +87,7 @@ Run a lead search inside that list, filtered by seniority and function, and save
 Save the search itself, so new people who match are found for you instead of searched for again.
 Narrow with spotlights such as “changed jobs in the last 90 days” and “posted on LinkedIn in 30 days”, the two warm signals Sales Navigator can filter by.
 Check TeamLink for a colleague already connected to the lead before you send a cold invitation.
-What the seat costs, which filters a free account lacks and whether it is worth it for a small business are covered once, in our comparison of free search and Sales Navigator .
+What the seat costs, which filters a free account lacks and whether it is worth it for a small business are covered once, in the guide to prospecting without Sales Navigator linked in step 2.
 Step 3: check every profile before it enters a list
 A search result is a lead, not a person you have checked. Before anybody goes on a list, someone should be able to open their profile and confirm three things: the role is current, the company fits, and the person is the one the search meant.
 That sounds obvious until a search returns people with no profile address. In our search integration, some results arrive without the public link to the person, typically when they are outside the searching account’s network. They are real people. But a reviewer cannot open them, and an invitation costs a slot from a capped daily allowance plus a little restriction risk for the sender. So Nora first asks for the full profile, which usually supplies the missing address, and only drops the people it still cannot open. The campaign reports how many were dropped, rather than quietly shrinking the list.
@@ -105,7 +105,7 @@ An invented example, 173 characters: one fact from the profile, one question, no
 Nora writes one note per prospect from their headline, title, company and about text, and records which of those details each note used, so “personalized” is something you can check on the review screen. A note that used none of them is flagged. If the writer fails, the campaign falls back to the template you approved and records that it did. For worked examples, see our connection request templates , each up to 200 characters.
 Step 6: pace the sending
 LinkedIn does not publish a daily or weekly number. As of October 2026, its help page on invitation restrictions says invitations get restricted when an account sends many in a short time, or when many are ignored, left pending or marked as spam, and that support will not lift those restrictions on request. So pacing is two things: how many, and how spread out.
-How many: Nora starts every account at 10 invitations a day, counted from its first send rather than from when it connected. It is at 15 a day after a week, 25 after three, and 35 after about 5 weeks, with a hard ceiling of 100 in any rolling seven days across all campaigns. Follow-up messages are capped separately at 50 a day.
+How many: Nora starts every account at 10 invitations a day, counted from its first send rather than from when it connected. It is at 15 a day after a week, 25 after three, and 35 after about 5 weeks, with a hard ceiling of 100 in any rolling seven days across all campaigns. Messages, counting follow-ups and replies together, are capped separately at 50 a day.
 How spread out: the day’s allowance is spread across the working hours left, and no two invitations are ever closer than 2 minutes (a random gap of 2 to 9 minutes is the floor).
 Housekeeping: invitations still pending after 14 days are withdrawn, and an account whose acceptance rate falls below 30 % is flagged for a look at targeting.
 The week-by-week ramp is in our LinkedIn warm-up schedule , and the reasoning behind every number is on our page about LinkedIn connection request limits .
