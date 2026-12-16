@@ -3,6 +3,7 @@ import { campaignRunLabel, stagesFor, type CampaignRunState, type CtaKind, type 
 import { ConfirmButton } from "@/components/confirm-button";
 import { SubmitButton } from "@/components/submit-button";
 import { label } from "@/lib/labels";
+import { NavIcon } from "@/components/icons";
 
 /**
  * One campaign on the campaigns list, as a card a person can read at a glance.
@@ -55,66 +56,77 @@ export function CampaignCard({
 }) {
   const { counts } = campaign;
   const invited = counts.invited;
-  const share = campaign.people > 0 ? Math.min(1, invited / campaign.people) : 0;
   const booked = stagesFor(campaign.goal).some((stage) => stage.key === "meetings");
   const href = `/app/campaigns/${campaign.id}`;
   const runState = campaign.runState ?? "not_running";
   const quiet = runState !== "sending" && runState !== "not_running";
   const tone = quiet ? "warning" : campaign.status === "running" ? "positive" : campaign.status === "paused" ? "warning" : "";
+  // The card's own state, for its top edge: a live campaign, a draft, or one
+  // that has stopped for some reason. Said in words by the pill beside it.
+  const state = quiet || campaign.status === "paused" ? "held" : campaign.status === "running" ? "live" : "draft";
 
-  // Three tiles on every card, so cards side by side line up: the third is
-  // Booked for a campaign asking for a meeting and Interested otherwise
-  // (rule 29: a permanent zero under Booked reports a working link campaign
-  // as a failing one).
-  const tiles: Array<{ label: string; value: number }> = [
+  /*
+   * The funnel in four short bars on ONE scale: everybody on the list. Each
+   * bar is that stage's share of the whole audience, so "12 accepted" next to
+   * "140 people" looks like twelve of a hundred and forty, never like a full
+   * bar (rule 35's shared scale, drawn small). The last stage follows the goal
+   * (rule 29): Booked for a meeting campaign, Interested otherwise.
+   */
+  const scale = Math.max(1, campaign.people);
+  const bars: Array<{ label: string; value: number }> = [
+    { label: "Invited", value: invited },
     { label: "Accepted", value: counts.accepted },
     { label: "Replied", value: counts.replied },
     booked ? { label: "Booked", value: counts.meetings } : { label: "Interested", value: counts.positive },
   ];
 
   return (
-    <article className="campaign-card">
-      <div className="campaign-card-body">
-        <div className="campaign-card-head">
-          <h3 className="campaign-card-title">
-            <Link href={href} title={campaign.name}>
-              {campaign.name}
-            </Link>
-          </h3>
-          <span className={`pill ${tone}`}>{campaignRunLabel(runState, label(campaign.status))}</span>
+    <article className="cmp-card" data-state={state}>
+      <div className="cmp-body">
+        <div className="cmp-head">
+          <span className="cmp-mark" aria-hidden="true">
+            <NavIcon name="campaigns" />
+          </span>
+          <div className="cmp-title-wrap">
+            <h3 className="cmp-title">
+              <Link href={href} title={campaign.name}>
+                {campaign.name}
+              </Link>
+            </h3>
+            <p className="cmp-via" title={campaign.strategy ?? undefined}>
+              {campaign.strategy ? `For ${campaign.strategy}` : "From your prospect list"}
+            </p>
+          </div>
+          <span className={`pill cmp-pill ${tone}`}>{campaignRunLabel(runState, label(campaign.status))}</span>
         </div>
-        <p className="small muted campaign-card-via" title={campaign.strategy ?? undefined}>
-          {campaign.strategy ? `For ${campaign.strategy}` : "From your prospect list"}
+
+        <p className="cmp-audience">
+          <NavIcon name="prospects" className="cmp-audience-icon" />
+          <span className="nums">
+            <strong>{campaign.people.toLocaleString()}</strong> {campaign.people === 1 ? "person" : "people"}
+          </span>
+          {campaign.waiting > 0 ? (
+            <span className="cmp-audience-left nums">{campaign.waiting.toLocaleString()} still to invite</span>
+          ) : null}
         </p>
 
-        <dl className="campaign-card-tiles">
-          {tiles.map((tile) => (
-            <div key={tile.label}>
-              <dt>{tile.label}</dt>
-              <dd className="nums">{tile.value.toLocaleString()}</dd>
-            </div>
+        <ul className="cmp-funnel" aria-label={`Out of ${campaign.people} people on the list`}>
+          {bars.map((bar, i) => (
+            <li key={bar.label} className="cmp-funnel-row">
+              <span className="cmp-funnel-label">{bar.label}</span>
+              <span className="cmp-funnel-track" aria-hidden="true">
+                <span
+                  className={`cmp-funnel-fill is-s${i + 1}`}
+                  style={{ width: `${bar.value > 0 ? Math.max(2, Math.min(100, (bar.value / scale) * 100)) : 0}%` }}
+                />
+              </span>
+              <span className="cmp-funnel-value nums">{bar.value.toLocaleString()}</span>
+            </li>
           ))}
-        </dl>
+        </ul>
 
-        <div className="campaign-card-progress">
-          <div
-            className="campaign-card-track"
-            role="meter"
-            aria-valuenow={invited}
-            aria-valuemin={0}
-            aria-valuemax={Math.max(1, campaign.people)}
-            aria-label={`${invited} of ${campaign.people} invited`}
-          >
-            <span className="campaign-card-fill" style={{ width: `${share * 100}%` }} />
-          </div>
-          <p className="small muted nums">
-            {invited.toLocaleString()} of {campaign.people.toLocaleString()} {campaign.people === 1 ? "person" : "people"} invited
-            {campaign.waiting > 0 ? ` · ${campaign.waiting.toLocaleString()} still to go` : ""}
-          </p>
-        </div>
-
-        <p className={`small campaign-card-needs${campaign.needs.tone === "attention" ? " is-attention" : ""}`}>
-          <span className="campaign-card-dot" aria-hidden="true" />
+        <p className={`small cmp-needs${campaign.needs.tone === "attention" ? " is-attention" : ""}`}>
+          <span className="cmp-dot" aria-hidden="true" />
           {campaign.needs.text}
         </p>
       </div>
@@ -125,21 +137,21 @@ export function CampaignCard({
         common thing to do with a running campaign (look at it) was the
         smaller control, and stopping it was the bigger one.
       */}
-      <div className="campaign-card-foot">
+      <div className="cmp-foot">
         {campaign.status === "draft" ? (
-          <Link className="btn campaign-card-main" href={href}>
+          <Link className="btn cmp-main" href={href}>
             Review and launch
           </Link>
         ) : campaign.status === "paused" ? (
           <>
-            <form action={statusAction} className="campaign-card-main">
+            <form action={statusAction} className="cmp-main">
               <input type="hidden" name="campaignId" value={campaign.id} />
               <input type="hidden" name="status" value="running" />
               <SubmitButton className="btn block" pendingLabel="Resuming…">
                 Resume
               </SubmitButton>
             </form>
-            <Link className="btn ghost campaign-card-side" href={href}>
+            <Link className="btn ghost cmp-side" href={href}>
               Open
             </Link>
           </>
@@ -148,20 +160,20 @@ export function CampaignCard({
             {/* The one thing that moves a quiet running campaign, in place of
                 "Open": a plan, or more people. */}
             {runState === "waiting_for_plan" ? (
-              <Link className="btn campaign-card-main" href="/app/profile/billing">
+              <Link className="btn cmp-main" href="/app/profile/billing">
                 Choose a plan
               </Link>
             ) : runState === "finished" ? (
-              <Link className="btn secondary campaign-card-main" href={`${href}/people`}>
+              <Link className="btn secondary cmp-main" href={`${href}/people`}>
                 Find more
               </Link>
             ) : (
-              <Link className="btn secondary campaign-card-main" href={href}>
+              <Link className="btn secondary cmp-main" href={href}>
                 Open campaign
               </Link>
             )}
             {campaign.status === "running" ? (
-              <form action={statusAction} className="campaign-card-side">
+              <form action={statusAction} className="cmp-side">
                 <input type="hidden" name="campaignId" value={campaign.id} />
                 <input type="hidden" name="status" value="paused" />
                 <input type="hidden" name="back" value="list" />
@@ -173,7 +185,7 @@ export function CampaignCard({
           </>
         )}
         {deleteAction ? (
-          <form action={deleteAction} className="campaign-card-side">
+          <form action={deleteAction} className="cmp-side">
             <input type="hidden" name="campaignId" value={campaign.id} />
             <input type="hidden" name="back" value="list" />
             <ConfirmButton className="btn ghost" confirmLabel="Delete for good" pendingLabel="Deleting…">

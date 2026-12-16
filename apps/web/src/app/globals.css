@@ -138,6 +138,15 @@
   --nx-mark-ink:      #4B32D9;
   --nx-ok-bg:         #DDF6EE;
   --nx-ok-ink:        #0B7A66;
+  /* A person's mark in the app: six plates, picked from the name, one world in
+     both themes like the dark bands, so white initials hold on every one. */
+  --pc-plate-1:       linear-gradient(135deg, #5B3DF5 0%, #3D5BF0 100%);
+  --pc-plate-2:       linear-gradient(135deg, #0B6E7A 0%, #1388A0 100%);
+  --pc-plate-3:       linear-gradient(135deg, #6E27B0 0%, #9442D4 100%);
+  --pc-plate-4:       linear-gradient(135deg, #9C2449 0%, #C23B67 100%);
+  --pc-plate-5:       linear-gradient(135deg, #8A4708 0%, #AD600F 100%);
+  --pc-plate-6:       linear-gradient(135deg, #0A6B59 0%, #0F8A73 100%);
+  --pc-plate-ink:     #FFFFFF;
   /* The page's own values, kept under a second name so a light panel inside
      a dark band (.nx-light: a free tool in an article's dark opening) can put
      them back. They follow the reader's theme like the originals. */
@@ -7768,86 +7777,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
  * `campaign-` so none of them lands on a name the sheet already owns.
  * ------------------------------------------------------------------------ */
 
-/* The list: cards in a grid that fills the row and stacks on a phone. */
-.app .campaign-cards {
-  display: grid;
-  /* auto-fit, not auto-fill: auto-fill keeps an empty track for a third card
-     that does not exist, so a strategy with two campaigns left a hole the
-     width of a card at the end of its row. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: var(--space-4);
-}
-.app .campaign-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  transition: border-color .15s ease;
-}
-.app .campaign-card:hover { border-color: var(--border-strong); }
-.app .campaign-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-5) var(--space-4);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.app .campaign-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-width: 0; }
-/* One line, with the full name on hover: a title that wraps on one card and
-   not its neighbour pushes everything under it out of line. */
-.app .campaign-card-title { margin: 0; min-width: 0; font-size: 1.0625rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app .campaign-card-title a { color: var(--text); text-decoration: none; }
-.app .campaign-card-title a:hover { color: var(--accent); }
-.app .campaign-card-title a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
-.app .campaign-card-head .pill { flex: none; }
-.app .campaign-card-via { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.app .campaign-card-progress { display: flex; flex-direction: column; gap: var(--space-1); }
-.app .campaign-card-track {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  overflow: hidden;
-}
-.app .campaign-card-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-/* The last line of the body, pinned to its foot so the buttons of cards side
-   by side line up however long the sentence is. */
-.app .campaign-card-needs { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: auto; padding-top: var(--space-1); color: var(--text-muted); line-height: 1.4; }
-.app .campaign-card-needs.is-attention { color: var(--text); }
-.app .campaign-card-dot { width: 8px; height: 8px; flex: none; margin-top: .4em; border-radius: 50%; background: var(--border-strong); }
-.app .campaign-card-needs.is-attention .campaign-card-dot { background: var(--warning); }
-.app .campaign-card-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: var(--space-1) 0;
-}
-.app .campaign-card-tiles > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 4%, var(--surface-raised));
-}
-.app .campaign-card-tiles dt { font-size: .8125rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app .campaign-card-tiles dd { margin: 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.app .campaign-card-foot {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-}
-.app .campaign-card-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; justify-content: center; align-items: center; text-align: center; }
-.app .campaign-card-main > .btn { width: 100%; }
-.app .campaign-card-side { display: flex; flex-direction: column; flex: none; }
 
 /* A campaign's overview: what happens next beside the funnel, wrapping to one
    column when the section menu leaves too little room for two. */
@@ -7954,13 +7883,11 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .app .campaign-review dd { overflow-wrap: anywhere; }
 
 @media (max-width: 640px) {
-  .app .campaign-card-body { padding: var(--space-4); }
   .app .campaign-review > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
   .app .campaign-step-buttons > * { flex: 1 1 auto; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app .campaign-card,
   .app .campaign-goal { transition: none; }
 }
 @media (max-width: 900px) {
@@ -8435,4 +8362,249 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 @media (max-width: 1080px) {
   .ar-layout { grid-template-columns: minmax(0, 1fr); }
   .ar-rail-border { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+ * App pass 2: the brand's dark-and-motion world carried into the product.
+ * People drawn the way LinkedIn users expect (a round mark, a bold name, a
+ * headline), in our colours. New names only, every one scoped under `.app`
+ * (rules 38 and 53); colour only through tokens. Every movement here is a
+ * rise or a fill from a visible resting state, and none of it runs for
+ * somebody who asked for reduced motion.
+ * ------------------------------------------------------------------------ */
+
+@keyframes app2-rise { from { transform: translateY(8px); } to { transform: none; } }
+@keyframes app2-fill { from { transform: scaleX(0.04); } to { transform: none; } }
+@keyframes app2-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 0%, transparent); }
+}
+
+/* A person: the mark. */
+.app .pc-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pc-plate-1);
+  color: var(--pc-plate-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--surface-raised), 0 4px 12px -6px color-mix(in srgb, var(--nx-ink-0) 60%, transparent);
+  user-select: none;
+}
+.app .pc-avatar.is-sm { width: 32px; height: 32px; font-size: 0.75rem; }
+.app .pc-avatar.is-lg { width: 64px; height: 64px; font-size: 1.25rem; }
+.app .pc-avatar.is-h2 { background: var(--pc-plate-2); }
+.app .pc-avatar.is-h3 { background: var(--pc-plate-3); }
+.app .pc-avatar.is-h4 { background: var(--pc-plate-4); }
+.app .pc-avatar.is-h5 { background: var(--pc-plate-5); }
+.app .pc-avatar.is-h6 { background: var(--pc-plate-6); }
+.app .pc-head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.app .pc-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.app .pc-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text);
+}
+.app .pc-name a { color: inherit; }
+.app .pc-name a:hover { color: var(--accent); }
+.app .pc-headline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+}
+.app .pc-meta { margin: 0; font-size: 0.8125rem; color: var(--text-subtle); overflow-wrap: anywhere; }
+
+/* Campaigns: the lists waiting for a Launch, as the page's one dark band. */
+.app .rl-band {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 3vw, var(--space-6));
+  border: 1px solid var(--nx-line);
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--nx-violet) 34%, transparent), transparent 62%),
+    radial-gradient(55% 90% at 0% 100%, color-mix(in srgb, var(--nx-cyan) 14%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--nx-ink-2), var(--nx-ink-0));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--nx-text) 10%, transparent), var(--shadow);
+  overflow: hidden;
+}
+.app .rl-eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--nx-cyan-ink); }
+.app .rl-eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nx-cyan); color: var(--nx-cyan); }
+.app .rl-head { display: flex; flex-direction: column; gap: var(--space-1); max-width: 60ch; }
+.app .rl-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
+  letter-spacing: -0.025em;
+  background: var(--nx-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.app .rl-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .rl-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  border: 1px solid var(--nx-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--nx-text) 5%, transparent);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.app .rl-item:hover { border-color: var(--nx-violet-line); background: color-mix(in srgb, var(--nx-text) 8%, transparent); }
+.app .rl-item-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--nx-btn-grad);
+  color: var(--nx-text);
+}
+.app .rl-item-icon svg { width: 20px; height: 20px; }
+.app .rl-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app .rl-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--nx-text); }
+.app .rl-item-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; color: var(--nx-text-muted); }
+.app .rl-launch { flex: none; }
+
+/* Campaigns: one card each, its state on its top edge and its funnel drawn. */
+.app .cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--space-4);
+}
+.app .cmp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.app .cmp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--border-strong);
+}
+.app .cmp-card[data-state="live"]::before { background: linear-gradient(90deg, var(--positive), var(--accent-2)); }
+.app .cmp-card[data-state="draft"]::before { background: linear-gradient(90deg, var(--nx-violet), var(--nx-cyan)); }
+.app .cmp-card[data-state="held"]::before { background: var(--warning); }
+.app .cmp-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+.app .cmp-body { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; min-width: 0; padding: var(--space-5) var(--space-5) var(--space-4); }
+.app .cmp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); }
+.app .cmp-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.app .cmp-mark svg { width: 20px; height: 20px; }
+.app .cmp-card[data-state="draft"] .cmp-mark { background: var(--nx-btn-grad); color: var(--nx-text); }
+.app .cmp-card[data-state="live"] .cmp-mark { background: var(--positive-soft); color: var(--positive); }
+.app .cmp-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app .cmp-title { margin: 0; font-size: 1.0625rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .cmp-title a { color: var(--text); text-decoration: none; }
+.app .cmp-title a:hover { color: var(--accent); }
+.app .cmp-via { margin: 0; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .cmp-pill { flex: none; }
+.app .cmp-card[data-state="live"] .cmp-pill::before { color: var(--positive); }
+.app .cmp-audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.app .cmp-audience strong { color: var(--text); font-weight: 650; }
+.app .cmp-audience-icon { width: 16px; height: 16px; color: var(--text-subtle); }
+.app .cmp-audience-left {
+  margin-left: auto;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  font-size: 0.75rem;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+.app .cmp-funnel { display: flex; flex-direction: column; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.app .cmp-funnel-row { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr) 2.75rem; align-items: center; gap: var(--space-3); }
+.app .cmp-funnel-label { font-size: 0.8125rem; color: var(--text-muted); }
+.app .cmp-funnel-track { display: block; height: 8px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
+.app .cmp-funnel-fill { display: block; height: 100%; border-radius: inherit; background: var(--viz-1); transform-origin: left center; }
+.app .cmp-funnel-fill.is-s2 { background: var(--viz-2); }
+.app .cmp-funnel-fill.is-s3 { background: var(--viz-3); }
+.app .cmp-funnel-fill.is-s4 { background: var(--viz-4); }
+.app .cmp-funnel-value { text-align: right; font-size: 0.875rem; font-weight: 650; color: var(--text); }
+.app .cmp-needs { display: flex; align-items: flex-start; gap: var(--space-2); margin: auto 0 0; color: var(--text-muted); line-height: 1.4; }
+.app .cmp-needs.is-attention { color: var(--text); }
+.app .cmp-dot { width: 8px; height: 8px; flex: none; margin-top: 0.4em; border-radius: 50%; background: var(--border-strong); }
+.app .cmp-needs.is-attention .cmp-dot { background: var(--warning); }
+.app .cmp-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-sunken) 45%, var(--surface-raised));
+}
+.app .cmp-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; justify-content: center; align-items: center; text-align: center; }
+.app .cmp-main > .btn { width: 100%; }
+.app .cmp-side { display: flex; flex-direction: column; flex: none; }
+
+@media (max-width: 640px) {
+  .app .cmp-body { padding: var(--space-4); }
+  .app .cmp-title { white-space: normal; }
+  .app .rl-item { grid-template-columns: auto minmax(0, 1fr); }
+  .app .rl-launch { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app .cmp-card,
+  .app .rl-item { animation: app2-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .app .cmp-funnel-fill { animation: app2-fill 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .app .rl-eyebrow-dot,
+  .app .cmp-card[data-state="live"] .cmp-pill::before { animation: app2-pulse 2.2s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .cmp-card,
+  .app .rl-item { transition: none; }
 }

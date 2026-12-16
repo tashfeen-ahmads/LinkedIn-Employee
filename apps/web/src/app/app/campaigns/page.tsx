@@ -9,6 +9,7 @@ import { campaignRunSentence, campaignRunState, countFunnel, type CampaignRunSta
 import { readWorkspaceEntitlement } from "@/lib/entitlement";
 import { campaignCtas } from "@/lib/campaign-cta";
 import { CampaignCard, type CampaignCardData } from "@/components/campaign-card";
+import { ReadyToLaunch } from "@/components/ready-launch";
 import { deleteCampaign, setStatus } from "./[id]/actions";
 
 export default async function CampaignsPage({
@@ -251,32 +252,7 @@ export default async function CampaignsPage({
         each (rule 79). They sat among the running campaigns as one card each
         under their strategy, and 21 of them on 16 Dec 2026 were never pressed.
       */}
-      {readyDrafts.length ? (
-        <Section
-          framed
-          id="ready"
-          title={readyDrafts.length === 1 ? "1 list is ready to launch" : `${readyDrafts.length} lists are ready to launch`}
-          description="The people are found and each has a note. Nobody is invited until you launch."
-        >
-          <ul className="stack-2">
-            {readyDrafts.map((draft) => (
-              <li key={draft.id} className="between">
-                <span>
-                  <strong>{draft.name}</strong>
-                  <span className="small muted">
-                    {" "}
-                    · {draft.queued.toLocaleString()} {draft.queued === 1 ? "person" : "people"}
-                    {draft.strategy ? ` · ${draft.strategy}` : ""}
-                  </span>
-                </span>
-                <Link className="btn small" href={`/app/campaigns/${draft.id}`}>
-                  Launch
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
+      <ReadyToLaunch drafts={readyDrafts} />
       {grouped.map((group) => (
         /*
           `Section`, not a hand-rolled `<section className="stack-4">`.
@@ -305,7 +281,7 @@ export default async function CampaignsPage({
             </p>
           }
         >
-          <div className="campaign-cards">
+          <div className="cmp-grid">
             {group.campaigns.map((campaign) => (
               <CampaignCard
                 key={campaign.id}
