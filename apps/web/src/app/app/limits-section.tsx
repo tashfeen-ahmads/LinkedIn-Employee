@@ -149,42 +149,54 @@ export async function LimitsSection() {
    * so they share a row; on a narrow screen they stack.
    */
   return (
-    <div className="overview-pair" id="limits">
+    <div className="rs-limits" id="limits">
       <Section
         framed
         id="allowance"
         title="Today’s allowance"
         description="LinkedIn restricts accounts that send too much, so Nora stays under these limits and nobody can raise them. New accounts start slowly and speed up over a few weeks. All your campaigns share them."
       >
-        <div className="allowance-stack">
-          <AllowanceMeter label="Invitations today" used={usage.invitesToday} cap={cap} />
-          <AllowanceMeter
-            label="Messages today"
-            used={usage.messagesToday}
-            cap={LINKEDIN_LIMITS.messagesPerDay}
-          />
-          <AllowanceMeter
-            label="Profile views today"
-            used={usage.profileViewsToday}
-            cap={LINKEDIN_LIMITS.profileViewsPerDay}
-            note="Warm-ups have their own allowance and never cost an invitation."
-          />
-          <AllowanceMeter
-            label="Likes today"
-            used={usage.reactionsToday}
-            cap={LINKEDIN_LIMITS.reactionsPerDay}
-          />
-          <AllowanceMeter
-            label="Comments today"
-            used={usage.commentsToday}
-            cap={dailyCommentCap(usage.firstActionAt, now)}
-            note={`${LINKEDIN_LIMITS.commentsPerDayNew} a day for a new account's first ${LINKEDIN_LIMITS.commentsRampDays} days, then ${LINKEDIN_LIMITS.commentsPerDay}.`}
-          />
-          <AllowanceMeter
-            label="Invitations, last 7 days"
-            used={usage.invitesThisWeek}
-            cap={LINKEDIN_LIMITS.invitesPerWeek}
-          />
+        <div className="rs-meters">
+          <div className="rs-meter">
+            <AllowanceMeter label="Invitations today" used={usage.invitesToday} cap={cap} />
+          </div>
+          <div className="rs-meter">
+            <AllowanceMeter
+              label="Messages today"
+              used={usage.messagesToday}
+              cap={LINKEDIN_LIMITS.messagesPerDay}
+            />
+          </div>
+          <div className="rs-meter">
+            <AllowanceMeter
+              label="Profile views today"
+              used={usage.profileViewsToday}
+              cap={LINKEDIN_LIMITS.profileViewsPerDay}
+              note="Warm-ups have their own allowance and never cost an invitation."
+            />
+          </div>
+          <div className="rs-meter">
+            <AllowanceMeter
+              label="Likes today"
+              used={usage.reactionsToday}
+              cap={LINKEDIN_LIMITS.reactionsPerDay}
+            />
+          </div>
+          <div className="rs-meter">
+            <AllowanceMeter
+              label="Comments today"
+              used={usage.commentsToday}
+              cap={dailyCommentCap(usage.firstActionAt, now)}
+              note={`${LINKEDIN_LIMITS.commentsPerDayNew} a day for a new account's first ${LINKEDIN_LIMITS.commentsRampDays} days, then ${LINKEDIN_LIMITS.commentsPerDay}.`}
+            />
+          </div>
+          <div className="rs-meter">
+            <AllowanceMeter
+              label="Invitations, last 7 days"
+              used={usage.invitesThisWeek}
+              cap={LINKEDIN_LIMITS.invitesPerWeek}
+            />
+          </div>
         </div>
         <p className="small muted ramp-note">{rampNote}</p>
       </Section>

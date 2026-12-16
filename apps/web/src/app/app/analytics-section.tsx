@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import {
   CLICKS_ARE_INVISIBLE,
   CTA_DEFINITIONS,
@@ -48,7 +49,7 @@ export const dynamic = "force-dynamic";
  * on the screen everybody opens is not. It lives in the operator console, on
  * `platform_workspace_spend()`, where somebody can do something about it.
  */
-export async function ResultsSection() {
+export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
   const session = await requireSession();
   const supabase = await createClient();
   const now = Date.now();
@@ -140,6 +141,12 @@ export async function ResultsSection() {
         </div>
       ) : null}
 
+      <ResultsHero report={report} />
+
+      {/* The guardrails, read through the same allowance as the overview's
+          short version (rule 51), directly under the figures they protect. */}
+      {limits}
+
       {/*
         "This week" moved to the top of the overview as its stat row
         (`HeadlineStats` below), so the four figures are read once, in the
@@ -147,16 +154,16 @@ export async function ResultsSection() {
       */}
 
       <Section
+        framed
         id="sending"
         title="Invitations per day"
         description="How many invitations went out each day for the last 30 days. A line at zero means nothing was sent that day."
       >
-        <div className="card">
-          <TrendChart points={trend} label="Invitations per day" />
-        </div>
+        <TrendChart points={trend} label="Invitations per day" />
       </Section>
 
       <Section
+        framed
         id="funnel"
         title="Where people get to"
         description={[
@@ -177,13 +184,13 @@ export async function ResultsSection() {
             reach are never shown, so a link campaign is not reported as failing to book meetings.
           </Empty>
         ) : (
-          <div className="card">
-            <FunnelChart steps={funnelSteps} />
-          </div>
+          <FunnelChart steps={funnelSteps} />
         )}
       </Section>
 
+      <div className="rs-pair">
       <Section
+        framed
         id="by-strategy"
         title="By strategy"
         description="How many people each strategy has reached, and how many said yes."
@@ -194,9 +201,7 @@ export async function ResultsSection() {
         }
       >
         {strategyBars.length ? (
-          <div className="card">
-            <RankedBars data={strategyBars} />
-          </div>
+          <RankedBars data={strategyBars} />
         ) : (
           <Empty title="No campaign has been built yet." action="Approve a strategy" href="/app/strategy">
             A strategy produces a campaign, and a campaign produces the numbers above.
@@ -205,12 +210,11 @@ export async function ResultsSection() {
       </Section>
 
       {campaignBars.length ? (
-        <Section id="campaigns" title="By campaign" description="Your eight busiest campaigns.">
-          <div className="card">
-            <RankedBars data={campaignBars} />
-          </div>
+        <Section framed id="campaigns" title="By campaign" description="Your eight busiest campaigns.">
+          <RankedBars data={campaignBars} />
         </Section>
       ) : null}
+      </div>
 
       <Section
         id="table"
@@ -459,4 +463,50 @@ function RatePill({ rate }: { rate: Rate }) {
       {((rate.value ?? 0) * 100).toFixed(0)}%
     </span>
   );
+}
+
+/**
+ * The four figures that answer "is it working", on the brand's dark band at
+ * the top of Results: counts first, each with the rate it implies and the
+ * usual rate beside it, so a number is never read without its yardstick.
+ */
+export function ResultsHero({ report }: { report: FunnelReport }) {
+  const meetings = report.stages.some((stage) => stage.key === "meetings");
+  const figures: Array<{ label: string; value: number; note: string; rate?: Rate }> = [
+    {
+      label: "People invited",
+      value: report.counts.invited,
+      note: report.momentum.current ? `${report.momentum.current.toLocaleString()} in the last 7 days` : "None in the last 7 days",
+    },
+    { label: "Said yes", value: report.counts.accepted, note: heroRate(report.acceptance, "of invited"), rate: report.acceptance },
+    { label: "Replied", value: report.counts.replied, note: heroRate(report.reply, "of those who said yes"), rate: report.reply },
+    meetings
+      ? { label: "Meetings booked", value: report.counts.meetings, note: "Across every campaign" }
+      : { label: "Interested", value: report.counts.positive, note: "Replied wanting to hear more" },
+  ];
+  return (
+    <div className="rs-hero nx-dark" role="group" aria-label="Totals so far">
+      {figures.map((figure) => {
+        const shown = figure.rate && figure.rate.verdict !== "too-early" && figure.rate.value !== null ? figure.rate : null;
+        return (
+          <div key={figure.label} className={`rs-figure${shown ? ` is-${shown.verdict}` : ""}`}>
+            <span className="rs-figure-label">{figure.label}</span>
+            <span className="rs-figure-value nums">{figure.value.toLocaleString()}</span>
+            {shown ? (
+              <span className="rs-figure-meter" aria-hidden="true">
+                <span className="rs-figure-fill" style={{ width: `${Math.min(100, Math.round((shown.value ?? 0) * 100))}%` }} />
+                <span className="rs-figure-mark" style={{ left: `${Math.round(shown.target * 100)}%` }} />
+              </span>
+            ) : null}
+            <span className="rs-figure-note">{figure.note}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function heroRate(r: Rate, ofWhom: string): string {
+  if (r.verdict === "too-early") return `A rate shows at ${MIN_FOR_RATE}`;
+  return `${Math.round((r.value ?? 0) * 100)}% ${ofWhom} · usual ${Math.round(r.target * 100)}%`;
 }

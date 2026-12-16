@@ -22,8 +22,7 @@ export default async function ResultsPage() {
         title="Results"
         lede="How your campaigns are doing, and how close your LinkedIn account is to its safe limits."
       />
-      <LimitsSection />
-      <ResultsSection />
+      <ResultsSection limits={<LimitsSection />} />
     </>
   );
 }
