@@ -7712,7 +7712,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: var(--app-gap);
-  align-items: start;
+  /* Both cards the height of the taller, so neither leaves a blank patch. */
+  align-items: stretch;
 }
 
 /* A campaign's overview: a short list of facts, each with where to change it. */
