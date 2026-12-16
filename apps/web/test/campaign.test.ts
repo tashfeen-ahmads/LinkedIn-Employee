@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { IDLE_RELEASE_TAGLINE, INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS } from "@le/shared";
-import { daysToSendAll, isPlanBlocker, launchBlockers, planBlocker, type LaunchState } from "../src/lib/campaign.js";
+import { daysToSendAll, isPlanBlocker, launchBlockerList, launchBlockers, planBlocker, type LaunchState } from "../src/lib/campaign.js";
 
 function state(overrides: Partial<LaunchState> = {}): LaunchState {
   return {
@@ -17,6 +17,16 @@ function state(overrides: Partial<LaunchState> = {}): LaunchState {
     ...overrides,
   };
 }
+
+describe("launchBlockerList (rule 79)", () => {
+  it("gives every sentence a code, in the same order, so a refusal can be counted", () => {
+    const blocked = state({ prospectCount: 0, accountStatus: "disconnected", plan: { canSend: false, reason: "trial_expired" } });
+    const list = launchBlockerList(blocked);
+    expect(list.map((b) => b.text)).toEqual(launchBlockers(blocked));
+    expect(list.map((b) => b.code)).toEqual(expect.arrayContaining(["plan", "no_people", "account_not_active"]));
+    expect(launchBlockerList(state())).toEqual([]);
+  });
+});
 
 describe("launchBlockers", () => {
   it("allows a campaign that is ready", () => {

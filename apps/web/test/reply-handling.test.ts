@@ -4,7 +4,10 @@ import { eqOf, fakeSupabase, type FakeCall } from "./fake-supabase";
 const h = vi.hoisted(() => ({ client: null as unknown, blockers: [] as string[] }));
 vi.mock("@/lib/supabase-server", () => ({ createClient: async () => h.client }));
 vi.mock("@/lib/worker", () => ({ callWorker: async () => ({ ok: true }) }));
-vi.mock("@/lib/campaign", () => ({ launchBlockers: () => h.blockers }));
+vi.mock("@/lib/campaign", () => ({
+  launchBlockers: () => h.blockers,
+  launchBlockerList: () => h.blockers.map((text) => ({ code: "account_not_active", text })),
+}));
 
 import { setAutonomy, setReplyHandling } from "../src/lib/autonomy";
 import { launch } from "../src/lib/launch";
@@ -161,5 +164,31 @@ describe("launch never changes how replies are handled", () => {
     expect((await launch("c1", { workspaceId: WS, userId: "u" })).status).toBe("launched");
     const update = db.calls.find((c) => c.table === "campaigns" && c.op === "update")!;
     expect(update.payload).not.toHaveProperty("reply_mode");
+  });
+
+  /*
+   * Rule 79: nothing recorded a refused press, so nobody could say which
+   * blocker kept 21 built lists from launching.
+   */
+  it("records a refused launch as codes and counts, and writes nothing to the campaign", async () => {
+    const db = launchDb({ rules: { autonomy: "supervised" }, reply_mode: "approval" });
+    h.client = db.client;
+    h.blockers = ["Your LinkedIn account needs reconnecting."];
+    try {
+      const outcome = await launch("c1", { workspaceId: WS, userId: "u" }, "builder");
+      expect(outcome).toMatchObject({ status: "blocked", codes: ["account_not_active"] });
+      const event = db.calls.find((c) => c.table === "events" && c.op === "insert")!;
+      expect(event.payload).toMatchObject({
+        workspace_id: WS,
+        name: "launch.blocked",
+        subject_id: "c1",
+        payload: { codes: ["account_not_active"], source: "builder" },
+      });
+      // Counts only, never a name or a note (rule 15).
+      expect(Object.keys((event.payload as { payload: object }).payload).sort()).toEqual(["codes", "people", "source"]);
+      expect(db.calls.some((c) => c.table === "campaigns" && c.op === "update")).toBe(false);
+    } finally {
+      h.blockers = [];
+    }
   });
 });
