@@ -72,6 +72,19 @@ export interface StrategyJob {
    * with nothing to choose from.
    */
   guidance?: string;
+  /**
+   * Rewrite the suggestions from what a finished research run learned (rule
+   * 80): the run's id, read back scoped to the workspace. The suggestions it
+   * replaces are set aside only once the new ones are stored, and never an
+   * approved one or one with a campaign, exactly as `guidance`.
+   */
+  relearnFrom?: string;
+  /**
+   * An owner or admin pressed "Rewrite the suggestions". Without it the run is
+   * the automatic one and stops if anybody approved a strategy or built a
+   * campaign in the meantime.
+   */
+  manual?: boolean;
   websiteUrl?: string;
   linkedinCompanyUrl?: string;
   description?: string;

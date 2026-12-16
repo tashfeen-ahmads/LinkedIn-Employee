@@ -790,3 +790,154 @@ describe("blankStrategyOutput and pagesToRead", () => {
     }
   });
 });
+
+/*
+ * Rule 80: once Nora has read the business properly (site, company page, the
+ * rep's own profile), Sage writes the suggestions again from it, once, while
+ * nobody has approved one or built a campaign. After that a person decides.
+ */
+describe("rewriting the suggestions from what Nora learned", () => {
+  const RUN = "99999999-9999-4999-8999-999999999999";
+  const FACTS = {
+    services: [{ name: "Revenue audits", description: "Finds leaks.", price: null, sourceUrl: "https://acme.test/" }],
+    pricing: { published: false, summary: "Not published", sourceUrl: null },
+    whoTheyServe: [{ text: "Series A SaaS", sourceUrl: "https://acme.test/" }],
+    proof: [],
+    differentiators: [],
+    tone: { summary: "Plain.", samples: [] },
+  };
+
+  async function learnedWorkspace(options: { linkedin?: boolean; facts?: unknown; status?: string } = {}) {
+    const { db, ctx } = harness();
+    const { runStrategyJob } = await import("../src/jobs/strategy.js");
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, websiteUrl: "https://acme.test" });
+    db.seed("memberships", [{ id: "m1", workspace_id: WORKSPACE, user_id: USER, role: "owner" }]);
+    db.seed("website_research", [
+      {
+        id: RUN,
+        workspace_id: WORKSPACE,
+        business_profile_id: db.rows("business_profiles")[0]!.id,
+        requested_by: USER,
+        url: "https://acme.test/",
+        status: options.status ?? "done",
+        facts: options.facts ?? FACTS,
+        pages:
+          options.linkedin === false
+            ? [{ url: "https://acme.test/" }]
+            : [{ url: "https://www.linkedin.com/company/acme" }, { url: "https://acme.test/" }],
+        created_at: "2026-12-16T10:00:00Z",
+        finished_at: new Date().toISOString(),
+      },
+    ]);
+    return { db, ctx, runStrategyJob };
+  }
+
+  async function queue(ctx: WorkerContext, scope: Parameters<typeof import("../src/jobs/relearn.js").relearnStrategies>[2] = {}) {
+    const { relearnStrategies } = await import("../src/jobs/relearn.js");
+    const jobs: Array<Record<string, unknown>> = [];
+    const outcome = await relearnStrategies(ctx, async (data) => void jobs.push(data as never), scope);
+    return { jobs, outcome };
+  }
+
+  it("queues one rewrite once the run read LinkedIn, recording counts only, and never twice", async () => {
+    const { db, ctx } = await learnedWorkspace();
+    const first = await queue(ctx);
+    expect(first.jobs).toEqual([
+      expect.objectContaining({ workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN, manual: false }),
+    ]);
+    const event = db.rows("events").find((e) => e.name === "strategy.relearn_queued")!;
+    expect(event.subject_id).toBe(RUN);
+    expect(event.payload).toEqual({ facts: 2, replaceable: 3, manual: false });
+    // The next hour, and the next finished job, add nothing.
+    expect((await queue(ctx)).jobs).toHaveLength(0);
+    expect((await queue(ctx, { workspaceId: WORKSPACE })).jobs).toHaveLength(0);
+  });
+
+  it("waits while a read is still going, and does nothing for a run that found nothing", async () => {
+    expect((await queue((await learnedWorkspace({ status: "reading" })).ctx)).jobs).toHaveLength(0);
+    expect((await queue((await learnedWorkspace({ facts: { ...FACTS, services: [], whoTheyServe: [] } })).ctx)).jobs).toHaveLength(0);
+  });
+
+  it("never rewrites on its own once a strategy is approved or has a campaign; a person's press does", async () => {
+    for (const kind of ["approved", "campaign"] as const) {
+      const { db, ctx } = await learnedWorkspace();
+      const first = db.rows("customer_profiles")[0]!;
+      if (kind === "approved") first.approved_at = "2026-12-01T00:00:00Z";
+      else db.seed("campaigns", [{ id: "c1", workspace_id: WORKSPACE, customer_profile_id: first.id }]);
+      const auto = await queue(ctx);
+      expect(auto.jobs).toHaveLength(0);
+      expect(auto.outcome.plan).toBe("offer");
+      const pressed = await queue(ctx, { workspaceId: WORKSPACE, userId: USER, manual: true });
+      expect(pressed.jobs).toEqual([expect.objectContaining({ relearnFrom: RUN, manual: true })]);
+    }
+  });
+
+  it("offers rather than rewrites when the run never read LinkedIn", async () => {
+    const { ctx } = await learnedWorkspace({ linkedin: false });
+    const auto = await queue(ctx);
+    expect(auto.jobs).toHaveLength(0);
+    expect(auto.outcome.plan).toBe("offer");
+  });
+
+  it("hands Sage the facts, stores the new set, then sets the old suggestions aside", async () => {
+    const { db, ctx, runStrategyJob } = await learnedWorkspace();
+    const old = db.rows("customer_profiles").map((r) => r.id);
+    strategyMock.mockResolvedValue({ ...OUTPUT, customerProfiles: [profile("Ops leaders", 1), profile("RevOps at Series A SaaS", 2)] });
+
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN });
+
+    const input = strategyMock.mock.calls.at(-1)![1] as { learned?: string; replacing?: string[]; existingProfiles?: unknown[] };
+    expect(input.learned).toContain("Revenue audits");
+    expect(input.replacing?.sort()).toEqual(["Agency owners", "Founders", "Ops leaders"]);
+    expect(input.existingProfiles).toEqual([]);
+    // A kept segment keeps its name: the old row is set aside, the new one stored.
+    for (const id of old) expect(db.find("customer_profiles", { id })?.do_not_pursue).toBe(true);
+    const fresh = db.rows("customer_profiles").filter((r) => !old.includes(r.id));
+    expect(fresh.map((r) => r.name).sort()).toEqual(["Ops leaders", "RevOps at Series A SaaS"]);
+    expect(fresh.every((r) => !r.do_not_pursue && !r.approved_at)).toBe(true);
+    expect(fresh.map((r) => r.priority).sort()).toEqual([1, 2]);
+    expect(db.rows("events").find((e) => e.name === "strategy.relearned")?.payload).toEqual({ profiles: 2, replaced: 3, manual: false });
+
+    // The same run is never rewritten from twice.
+    strategyMock.mockClear();
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN });
+    expect(strategyMock).not.toHaveBeenCalled();
+    expect(db.rows("events").find((e) => e.name === "strategy.relearn_skipped")?.payload).toEqual({ reason: "already_done", manual: false });
+  });
+
+  it("stops the automatic rewrite when somebody approved a strategy while it waited", async () => {
+    const { db, ctx, runStrategyJob } = await learnedWorkspace();
+    db.rows("customer_profiles")[0]!.approved_at = "2026-12-16T11:00:00Z";
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN });
+    expect(strategyMock).toHaveBeenCalledTimes(1); // the first run only
+    expect(db.rows("customer_profiles").some((r) => r.do_not_pursue)).toBe(false);
+    expect(db.rows("events").find((e) => e.name === "strategy.relearn_skipped")?.payload).toEqual({ reason: "approved", manual: false });
+  });
+
+  it("a person's press never touches an approved strategy or one with a campaign", async () => {
+    const { db, ctx, runStrategyJob } = await learnedWorkspace();
+    const [approved, used, plain] = db.rows("customer_profiles");
+    approved!.approved_at = "2026-12-01T00:00:00Z";
+    db.seed("campaigns", [{ id: "c1", workspace_id: WORKSPACE, customer_profile_id: used!.id }]);
+    strategyMock.mockResolvedValue({ ...OUTPUT, customerProfiles: [profile(String(approved!.name), 1), profile("RevOps at Series A SaaS", 2)] });
+
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN, manual: true });
+
+    const input = strategyMock.mock.calls.at(-1)![1] as { replacing?: string[]; existingProfiles?: Array<{ name: string }> };
+    expect(input.replacing).toEqual([plain!.name]);
+    expect(input.existingProfiles?.map((p) => p.name).sort()).toEqual([approved!.name, used!.name].sort());
+    expect(db.find("customer_profiles", { id: approved!.id })?.do_not_pursue ?? false).toBe(false);
+    expect(db.find("customer_profiles", { id: approved!.id })?.approved_at).toBe("2026-12-01T00:00:00Z");
+    expect(db.find("customer_profiles", { id: used!.id })?.do_not_pursue ?? false).toBe(false);
+    expect(db.find("customer_profiles", { id: plain!.id })?.do_not_pursue).toBe(true);
+    // A new one repeating an approved name is dropped, never a second list over the same people.
+    expect(db.rows("customer_profiles").filter((r) => r.name === approved!.name)).toHaveLength(1);
+  });
+
+  it("leaves the suggestions alone when the rewrite stored nothing", async () => {
+    const { db, ctx, runStrategyJob } = await learnedWorkspace();
+    strategyMock.mockResolvedValue({ ...OUTPUT, customerProfiles: [] });
+    await runStrategyJob(ctx, { workspaceId: WORKSPACE, userId: USER, expand: true, relearnFrom: RUN });
+    expect(db.rows("customer_profiles").some((r) => r.do_not_pursue)).toBe(false);
+  });
+});

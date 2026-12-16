@@ -1,6 +1,6 @@
 import { writeHooks, HOOK_PROMPT_VERSION } from "@le/agents";
 import type { WorkerContext } from "../context.js";
-import { businessFor } from "../brand.js";
+import { businessFor, sellerFor } from "../brand.js";
 import { recordEvent } from "../context.js";
 
 export interface WriteHooksInput {
@@ -81,6 +81,8 @@ export async function writeWorkspaceHooks(
   const agents = ctx.agentsFor(input.workspaceId);
   const set = await writeHooks(agents, {
     business,
+    // The confirmed facts, when the owner confirmed them (rule 80); unconfirmed, the prompt is unchanged.
+    seller: await sellerFor(ctx.db, input.workspaceId, input.agentId ?? null, null),
     profiles: audiences,
     repName: rep?.full_name ?? undefined,
     instruction: input.instruction?.trim() || undefined,

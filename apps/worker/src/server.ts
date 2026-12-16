@@ -41,6 +41,7 @@ import {
   siteResearchEnqueuer,
   type SiteResearchJob,
 } from "./jobs/site-research.js";
+import { relearnStrategies, strategyRelearnEnqueuer } from "./jobs/relearn.js";
 import { rewriteCampaignNotes } from "./jobs/rewrite-notes.js";
 import { releaseDuplicateAccounts } from "./jobs/duplicate-accounts.js";
 import { startPendingSearches } from "./jobs/pending-searches.js";
@@ -911,6 +912,31 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     const data: SiteResearchJob = { workspaceId: parsed.data.workspaceId, userId: parsed.data.userId, researchId: opened.id };
     await siteResearchEnqueuer(queues)(data);
     return c.json({ queued: true, researchId: opened.id });
+  });
+
+  /*
+   * "Rewrite the suggestions" (rule 80): an owner or admin asks Sage to write
+   * the strategies again from what Nora learned, where the automatic rewrite
+   * stood aside because somebody had approved one or built a campaign. The
+   * same path as the automatic one: approved strategies and ones with a
+   * campaign are never touched, and the rest are set aside only once new
+   * ones are stored.
+   */
+  app.post("/jobs/strategy-relearn", async (c) => {
+    const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "invalid request" }, 400);
+    if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+      return c.json({ error: "not a member of that workspace" }, 403);
+    }
+    if (!(await isWorkspaceAdmin(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+      return c.json({ error: "Only an owner or admin can rewrite the suggestions." }, 403);
+    }
+    const outcome = await relearnStrategies(ctx, strategyRelearnEnqueuer(queues), {
+      workspaceId: parsed.data.workspaceId,
+      userId: parsed.data.userId,
+      manual: true,
+    });
+    return c.json({ queued: outcome.queued > 0, alreadyRunning: outcome.queued === 0 && outcome.plan === "none" });
   });
 
   // The openers. Same shape as /jobs/write-pitch, and same reason for being
@@ -2900,6 +2926,7 @@ export function strategyJobKey(input: {
 export const QUEUEING_ROUTES = new Set([
   "/jobs/strategy",
   "/jobs/site-research",
+  "/jobs/strategy-relearn",
   "/jobs/targeting",
   "/jobs/campaign-tick",
   "/jobs/send-reply",

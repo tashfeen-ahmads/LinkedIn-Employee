@@ -557,7 +557,8 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
   // (the workspace default, assigned below). The scorer above kept the
   // strategy's own business: who would buy is the strategy's question.
   const planAgentId = await defaultAgentId(ctx, job.workspaceId);
-  const planBusiness = withBrand(business, await brandOf(db, job.workspaceId, planAgentId)) ?? business;
+  const planBrand = await brandOf(db, job.workspaceId, planAgentId);
+  const planBusiness = withBrand(business, planBrand) ?? business;
   // What a "yes" could actually be handed: the titles of the knowledge this
   // agent reads. A step may offer an example or a checklist only when one of
   // these names it; otherwise the offer is a promise nobody can keep. A read
@@ -587,6 +588,8 @@ async function targeting(ctx: WorkerContext, job: TargetingJob): Promise<string 
         url: profileRow.cta_url,
       },
       assets: planAssets,
+      // The confirmed facts (rule 80), never lent to another brand (rule 37).
+      seller: planBrand?.description?.trim() ? null : seller,
     });
 
   let plan: Awaited<ReturnType<typeof buildCampaign>>;

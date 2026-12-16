@@ -50,6 +50,17 @@ import {
  */
 
 const TZ = DEFAULT_ANSWERS.timezone;
+/** A confirmed service and result no other part of the journey mentions (rule 80). */
+const LEARNED_SERVICE = "Referral desk setup";
+const LEARNED_PROOF = "Halcyon Partners: 31 referrals answered inside an hour";
+const LEARNED_FACTS = {
+  services: [{ name: LEARNED_SERVICE, description: "We set up the desk that answers every referral.", price: null, sourceUrl: "https://example.test/" }],
+  pricing: { published: false, summary: "Not published", sourceUrl: null },
+  whoTheyServe: [{ text: "Agencies that live on referrals", sourceUrl: "https://example.test/" }],
+  proof: [{ kind: "result", text: "31 referrals answered inside an hour", client: "Halcyon Partners", sourceUrl: "https://example.test/" }],
+  differentiators: [],
+  tone: { summary: "Plain.", samples: [] },
+};
 const BIO = DEFAULT_ANSWERS.voice.bio;
 const NAME = DEFAULT_ANSWERS.voice.fullName;
 
@@ -66,7 +77,7 @@ interface Flow {
 async function onboard(
   answers: Partial<Answers>,
   prefix = "agency",
-  options: { sageLate?: boolean; stubbornWriter?: boolean } = {},
+  options: { sageLate?: boolean; stubbornWriter?: boolean; learned?: "confirmed" | "unconfirmed" } = {},
 ): Promise<Flow> {
   const a: Answers = { ...DEFAULT_ANSWERS, ...answers };
   const w = world();
@@ -79,6 +90,13 @@ async function onboard(
   voiceStep(w, a);
   const ctaId = ctaStep(w, a);
   if (options.sageLate) await runSage(w, a);
+  // What Nora read about the business, stored on the profile as the confirm
+  // action stores it; confirmed means the approval stamp too (rule 80).
+  if (options.learned) {
+    const business = w.db.rows("business_profiles")[0]!;
+    business.spec = { ...(business.spec as object), siteFacts: LEARNED_FACTS };
+    business.approved_at = options.learned === "confirmed" ? new Date().toISOString() : null;
+  }
   const profileId = strategyId(w, STRATEGIES[0]!.name);
   const campaignId = await approveStep(w, profileId, accountId, people(prefix, "Brightside Agency"));
   if (!campaignId) {
@@ -595,3 +613,52 @@ describe("E2: likes and comments switched separately", () => {
     expect(comments).toBeGreaterThan(0);
   });
 });
+
+/* ====================================================================== */
+
+/*
+ * Rule 80: what the owner confirms reaches every writer that speaks for the
+ * business (invite notes, the campaign's own copy, the first message after
+ * acceptance, replies), and facts nobody confirmed reach none of them.
+ */
+for (const learned of ["confirmed", "unconfirmed"] as const) {
+  describe(`H: facts Nora learned, ${learned}`, () => {
+    let f: Flow;
+    let second: string;
+    beforeAll(async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      setNow("2026-10-13T14:05:00Z"); // 07:05 Pacific, inside the rep's hours
+      f = await onboard({}, `learned-${learned}`, { learned });
+      await launchStep(f.w, f.a, f.campaignId);
+    });
+    afterAll(() => vi.useRealTimers());
+
+    const sees = (text: string | undefined) => {
+      if (learned === "confirmed") {
+        expect(text).toContain(LEARNED_SERVICE);
+        expect(text).toContain(LEARNED_PROOF);
+      } else {
+        expect(text).not.toContain(LEARNED_SERVICE);
+        expect(text).not.toContain(LEARNED_PROOF);
+      }
+    };
+    const whole = (agent: string) => {
+      const call = f.w.llm.last(agent);
+      return call ? `${call.system}\n${call.user}` : undefined;
+    };
+
+    it("the invite-note writer", () => sees(whole("invite-note")));
+    it("the campaign writer", () => sees(whole("campaign")));
+    it("the first message after acceptance", async () => {
+      ({ second } = await walkSequence(f));
+      sees(whole("first-message"));
+    });
+    it("the reply writer", async () => {
+      await accept(f.w, second);
+      await untilSent(f, second, 1);
+      setNow(Date.now() + HOUR);
+      await reply(f, second, "Yes, this sounds useful. How would it work for us?");
+      sees(whole("reply-draft"));
+    });
+  });
+}

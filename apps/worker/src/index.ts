@@ -22,6 +22,7 @@ import {
 } from "./jobs/site-research.js";
 import { readOwnProfiles } from "./jobs/own-profile.js";
 import { runStrategyJob } from "./jobs/strategy.js";
+import { relearnStrategies, strategyRelearnEnqueuer } from "./jobs/relearn.js";
 import { runTargetingJob } from "./jobs/targeting.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
 import { pollInbound } from "./jobs/inbound-poll.js";
@@ -236,10 +237,20 @@ await scheduleRepeatables(queues);
 
 const workers = [
   // "Scrape my website" rides the strategy queue under its own name (rule 74).
-  new Worker<StrategyJob>(QUEUE_NAMES.strategy, (job) =>
-    job.name === SITE_RESEARCH_JOB
-      ? runSiteResearch(ctx, job.data as unknown as SiteResearchJob)
-      : runStrategyJob(ctx, job.data), {
+  // When a read finishes, or Sage writes, the strategies may be rewritten
+  // from what was learned (rule 80). Never in the way of the job itself.
+  new Worker<StrategyJob>(QUEUE_NAMES.strategy, async (job) => {
+    const result =
+      job.name === SITE_RESEARCH_JOB
+        ? await runSiteResearch(ctx, job.data as unknown as SiteResearchJob)
+        : await runStrategyJob(ctx, job.data);
+    if (!job.data.relearnFrom) {
+      await relearnStrategies(ctx, strategyRelearnEnqueuer(queues), { workspaceId: job.data.workspaceId }).catch((err) =>
+        console.error("could not queue the strategy rewrite", err),
+      );
+    }
+    return result;
+  }, {
     connection,
     concurrency: 4,
   }),
@@ -309,6 +320,12 @@ const workers = [
             .then(() =>
               queueCompanyPageResearch(ctx, siteResearchEnqueuer(queues)).catch((err) =>
                 console.error("queueing company page reads failed", err),
+              ),
+            )
+            // Strategies rewritten from what was read, for any run the moment missed (rule 80).
+            .then(() =>
+              relearnStrategies(ctx, strategyRelearnEnqueuer(queues)).catch((err) =>
+                console.error("queueing strategy rewrites failed", err),
               ),
             )
             // A running campaign down to two days of people looks for more on

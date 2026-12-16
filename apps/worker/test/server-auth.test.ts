@@ -270,3 +270,17 @@ describe("request validation", () => {
     expect(added).toHaveLength(1);
   });
 });
+
+describe("/jobs/strategy-relearn (rule 80)", () => {
+  it("a member who is not an owner or admin queues nothing", async () => {
+    // The stub's membership row carries no role, so the admin check fails.
+    const { app, added } = makeApp();
+    const res = await app.request("/jobs/strategy-relearn", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${SECRET}` },
+      body: JSON.stringify({ workspaceId: "11111111-1111-4111-8111-111111111111", userId: "22222222-2222-4222-8222-222222222222" }),
+    });
+    expect(res.status).toBe(403);
+    expect(added).toHaveLength(0);
+  });
+});

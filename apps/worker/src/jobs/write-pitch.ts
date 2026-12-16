@@ -1,6 +1,6 @@
 import { writePitch, PITCH_PROMPT_VERSION } from "@le/agents";
 import type { WorkerContext } from "../context.js";
-import { businessFor } from "../brand.js";
+import { businessFor, sellerFor } from "../brand.js";
 import { recordEvent } from "../context.js";
 import { knowledgeFor } from "../knowledge.js";
 
@@ -92,6 +92,8 @@ export async function writeWorkspacePitch(
   const agents = ctx.agentsFor(input.workspaceId);
   const set = await writePitch(agents, {
     business,
+    // The confirmed facts, when the owner confirmed them (rule 80); unconfirmed, the prompt is unchanged.
+    seller: await sellerFor(ctx.db, input.workspaceId, input.agentId ?? null, null),
     knowledge: knowledge ?? [],
     repName: rep?.full_name ?? undefined,
     hooks,

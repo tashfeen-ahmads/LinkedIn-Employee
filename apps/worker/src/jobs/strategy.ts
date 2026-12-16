@@ -1,7 +1,15 @@
 import { cleanWebsiteText, runStrategyAgent, writeHooks, writePitch } from "@le/agents";
 import { detectBrandColors } from "./brand-colors.js";
 import { loadBusinessProfile } from "@le/db";
-import { MAX_STRATEGY_PRIORITY, monetizationOf } from "@le/shared";
+import {
+  learnedFactsText,
+  MAX_STRATEGY_PRIORITY,
+  monetizationOf,
+  RELEARN_DONE,
+  RELEARN_SKIPPED,
+  sellerBrief,
+  SiteFactsSchema,
+} from "@le/shared";
 import type { WorkerContext } from "../context.js";
 import { recordEvent } from "../context.js";
 import { seedWorkspaceAgent } from "./seed-agent.js";
@@ -66,6 +74,27 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
     throw new Error("nothing to add to: this workspace has no business profile yet");
   }
 
+  /*
+   * A rewrite from what Nora learned (rule 80). Checked here as well as where
+   * it was queued, because minutes pass between the two and somebody may have
+   * approved a strategy or built a campaign in them: the automatic rewrite
+   * then stops, and the screens offer it instead. A press of the button goes
+   * on, and still never touches an approved strategy or one with a campaign.
+   */
+  const relearn = job.relearnFrom && existing ? await readRelearn(ctx, job, existing) : null;
+  if (job.relearnFrom && (!relearn || "skip" in relearn)) {
+    await recordEvent(ctx.db, {
+      workspaceId: job.workspaceId,
+      name: RELEARN_SKIPPED,
+      actorUserId: job.userId,
+      subjectType: "website_research",
+      subjectId: job.relearnFrom,
+      payload: { reason: relearn && "skip" in relearn ? relearn.skip : "no_business", manual: Boolean(job.manual) },
+    });
+    return existing?.id ?? "";
+  }
+  const learned = relearn && "facts" in relearn ? relearn : null;
+
   const websiteText = job.websiteUrl ? await fetchSite(job.websiteUrl) : undefined;
 
   const output = await runStrategyAgent(ctx.agentsFor(job.workspaceId), {
@@ -78,9 +107,15 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
       (existing ? JSON.stringify(existing.spec) : undefined),
     websiteText,
     existingCustomers: job.existingCustomers,
-    existingProfiles: existing?.profiles.map((p) => ({ name: p.name })),
+    // A rewrite is told only what it must not repeat (approved or in use);
+    // the suggestions it replaces are named as such.
+    existingProfiles: (learned ? existing!.profiles.filter((p) => learned.keep.has(p.id)) : existing?.profiles)?.map((p) => ({
+      name: p.name,
+    })),
     want: 4,
     guidance: job.guidance,
+    learned: learned?.facts,
+    replacing: learned ? existing!.profiles.filter((p) => !learned.keep.has(p.id)).map((p) => p.name) : undefined,
   });
 
   // A run that came back empty is a failed run, not a business. Given nothing
@@ -165,8 +200,12 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
   const { data: siblings } = !reused
     ? { data: [] as Array<{ name: string | null }> }
     : await ctx.db.from("customer_profiles").select("name").eq("business_profile_id", businessProfileId);
+  // A rewrite may keep a suggestion's name: the old row is set aside below.
   const taken = new Set(
-    [...(existing?.profiles ?? []), ...((siblings ?? []) as Array<{ name: string | null }>)]
+    [
+      ...(existing?.profiles ?? []).filter((p) => !learned || learned.keep.has(p.id)),
+      ...((siblings ?? []) as Array<{ name: string | null }>),
+    ]
       .map((p) => (p.name ?? "").trim().toLowerCase())
       .filter(Boolean),
   );
@@ -175,7 +214,10 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
   if (fresh.length) {
     // Priorities continue from the end of the list rather than restarting at
     // 1, or four new strategies would each claim to be the one to pursue first.
-    const after = existing?.highestPriority ?? 0;
+    // A rewrite replaces the list, so it numbers after what it keeps.
+    const after = learned
+      ? Math.max(0, ...existing!.profiles.filter((p) => learned.keep.has(p.id)).map((p) => p.priority))
+      : (existing?.highestPriority ?? 0);
     const rows = fresh.map((profile, i) => ({
       workspace_id: job.workspaceId,
       business_profile_id: businessProfileId,
@@ -216,7 +258,8 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
     // aside now that something replaces them. Only unapproved ones with no
     // campaign: an approved strategy is somebody's decision, and one with a
     // campaign is the record of who was contacted (rule 26).
-    if (job.guidance && existing) {
+    // A rewrite from what Nora learned sets aside the same way (rule 80).
+    if ((job.guidance || learned) && existing) {
       const rejected = existing.profiles.map((p) => p.id);
       if (rejected.length) {
         const { data: used } = await ctx.db
@@ -269,6 +312,7 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
     writeOffer: async () => {
       const set = await writePitch(ctx.agentsFor(job.workspaceId), {
         business: output.businessProfile,
+        seller: await seededSeller(ctx, job.workspaceId, businessProfileId),
         knowledge: [],
         repName: owner?.full_name ?? undefined,
       });
@@ -277,6 +321,7 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
     writeOpener: async () => {
       const set = await writeHooks(ctx.agentsFor(job.workspaceId), {
         business: output.businessProfile,
+        seller: await seededSeller(ctx, job.workspaceId, businessProfileId),
         profiles: output.customerProfiles.slice(0, 3),
         repName: owner?.full_name ?? undefined,
       });
@@ -296,10 +341,64 @@ async function strategy(ctx: WorkerContext, job: StrategyJob): Promise<string> {
       profiles: fresh.length,
       duplicatesDropped: output.customerProfiles.length - fresh.length,
       expanded: Boolean(job.expand),
+      relearn: Boolean(learned),
     },
   });
+  if (learned) {
+    await recordEvent(ctx.db, {
+      workspaceId: job.workspaceId,
+      name: RELEARN_DONE,
+      actorUserId: job.userId,
+      subjectType: "website_research",
+      subjectId: job.relearnFrom!,
+      // Counts only (rule 15).
+      payload: { profiles: fresh.length, replaced: existing!.profiles.length - learned.keep.size, manual: Boolean(job.manual) },
+    });
+  }
 
   return businessProfileId;
+}
+
+/**
+ * What a rewrite needs (rule 80): the run's facts, read scoped to the
+ * workspace, and which strategies it must keep (approved, or with a
+ * campaign). The automatic rewrite stops when there are any; a person's press
+ * goes on. A run already rewritten from is never rewritten from twice.
+ */
+async function readRelearn(
+  ctx: WorkerContext,
+  job: StrategyJob,
+  existing: { id: string; profiles: { id: string }[] },
+): Promise<{ facts: string; keep: Set<string> } | { skip: string }> {
+  const [{ data: run }, { data: done, error: doneError }, { data: profiles, error: profilesError }, { data: used, error: usedError }] =
+    await Promise.all([
+      ctx.db
+        .from("website_research")
+        .select("id, status, facts")
+        .eq("id", job.relearnFrom!)
+        .eq("workspace_id", job.workspaceId)
+        .maybeSingle(),
+      ctx.db.from("events").select("id").eq("workspace_id", job.workspaceId).eq("name", RELEARN_DONE).eq("subject_id", job.relearnFrom!).limit(1),
+      ctx.db.from("customer_profiles").select("id, approved_at").eq("workspace_id", job.workspaceId),
+      ctx.db.from("campaigns").select("customer_profile_id").eq("workspace_id", job.workspaceId).not("customer_profile_id", "is", null),
+    ]);
+  // Unreadable is not "nothing approved" (rule 17).
+  if (doneError || profilesError || usedError) return { skip: "unreadable" };
+  if ((done ?? []).length) return { skip: "already_done" };
+  const parsed = SiteFactsSchema.safeParse(run?.status === "done" ? run.facts : null);
+  if (!parsed.success) return { skip: "no_facts" };
+  const facts = learnedFactsText(parsed.data);
+  const withCampaign = new Set((used ?? []).map((c) => c.customer_profile_id as string));
+  const approved = (profiles ?? []).filter((p) => p.approved_at).map((p) => p.id as string);
+  if (!job.manual && (approved.length || withCampaign.size)) return { skip: approved.length ? "approved" : "campaign" };
+  const keep = new Set(existing.profiles.map((p) => p.id).filter((id) => approved.includes(id) || withCampaign.has(id)));
+  return { facts, keep };
+}
+
+/** The confirmed facts for the offer and opener seeded at setup, when there are any (rule 80). */
+async function seededSeller(ctx: WorkerContext, workspaceId: string, businessProfileId: string) {
+  const row = await loadBusinessProfile(ctx.db, workspaceId, businessProfileId).catch(() => null);
+  return sellerBrief(row?.spec, { confirmed: Boolean((row as { approved_at?: string | null } | null)?.approved_at) });
 }
 
 /**
@@ -324,7 +423,7 @@ async function readExistingStrategies(
 ): Promise<{
   id: string;
   spec: unknown;
-  profiles: { id: string; name: string }[];
+  profiles: { id: string; name: string; priority: number }[];
   highestPriority: number;
 } | null> {
   const business = await loadBusinessProfile(ctx.db, workspaceId, businessProfileId);
@@ -344,7 +443,7 @@ async function readExistingStrategies(
     // strategies. Without it an expanding run has only a list of names to work
     // from and writes segments for a company it can no longer describe.
     spec: business.spec,
-    profiles: (profiles ?? []).map((p) => ({ id: p.id as string, name: p.name })),
+    profiles: (profiles ?? []).map((p) => ({ id: p.id as string, name: p.name, priority: p.priority ?? 0 })),
     highestPriority: Math.max(0, ...(profiles ?? []).map((p) => p.priority ?? 0)),
   };
 }
