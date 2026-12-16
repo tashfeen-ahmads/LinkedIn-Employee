@@ -298,9 +298,9 @@ export default function Page() {
         as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that
         tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title,
         place and industry. None of the three changes how many invitations are safe to send, which is why the last row is
-        the same across the table. LinkedIn also sells a Premium All-in-One plan that its plan page lists with advanced
-        search; it is aimed at hiring and advertising as well as selling, so check its filters against your own customer
-        profile before paying for the parts you will not use.
+        the same across the table. LinkedIn also sells Premium All-in-One, which its help page on account types lists with advanced search while its
+        Premium versus Sales Navigator page rates its filters as limited, so try its filters on your own customer profile
+        before paying for it.
       </p>
 
       <h2 id="worth-it">Is Sales Navigator worth it for a small business?</h2>
@@ -310,11 +310,11 @@ export default function Page() {
         <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">three plans</a>. Core is the one a small business needs; Advanced
         adds features for a sales team; Advanced Plus is priced on request for teams connecting it to
         a CRM. US prices, as listed on LinkedIn&rsquo;s{" "}
-        <a href="https://business.linkedin.com/sell/sales-navigator/compare-plans" rel="nofollow noopener" target="_blank">compare plans page</a> as of October 2026 (before tax, and
+        <a href="https://business.linkedin.com/sell/sales-navigator/compare-plans" rel="nofollow noopener" target="_blank">compare plans page</a> as of December 2026 (before tax, and
         different in other regions):
       </p>
       <CompareTable
-        caption="Sales Navigator Core and Advanced, as listed by LinkedIn as of October 2026 (US prices, per seat)"
+        caption="Sales Navigator Core and Advanced, as listed by LinkedIn as of December 2026 (US prices, per seat)"
         columns={["Core", "Advanced"]}
         rows={[
           { label: "Built for", values: ["One person selling", "A sales team"] },
@@ -343,9 +343,7 @@ export default function Page() {
         If the commercial use limit is your only problem, Premium Business is the cheaper fix.
         LinkedIn&rsquo;s{" "}
         <a href="https://premium.linkedin.com/small-business/business" rel="nofollow noopener" target="_blank">Premium Business page</a> lists it at $69.99 a month, or $539.88 a year, as of
-        October 2026. Its Premium FAQ says it browses without the commercial use limit. What it does not bring, by
-        LinkedIn&rsquo;s own plan table, is Sales Navigator&rsquo;s lead filters: no seniority, no company headcount, no excluded titles.
-        So it fixes how much you can search, not what you can search for.
+        December 2026. As the table above shows, it fixes how much you can search, not what you can search for.
       </p>
 
       <h3 id="what-it-adds">What the seat adds</h3>

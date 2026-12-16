@@ -76,10 +76,10 @@ Saved lead lists with alerts | No | No | Yes |
 Who viewed your profile | A few recent viewers | The past 365 days | The past 365 days |
 InMail credits a month | None | 15 | 50 |
 Invitations Nora sends a week | Up to 100 | Up to 100 | Up to 100 |
-Read the rows as three different purchases. Premium Business buys volume: the same search you already run, as often as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title, place and industry. None of the three changes how many invitations are safe to send, which is why the last row is the same across the table. LinkedIn also sells a Premium All-in-One plan that its plan page lists with advanced search; it is aimed at hiring and advertising as well as selling, so check its filters against your own customer profile before paying for the parts you will not use.
+Read the rows as three different purchases. Premium Business buys volume: the same search you already run, as often as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title, place and industry. None of the three changes how many invitations are safe to send, which is why the last row is the same across the table. LinkedIn also sells Premium All-in-One, which its help page on account types lists with advanced search while its Premium versus Sales Navigator page rates its filters as limited, so try its filters on your own customer profile before paying for it.
 Is Sales Navigator worth it for a small business?
-It depends on whether your buyer is defined by the filters only it has, and on how often you search. LinkedIn sells it in three plans . Core is the one a small business needs; Advanced adds features for a sales team; Advanced Plus is priced on request for teams connecting it to a CRM. US prices, as listed on LinkedIn’s compare plans page as of October 2026 (before tax, and different in other regions):
-Sales Navigator Core and Advanced, as listed by LinkedIn as of October 2026 (US prices, per seat)
+It depends on whether your buyer is defined by the filters only it has, and on how often you search. LinkedIn sells it in three plans . Core is the one a small business needs; Advanced adds features for a sales team; Advanced Plus is priced on request for teams connecting it to a CRM. US prices, as listed on LinkedIn’s compare plans page as of December 2026 (before tax, and different in other regions):
+Sales Navigator Core and Advanced, as listed by LinkedIn as of December 2026 (US prices, per seat)
 Compared | Core | Advanced |
 Built for | One person selling | A sales team |
 Paid monthly | $119.99 a month | $159.99 a month |
@@ -91,7 +91,7 @@ Smart Links (see who opened what you shared) | No | Yes |
 Trial | Yes, for eligible members | Yes, for eligible members |
 LinkedIn offers a trial at no charge on Core and Advanced to members who have no paid LinkedIn plan and have not had a LinkedIn trial in the past 365 days. It asks for a card up front and charges when the trial ends unless you cancel, so put the end date in your calendar the day you start. A trial is a good way to run the comparison on this page with your own customer profile: the same search on both tiers, side by side.
 The middle option: Premium Business
-If the commercial use limit is your only problem, Premium Business is the cheaper fix. LinkedIn’s Premium Business page lists it at $69.99 a month, or $539.88 a year, as of October 2026. Its Premium FAQ says it browses without the commercial use limit. What it does not bring, by LinkedIn’s own plan table, is Sales Navigator’s lead filters: no seniority, no company headcount, no excluded titles. So it fixes how much you can search, not what you can search for.
+If the commercial use limit is your only problem, Premium Business is the cheaper fix. LinkedIn’s Premium Business page lists it at $69.99 a month, or $539.88 a year, as of December 2026. As the table above shows, it fixes how much you can search, not what you can search for.
 What the seat adds
 Seniority, company headcount and excluded-title filters, plus many more lead and account filters.
 Unlimited browsing instead of the monthly commercial use limit.
