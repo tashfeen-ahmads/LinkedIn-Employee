@@ -1785,8 +1785,9 @@ tests that were verified by deliberately breaking the code.
     `apps/web/src/lib/wizard.ts`): business, connect LinkedIn (with the plan),
     sending hours and timezone, voice, the call to action, approve a strategy,
     build the list, review and launch. Who answers replies is asked on the
-    launch step, as two ways of working with nothing ticked — "I'll check each
-    one" (`approval`) or "let Nora run it" (`autopilot`, autonomous) — through
+    launch step, as two ways of working — "I'll check each reply first"
+    (`approval`, ticked unless the workspace already chose otherwise, rule
+    79) or "let Nora run it" (`autopilot`, autonomous) — through
     `setReplyHandling`, which sets the campaign being launched and, for the
     roles that may, the workspace. Autonomy and reply mode are set together
     everywhere (`setAutonomy`, `targeting.ts`): the reply gate holds every
@@ -2697,6 +2698,65 @@ tests that were verified by deliberately breaking the code.
     no end date). The once-per-workspace key is then `own-profile`, recorded
     the same way. A run with no website and no company page starts from a
     LinkedIn address, which is never fetched (`isLinkedInAddress`).
+
+79. **A built list is launched, not lost.** On 16 Dec 2026 three of 18
+    workspaces had a running campaign and 21 drafts stood built, noted and
+    queued, never launched. Each approved strategy builds its own draft and
+    the launch step showed one; a first launch from the campaign page or the
+    builder was sent back into setup; a dropped account sent somebody with a
+    finished list back to step 2; and nothing recorded a refused press.
+
+    *Every list on the launch step.* `launchReview` lists every draft with
+    somebody queued (people counted per draft, never one capped read), each a
+    checkbox ticked unless it has blockers, said in words beside it.
+    `/onboarding/save` launches each ticked one through `launch`, after
+    checking every one's blockers before writing anything, and opens the app
+    with `waiting=N` when some could not go. Needs you's `campaign_unlaunched`
+    counts drafts with people on them ("N lists are ready but not launched",
+    Launch → `/app/campaigns`), and `/app/campaigns` leads with them.
+
+    *A first launch happens where it was pressed.* `launchCampaign` sends a
+    first launch to setup only while an earlier step is unfinished; otherwise
+    the campaign page (`FirstLaunchFields`) and the builder's review ask who
+    answers replies with the same `ReplyHandlingChoice` setup uses, set
+    through `setReplyHandling`, and approve the shown opener and offer through
+    `approveShownLines` (`lib/launch-lines.ts`, setup's own path). No answer
+    sends them back to the same page to give it. "I'll check each reply
+    first" is ticked by default: a first campaign answering strangers before
+    the rep has read one reply is the riskier default.
+
+    *A dropped account keeps a finished list on the launch step*
+    (`listWaitsOnReconnect` in `currentStep`), with a Reconnect LinkedIn
+    banner; the launch's own blockers still refuse until it is back. A
+    `connecting` row older than `CONNECT_ABANDONED_MS` (30 minutes) from the
+    last press (`linkedinStarted` on the person's confirmations) with no
+    provider id and nothing pending is a sign-in that did not finish
+    (`connectAbandoned`), and the LinkedIn step says so beside Connect. The
+    day-one "Connect LinkedIn" email already counted a stuck row as not
+    connected.
+
+    *A refused launch is recorded* as `launch.blocked` (`recordLaunchBlocked`,
+    from `launch` and from setup's step): blocker codes (`launchBlockerList`),
+    the number of people and the screen, never a name (rule 15).
+    `runListReadyReminders` emails "Your list of N people is ready" once per
+    workspace between one and four days after its first list was built, if
+    nothing launched: lifecycle mail, so an opt-out stops it (rule 55).
+
+    *Setup gets thirty days before an idle release, and every release is
+    warned* (`SETUP_GRACE_DAYS`, `IDLE_WARNING_DAYS`, rule 63). A workspace
+    that never launched is kept until 30 days after connecting, and no idle
+    account is released until a warning (`idleReleaseWarningEmail`,
+    transactional, through `sendOnce`) was recorded at least three days
+    earlier in this quiet stretch (`linkedin.account.idle_warned`). The
+    warning is recorded even when no email could be sent, so an account is
+    never kept for ever. `isIdleForRelease` stays pure. Both cost money:
+    every account is billed monthly while it is kept.
+
+    Words on the launch step say what the person decides, not our names for
+    it: "How Nora starts the conversation" (opener), "What Nora says you do,
+    when they ask" (offer), "Reason for reaching out" (angle), "What you want
+    them to do" (CTA) and "Who to reach" (strategy, in setup). Code
+    identifiers are unchanged.
 
 ## Conventions
 
