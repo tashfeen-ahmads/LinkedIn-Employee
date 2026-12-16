@@ -4412,513 +4412,673 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 /* --------------------------------------------------------------- the hero */
 
 /*
- * One idea per side: the promise on the left, the product doing it on the
- * right. The right side is a layered scene rather than one card, because the
- * product is two things at once (one note written for one person, inside a
- * day paced across working hours) and a single panel can only show one.
+ * The home page, premium dark and in motion (owner, 16 Dec 2026).
+ *
+ * The hero is the dark world under a soft mesh of light: the promise on the
+ * left, and on the right a layered 3D scene of Nora at work, tilted in
+ * perspective, each card at its own depth and floating slowly. The scene has
+ * a fixed height on a laptop, so nothing moves when the photos arrive, and
+ * the H1 beside it is the page's largest paint and never animates.
+ *
+ * The bands below alternate dark and light. Every section header is a pair,
+ * the heading left and what it means right, so no band leaves half the
+ * screen empty (owner hard rule).
  */
-.mk-hero {
-  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+.hm-hero {
+  position: relative;
+  isolation: isolate;
   overflow: clip;
+  /* Up under the transparent header, which is 68px tall. */
+  margin-top: -68px;
+  padding-block: calc(68px + clamp(2.5rem, 6vw, 4.5rem)) clamp(3.5rem, 7vw, 6rem);
+  background:
+    radial-gradient(50% 55% at 76% 34%, color-mix(in srgb, var(--nx-violet) 34%, transparent) 0%, transparent 72%),
+    radial-gradient(38% 42% at 96% 86%, color-mix(in srgb, var(--nx-cyan) 20%, transparent) 0%, transparent 70%),
+    radial-gradient(42% 50% at 8% 0%, color-mix(in srgb, var(--nx-magenta) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--nx-ink-0) 0%, var(--nx-ink-1) 100%);
 }
-/* A fine dot field behind the scene, fading out before any edge. */
-.mk-hero::after {
+/* A fine grid, fading out before any edge. */
+.hm-hero::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 13%, transparent) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(60% 70% at 72% 45%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(60% 70% at 72% 45%, #000 0%, transparent 75%);
-  opacity: 0.55;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--nx-text) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--nx-text) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(70% 70% at 70% 40%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(70% 70% at 70% 40%, #000 0%, transparent 78%);
 }
-.mk-hero-grid {
+.hm-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 5vw, 5rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: stretch;
 }
-.mk-hero-copy { display: flex; flex-direction: column; gap: var(--space-5); }
-.mk-hero-badge {
+.hm-hero-copy { display: flex; flex-direction: column; justify-content: center; gap: var(--space-5); }
+.hm-badge {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+  gap: 0.55rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
   font-weight: 550;
-  color: color-mix(in srgb, var(--accent-2) 55%, var(--text));
-  background: color-mix(in srgb, var(--accent-2) 10%, var(--surface-raised));
-  border: 1px solid color-mix(in srgb, var(--accent-2) 24%, transparent);
+  color: var(--text);
+  background: color-mix(in srgb, var(--nx-text) 6%, transparent);
+  border: 1px solid var(--nx-line-strong);
 }
-.mk-hero-badge-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-2); }
-.mk-hero .mk-display { font-size: clamp(2.25rem, 1.4rem + 2.3vw, 3.25rem); line-height: 1.05; max-width: none; }
-.mk-hero-em { color: var(--accent); }
-/* The safety line, kept under the outcome headline. */
-.mk-hero-kicker {
-  margin-top: calc(var(--space-2) * -1);
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  font-weight: 600;
+.hm-badge-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--nx-cyan);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-cyan) 22%, transparent), 0 0 14px var(--nx-cyan);
+}
+.hm-display {
+  font-size: clamp(2.375rem, 1.35rem + 3vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  font-weight: 650;
+  max-width: none;
+}
+.hm-grad-text {
+  background: var(--nx-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hm-kicker { margin-top: calc(var(--space-2) * -1); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); font-weight: 600; }
+.hm-sub { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.6; color: var(--text-muted); max-width: 50ch; text-wrap: pretty; }
+.hm-fast { display: flex; gap: var(--space-2); align-items: flex-start; max-width: 50ch; font-size: 0.975rem; line-height: 1.55; color: var(--text-muted); }
+.hm-fast strong { color: var(--text); font-weight: 600; }
+.hm-fast .mk-icon { margin-top: 0.2rem; color: var(--nx-cyan-ink); }
+.hm-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); }
+.btn.hm-btn-glow {
+  background: var(--nx-btn-grad);
+  color: var(--nx-text);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--nx-text) 28%, transparent),
+    0 12px 32px -10px color-mix(in srgb, var(--nx-violet) 75%, transparent);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+.btn.hm-btn-glow:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn.hm-btn-glass {
+  gap: 0.5rem;
+  background: color-mix(in srgb, var(--nx-text) 6%, transparent);
+  border-color: var(--nx-line-strong);
   color: var(--text);
 }
-.mk-hero-sub {
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-  line-height: 1.6;
-  color: var(--text-muted);
-  max-width: 44ch;
-  text-wrap: pretty;
-}
-/* The setup promise, beside the button it is about: guided steps, one click live. */
-.mk-hero-fast {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-start;
-  max-width: 46ch;
-  font-size: 0.975rem;
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-.mk-hero-fast strong { color: var(--text); font-weight: 600; }
-.mk-hero-fast .mk-icon { flex: none; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; color: var(--accent); }
-.mk-hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
-.mk-hero-second { gap: 0.5rem; border-color: var(--accent-border); color: var(--accent); }
-.mk-hero-second > span { transition: transform 160ms ease; }
-.mk-hero-second:hover > span { transform: translateX(3px); }
-.mk-hero-proof {
+.btn.hm-btn-glass:hover { background: color-mix(in srgb, var(--nx-text) 11%, transparent); border-color: var(--nx-violet-line); }
+.btn.hm-btn-glass > span { transition: transform 160ms ease; }
+.btn.hm-btn-glass:hover > span { transform: translateX(3px); }
+.hm-proof {
   list-style: none;
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2) var(--space-5);
   font-size: 0.875rem;
   color: var(--text-muted);
 }
-.mk-hero-proof li { display: inline-flex; align-items: center; gap: 0.45rem; }
-.mk-hero-proof .mk-icon { color: var(--accent); width: 1.05rem; height: 1.05rem; }
+.hm-proof li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.hm-proof .mk-icon { color: var(--nx-cyan-ink); width: 1.05rem; height: 1.05rem; }
 
-/* The scene: the day card sits back and right, the note card forward and
-   left over it, the warm-up chip under both. */
-.mk-scene {
+/* The stage runs the height of the copy beside it, and the scene inside is a
+   fixed box on its centre line, so nothing shifts when the photos arrive. */
+.hm-stage {
   position: relative;
   margin: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  isolation: isolate;
+  min-height: 37.5rem;
+  perspective: 1700px;
+  perspective-origin: 40% 40%;
 }
-.mk-scene::before {
+.hm-stage::before {
   content: "";
   position: absolute;
-  inset: 8% 0 4% 6%;
-  z-index: -1;
+  inset: 14% 8% 10% 8%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
-  filter: blur(8px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--nx-violet) 42%, transparent), transparent);
+  filter: blur(30px);
+  pointer-events: none;
 }
-.mk-scene-day,
-.mk-scene-note {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+.hm-stage-lean { position: absolute; inset: 0; transform-style: preserve-3d; }
+.hm-stage-plane {
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 37.5rem;
+  margin-top: -18.75rem;
+  transform-style: preserve-3d;
+  transform: rotateX(9deg) rotateY(-17deg) rotateZ(1.5deg);
+}
+.hm-card {
+  position: absolute;
+  margin: 0;
+  color: var(--nx-mock-ink);
+  background: var(--nx-mock);
+  border: 1px solid var(--nx-mock-line);
   border-radius: 16px;
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--accent) 6%, transparent),
-    0 18px 40px -16px color-mix(in srgb, var(--accent) 26%, transparent);
+    0 1px 2px color-mix(in srgb, var(--nx-ink-0) 30%, transparent),
+    0 30px 60px -22px color-mix(in srgb, var(--nx-ink-0) 92%, transparent),
+    0 0 40px -18px color-mix(in srgb, var(--nx-violet) 70%, transparent);
+  animation: hm-float 7s ease-in-out infinite alternate;
 }
-.mk-scene-day {
-  justify-self: end;
-  width: min(25rem, 84%);
-  /* The bottom padding is the strip the note card laps over. */
-  padding: 1.25rem 1.4rem 2.75rem;
+@keyframes hm-float { from { translate: 0 0; } to { translate: 0 -12px; } }
+.hm-card .mk-icon { width: 1rem; height: 1rem; }
+.hm-card-title { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; }
+.hm-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nx-mark-ink);
+}
+
+/* Back: the account's day. */
+.hm-card-day {
+  top: 0;
+  right: 0;
+  width: 60%;
+  padding: 1rem 1.15rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  animation: mk-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+  gap: 0.7rem;
+  transform: translateZ(-60px);
+  animation-delay: -2s;
 }
-.mk-scene-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.mk-scene-title { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
-.mk-scene-count { font-size: 0.875rem; color: var(--text-muted); }
-.mk-scene-track {
+.hm-day-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.hm-day-count { font-size: 0.8125rem; color: var(--nx-mock-muted); }
+.hm-track {
   position: relative;
   height: 14px;
   margin-inline: 7px;
-  background: linear-gradient(var(--border), var(--border)) center / 100% 2px no-repeat;
+  background: linear-gradient(var(--nx-mock-line), var(--nx-mock-line)) center / 100% 2px no-repeat;
 }
-.mk-scene-dot {
+.hm-track-dot {
   position: absolute;
   top: 50%;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
   border-radius: 50%;
-  background: var(--surface-raised);
-  border: 2px solid var(--border-strong);
+  background: var(--nx-mock);
+  border: 2px solid var(--nx-mock-line);
 }
-.mk-scene-dot.is-sent { background: var(--accent); border-color: var(--accent); }
-.mk-scene-dot.is-next { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
-.mk-scene-tick {
-  position: absolute;
-  top: 100%;
-  width: 1px;
-  height: 10px;
-  margin-top: 3px;
-  background: var(--accent-border);
-}
-.mk-scene-axis { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--text-subtle); }
-.mk-scene-next {
+.hm-track-dot.is-sent { background: var(--nx-violet); border-color: var(--nx-violet); }
+.hm-track-dot.is-next { border-color: var(--nx-violet); box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-violet) 22%, transparent); }
+.hm-track-tick { position: absolute; top: 100%; width: 1px; height: 9px; margin-top: 3px; background: var(--nx-violet); }
+.hm-track-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--nx-mock-muted); }
+.hm-day-next {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
-  color: var(--text-muted);
+  gap: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--nx-mock-line);
+  font-size: 0.8125rem;
+  color: var(--nx-mock-muted);
 }
-.mk-scene-next .mk-icon { color: var(--accent-2); }
-.mk-scene-next strong { color: var(--text); font-weight: 600; }
+.hm-day-next strong { color: var(--nx-mock-ink); font-weight: 650; }
 
-/* Laps the day card's lower edge, over its divider and never its text. */
-.mk-scene-note {
-  position: relative;
-  justify-self: start;
-  margin-top: -1.75rem;
-  width: min(27rem, 90%);
-  padding: 1.4rem 1.5rem 1.1rem;
+/* The person. */
+.hm-card-profile {
+  top: 0.75rem;
+  left: 0;
+  width: 42%;
+  overflow: hidden;
+  padding: 0 1rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  animation: mk-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  align-items: flex-start;
+  gap: 0.15rem;
+  transform: translateZ(40px);
+  animation-delay: -4.5s;
 }
-.mk-scene-person {
-  display: flex;
+.hm-profile-cover {
+  align-self: stretch;
+  height: 3.25rem;
+  margin: 0 -1rem;
+  background: var(--nx-btn-grad);
+}
+.hm-profile-photo {
+  width: 64px;
+  height: 64px;
+  margin-top: -32px;
+  margin-bottom: 0.35rem;
+  border-radius: 50%;
+  border: 3px solid var(--nx-mock);
+  object-fit: cover;
+}
+.hm-profile-name { font-size: 1rem; font-weight: 650; letter-spacing: -0.01em; }
+.hm-profile-role { font-size: 0.8125rem; line-height: 1.4; color: var(--nx-mock-muted); }
+.hm-connect {
+  margin-top: 0.65rem;
+  display: inline-flex;
   align-items: center;
-  gap: 0.9rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
+  gap: 0.35rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--nx-connect);
+  color: var(--nx-connect-ink);
+  font-size: 0.8125rem;
+  font-weight: 650;
 }
-.mk-scene-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
-.mk-scene-name { font-weight: 600; font-size: 1.0625rem; }
-.mk-scene-role { font-size: 0.875rem; color: var(--text-muted); }
-.mk-scene-text { font-size: 1rem; line-height: 1.75; color: var(--text); text-wrap: pretty; }
+
+/* Front: the note. */
+.hm-card-note {
+  top: 14rem;
+  left: 9%;
+  width: 76%;
+  padding: 1.15rem 1.3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transform: translateZ(100px);
+  animation-delay: -1s;
+}
+.hm-note-text { font-size: 0.9375rem; line-height: 1.7; text-wrap: pretty; }
 /* The highlight is drawn with a shadow, not padding, so the words around it
-   keep their natural spacing ("this spring." never "this spring ."). */
-.mk-scene-mark {
-  color: var(--accent);
-  background: var(--accent-soft);
+   keep their natural spacing. */
+.hm-mark {
+  color: var(--nx-mark-ink);
+  background: var(--nx-mark-bg);
   border-radius: 4px;
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--nx-mark-bg);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.mk-scene-foot {
+.hm-note-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
-  color: var(--text-subtle);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--nx-mock-line);
+  font-size: 0.8125rem;
+  color: var(--nx-mock-muted);
 }
-.mk-scene-ok {
+.hm-ok {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 8px;
-  font-weight: 550;
-  color: color-mix(in srgb, var(--accent-2) 55%, var(--text));
-  background: color-mix(in srgb, var(--accent-2) 11%, var(--surface-raised));
-}
-.mk-scene-ok .mk-icon { width: 1rem; height: 1rem; }
-
-.mk-scene-chip {
-  position: relative;
-  justify-self: start;
-  margin: -0.9rem 0 0 10%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.65rem 0.95rem;
-  border-radius: 12px;
-  font-size: 0.9375rem;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--accent) 30%, transparent);
-  animation: mk-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
-}
-.mk-scene-chip .mk-icon { color: var(--accent-2); }
-
-@keyframes mk-rise { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) {
-  .mk-scene-day, .mk-scene-note, .mk-scene-chip { animation: none; }
-}
-
-/* Below the split, the scene stops layering: three blocks in reading order,
-   so nothing overlaps on a narrow screen. */
-@media (max-width: 960px) {
-  .mk-hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .mk-scene { gap: var(--space-3); }
-  .mk-scene-day, .mk-scene-note { justify-self: stretch; width: auto; margin: 0; }
-  .mk-scene-day { padding-bottom: 1.1rem; }
-  .mk-scene-note { order: -1; }
-  .mk-scene-chip { margin: 0; }
-  .mk-hero-actions .btn { flex: 1 1 14rem; justify-content: center; }
-}
-
-.mk-meters { display: flex; flex-direction: column; gap: var(--space-4); }
-.mk-meter { display: flex; flex-direction: column; gap: var(--space-2); }
-.mk-meter-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 0.9375rem; }
-.mk-meter-row > :last-child { color: var(--text-muted); }
-.mk-meter-track {
-  display: block;
-  height: 8px;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
   border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  overflow: hidden;
+  font-weight: 600;
+  color: var(--nx-ok-ink);
+  background: var(--nx-ok-bg);
 }
-.mk-meter-track.is-tall { height: 10px; }
-/* Drawn in from the left once, by CSS alone: the resting state is the full
-   value, so a page whose scripts never run still shows it. */
-.mk-meter-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-2);
-  transform-origin: left center;
-  transform: scaleX(var(--fill, 0));
-  animation: mk-fill 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-@keyframes mk-fill { from { transform: scaleX(0); } }
 
-/* ----------------------------------------------------- three decisions */
+/* Her reply, in a message tray. */
+.hm-card-reply {
+  top: 27.75rem;
+  left: 0;
+  width: 58%;
+  padding: 0.85rem 1rem;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  border-radius: 16px 16px 16px 6px;
+  transform: translateZ(140px);
+  animation-delay: -3s;
+}
+.hm-reply-photo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.hm-reply-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.hm-reply-who { font-size: 0.8125rem; font-weight: 650; }
+.hm-reply-who span { margin-left: 0.3rem; font-weight: 400; color: var(--nx-mock-muted); }
+.hm-reply-bubble {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  background: var(--nx-mock-sunken);
+  border-radius: 4px 12px 12px 12px;
+}
 
-.mk-decide {
+/* What it became. */
+.hm-card-booked {
+  top: 28.75rem;
+  right: 0;
+  width: 50%;
+  padding: 0.9rem 1rem;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 4vw, 3rem);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: start;
+  transform: translateZ(70px);
+  animation-delay: -5.5s;
 }
-.mk-decide-steps {
-  list-style: none;
-  margin: 0;
-  padding: 1rem 0 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5);
-}
-/* The line that joins the three, showing only in the gaps between cards. */
-.mk-decide-steps::before {
-  content: "";
-  position: absolute;
-  top: 2.25rem;
-  left: 12%;
-  right: 12%;
-  height: 1px;
-  background: var(--border-strong);
-}
-.mk-decide-card {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  text-align: center;
-  padding: 2.25rem var(--space-4) var(--space-5);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-/* Titles and captions reserve the same room in every card, so the three
-   drawings, and the buttons at their feet, share one baseline. */
-.mk-decide-card h3 { font-size: 1.1875rem; line-height: 1.25; text-wrap: balance; }
-/* Three columns narrower than a laptop's: a title may wrap, so each reserves
-   two lines and the drawings under them still share one top edge. */
-@media (min-width: 721px) and (max-width: 1199px) {
-  .mk-decide-card h3 { min-height: 2.5em; display: grid; align-content: center; }
-}
-.mk-step-n {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
+.hm-booked-icon {
   display: grid;
   place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 50%;
-  background: var(--surface-raised);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  box-shadow: var(--shadow-xs);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: var(--nx-ok-bg);
+  color: var(--nx-ok-ink);
 }
-.mk-decide-visual { width: 100%; flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
-.mk-decide-visual > :first-child { flex: 1; }
-.mk-strategy {
-  display: flex;
+.hm-booked-label { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--nx-ok-ink); }
+.hm-booked-day { font-size: 0.875rem; font-weight: 650; margin-top: 0.15rem; }
+.hm-booked-time { font-size: 0.75rem; color: var(--nx-mock-muted); }
+
+.hm-card-chip {
+  top: 10rem;
+  right: 2%;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  text-align: left;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
   font-size: 0.8125rem;
-  line-height: 1.45;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  font-weight: 550;
+  transform: translateZ(20px);
+  animation-delay: -6s;
 }
-.mk-strategy-icon {
+.hm-card-chip .mk-icon { color: var(--nx-ok-ink); }
+
+/* Below the split the scene stops being a scene: the cards in reading order,
+   flat, each a little in from the one above so the layering is still felt. */
+@media (max-width: 960px) {
+  .hm-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hm-stage { min-height: 0; perspective: none; }
+  .hm-stage::before { inset: 10% 0; }
+  .hm-stage-lean, .hm-stage-plane { position: relative; inset: auto; transform: none; }
+  .hm-stage-plane { height: auto; margin-top: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+  .hm-card { position: relative; inset: auto; transform: none; width: auto; animation: none; }
+  .hm-card-profile { order: 1; width: min(17rem, 80%); }
+  .hm-card-note { order: 2; margin-left: 6%; }
+  .hm-card-reply { order: 3; width: min(22rem, 88%); }
+  .hm-card-booked { order: 4; align-self: flex-end; width: min(19rem, 80%); }
+  .hm-card-chip { order: 5; align-self: flex-start; }
+  .hm-card-day { order: 6; }
+  .hm-actions .btn { flex: 1 1 14rem; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .hm-card-day { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-card { animation: none; }
+}
+
+/* ------------------------------------------------------ bands and rhythm */
+
+.hm-band { position: relative; padding-block: clamp(4rem, 8vw, 7rem); }
+.hm-band-dark {
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(45% 60% at 100% 0%, color-mix(in srgb, var(--nx-violet) 20%, transparent) 0%, transparent 70%),
+    radial-gradient(40% 55% at 0% 100%, color-mix(in srgb, var(--nx-cyan) 10%, transparent) 0%, transparent 70%),
+    var(--nx-ink-1);
+}
+.hm-stack { display: flex; flex-direction: column; gap: clamp(2.5rem, 5vw, 4rem); }
+/* The heading left, what it means right, on one baseline. */
+.hm-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-4) clamp(2rem, 6vw, 5.5rem);
+  align-items: end;
+}
+.hm-h2 {
+  font-size: clamp(2.125rem, 1.35rem + 2.5vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.038em;
+  font-weight: 650;
+}
+.hm-h2-mid { font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem); }
+.hm-lede {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+.hm-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+}
+.hm-eyebrow {
+  align-self: flex-start;
+  display: inline-flex;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent);
+}
+/* A panel of the dark world: lit from above, a hairline edge. */
+.hm-glass {
+  margin: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nx-ink-3) 85%, transparent), color-mix(in srgb, var(--nx-ink-2) 85%, transparent));
+  border: 1px solid var(--nx-line);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--nx-text) 8%, transparent),
+    0 30px 60px -32px color-mix(in srgb, var(--nx-ink-0) 90%, transparent);
+}
+.hm-fact-icon {
   display: grid;
   place-items: center;
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   background: var(--accent-soft);
   color: var(--accent);
 }
+@media (max-width: 960px) {
+  .hm-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .hm-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+
+/* ----------------------------------------------------- three decisions */
+
+.hm-decide {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.hm-decide > li { display: flex; }
+.hm-decide-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.hm-decide-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.hm-decide-card h3 { font-size: 1.25rem; line-height: 1.25; }
+.hm-step {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: var(--nx-btn-grad);
+  color: var(--nx-text);
+  font-weight: 650;
+  font-size: 0.9375rem;
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--nx-violet) 80%, transparent);
+}
+.hm-decide-visual {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.hm-decide-visual > :first-child { flex: 1; }
+.hm-strategy {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.hm-strategy-top { display: flex; align-items: center; gap: var(--space-3); }
+.hm-strategy-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.hm-faces { display: flex; padding-left: 8px; }
+.hm-face { width: 30px; height: 30px; margin-left: -8px; border-radius: 50%; border: 2px solid var(--surface-raised); object-fit: cover; }
 /* A drawing of a button, not a control: the card around it is aria-hidden. */
-.mk-fakebtn {
+.hm-fakebtn {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0.6rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--text-inverse);
-  font-weight: 550;
+  border-radius: var(--radius-pill);
+  background: var(--nx-connect);
+  color: var(--nx-connect-ink);
+  font-weight: 600;
   font-size: 0.9375rem;
 }
-.mk-launch {
+.hm-fakebtn.is-launch { background: var(--nx-btn-grad); color: var(--nx-text); }
+.hm-note-sample {
+  padding: var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.hm-note-sample mark {
+  background: var(--nx-mark-bg);
+  color: var(--nx-mark-ink);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hm-launch {
   margin: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--space-2);
   padding: var(--space-3);
-  text-align: left;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.45;
+  background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
 }
-.mk-launch > div { display: flex; justify-content: space-between; gap: var(--space-3); }
-.mk-launch dt { color: var(--text-muted); }
-.mk-launch dd { margin: 0; font-weight: 550; text-align: right; }
-.mk-note-sample {
-  padding: var(--space-3);
-  text-align: left;
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.mk-note-sample mark {
-  background: var(--accent-soft);
-  color: var(--accent);
-  padding: 0.05rem 0.3rem;
-  border-radius: 4px;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-.mk-decide-note { font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); max-width: 28ch; min-height: 3em; text-wrap: balance; }
+.hm-launch > div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.hm-launch dt { color: var(--text-muted); }
+.hm-launch dd { margin: 0; font-weight: 600; text-align: right; }
+.hm-decide-note { font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
 
-/* What runs after launch: the third card's consequence, five glyphs joined by
-   a hairline. Beside the cards at desktop and joined to the third by a line,
-   so the section reads as one story: you decide, then it runs. A vertical
-   list at every width, so a phone never orphans the last two. */
-.mk-after {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface-raised));
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-lg);
+/* What runs after launch: a strip of the dark world under the three cards,
+   the five things in a row, joined by one line. */
+.hm-after {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2.25rem);
+  color: var(--nx-text);
+  background:
+    radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, var(--nx-violet) 30%, transparent), transparent 70%),
+    var(--nx-ink-1);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
 }
-.mk-after-label { font-size: 0.9375rem; font-weight: 600; }
-.mk-rail {
+.hm-after-label { font-size: 1rem; font-weight: 650; white-space: nowrap; }
+.hm-rail {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4);
 }
-.mk-rail li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 0.9375rem;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-.mk-rail li + li::before {
+.hm-rail li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9375rem; line-height: 1.35; }
+/* The line from each step to the next, across the gap and no further. */
+.hm-rail li:not(:last-child)::after {
   content: "";
   position: absolute;
-  left: calc(1rem - 0.5px);
-  bottom: calc(100% + 0.125rem);
-  height: calc(var(--space-4) - 0.25rem);
-  width: 1px;
-  background: var(--border-strong);
+  top: 1.125rem;
+  left: 2.5rem;
+  width: calc(100% + var(--space-4) - 2.75rem);
+  height: 1px;
+  background: linear-gradient(90deg, var(--nx-violet), var(--nx-cyan));
+  opacity: 0.6;
 }
-.mk-rail-icon { width: 2rem; height: 2rem; color: var(--text); stroke-width: 1.5; }
-@media (min-width: 1081px) {
-  .mk-decide { grid-template-columns: minmax(0, 1fr) 13.5rem; column-gap: 2.5rem; align-items: stretch; }
-  .mk-after { margin-top: 1rem; }
-  .mk-after::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: -2.5rem;
-    width: 2.5rem;
-    height: 1px;
-    background: var(--border-strong);
-  }
+.hm-rail-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--nx-violet-ink);
+  background: var(--nx-ink-2);
+  border: 1px solid var(--nx-violet-line);
 }
-@media (max-width: 720px) {
-  .mk-decide-steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
-  .mk-decide-steps::before { display: none; }
+.hm-rail-n { font-size: 0.75rem; color: var(--nx-text-subtle); }
+@media (max-width: 1080px) {
+  .hm-after { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .hm-decide { grid-template-columns: minmax(0, 1fr); }
+  .hm-rail { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .hm-rail li:not(:last-child)::after { top: 2.5rem; left: 1.125rem; width: 1px; height: calc(100% + var(--space-3) - 2.75rem); background: linear-gradient(180deg, var(--nx-violet), var(--nx-cyan)); }
+  .hm-rail li { flex-direction: row; align-items: center; gap: var(--space-3); }
+  .hm-rail-n { order: 3; margin-left: auto; }
 }
 
 /* --------------------------------------------------- Sales Navigator */
 
-.mk-sn {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-.mk-sn-copy { display: flex; flex-direction: column; gap: var(--space-4); }
-.mk-sn-copy .mk-h2 { font-size: clamp(2rem, 1.45rem + 1.4vw, 2.5rem); text-wrap: balance; }
-.mk-sn-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.mk-sn-points li { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 1rem; line-height: 1.5; }
-.mk-sn-icon { width: 1.25rem; height: 1.25rem; flex: none; margin-top: 0.1rem; color: var(--accent); }
-.mk-sn-card {
-  margin: 0;
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-.mk-sn-caption { font-size: 0.9375rem; font-weight: 600; margin-bottom: var(--space-4); }
-.mk-sn-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; }
-.mk-sn-table th,
-.mk-sn-table td { padding: 0.8rem 0.75rem; text-align: center; border-top: 1px solid var(--border); }
-.mk-sn-table thead th {
+.hm-sn-copy { display: flex; flex-direction: column; gap: var(--space-5); }
+.hm-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.hm-checks li { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 1rem; line-height: 1.5; color: var(--text-muted); }
+.hm-checks .mk-icon { width: 1.25rem; height: 1.25rem; margin-top: 0.1rem; color: var(--accent-2); }
+/* As tall as the copy beside it, the table on its centre line, so the band
+   ends on both sides at once. */
+.hm-sn-card { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 2.5vw, 2rem); }
+.hm-split-stretch { align-items: stretch; }
+.hm-sn-caption { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); font-size: 0.9375rem; font-weight: 600; }
+.hm-window-dots { display: inline-flex; gap: 5px; }
+.hm-window-dots > span { width: 9px; height: 9px; border-radius: 50%; background: var(--nx-line-strong); }
+.hm-sn-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; }
+.hm-sn-table th,
+.hm-sn-table td { padding: 0.85rem 0.75rem; text-align: center; border-top: 1px solid var(--border); background: none; color: var(--text); }
+.hm-sn-table thead th {
   border-top: 0;
   font-size: 0.875rem;
   font-weight: 600;
@@ -4926,116 +5086,100 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   letter-spacing: 0;
   white-space: normal;
   color: var(--text-muted);
-  background: none;
   vertical-align: bottom;
 }
-.mk-sn-table thead th:first-child { width: 38%; }
-.mk-sn-table tbody th { text-align: left; font-weight: 500; padding-left: 0; }
-/* The Sales Navigator column is one tinted band, top to bottom. */
-.mk-sn-table .is-sn { background: var(--accent-soft); color: var(--accent-hover); }
-.mk-sn-table thead .is-sn { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-.mk-sn-table tbody tr:last-child .is-sn { border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
-.mk-sn-yes { width: 1.375rem; height: 1.375rem; vertical-align: middle; color: var(--accent); stroke-width: 2; }
-.mk-sn-no { font-size: 0.875rem; color: var(--text-subtle); }
-@media (max-width: 960px) {
-  .mk-sn { grid-template-columns: minmax(0, 1fr); }
-}
+.hm-sn-table thead th:first-child { width: 38%; }
+.hm-sn-table tbody th { text-align: left; font-weight: 500; padding-left: 0; }
+/* The Sales Navigator column is one lit band, top to bottom. */
+.hm-sn-table .is-sn { background: color-mix(in srgb, var(--nx-violet) 16%, transparent); color: var(--accent); }
+.hm-sn-table thead .is-sn { border-radius: 10px 10px 0 0; }
+.hm-sn-table tbody tr:last-child .is-sn { border-radius: 0 0 10px 10px; }
+.hm-sn-yes { width: 1.375rem; height: 1.375rem; vertical-align: middle; color: var(--accent-2); stroke-width: 2; }
+.hm-sn-table .is-sn .hm-sn-yes { color: var(--accent); }
+.hm-sn-no { font-size: 0.875rem; color: var(--text-subtle); }
 @media (max-width: 480px) {
-  .mk-sn-table th,
-  .mk-sn-table td { padding: 0.7rem 0.4rem; }
-  .mk-sn-table { font-size: 0.875rem; }
+  .hm-sn-table th,
+  .hm-sn-table td { padding: 0.7rem 0.4rem; }
+  .hm-sn-table { font-size: 0.875rem; }
 }
 
 /* ------------------------------------------------- one note per person */
 
-.mk-notes { padding-block: clamp(3rem, 6vw, 5rem); }
-.mk-notes-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
-  align-items: center;
-}
-/* The copy sits on its own tinted panel, only as tall as what it says and
-   centred on the deck beside it: stretched to the deck's height it was a
-   heading floating in the middle of an empty tinted column. */
-.mk-notes-panel {
+.hm-notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.hm-notes > li { display: flex; }
+/* An invitation as somebody would picture it: a profile header with its
+   cover and photo, the note under it, and what it was written from. */
+.hm-invite {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface-raised));
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-lg);
-}
-.mk-notes-copy { display: flex; flex-direction: column; gap: var(--space-4); }
-.mk-notes-copy .mk-h2 { margin-bottom: var(--space-2); font-size: clamp(2rem, 1.45rem + 1.4vw, 2.5rem); }
-.mk-notes-facts {
-  list-style: none;
-  margin: var(--space-2) 0 0;
-  padding: var(--space-4) 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  border-top: 1px solid var(--accent-border);
-}
-.mk-notes-facts li { display: flex; align-items: flex-start; gap: var(--space-3); font-size: 1rem; line-height: 1.5; }
-.mk-notes-facts .mk-icon { margin-top: 0.15rem; color: var(--accent); }
-.mk-deck-wrap { display: flex; flex-direction: column; gap: var(--space-5); }
-.mk-deck { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-/* A staggered stack: square to the page, so the text stays crisp (a rotated
-   card renders its type soft), each set a little in from the one above. */
-.mk-note {
-  position: relative;
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: var(--space-4) var(--space-5);
-  padding: var(--space-5);
+  overflow: hidden;
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 20px;
   box-shadow: var(--shadow);
+  transition: transform 220ms ease, box-shadow 220ms ease;
 }
-@media (min-width: 961px) {
-  .mk-note:nth-child(odd) { margin-right: 1.5rem; }
-  .mk-note:nth-child(even) { margin-left: 1.5rem; }
+.hm-invite:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.hm-invite-cover {
+  height: 4.25rem;
+  background:
+    radial-gradient(80% 140% at 100% 0%, color-mix(in srgb, var(--nx-cyan) 45%, transparent), transparent 70%),
+    var(--nx-btn-grad);
 }
-.mk-note-photo { width: 88px; height: 88px; border-radius: var(--radius); object-fit: cover; }
-.mk-note-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.mk-note-name { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
-.mk-note-role { font-size: 0.9375rem; line-height: 1.4; color: var(--text-muted); }
-.mk-note-text { font-size: 0.9375rem; line-height: 1.55; }
-.mk-note-ground {
-  grid-column: 1 / -1;
+.hm-invite-person { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: 0 var(--space-5); margin-top: -2.25rem; }
+.hm-invite-photo { width: 72px; height: 72px; flex: none; border-radius: 50%; border: 3px solid var(--surface-raised); object-fit: cover; }
+.hm-invite-name { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; }
+.hm-invite-role { font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
+.hm-invite-note {
+  flex: 1;
+  margin: var(--space-4) var(--space-5) 0;
+  padding: var(--space-4);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  background: var(--surface);
+  border-radius: 4px 14px 14px 14px;
+}
+.hm-invite-ground {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  font-size: 0.8125rem;
   color: var(--text-muted);
 }
 /* A tag, not a link: nothing to press, so nothing that looks pressable. */
-.mk-ground {
-  padding: 0.05rem 0.5rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-sm);
+.hm-chip { padding: 0.1rem 0.6rem; border-radius: var(--radius-pill); font-weight: 550; color: var(--accent); background: var(--accent-soft); }
+.hm-notes-foot { display: flex; flex-direction: column; gap: var(--space-4); }
+/* The example line across the whole band, under the panel it is about. */
+.hm-caption-wide { font-size: 0.875rem; line-height: 1.55; color: var(--text-subtle); }
+.hm-notes-facts {
+  list-style: none;
+  margin: 0;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.hm-notes-facts li { display: flex; flex-direction: column; gap: var(--space-3); font-size: 0.9375rem; line-height: 1.5; }
+@media (max-width: 1080px) {
+  .hm-notes-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {
-  .mk-notes-grid { grid-template-columns: minmax(0, 1fr); }
-  /* Stacked, the copy sits above the deck and needs no panel of its own. */
-  .mk-notes-panel { padding: 0; background: none; border: 0; }
+  .hm-notes { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 640px) {
-  .mk-note { grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3) var(--space-4); padding: var(--space-4); }
-  .mk-note-photo { width: 64px; height: 64px; }
+@media (max-width: 560px) {
+  .hm-notes-facts { grid-template-columns: minmax(0, 1fr); }
+  .hm-notes-facts li { flex-direction: row; align-items: flex-start; }
 }
 
 /* ----------------------------------------------------------- the safety */
 
-.mk-bento {
+.hm-bento {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.85fr);
   grid-template-areas:
@@ -5043,26 +5187,130 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
     "never week day";
   gap: var(--space-4);
 }
-.mk-tile {
+.hm-tile { min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); padding: clamp(1.25rem, 2.5vw, 1.75rem); }
+.hm-tile-ramp { grid-area: ramp; }
+.hm-tile-day { grid-area: day; }
+.hm-tile-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.hm-tile-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 28%, transparent);
+}
+.hm-tile-title { font-size: 1.1875rem; line-height: 1.3; letter-spacing: -0.015em; }
+.hm-tile-sub { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); }
+
+.hm-day {
+  list-style: none;
   margin: 0;
-  min-width: 0;
+  padding: 0;
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: clamp(1.25rem, 2.5vw, 1.75rem);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  justify-content: space-between;
+  gap: 0.35rem;
 }
-.mk-tile-ramp { grid-area: ramp; }
-.mk-tile-day { grid-area: day; }
-.mk-tile-head { display: flex; align-items: flex-start; gap: var(--space-3); }
-.mk-tile-icon { width: 2rem; height: 2rem; flex: none; color: var(--accent-2); stroke-width: 1.75; }
-.mk-tile-icon.is-accent { color: var(--accent); }
-.mk-tile-title { font-size: 1.125rem; line-height: 1.3; letter-spacing: -0.012em; }
-.mk-tile-sub { margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); }
+/* The rail the times hang from: the day, drawn as a line. */
+.hm-day::before {
+  content: "";
+  position: absolute;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  left: calc(4.75rem + var(--space-3) + 0.5rem - 1px);
+  width: 2px;
+  background: linear-gradient(180deg, var(--nx-violet), var(--nx-cyan));
+  opacity: 0.55;
+}
+.hm-day li { display: grid; grid-template-columns: 4.75rem 1rem minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: 0.875rem; }
+.hm-day-dot { justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--nx-cyan); }
+.hm-day-what { color: var(--text-muted); }
 
+.hm-tile-never {
+  grid-area: never;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-5);
+  color: var(--nx-text);
+  background:
+    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--nx-cyan) 35%, transparent), transparent 65%),
+    var(--nx-btn-grad);
+  border-radius: 20px;
+  box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--nx-violet) 80%, transparent);
+}
+.hm-never-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--nx-text) 16%, transparent);
+}
+.hm-never-mark .mk-icon { width: 1.75rem; height: 1.75rem; }
+.hm-tile-never .hm-tile-title { font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem); letter-spacing: -0.025em; }
+.hm-tile-never p { margin-top: var(--space-2); font-size: 1.0625rem; line-height: 1.5; color: color-mix(in srgb, var(--nx-text) 86%, transparent); }
+.hm-tile-week { grid-area: week; }
+.hm-big {
+  font-size: clamp(3rem, 2.4rem + 2vw, 4.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  background: var(--nx-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hm-meter { display: flex; flex-direction: column; gap: var(--space-2); }
+.hm-meter-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 0.9375rem; }
+.hm-meter-row > :last-child { color: var(--text-muted); }
+.hm-meter-track { display: block; height: 10px; border-radius: var(--radius-pill); background: var(--nx-ink-0); overflow: hidden; }
+/* Drawn in from the left once, by CSS alone: the resting state is the full
+   value, so a page whose scripts never run still shows it. */
+.hm-meter-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--nx-violet), var(--nx-cyan));
+  transform-origin: left center;
+  transform: scaleX(var(--fill, 0));
+  animation: hm-fill 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+@keyframes hm-fill { from { transform: scaleX(0); } }
+/* The plain line where a logo wall would go, across the whole band. */
+.hm-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+@media (max-width: 960px) {
+  .hm-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "ramp ramp"
+      "never day"
+      "week day";
+  }
+}
+@media (max-width: 640px) {
+  .hm-bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ramp" "never" "week" "day"; }
+  .hm-tile-never { flex-direction: column; align-items: flex-start; }
+}
+
+/* The ramp chart, shared with the warm-up guide. */
 .mk-ramp { width: 100%; height: auto; overflow: visible; }
 .mk-ramp-grid { stroke: var(--border); stroke-dasharray: 3 4; }
 .mk-ramp-axis { fill: var(--text-subtle); font-size: 12px; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -5076,199 +5324,168 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
   .mk-ramp-axis.is-minor { display: none; }
 }
 
-.mk-day {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.35rem;
-}
-/* The rail the times hang from: the day, drawn as a line. */
-.mk-day::before {
-  content: "";
-  position: absolute;
-  top: 0.6rem;
-  bottom: 0.6rem;
-  left: calc(4.75rem + var(--space-3) + 0.5rem - 1px);
-  width: 2px;
-  background: color-mix(in srgb, var(--accent-2) 35%, transparent);
-}
-.mk-day li {
-  display: grid;
-  grid-template-columns: 4.75rem 1rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 0.875rem;
-}
-.mk-day-dot {
-  position: relative;
-  justify-self: center;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent-2);
-}
-
-.mk-tile-never {
-  grid-area: never;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-5);
-  background: var(--ink-band);
-  border-color: var(--ink-band);
-  color: var(--ink-band-text);
-}
-.mk-tile-never .mk-tile-icon { width: 3.5rem; height: 3.5rem; }
-.mk-tile-never .mk-tile-title { font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem); letter-spacing: -0.02em; }
-.mk-tile-never p { margin-top: var(--space-2); font-size: 1.0625rem; line-height: 1.5; color: var(--ink-band-muted); }
-
-.mk-tile-week { grid-area: week; background: color-mix(in srgb, var(--accent-2) 7%, var(--surface-raised)); }
-.mk-big { font-size: clamp(3rem, 2.4rem + 2vw, 4rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
-/* The honest line where a logo wall would go. */
-.mk-trust { max-width: 64ch; font-size: 1rem; line-height: 1.6; color: var(--text-muted); text-wrap: pretty; }
-.mk-trust .mk-textlink { font-size: 1rem; }
-
-@media (max-width: 960px) {
-  .mk-bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "ramp ramp"
-      "never day"
-      "week day";
-  }
-}
-@media (max-width: 640px) {
-  .mk-bento { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ramp" "never" "week" "day"; }
-}
-
 /* --------------------------------------------------- replies and meetings */
 
-.mk-convo {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
+/* The heading at the top of the window beside it and the three facts at its
+   foot, so the copy runs the window's whole height. */
+.hm-split-replies { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: stretch; }
+.hm-replies-copy { display: flex; flex-direction: column; gap: clamp(2rem, 4vw, 3rem); }
+.hm-facts-list { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); }
+.hm-facts-list > li,
+.hm-presence-grid > li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+/* Beside the message window each fact is a card of its own, so the three
+   carry the column's height rather than floating in it. */
+.hm-facts-list > li {
+  padding: clamp(1rem, 2vw, 1.35rem);
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  border-radius: 16px;
+  box-shadow: var(--shadow-xs);
 }
-.mk-thread { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
-.mk-msg { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-.mk-msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; }
-.mk-msg-who { font-size: 0.9375rem; font-weight: 600; }
-.mk-msg-who .mk-muted { margin-left: 0.4rem; font-size: 0.8125rem; font-weight: 400; }
-.mk-bubble {
-  max-width: 38ch;
-  padding: 0.65rem 0.9rem;
-  font-size: 0.9375rem;
-  background: var(--surface);
+.hm-facts-list h3,
+.hm-presence-grid h3 { font-size: 1.0625rem; line-height: 1.35; }
+.hm-facts-list p,
+.hm-presence-grid p { margin-top: var(--space-2); font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); }
+/* A message window, drawn: a bar with the person, the thread, and the
+   meeting it ended in. */
+.hm-tray {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
 }
-.mk-avatar-mark { display: grid; place-items: center; background: var(--accent-soft); }
-.mk-draft {
+.hm-tray-bar { display: flex; align-items: center; gap: var(--space-3); padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); }
+.hm-tray-photo { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+.hm-tray-name { font-size: 0.9375rem; font-weight: 650; }
+.hm-tray-sub { font-size: 0.8125rem; color: var(--text-muted); }
+.hm-tray-tag { margin-left: auto; padding: 0.2rem 0.65rem; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); }
+.hm-thread { display: flex; flex-direction: column; gap: var(--space-4); padding: 1.25rem; }
+.hm-msg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.hm-msg-photo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.hm-msg-mark { display: grid; place-items: center; background: var(--accent-soft); }
+.hm-msg-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; min-width: 0; }
+.hm-msg-who { font-size: 0.875rem; font-weight: 650; }
+.hm-msg-who span { margin-left: 0.35rem; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+.hm-bubble { max-width: 40ch; padding: 0.6rem 0.9rem; font-size: 0.9375rem; background: var(--surface); border-radius: 4px 16px 16px 16px; }
+.hm-draft {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: 0.9rem 1rem;
   font-size: 0.9375rem;
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface-raised));
   border: 1.5px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: 4px 16px 16px 16px;
 }
-.mk-draft-label { font-size: 0.8125rem; font-weight: 550; color: var(--accent); }
-.mk-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.mk-slots li {
-  padding: 0.4rem 0.75rem;
-  font-size: 0.875rem;
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-sm);
+.hm-draft-label { font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
+.hm-slots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hm-slots li { padding: 0.35rem 0.75rem; font-size: 0.8125rem; color: var(--accent); border: 1px solid var(--accent-border); border-radius: var(--radius-pill); }
+.hm-slots li.is-picked { color: var(--text-inverse); background: var(--accent); border-color: var(--accent); }
+.hm-meeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 1.25rem 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
-.mk-slots li.is-picked { background: var(--accent-soft); border-color: var(--accent); }
-.mk-convo-arrow {
+.hm-meeting-head { display: flex; align-items: center; gap: var(--space-3); }
+.hm-meeting-head > .pill { margin-left: auto; }
+.hm-meeting-cal { font-size: 0.875rem; font-weight: 600; }
+.hm-meeting-title { font-size: 1rem; font-weight: 650; }
+.hm-meeting-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); font-size: 0.875rem; color: var(--text-muted); }
+.hm-meeting-rows li { display: flex; align-items: center; gap: var(--space-2); }
+.hm-tray > .mk-caption { padding: 0 1.25rem 1.1rem; }
+@media (max-width: 960px) {
+  .hm-split-replies { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .hm-meeting-rows { grid-template-columns: minmax(0, 1fr); }
+  .hm-thread { padding: 1rem; }
+  .hm-meeting { margin-inline: 1rem; }
+}
+
+/* ------------------------------------------- between conversations */
+
+.hm-presence {
   display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  color: var(--text-muted);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: stretch;
 }
-.mk-convo-caption { grid-column: 1 / -1; }
-.mk-meeting {
+.hm-presence > div { display: flex; }
+/* The facts spread over the post's height, the last row level with its foot. */
+.hm-presence-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: space-between; gap: var(--space-6) clamp(1.5rem, 3vw, 2.5rem); }
+/* A post in a feed, drawn: light like the product's own screens. */
+.hm-post {
+  flex: 1;
+  /* The tilt makes the drawn card a little taller than its box; the margin
+     keeps its painted edges level with the list beside it. */
+  margin: 0.75rem 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  color: var(--nx-mock-ink);
+  background: var(--nx-mock);
+  border-radius: 20px;
+  box-shadow:
+    0 40px 80px -30px color-mix(in srgb, var(--nx-ink-0) 95%, transparent),
+    0 0 60px -20px color-mix(in srgb, var(--nx-violet) 60%, transparent);
+  transform: perspective(1400px) rotateY(8deg) rotateX(3deg);
 }
-.mk-meeting-head {
+.hm-post .mk-icon { width: 1rem; height: 1rem; }
+.hm-post-head { display: flex; align-items: center; gap: var(--space-3); }
+.hm-post-avatar { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--nx-mark-bg); }
+.hm-post-who { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+.hm-post-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; color: var(--nx-mark-ink); background: var(--nx-mark-bg); }
+.hm-skel { display: block; height: 0.55rem; border-radius: var(--radius-pill); background: var(--nx-mock-line); }
+.hm-skel.is-name { width: 58%; height: 0.7rem; background: var(--nx-mock-muted); opacity: 0.55; }
+.hm-skel.is-meta { width: 36%; }
+.hm-skel.is-short { width: 62%; }
+.hm-skel.is-light { flex: 1; background: color-mix(in srgb, var(--nx-text) 55%, transparent); }
+.hm-post-lines { display: flex; flex-direction: column; gap: 0.55rem; }
+.hm-post-graphic {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  flex-direction: column;
+  gap: 0.9rem;
+  flex: 1;
+  padding: 1.75rem;
+  min-height: 12.5rem;
+  justify-content: center;
+  color: var(--nx-text);
+  background:
+    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--nx-cyan) 40%, transparent), transparent 70%),
+    var(--nx-btn-grad);
+  border-radius: 14px;
 }
-.mk-meeting-head .pill { margin-left: auto; }
-.mk-meeting-title { font-size: 1.0625rem; font-weight: 600; }
-.mk-meeting-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 0.9375rem; color: var(--text-muted); }
-.mk-meeting-rows li { display: flex; align-items: center; gap: var(--space-3); }
-/* Stacked, the conversation and the calendar are two panels side by side in
-   the flow rather than one card nested in another. */
+.hm-post-kicker { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+.hm-post-row { display: flex; align-items: center; gap: 0.75rem; }
+.hm-post-title { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.35rem; }
+.hm-skel.is-title { height: 1rem; background: var(--nx-text); }
+.hm-skel.is-title-short { width: 64%; height: 1rem; background: var(--nx-text); }
+.hm-post-n { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; flex: none; border-radius: 50%; font-size: 0.8125rem; font-weight: 650; background: color-mix(in srgb, var(--nx-text) 20%, transparent); }
+.hm-post-actions { display: flex; gap: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--nx-mock-line); font-size: 0.8125rem; font-weight: 600; color: var(--nx-mock-muted); }
+.hm-post-actions > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.hm-post-actions > .is-on { color: var(--nx-connect); }
 @media (max-width: 960px) {
-  .mk-convo {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-  }
-  .mk-thread {
-    padding: var(--space-5);
-    background: var(--surface-raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-  }
-  .mk-convo-arrow { justify-self: center; transform: rotate(90deg); }
+  .hm-presence { grid-template-columns: minmax(0, 1fr); }
+  .hm-post { transform: none; max-width: 30rem; }
 }
-@media (max-width: 480px) {
-  .mk-thread, .mk-meeting { padding: var(--space-4); }
+@media (max-width: 640px) {
+  .hm-presence-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 }
 
-.mk-facts {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5) clamp(1.5rem, 3vw, 3rem);
-}
-.mk-facts li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); gap: var(--space-4); align-items: start; }
-.mk-facts h3 { font-size: 1.0625rem; line-height: 1.35; }
-.mk-facts p { margin-top: var(--space-2); font-size: 0.9375rem; color: var(--text-muted); }
-.mk-fact-icon {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-@media (max-width: 860px) {
-  .mk-facts { grid-template-columns: minmax(0, 1fr); }
+/* Reduced motion keeps the scene and the cards exactly where they rest. */
+@media (prefers-reduced-motion: reduce) {
+  .hm-decide-card, .hm-invite { transition: none; }
+  .hm-decide-card:hover, .hm-invite:hover { transform: none; }
 }
 
 /* ------------------------------------------------------------------ FAQ */

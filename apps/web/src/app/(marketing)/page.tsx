@@ -30,7 +30,7 @@ export default function HomePage() {
       <SafetyBento />
       <Replies />
       <Presence />
-      <Faq eyebrow="FAQ" id="faq" />
+      <Faq eyebrow="FAQ" id="faq" wide />
     </>
   );
 }
