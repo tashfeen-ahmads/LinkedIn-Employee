@@ -25,6 +25,7 @@ const GARTNER =
   "https://www.gartner.com/en/newsroom/press-releases/2026-07-28-gartner-predicts-ai-agents-will-outnumber-sellers-10-to-1-by-2028-yet-fewer-than-40-percent-of-sellers-will-say-agents-improved-productivity";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 const GARTNER_SDR_NOTE = "https://www.gartner.com/en/documents/8202329";
+const LI_NOTE_HELP = "https://www.linkedin.com/help/linkedin/answer/a563153";
 
 /*
  * The do-it-yourself illustration. Minutes per task are stated assumptions a
@@ -160,8 +161,7 @@ export default function Page() {
       <h3 id="ai">AI SDR</h3>
       <p>
         Entry prices run from free to $3,750 a month as of October 2026, from monthly self-serve plans
-        to annual contracts, and our <Link href="/guides/ai-sdr-pricing">pricing guide</Link> lists them
-        by type of tool. Setup takes days, not months. On LinkedIn, though, an AI SDR cannot simply run at full
+        to annual contracts, and our pricing guide lists them by type of tool. Setup takes days, not months. On LinkedIn, though, an AI SDR cannot simply run at full
         speed from day one: a new account should ramp slowly however fast the software is. In Nora an
         account starts at {PUBLIC_LIMITS.invitesPerDayStart} connection requests a day and reaches{" "}
         {PUBLIC_LIMITS.invitesPerDayMax} after about {PUBLIC_LIMITS.warmupWeeks} weeks. The AI&rsquo;s
@@ -174,10 +174,9 @@ export default function Page() {
         meetings, and nobody publishes independent meeting rates for AI SDRs that we could find. What you
         can do is ask how many more meetings the expensive option must book to come out level. At the
         prices above, a fully loaded SDR costs about {Math.round(SDR_LOADED / AGENT_TOP_YEARLY * 10) / 10}{" "}
-        times as much as the most expensive published AI SDR tier, so they need to book that many times as
-        many meetings to match it per meeting. Our pricing guide has a{" "}
-        <Link href="/guides/ai-sdr-pricing#cost-per-meeting">worked cost-per-meeting example</Link> with its
-        assumptions stated, which you can redo with your own numbers.
+        times as much as the most expensive published AI SDR tier, so the hire has to book that many times
+        as many meetings to cost the same per meeting. Our pricing guide also has a worked cost-per-meeting
+        example with its assumptions stated, which you can redo with your own numbers.
       </p>
       <CostBars
         caption={`Yearly cost of each option at the published figures above, as of ${PRICES_CHECKED}. The person approving the work is not counted in any of them.`}
@@ -198,8 +197,9 @@ export default function Page() {
         This is where software is simply better. Reading a hundred profiles and writing a note to each
         from that person&rsquo;s own headline, role and company is tedious for a person and trivial for
         a model, and the model does the hundredth as carefully as the first. In Nora, each connection
-        note is written for one person, stays within LinkedIn&rsquo;s {INVITE_NOTE_MAX_CHARS}-character
-        limit, and shows which of the prospect&rsquo;s details it used, so &ldquo;personalized&rdquo;
+        note is written for one person, stays within the {INVITE_NOTE_MAX_CHARS} characters that
+        LinkedIn&rsquo;s help page on{" "}
+        <Ext href={LI_NOTE_HELP}>personalizing invitations</Ext> allows as of December 2026, and shows which of the prospect&rsquo;s details it used, so &ldquo;personalized&rdquo;
         is something you can check rather than take on trust. Software is also better at rules that
         must never slip: nobody contacted twice, every opt-out honored, every send inside the
         day&rsquo;s cap.
@@ -270,8 +270,7 @@ export default function Page() {
       </ul>
       <p>
         The person approving does not need to be an SDR. In a small company it is usually the founder,
-        spending a few minutes a day in the inbox rather than hours writing. See{" "}
-        <Link href="/how-it-works">how Nora works step by step</Link>.
+        spending a few minutes a day in the inbox rather than hours writing.
       </p>
       <p>
         Whichever you choose, somebody&rsquo;s LinkedIn account does the sending, and LinkedIn&rsquo;s{" "}
