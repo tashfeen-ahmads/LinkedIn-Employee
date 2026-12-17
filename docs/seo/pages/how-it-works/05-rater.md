@@ -53,3 +53,17 @@ I rated the rendered text of `.next/server/app/how-it-works.html` from a fresh `
 **PASS**: every dimension is 90 or higher.
 
 Owner item: none. One note: `tour.ts` stage 9 still writes "follow up" without the hyphen. That is shared app copy and was out of scope here.
+
+## Batch 4 (2026-12-17): "Does Nora send messages without my approval?" passage, branch seo-b4-1217
+
+Fresh cold raters, each given only the rendered text of `.next/server/app/how-it-works.html`. Scores: answers fast / info gain / accuracy / flow / voice / title+meta / zero overlap.
+
+| Round | Scores | Main findings |
+|---|---|---|
+| 1 | 88 / 80 / 84 / 82 / 92 / 92 / 70 | Flat "No." contradicted by the Autopilot choice; "read its notes" contradicts stage 6; H3 split the numbered decisions; first sentence repeated the pricing FAQ |
+| 2 | 82 / 86 / 80 / 88 / 92 / 90 / 76 | 62 words; "Not unless you choose it" too broad; Reese line wrong for Pro and the always-held cases |
+| 3 (fix and confirm) | 90 / 93 / 86 / 88 / 87 / 90 / 80 | Passage 58 words and accurate; Reese line ambiguous ("every one does"); two pre-existing lines say anyone can let Reese answer pricing (Autopilot only per plans.ts / rule 67); reply approval explained in four places |
+
+Fixes applied after round 3 (not re-rated): Reese line now "Replies wait for your approval unless you chose to let Nora answer and book. On Nora Pro every reply waits, and a few kinds wait for you on any plan."; "send from those approved lines" became "are written from those approved lines".
+
+**Result: NOT PASS.** Accuracy 86 is from pre-existing copy outside this edit (pricing-answer lines in the gate simulator / reply-flow footer, lowercase "autopilot" in tour.ts stage 9). Overlap 80 is from step 9 and the reply-flow footer repeating the default. Needs an owner decision on widening scope.

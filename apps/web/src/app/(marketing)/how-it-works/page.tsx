@@ -7,13 +7,16 @@ import { Sequence, sequenceFor } from "@/components/sequence";
 import { GateSimulator } from "@/components/gate-simulator";
 import { NavIcon } from "@/components/icons";
 import { PUBLIC_LIMITS, SITE, pageMeta } from "@/lib/site";
-import { TRIAL_DAYS } from "@/lib/plans";
+import { PLANS, TRIAL_DAYS } from "@/lib/plans";
 import { TOUR_STAGES, YOUR_DECISIONS } from "@le/shared";
-import { TEAM_MEMBER, type MemberKey } from "@/lib/team";
+import { NORA, TEAM_MEMBER, type MemberKey } from "@/lib/team";
 import { BRAND, MAX_SITE_PAGES } from "@le/shared";
 
 /** The <title> and the H1, word for word (owner rule, docs/seo/RULEBOOK.md). */
 const TITLE = "How an AI SDR works: LinkedIn automation with your approval";
+
+/** The plan that holds every reply for a person (rule 67), named from lib/plans.ts. */
+const PRO_NAME = PLANS.find((plan) => plan.key === "pro")!.name;
 
 export const metadata: Metadata = pageMeta({
   title: TITLE,
@@ -78,7 +81,7 @@ const AGENTS: ReadonlyArray<{
     detail:
       "Sends invitations and follow-ups under daily caps, spread across your working hours. Reads every reply before writing anything and drafts answers only from the documents you gave it. Offers only times you have open. Between conversations it likes and comments on your prospects' posts, publishes the posts you approve on a schedule, and withdraws invitations nobody answered.",
     output: "Paced invitations, drafted replies, booked meetings, likes, comments and posts",
-    then: `At launch you choose: every reply waits for your approval, or ${TEAM_MEMBER.reese.name} answers and books on its own.`,
+    then: `Replies wait for your approval unless you chose to let ${NORA} answer and book. On ${PRO_NAME} every reply waits, and a few kinds wait for you on any plan.`,
   },
   {
     key: null,
@@ -239,6 +242,21 @@ export default function HowItWorksPage() {
               </li>
             ))}
           </ol>
+          {/*
+            The question buyers ask first, answered in the product's own words:
+            the first-launch choice (reply-handling-choice.tsx, rules 65 and 79),
+            Pro holding every reply (rule 67), strategies and Launch gating (rule 9).
+          */}
+          <div className="mk-prose">
+            <h3>Does {NORA} send messages without my approval?</h3>
+            <p>
+              Nothing goes out until you approve the words and press Launch. After that, invitations and
+              follow-ups are written from those approved lines. Replies are your choice at first launch:
+              &ldquo;I&rsquo;ll check each reply first&rdquo;, ticked by default, or &ldquo;Let {NORA} run
+              it and fill my calendar&rdquo;, which answers and books on its own. On {PRO_NAME}, every
+              reply waits.
+            </p>
+          </div>
         </div>
       </section>
 

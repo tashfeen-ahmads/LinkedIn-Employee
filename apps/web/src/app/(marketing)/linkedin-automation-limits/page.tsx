@@ -50,6 +50,10 @@ const FAQ = [
     a: `LinkedIn does not publish one. Most guidance puts the weekly ceiling at 100 to 200, depending on the account. We hold every account to ${PUBLIC_LIMITS.invitesPerWeek} a week, the bottom of that range, because the weekly figure is the one that catches people who spread a large daily number across a few days.`,
   },
   {
+    q: "When does the LinkedIn connection limit reset?",
+    a: "LinkedIn does not say. The common reading is a rolling window: an invitation sent on a Tuesday stops counting the following Tuesday, so room comes back a day at a time rather than all at once on Monday. Plan as if it rolls, because that reading keeps you safe whichever one is true.",
+  },
+  {
     q: "Does acceptance rate matter more than volume?",
     a: `Yes, and it is the part most people miss. LinkedIn's help center lists invitations that go ignored or get marked as spam among the reasons it restricts an account, and it names no plan or volume that is exempt. A common rule of thumb treats 30% acceptance or better as healthy and a rate sliding toward 15% as a warning, whatever the volume.`,
   },
@@ -63,7 +67,7 @@ const FAQ = [
   },
   {
     q: "How many connection requests can I send per month?",
-    a: `LinkedIn publishes no monthly figure. The usual weekly guidance of 100 to 200 works out to about 430 to 870 a month. ${BRAND.name}'s weekly ceiling of ${PUBLIC_LIMITS.invitesPerWeek} averages about ${MONTHLY_AVERAGE} a month across a year, and a new account sends far fewer than that during its ${PUBLIC_LIMITS.warmupWeeks} week warm-up.`,
+    a: `LinkedIn publishes no monthly figure. The usual weekly guidance of 100 to 200 works out to about 430 to 870 a month. ${BRAND.name}'s weekly ceiling of ${PUBLIC_LIMITS.invitesPerWeek} averages about ${MONTHLY_AVERAGE} a month across a year, and a new account sends fewer than that in its first weeks, while its daily cap is still climbing.`,
   },
   {
     q: "What is the difference between a LinkedIn message and an InMail?",
@@ -137,9 +141,9 @@ export default function LimitsPage() {
           <>
             <p>
               LinkedIn does not publish a daily connection request limit. Most guidance puts a safe
-              pace at 20 to 25 requests a day and 100 to 200 a week, with new accounts starting lower.
-              Below are those numbers, how free and paid plans differ, the message and profile view
-              limits, and the signs that come before a restriction. Beside each
+              pace at 20 to 25 requests a day and 100 to 200 in any rolling seven days, with new accounts
+              starting lower. Below are those numbers, how plans differ,
+              the message and profile view limits, and the warning signs. Beside each
               figure is the cap {BRAND.name}, an <Link href="/">AI SDR for LinkedIn</Link>, enforces for
               every account.
             </p>
@@ -185,6 +189,15 @@ export default function LimitsPage() {
               else sits at or below the commonly cited figures. That is a deliberate trade: a
               campaign that runs for a year at twenty a day reaches far more people than one that
               runs for six weeks at fifty and then loses the account.
+            </p>
+            <p>
+              LinkedIn does not publish when the weekly connection limit resets. Most reports describe
+              a rolling seven days: each invitation stops counting a week after it was sent, so room
+              comes back a day at a time. {BRAND.name} counts its ceiling of{" "}
+              {PUBLIC_LIMITS.invitesPerWeek} the same way, so there is never a Monday refill to spend.
+              Our guide to the{" "}
+              <Link href="/guides/linkedin-weekly-invitation-limit">LinkedIn weekly invitation limit</Link>{" "}
+              works through what each reading means for a real week.
             </p>
             <p>
               The monthly row is the weekly figure carried across a month: {PUBLIC_LIMITS.invitesPerWeek}{" "}
@@ -238,8 +251,8 @@ export default function LimitsPage() {
             <p>
               {BRAND.name} does not send InMail, and it holds every account to the same weekly ceiling
               of {PUBLIC_LIMITS.invitesPerWeek} invitations whatever the plan. Whether a paid plan
-              raises LinkedIn&rsquo;s own invitation limit is a separate question, covered in our guide
-              to the <Link href="/guides/linkedin-weekly-invitation-limit">LinkedIn weekly invitation limit</Link>.
+              raises LinkedIn&rsquo;s own invitation limit is a separate question, covered in the same
+              weekly limit guide.
             </p>
           </section>
 

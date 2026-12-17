@@ -1,77 +1,41 @@
-# Gatekeeper check: /linkedin-automation-limits
+# Gatekeeper check: /linkedin-automation-limits (batch 4, 2026-12-17)
 
-Agent 6 (gatekeeper), 2026-12-15. Branch onboarding-redesign at a9a692b. Checked against the built HTML `apps/web/.next/server/app/linkedin-automation-limits.html` and the page source. No content was edited.
+Agent 6 (gatekeeper), fresh agent. Branch seo-b4-1217, uncommitted working tree. Change under review (`git diff`): reset paragraph under "The LinkedIn connection request limit, and the other numbers", new FAQ "When does the LinkedIn connection limit reset?", lede clause ("100 to 200 in any rolling seven days"), monthly FAQ wording, the weekly-limit guide link moved from the account-type section into the reset paragraph, `components/forecast.tsx` ("In four weeks", warm-up note), `lib/site.ts` `updated` 2026-12-15 to 2026-12-17. No page source was edited by the gatekeeper.
 
-## Build, gate, tests
-- `pnpm build` (with `seo-check.mjs --gate`): passed per the batch run; rerun of `node scripts/seo-check.mjs` against the existing build: 18 passed, 0 failed.
-- `pnpm typecheck`: exit 0. `pnpm test`: exit 0 (web 778, worker 1300, db 58 tests passed).
-- Build carries the 2026-12-15 dates from a9a692b (sitemap lastmod and Article dateModified both read 2026-12-15).
-
-## claude-seo
-- `page_checks.py --file` (claude-seo venv): 45 checks run, findings Critical 0, High 0, Medium 0, Low 0. JSON-LD blocks 5, invalid 0. Not checked: response header items (file mode).
-- `hooks/validate-schema.py <file>`: exit 0, no errors or warnings.
+## Commands and results
+- `pnpm build`: first run was a full turbo cache replay (10/10 cached), so it was rerun as `pnpm build --force`: 10/10 tasks, 0 cached, exit 0. SEO gate (`seo-check.mjs --gate`): **18 passed, 0 failed**, 6 known warnings (two `/app#...` anchors in product components, four "—" in `lib/format.ts`), none on this page.
+- `pnpm typecheck`: 18/18 tasks, exit 0.
+- `pnpm test`: 18/18 tasks, exit 0. web 794, worker 1327, shared 608, linkedin 248, agents 171, calendar 70, db 58, billing 44, email 52, crm 22; 0 failed.
+- `page_checks.py --file apps/web/.next/server/app/linkedin-automation-limits.html --base-url https://norasdr.com/linkedin-automation-limits` (claude-seo `.venv`): 45 checks, Critical 0, High 0, Medium 0, Low 0 (headers not checked in file mode).
+- `hooks/validate-schema.py <same html>`: exit 0, no errors or warnings.
 
 ## Section 1, item by item
 | Item | Result | Evidence |
 |---|---|---|
-| H1 equals title | PASS | "LinkedIn connection request limit in 2026: every number" |
-| Title 30 to 60 | PASS | 55 chars |
-| Description 155 or fewer | OWNER ITEM | 159 chars; pre-existing (same string at fe01cdc), core page outside the registry so the gate does not see it; page treated as possibly ranked, so meta changes need the owner's OK. Proposed 147 char text is in 05-rater.md |
-| Existing title, H1, meta, H2s unchanged | PASS | diff fe01cdc..HEAD: no title, description or existing H2 removed or reworded; new gap H2s added only (ranked status unknown, no GSC data) |
-| Answer first lede 40 to 80 words | PASS | 75 words (date caption inside the lede block excluded) |
-| Value add the top 3 lack | PASS | 3 tables, 1 drawn figure (ramp chart), the limit forecast widget |
-| FAQ 4 to 8, FAQPage matches visible text | PASS | 7 visible questions, 7 in FAQPage; every question and answer matches word for word (whitespace normalized); none repeats an H2 |
-| Conclusion H2, 2 to 4 sentences, one internal link, no template opener | PASS | 3 sentences, link /tools/linkedin-limit-calculator; opens "The daily number" |
-| No em or en dash, no spaced hyphen, no emoji | PASS | 0 found in title, description or rendered main text |
-| Banned words | PASS | 0 hits on the BANNED list |
-| No Sources section or Source column | PASS | no heading or table header with source, sourced or references |
-| No competitor names or domains | PASS | 0 hits against COMPETITOR_NAMES and COMPETITOR_DOMAINS |
-| Outbound links nofollow and in sentence | PASS | 5 outbound, all LinkedIn primary pages, all rel nofollow noopener, target _blank, inside a sentence |
-| Nora numbers from code | PASS | page imports PUBLIC_LIMITS or INVITE_NOTE_MAX_CHARS |
-| 3+ in-sentence internal links, each once, no self link | PASS | 6 unique in-sentence targets: /, /guides/linkedin-connection-note-character-limit, /guides/linkedin-follow-up-sequence, /guides/linkedin-prospecting-without-sales-navigator, /guides/linkedin-weekly-invitation-limit, /tools/linkedin-limit-calculator |
-| In-sentence home link in first 30% | PASS | first in-sentence link to / at 3.2% of the main text |
-| Every internal href resolves | PASS | 0 unresolved against the built routes and public/ |
-| Inbound links 3+ from other pages | PASS | 29 other source files link here in content (registry Read next cards not counted) |
-| Article dateModified equals sitemap lastmod (2026-12-15) | PASS | dateModified 2026-12-15, sitemap 2026-12-15 |
-| robots index,follow; self canonical | PASS | "index, follow, max-image-preview:large, max-snippet:-1"; canonical https://norasdr.com/linkedin-automation-limits |
-| Prerendered, logo, schema | PASS | static .html in the build; Organization logo /logo.png; JSON-LD types WebSite, Organization, Article, BreadcrumbList, FAQPage |
-| Media | PASS | 3 tables, 1 drawn figure (ramp chart), the limit forecast widget. No <img> in the page, so alt, width and height rules have nothing to apply to. og:image is the drawn /og card (accepted stand in per rulebook). |
-
-## Rater (05-rater.md)
-Round 2: answers fast 93, information gain 92, accuracy 92, flow 91, voice 91, zero overlap 95 (all body dimensions PASS). Title and meta 86: the only shortfall is the 159 character description, an owner item (see below).
+| H1 = title | PASS | "LinkedIn connection request limit in 2026: every number" (55 chars), one H1 |
+| Title / meta unchanged | PASS | `git diff` touches no `metadata`, title or description; built description 147 chars, unchanged |
+| No H2 changed | PASS | 9 body H2s + FAQ + Conclusion identical to HEAD; no H2 lines in the diff |
+| Lede 40 to 80 words, answer first | PASS | 71 words, opens with the answer |
+| FAQ 4 to 8, none repeats an H2 | PASS | 8 items (at the ceiling); no question equals an H2 |
+| FAQPage JSON-LD = visible FAQ | PASS | 8 of 8 questions and answers found verbatim in the visible text |
+| Conclusion present, own voice, one in-sentence link | PASS | "Conclusion" H2, link to /tools/linkedin-limit-calculator |
+| No dashes, banned words, competitor names | PASS | gate PASS on all three; rendered `<main>` scan found no en/em dash or spaced hyphen |
+| Nora numbers from code | PASS | reset paragraph uses `PUBLIC_LIMITS.invitesPerWeek`; forecast note uses `LINKEDIN_LIMITS.warmupDays` (35/7 = 5, same value as `PUBLIC_LIMITS.warmupWeeks`); "20 to 25", "100 to 200", "430 to 870" are LinkedIn guidance figures, not Nora's |
+| Claim "Nora counts its ceiling the same way" (rolling 7 days) | PASS | `constants.ts:18` "any rolling seven days (the last seven, today included)"; `send-one.ts:208` |
+| No dollar figure beside Nora | PASS | no `$` amount in rendered main |
+| Each internal URL once in-sentence, no self link | PASS | `/` in-sentence once (second is the breadcrumb); weekly-limit guide now once (moved, old link removed); note-limit, follow-up, prospecting, calculator once each; no self link |
+| Every internal href resolves | PASS | gate |
+| Article dateModified = sitemap lastmod | PASS | Article `dateModified` 2026-12-17; sitemap lastmod 2026-12-17T00:00:00.000Z; gate PASS |
+| 3+ inbound links | PASS | 30+ files link here (guides, /for, /alternatives, about, security, how-it-works, home) |
+| `updated` moved only for a visible body change | PASS | new paragraph, new FAQ, lede and FAQ wording all visible |
+| Prerendered, Organization logo, analytics in layout | PASS | gate |
+| Rater bar (90+ on all 7 dimensions) | **FAIL** | `05-rater.md` Batch 4: round 3 (fix and confirm) 92 / 90 / 86 / 89 / 86 / 85 / 82; recorded result NOT PASS; post-round-3 fixes were not re-rated |
 
 ## Issues
-- OWNER ITEM (not a new failure): description is 159 characters against the 155 rule. Needs the owner's OK to change because title and meta on a possibly ranked page are frozen. Proposed text in 05-rater.md.
-- Note: rater "title and meta" score is 86 only because of that description length; every body dimension is 90+.
+1. **Rater bar not met (blocking).** Accuracy 86, flow 89, voice 86, title+meta 85, zero overlap 82. The rulebook allows no further rounds, so this needs an owner decision.
+2. **Accuracy item before this change (blocking only through the rater score):** the account-type table row `{ label: "Free (Basic)", values: ["5 a month", ...] }` (page.tsx line 101) conflicts with `FREE_NOTES_PER_MONTH = 3` (`packages/shared/src/constants.ts:382`). This was outside this edit. It needs the owner's call on whether to state LinkedIn's "3 to 5" range or the code's 3.
+3. **Title/meta 85:** this can't reach 90 body-only, because the meta doesn't mention the reset and must not change while the page is being tested.
+4. Minor, not blocking: the reset is now covered twice (body paragraph and FAQ). The rater's overlap score reflects this.
 
-Nothing deploys until the owner says "deploy".
-
-
-## Recheck 2026-12-15 (batch 2 meta fix)
-Agent 6 (gatekeeper), 2026-12-15. Branch seo-b2-meta at a692440. Change under check: the description only (`DESCRIPTION` in `apps/web/src/app/(marketing)/linkedin-automation-limits/page.tsx`). No content was edited by the gatekeeper.
-
-### Build, gate, tests
-- `pnpm --filter @le/web build` (next build + `seo-check.mjs --gate`), rerun by the gatekeeper after its fixes: 18 passed, 0 failed (6 known warnings, none on this page).
-- `pnpm typecheck`: exit 0. `pnpm test`: all green (web 778, worker 1301, shared 588, agents 163, db 58).
-- Sitemap lastmod and registry `updated` read 2026-12-15 (commit a692440).
-
-### claude-seo
-- `page_checks.py --file --base-url https://norasdr.com/linkedin-automation-limits`: 45 checks, Critical 0, High 0, Medium 0, Low 0.
-- `hooks/validate-schema.py <file>`: exit 0.
-
-### Checks
-| Item | Result | Evidence |
-|---|---|---|
-| Description 120 to 155 | PASS | now 147 chars: "The LinkedIn connection request limit per day and per week, why acceptance rate beats volume, and the warning signs that come before a restriction." (live is 159, over the 155 limit) |
-| Description change only | PASS | diff vs live: only the DESCRIPTION string ("matters more than" to "beats"); keyword kept once, same promise |
-| Title and H1 unchanged | PASS | "LinkedIn connection request limit in 2026: every number" (55 chars), identical to live; H1 equals title |
-| H2s unchanged | PASS | 12 H2s, identical to live |
-| FAQ matches FAQPage | PASS | 7 visible, 7 in FAQPage, word for word |
-| Article dateModified equals sitemap lastmod | PASS | both 2026-12-15 |
-| robots, canonical | PASS | index, follow; canonical https://norasdr.com/linkedin-automation-limits |
-| Home link in first 30% | PASS | in-sentence "AI SDR for LinkedIn" at 3.0% |
-| Dashes, banned words, competitors, Sources | PASS | gate checks 10, 12, 13, 14 |
-
-Ranked-page rule: a meta change needs the owner's OK. This one ships as the "meta fix" in the batch 2 plan the coordinator is deploying; it fixes a gate limit breach (159 > 155) with a one-word swap. Nothing deploys until the owner says "deploy".
-
-STATUS: READY TO DEPLOY
+Blocking: rater bar not met (Batch 4 round 3: accuracy 86, flow 89, voice 86, title+meta 85, zero overlap 82; result NOT PASS); owner decision needed on the free-plan "5 a month" vs FREE_NOTES_PER_MONTH = 3 and on the meta.
+STATUS: NOT READY

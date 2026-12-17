@@ -55,3 +55,17 @@ Code: `LINKEDIN_LIMITS` in `packages/shared/src/constants.ts`, `PUBLIC_LIMITS` i
 - No competitor names or domains, no banned words, no dashes, no Sources section.
 
 Commit with fixes: dbc74ea.
+
+## Batch 4 (2026-12-17): reset passage + reset FAQ, branch seo-b4-1217
+
+Fresh cold raters, each given only the rendered text of `.next/server/app/linkedin-automation-limits.html`. Scores: answers fast / info gain / accuracy / flow / voice / title+meta / zero overlap.
+
+| Round | Scores | Main findings |
+|---|---|---|
+| 1 | 85 / 86 / 95 / 82 / 87 / 86 / 78 | Paragraph and FAQ repeated each other word for word; two hedges ("does not publish" + "has not confirmed"); paragraph broke the table walk-through |
+| 2 | 84 / 87 / 85 / 88 / 92 / 86 / 85 | Reset answered only below the table; guide link missing from the reset paragraph; calculator month is 4 weeks against the page's 52/12; monthly FAQ "far fewer" overstated |
+| 3 (fix and confirm) | 92 / 90 / 86 / 89 / 86 / 85 / 82 | Lede double hedge ("most guidance ... by most reports"); reset FAQ still close to the body; calculator ignores warm-up; free-plan note count "5 a month" vs rule 62 / FREE_NOTES_PER_MONTH = 3 (pre-existing) |
+
+Fixes applied after round 3 (not re-rated: the rulebook allows 2 rounds plus one fix-and-confirm): lede now "100 to 200 in any rolling seven days" (single hedge); reset FAQ drops the restated Nora clause; calculator note says it assumes accounts past their warm-up.
+
+**Result: NOT PASS.** Title and meta (85) cannot reach 90 body-only, because the meta never mentions the reset and the meta may not change on a page Google is testing. Accuracy 86 hinges on the pre-existing "5 a month" free-note figure (LinkedIn's pages say 3 to 5; code says 3), outside this edit. Both need an owner decision.
