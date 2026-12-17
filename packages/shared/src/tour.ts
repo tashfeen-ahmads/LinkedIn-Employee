@@ -1,5 +1,5 @@
 import { ONBOARDING_STEPS, type OnboardingState } from "./onboarding.js";
-import { LINKEDIN_LIMITS } from "./constants.js";
+import { LINKEDIN_LIMITS, POST_DRAFTS_MAX, POST_DRAFTS_MIN } from "./constants.js";
 import { RAMP_SENTENCE } from "./ramp.js";
 import { alwaysHoldsSentence } from "./autopilot.js";
 import { POST_SPACING_DAYS } from "./posts.js";
@@ -54,7 +54,7 @@ export type StageOwner = "setup" | "decision" | "agent" | "outside";
 export const YOUR_DECISIONS = [
   {
     title: "Approve a strategy",
-    detail: "Who to go after, and why they would care. Sage writes them and approves none.",
+    detail: "Who to go after, and why they would care. Sage writes the strategies and approves none.",
     because: "A strategy aimed at your competitors looks like a perfect customer profile, and no filter can catch it, because every prospect is scored against that same strategy.",
     href: "/app/strategy",
   },
@@ -67,7 +67,7 @@ export const YOUR_DECISIONS = [
   {
     title: "Launch",
     detail: "The list and the messages are in front of you. Press the button.",
-    because: "Nothing is sent before you press it, and no setting, shortcut or test send skips this step.",
+    because: "It is the one step that turns a draft into messages under your name.",
     href: "/app/campaigns",
   },
 ] as const;
@@ -107,7 +107,7 @@ export const TOUR_STAGES: readonly TourStage[] = [
     youDo: "Give it your website and a sentence about what you do, at signup.",
     weDo: "Sage, the strategist, reads the site and writes three to five customer strategies: who to go after, why they would care, what to say.",
     caveat:
-      "It reads what is publicly on your site. If your pricing lives behind a login, it does not know it, and neither will any message it writes.",
+      "If your pricing lives behind a login, add it in your own words, or no message will mention it.",
     step: "hasBusinessProfile",
     href: step("hasBusinessProfile").href,
   },
@@ -118,7 +118,7 @@ export const TOUR_STAGES: readonly TourStage[] = [
     youDo: "Read a customer profile and say yes, or edit it first.",
     weDo: "Nothing is searched for until you do.",
     caveat:
-      "Most businesses end up running several. Approving one does not commit you to the rest, and a fit score against one strategy says nothing about another.",
+      "You can run several. Approving one does not commit you to the rest, and a fit score against one strategy says nothing about another.",
     step: "hasApprovedProfile",
     href: step("hasApprovedProfile").href,
   },
@@ -193,7 +193,7 @@ export const TOUR_STAGES: readonly TourStage[] = [
     title: "It drafts the replies, and books",
     owner: "agent",
     youDo: null,
-    weDo: "Reese drafts each reply from the documents you gave it and offers only times you have open. By default every draft waits for your approval in the Inbox; switch on autopilot and clean replies send and book on their own.",
+    weDo: "Reese drafts each reply from the documents you gave it and offers only times you have open. Whether a draft waits for your approval in the Inbox or sends and books on its own is the choice you made at launch.",
     caveat:
       `It may never invent a price, a date or a link. ${alwaysHoldsSentence()}`,
     step: "hasKnowledge",
@@ -215,7 +215,7 @@ export const TOUR_STAGES: readonly TourStage[] = [
     title: "It writes and schedules your LinkedIn posts",
     owner: "agent",
     youDo: null,
-    weDo: `Every week it writes posts for the people your strategies reach (a how-to, a myth corrected, a checklist, a short story and this week's news in their industry), each with a graphic drawn in your brand colours, and publishes approved ones one every ${POST_SPACING_DAYS} days.`,
+    weDo: `Every week it writes ${POST_DRAFTS_MIN} to ${POST_DRAFTS_MAX} posts for the people your strategies reach, each in a different form (a how-to, a myth corrected, a checklist, a short story or this week's news in their industry), each with a graphic drawn in your brand colours, and publishes approved ones one every ${POST_SPACING_DAYS} days.`,
     caveat:
       "Nothing is published until you approve it. The news post is written only from real headlines from the last seven days, and a post never advertises you.",
     step: null,

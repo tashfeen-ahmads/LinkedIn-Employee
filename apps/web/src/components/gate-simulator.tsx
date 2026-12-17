@@ -26,12 +26,12 @@ type Verdict = {
 const HOLD_RULES: ReadonlyArray<{ rule: string; because: string; test: RegExp }> = [
   {
     rule: "Asks to speak to a person",
-    because: "Someone who asks for a person gets one. This hold stays on in every mode, autopilot included.",
+    because: "Someone who asks for a person gets one. This hold stays on in every mode.",
     test: /\b(who am i (talking|speaking)|are you a (bot|human|robot)|real person|speak to someone)\b/i,
   },
   {
     rule: "Asks about price",
-    because: "Pricing waits for a person by default. You can let Reese answer it; the facts still come only from what you gave it.",
+    because: "Pricing waits for a person by default; the list below shows which holds Autopilot can lift.",
     test: /\b(cost|price|pricing|how much|budget|quote|discount|per seat|contract)\b/i,
   },
   {
@@ -73,7 +73,7 @@ function judge(message: string): Verdict | null {
     return {
       rule: "Reads as interest",
       outcome: "sends",
-      because: "A reply is drafted offering times you have open. By default it waits for your approval; on autopilot it sends.",
+      because: "A reply is drafted offering times you have open. It then waits for you or sends, as you chose at launch.",
       gate: "else",
     };
   }

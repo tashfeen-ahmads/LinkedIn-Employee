@@ -95,8 +95,8 @@ export function pageMeta(input: {
  */
 export const PAGES = [
   { path: "/", changeFrequency: "weekly", priority: 1.0, updated: "2026-12-14" },
-  { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-15" },
-  { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-15" },
+  { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-17" },
+  { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-17" },
   // Kept, and kept indexed: it answers "what does it cost" with "nothing, for now".
   { path: "/pricing", changeFrequency: "monthly", priority: 0.5, updated: "2026-12-14" },
   { path: "/security", changeFrequency: "monthly", priority: 0.6, updated: "2026-12-14" },

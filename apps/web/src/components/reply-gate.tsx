@@ -2,6 +2,10 @@
  * The reply gate, drawn: every condition applyRules checks, in its order.
  * Free of server-only imports, so the client simulator can render it.
  */
+import { PLANS } from "@/lib/plans";
+
+/** Only this plan may answer pricing on its own (rule 67, `pricingAnswers`). */
+const AUTOPILOT_NAME = PLANS.find((plan) => plan.key === "autopilot")!.name;
 
 /**
  * Exactly the conditions in applyRules, in the order it evaluates them.
@@ -53,8 +57,7 @@ export function ReplyGate({ active = null }: { active?: string | null }) {
         <div className={`gate-out${active === "else" ? " is-hit" : ""}`}>
           <span className="pill positive">Everything else: a reply is drafted</span>
           <p className="small muted prose">
-            By default a clean reply waits for your approval; on autopilot it sends. You can let the
-            agent answer the three holds marked &ldquo;by default,&rdquo; and the others stay on in
+            On {AUTOPILOT_NAME} you can also let the agent answer the three holds marked &ldquo;by default&rdquo;; the others stay on in
             every mode.
           </p>
         </div>

@@ -96,7 +96,7 @@ export function Forecast() {
 
       <div className="forecast-output stack-4">
         <div className="stack-1">
-          <p className="forecast-heading">In a month</p>
+          <p className="forecast-heading">In four weeks</p>
           <p className="small muted nums">
             {seats} {seats === 1 ? "rep" : "reps"} · {result.weeklyPerSeat} invitations each per week
           </p>
@@ -134,8 +134,9 @@ export function Forecast() {
         ) : null}
 
         <p className="tiny subtle">
-          A forecast to argue with, not a promise. It assumes about a third of replies become a
-          meeting, and no published result of ours sits behind it.
+          A forecast to argue with, not a promise. It assumes accounts already past their{" "}
+          {Math.round(LINKEDIN_LIMITS.warmupDays / 7)}-week warm-up and about a third of replies
+          becoming a meeting, and no published result of ours sits behind it.
         </p>
       </div>
     </div>
