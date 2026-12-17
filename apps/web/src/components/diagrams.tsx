@@ -1,4 +1,4 @@
-import { LINKEDIN_LIMITS } from "@le/shared";
+import { BRAND, LINKEDIN_LIMITS } from "@le/shared";
 import { RAMP, RAMP_DAYS } from "@/lib/marketing-examples";
 import { DrawPath } from "./reveal";
 
@@ -187,8 +187,7 @@ export function WarmupRamp() {
       <figcaption className="stack-1">
         <h3>What a new account is allowed to send, from its first invitation</h3>
         <p className="small muted">
-          Drawn from the same rule the sender checks before every invitation. Not a redrawing of
-          it.
+          Drawn from the same rule {BRAND.name} checks before every invitation.
         </p>
       </figcaption>
 

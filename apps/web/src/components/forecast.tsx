@@ -135,7 +135,7 @@ export function Forecast() {
 
         <p className="tiny subtle">
           A forecast to argue with, not a promise. It assumes accounts already past their{" "}
-          {Math.round(LINKEDIN_LIMITS.warmupDays / 7)} week warm-up and about a third of replies
+          {Math.round(LINKEDIN_LIMITS.warmupDays / 7)}-week warm-up and about a third of replies
           becoming a meeting, and no published result of ours sits behind it.
         </p>
       </div>

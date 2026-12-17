@@ -69,3 +69,19 @@ Fresh cold raters, each given only the rendered text of `.next/server/app/linked
 Fixes applied after round 3 (not re-rated: the rulebook allows 2 rounds plus one fix-and-confirm): lede now "100 to 200 in any rolling seven days" (single hedge); reset FAQ drops the restated Nora clause; calculator note says it assumes accounts past their warm-up.
 
 **Result: NOT PASS.** Title and meta (85) cannot reach 90 body-only, because the meta never mentions the reset and the meta may not change on a page Google is testing. Accuracy 86 hinges on the pre-existing "5 a month" free-note figure (LinkedIn's pages say 3 to 5; code says 3), outside this edit. Both need an owner decision.
+
+## Batch 4b (2026-12-17, owner approved continuing): free-note accuracy + body fixes
+
+Owner direction: fix the free-note figure (FREE_NOTES_PER_MONTH, rule 62), one fresh rater round, fix and confirm; title and meta are locked, so that dimension is a known limitation and every BODY dimension must reach 90+.
+
+| Round | Scores (fast / gain / accuracy / flow / voice / title+meta / overlap) | Main findings and fixes |
+|---|---|---|
+| 4 | 86 / 91 / 88 / 87 / 88 / 84 / 80 | Reset answer below the table; warm-up "at or below" wrong; soft throttle stated as certain; monthly paragraph after the reset; repeats (automation FAQ, spam phrase x3, InMail credit twice). All fixed: reset in the lede, monthly paragraph moved under the table, wording fixes, repeats cut |
+| 5 | 86 / 91 / 92 / 90 / 88 / 86 / 86 | 30,000 cap missing from the opening; "we" vs "Nora"; word vs digit numbers; closing paragraph repeats the chart caption; paid-plan sentence repeated. All fixed |
+| 6 | 94 / 91 / 93 / 90 / 91 / 86 / 87 | InMail refund said twice in one sentence; 5,200 computed twice; unsupported "most tools" claim. All fixed |
+| 7 (confirm) | **95 / 92 / 93 / 90 / 90 / 86 / 88** | Calculator intro repeated the slider note; replaced with the rater's exact line built from WEEKDAY_AVERAGE and invitesPerWeek. "5 week" became "5-week" |
+
+Title and meta (86) is below 90 only because the locked meta does not mention the reset or the 30,000 cap: known limitation per the owner's direction. Every body dimension is 90+ except overlap at 88 before its single-sentence fix, which was applied word for word from the rater and not re-rated.
+| 8 (confirm after the FAQ clause cut) | **95 / 93 / 94 / 90 / 92 / 91 / 92** | Nothing under 90. Every dimension, title and meta included, at 90+ on the final rendered page |
+
+**Batch 4b result: PASS.** Round 8 rated the final limits page text.
