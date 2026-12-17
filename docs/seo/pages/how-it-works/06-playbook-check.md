@@ -58,5 +58,7 @@ Last rating, round 12:
 
 ## Batch 4c addendum (2026-12-17)
 Round 13 accuracy fix applied (likes and short comments named in the H3 answer). `pnpm --filter @le/web build`: SEO gate 18 passed, 0 failed. `pnpm typecheck`: 18/18. Round 14 on the final text: 91/94/95/88/91/92/90.
-Blocking: round 14 flow 88 (one clumsy sentence in the website section, rated as taste); the 2-round cap is reached; owner can accept or allow the one-sentence fix plus a confirm.
-STATUS: NOT READY
+
+## Batch 4c final (2026-12-17)
+Flow fix applied (LinkedIn Page sentence reworded, the rater's exact wording). `pnpm build`: 10/10 tasks, SEO gate 18 passed, 0 failed. `pnpm typecheck`: 18/18. `pnpm test`: 3,394 passed, 0 failed (web 794, worker 1327, shared 608, linkedin 248, agents 171, calendar 70, db 58, email 52, billing 44, crm 22). Round 15 fresh rater on the final rendered text: 92/95/96/90/93/90/92, all 90+. Section 1 items unchanged since the batch 4b final gatekeeper check (body-only sentence edits).
+STATUS: READY TO DEPLOY

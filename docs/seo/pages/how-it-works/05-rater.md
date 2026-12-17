@@ -94,3 +94,6 @@ Note: fresh raters do not converge on this page. Each round raised new items in 
 | 14 (final text) | 91 / 94 / 95 / **88** / 91 / 92 / 90 | Flow 88, which the rater labelled taste: one sentence in the website section ("LinkedIn's help center recommends ... in its guide to completing a LinkedIn Page") is clumsy. Not applied: the coordinator's rule allows only accuracy or clarity fixes, and the 2-round cap is reached |
 
 **Result: NOT PASS.** Flow is 88 on round 14, and that is the only dimension under 90. Accuracy is 95.
+| 15 (confirm, after the LinkedIn Page sentence fix) | **92 / 95 / 96 / 90 / 93 / 90 / 92** | Nothing under 90; 15 claims checked against code, all match; H3 answer 59 words |
+
+**Batch 4c result: PASS.** Round 15 rated the final text.

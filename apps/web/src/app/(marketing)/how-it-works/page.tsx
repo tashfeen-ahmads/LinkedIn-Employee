@@ -317,16 +317,16 @@ export default function HowItWorksPage() {
           </ol>
           <div className="mk-prose">
             <p>
-              LinkedIn&rsquo;s help center recommends that every Page list its industry, company
-              size, description and website URL, as of December 2026, in its guide to{" "}
+              LinkedIn&rsquo;s guide to{" "}
               <a
                 href="https://www.linkedin.com/help/linkedin/answer/a553372/"
                 rel="nofollow noopener"
                 target="_blank"
               >
                 completing a LinkedIn Page
-              </a>
-              . {BRAND.name} reads those four fields plus your specialties, so a page you keep up to
+              </a>{" "}
+              (as of December 2026) recommends that every Page list its industry, company size,
+              description and website URL. {BRAND.name} reads those four fields plus your specialties, so a page you keep up to
               date can fill gaps your website leaves.
             </p>
             <h3>What it writes down</h3>
