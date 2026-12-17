@@ -274,8 +274,8 @@ export default function HowItWorksPage() {
           <div className="mk-prose">
             <h3>Does {NORA} send messages without my approval?</h3>
             <p>
-              Nothing goes out until you approve the words and press Launch. Invitations and follow-ups then
-              send on their own from those approved lines. At first launch you pick &ldquo;I&rsquo;ll check
+              Nothing goes out until you approve the words and press Launch. Invitations, follow-ups, likes and
+              short comments then run on their own. At first launch you pick &ldquo;I&rsquo;ll check
               each reply first&rdquo;, ticked by default, or &ldquo;Let {NORA} run it and fill my
               calendar&rdquo;, which answers and books itself, except the holds below. On {PRO_NAME}, every
               reply waits.

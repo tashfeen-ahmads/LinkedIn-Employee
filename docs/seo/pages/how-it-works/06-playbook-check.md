@@ -55,5 +55,8 @@ Last rating, round 12:
 3. Shared copy: the `tour.ts` edits also change /app/tutorial (in-app, not indexed). Tests are green, and no indexed page other than this one renders the changed fields.
 4. The lede is 38 words. That is not blocking, because the article lede rule does not cover this core page. Noted in case the owner applies it.
 
-Blocking: last rater round (12) scored answers fast 88 and voice 86, under the 90 bar, and the round 12 fixes were never re-rated; needs a fresh cold rating of the final text at 90+ on every dimension.
+
+## Batch 4c addendum (2026-12-17)
+Round 13 accuracy fix applied (likes and short comments named in the H3 answer). `pnpm --filter @le/web build`: SEO gate 18 passed, 0 failed. `pnpm typecheck`: 18/18. Round 14 on the final text: 91/94/95/88/91/92/90.
+Blocking: round 14 flow 88 (one clumsy sentence in the website section, rated as taste); the 2-round cap is reached; owner can accept or allow the one-sentence fix plus a confirm.
 STATUS: NOT READY

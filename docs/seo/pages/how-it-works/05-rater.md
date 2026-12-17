@@ -85,3 +85,12 @@ Every dimension is 90+ except overlap at 86 before its two fixes, which were app
 | 12 | 88 / 93 / 95 / 90 / 86 / 90 / 90 | H3 vague on whether follow-ups need approval again; two sentences read as keyword insertions around internal links. Fixed: "send on their own from those approved lines"; both sentences rewritten around the same anchors (the links stay, rulebook needs 3+ in-sentence internal links); step 1 caveat trimmed |
 
 Note: fresh raters do not converge on this page. Each round raised new items in older copy, and some contradicted the previous round (round 9 asked for the section name in the H3 answer, round 10 asked to remove it). Accuracy reached 94 to 97 from round 8 on, with no factual error found after round 7. The round 12 fixes were applied but not re-rated.
+
+## Batch 4c (2026-12-17, owner "complete all and deploy"): max 2 rounds
+
+| Round | Scores (fast / gain / accuracy / flow / voice / title+meta / overlap) | Findings |
+|---|---|---|
+| 13 (on b6605aa) | 93 / 93 / **88** / 90 / 92 / 92 / 92 | Accuracy: the H3 answer said only invitations and follow-ups run on their own; likes and short comments do too. Fixed: "Invitations, follow-ups, likes and short comments then run on their own." (59 words) |
+| 14 (final text) | 91 / 94 / 95 / **88** / 91 / 92 / 90 | Flow 88, which the rater labelled taste: one sentence in the website section ("LinkedIn's help center recommends ... in its guide to completing a LinkedIn Page") is clumsy. Not applied: the coordinator's rule allows only accuracy or clarity fixes, and the 2-round cap is reached |
+
+**Result: NOT PASS.** Flow is 88 on round 14, and that is the only dimension under 90. Accuracy is 95.
