@@ -6,6 +6,10 @@ Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keywo
 
 Baseline: 45/50 indexed, 6 impressions at position 90, PSI 99, 0 links, no brand entity. Plan: `docs/seo/plan-2026-12-17.md`. Daily: `docs/seo/daily/2026-12-17.md`.
 
+**DNS moved to Netlify (12-17, owner approved):** norasdr.com is registered through Vercel (team "Virtual Pros", aimcarrom89 login; registrar backend Name.com). Nameservers changed from ns1/ns2.vercel-dns.com to dns1-4.p05.nsone.net (Netlify zone `6b23e3cfb7676ae57c018d5b`, account aimcarrom89). All 10 Vercel records copied 1:1 and compared answer by answer before the switch (apex A 75.2.60.5, 3 CAA, www/app CNAME Netlify, api CNAME Render worker, Resend send MX + SPF + resend._domainkey). .com registry delegation confirmed; norasdr.com 200, www 301, app login 200, api /health 200 after the switch. Rollback: Vercel > norasdr.com > Nameservers > Restore Original Nameservers.
+**Mail:** hello@norasdr.com forwards to the aimcarrom89 Gmail via forwardemail.net (MX mx1/mx2, encrypted forward-email TXT, apex SPF include:spf.forwardemail.net -all, _dmarc p=none). Product mail still sends from send.norasdr.com via Resend.
+
+
 ## 2026-12-16 (later): Batch 3 + launch funnel fixes (deployed b96c5b1)
 
 **Daily pull:** GSC and Bing 0 data (verified today; GSC says "processing data"). URL Inspection: 44 of 50 indexed. Report `docs/seo/daily/2026-12-16.md`. GA4 still not installed (owner decision pending).
