@@ -71,7 +71,7 @@ const AGENTS: ReadonlyArray<{
     detail:
       "Builds the campaign and writes every connection note from that person's own headline, role and company, plus the follow-ups. Split a campaign across angles and it keeps the groups even, so a result means something. It hands you a draft, never a running campaign.",
     output: "A note per person, follow-ups, angles to test",
-    then: "You approve the words, then one click launches it. The first invitation goes within seconds.",
+    then: "You approve the words, then one click launches it. Inside your sending hours the first invitation goes within seconds, or after its profile view when views are on.",
   },
   {
     key: "reese",
@@ -81,7 +81,7 @@ const AGENTS: ReadonlyArray<{
     detail:
       "Sends invitations and follow-ups under daily caps, spread across your working hours. Reads every reply before writing anything and drafts answers only from the documents you gave it. Offers only times you have open. Between conversations it likes and comments on your prospects' posts, publishes the posts you approve on a schedule, and withdraws invitations nobody answered.",
     output: "Paced invitations, drafted replies, booked meetings, likes, comments and posts",
-    then: `Replies wait for your approval unless you chose to let ${NORA} answer and book. On ${PRO_NAME} every reply waits, and a few kinds wait for you on any plan.`,
+    then: "Meetings it books land on your calendar and, if you chose to check replies, drafts wait in your Inbox.",
   },
   {
     key: null,
@@ -89,7 +89,7 @@ const AGENTS: ReadonlyArray<{
     icon: "meetings",
     job: "Close",
     detail:
-      "Booked meetings appear on your Meetings page with who the person is and why they matched. You spend the day in conversations rather than in a search box.",
+      "Booked meetings appear on your Meetings page with who the person is and why they matched, so you open the call knowing why they said yes.",
     output: "A booked meeting, context to open with",
     then: "The part that was never going to be automated.",
   },
@@ -117,9 +117,31 @@ const LEARN_SOURCES: ReadonlyArray<{ title: string; detail: string; fallback: st
     title: "Your own words",
     detail:
       "A box for who you sell to, what you charge and what makes you different. It is optional when you gave a website, and it is the place for anything your site does not say, such as pricing that sits behind a login.",
-    fallback: "A website or a few sentences is needed to start. Nothing is sent to anyone until you launch.",
+    fallback: "A website or a few sentences is needed to start.",
   },
 ];
+
+/**
+ * Where this page already shows a stage's detail higher up (the sample
+ * sequence in the hero, the reply check), the stage list points back to it
+ * instead of saying it twice. The in-app tutorial keeps the full text.
+ */
+const STAGE_TEXT_HERE: Partial<Record<string, { text?: string; caveat?: string }>> = {
+  business: {
+    text: "Sage reads your site and drafts the strategies, as described under Who does what.",
+    caveat: "Anything your site does not say goes in the box described above, or no message will mention it.",
+  },
+  build: { text: "Scout finds and checks the people and Quinn writes their notes, as described under Who does what." },
+  words: { text: "The second decision above: you approve the words that go out under your name." },
+  accept: {
+    text: "It checks for new connections and writes to each person who accepted, as the first message in the sample above shows.",
+    caveat: "LinkedIn sends no signal the moment somebody accepts, so the hourly check is a limit of the platform, not a setting.",
+  },
+  reply: {
+    text: "Reese drafts each reply. Whether it waits in your Inbox or sends and books on its own is the choice you made at launch.",
+    caveat: "It may never invent a price, a date or a link, and whatever the setting, the holds in the reply check above still apply.",
+  },
+};
 
 /** The stage's own word for whose it is. */
 function ownerLabel(owner: (typeof TOUR_STAGES)[number]["owner"]): string {
@@ -156,8 +178,8 @@ export default function HowItWorksPage() {
             <div className="mk-page-lede">
               <p>
                 {BRAND.name} is an <Link href="/">AI SDR for LinkedIn</Link> that works under your own
-                name. You approve a strategy, the words and the launch. {BRAND.name}&rsquo;s team does the
-                rest, inside daily limits nobody can raise.
+                name. You approve a strategy, the words and the launch, and nothing is sent before that.{" "}
+                {BRAND.name}&rsquo;s team does the rest, inside daily limits nobody can raise.
               </p>
             </div>
             <div className="mk-actions">
@@ -189,7 +211,8 @@ export default function HowItWorksPage() {
             <figcaption className="hiw-card-title">What one prospect receives</figcaption>
             <Sequence
               steps={sequenceFor({
-                warmUp: true,
+                // Profile views before an invitation are off until a workspace turns them on.
+                warmUp: false,
                 connectionNote:
                   "Hi Priya, saw you run partnerships at Calder & Finch. Curious how you keep track of who actually sends you work.",
                 steps: [
@@ -222,8 +245,9 @@ export default function HowItWorksPage() {
           <header className="mk-head">
             <h2 className="mk-h2">What actually needs you</h2>
             <p className="mk-lede">
-              Three decisions. Everything else runs without you, and you can take any of it over:
-              read drafts before they send, cut names off a list, or write a reply yourself.
+              Three decisions. Everything else can run without you, apart from posts, which wait for your
+              yes, and replies, answered just below. You can take any of it over: cut names off a list, or
+              write a reply yourself.
             </p>
           </header>
           <ol className="mk-index">
@@ -250,55 +274,15 @@ export default function HowItWorksPage() {
           <div className="mk-prose">
             <h3>Does {NORA} send messages without my approval?</h3>
             <p>
-              Nothing goes out until you approve the words and press Launch. After that, invitations and
-              follow-ups are written from those approved lines. Replies are your choice at first launch:
-              &ldquo;I&rsquo;ll check each reply first&rdquo;, ticked by default, or &ldquo;Let {NORA} run
-              it and fill my calendar&rdquo;, which answers and books on its own. On {PRO_NAME}, every
+              Nothing goes out until you approve the words and press Launch. Invitations and follow-ups then
+              send on their own from those approved lines. At first launch you pick &ldquo;I&rsquo;ll check
+              each reply first&rdquo;, ticked by default, or &ldquo;Let {NORA} run it and fill my
+              calendar&rdquo;, which answers and books itself, except the holds below. On {PRO_NAME}, every
               reply waits.
             </p>
           </div>
         </div>
       </section>
-
-      <section className="mk-section hm-band-dark nx-dark">
-        <div className="container mk-stack">
-          <header className="mk-head">
-            <h2 className="mk-h2">Who does what</h2>
-            <p className="mk-lede">
-              {BRAND.name}&rsquo;s team is four jobs with names, each handing its work to the next.
-              They are not people pretending to be people: every message goes out under your own
-              name.
-            </p>
-          </header>
-          <ol className="mk-team">
-            {AGENTS.map((agent) => (
-              <li key={agent.name} className={agent.key ? "mk-team-card" : "mk-team-card is-you"}>
-                <div className="mk-team-head">
-                  <span className="hiw-avatar" aria-hidden="true">
-                    <NavIcon name={agent.icon} />
-                  </span>
-                  <div>
-                    <h3>{agent.name}</h3>
-                    <p className="mk-muted">{agent.job}</p>
-                  </div>
-                </div>
-                <p>{agent.detail}</p>
-                <dl className="mk-team-out">
-                  <div>
-                    <dt>Hands over</dt>
-                    <dd>{agent.output}</dd>
-                  </div>
-                  <div>
-                    <dt>Then</dt>
-                    <dd>{agent.then}</dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
 
       {/*
         The learn-your-business step (rules 74 and 78), said as the code does
@@ -367,17 +351,57 @@ export default function HowItWorksPage() {
               and you can read your site again and correct the facts later from your company profile.
             </p>
             <p>
-              The list of who you serve deserves the most care, because an{" "}
+              The list of who you serve deserves the most care: it is where your{" "}
               <Link href="/guides/ideal-customer-profile-for-linkedin">ideal customer profile for LinkedIn</Link>{" "}
-              starts from it. Once confirmed, the facts go to every writer. Each note, follow-up and
-              reply is written from your facts and from what {BRAND.name} read about the person it is
-              for, which is how{" "}
+              begins. Once confirmed, the facts go to every writer. Each note, follow-up and reply is
+              written from your facts and from what {BRAND.name} read about the person it is for. That
+              is what lets{" "}
               <Link href="/guides/ai-personalized-linkedin-messages">AI personalized LinkedIn messages</Link>{" "}
               connect their business to yours instead of repeating their headline.
             </p>
           </div>
         </div>
       </section>
+
+      <section className="mk-section hm-band-dark nx-dark">
+        <div className="container mk-stack">
+          <header className="mk-head">
+            <h2 className="mk-h2">Who does what</h2>
+            <p className="mk-lede">
+              {BRAND.name}&rsquo;s team is four jobs with names, each handing its work to the next.
+              None of them pretends to be a person: every message goes out under your own
+              name.
+            </p>
+          </header>
+          <ol className="mk-team">
+            {AGENTS.map((agent) => (
+              <li key={agent.name} className={agent.key ? "mk-team-card" : "mk-team-card is-you"}>
+                <div className="mk-team-head">
+                  <span className="hiw-avatar" aria-hidden="true">
+                    <NavIcon name={agent.icon} />
+                  </span>
+                  <div>
+                    <h3>{agent.name}</h3>
+                    <p className="mk-muted">{agent.job}</p>
+                  </div>
+                </div>
+                <p>{agent.detail}</p>
+                <dl className="mk-team-out">
+                  <div>
+                    <dt>Hands over</dt>
+                    <dd>{agent.output}</dd>
+                  </div>
+                  <div>
+                    <dt>Then</dt>
+                    <dd>{agent.then}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
 
       <section className="mk-section">
         <div className="container mk-stack">
@@ -429,9 +453,9 @@ export default function HowItWorksPage() {
                 <div className="hiw-step-body">
                   <h3>{stage.title}</h3>
                   <span className="hiw-step-owner">{ownerLabel(stage.owner)}</span>
-                  <p>{stage.owner === "decision" ? stage.youDo : stage.weDo}</p>
+                  <p>{STAGE_TEXT_HERE[stage.id]?.text ?? (stage.owner === "decision" ? stage.youDo : stage.weDo)}</p>
                   <p className="hiw-step-caveat">
-                    <strong>Worth knowing.</strong> {stage.caveat}
+                    <strong>Worth knowing.</strong> {STAGE_TEXT_HERE[stage.id]?.caveat ?? stage.caveat}
                   </p>
                 </div>
               </li>
@@ -440,9 +464,7 @@ export default function HowItWorksPage() {
 
           <p className="hiw-note">
             <strong>Sending is capped the whole way through.</strong> Whatever a campaign asks for,
-            nothing leaves an account faster than {PUBLIC_LIMITS.invitesPerDayMax} invitations a day
-            or {PUBLIC_LIMITS.invitesPerWeek} a week, and a new account starts at{" "}
-            {PUBLIC_LIMITS.invitesPerDayStart}. <Link href="/linkedin-automation-limits">Why those numbers</Link>.
+            those caps hold for every campaign on the account combined. <Link href="/linkedin-automation-limits">Why those numbers</Link>.
           </p>
         </div>
       </section>

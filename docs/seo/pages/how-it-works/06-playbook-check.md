@@ -1,37 +1,59 @@
-# Gatekeeper check: /how-it-works (batch 4, 2026-12-17)
+# Gatekeeper check: /how-it-works (batch 4b final, 2026-12-17)
 
-Agent 6 (gatekeeper), fresh agent. Branch seo-b4-1217, uncommitted working tree. This is a core page, not an article. Change under review (`git diff`): a new H3 passage "Does Nora send messages without my approval?" after the decisions list in "What actually needs you", a new Reese `then` line ("Replies wait for your approval unless you chose to let Nora answer and book. On Nora Pro every reply waits, and a few kinds wait for you on any plan."), imports of `PLANS` and `NORA` (the plan name comes from `lib/plans.ts`), and `lib/site.ts` `updated` 2026-12-15 to 2026-12-17. No page source was edited by the gatekeeper.
+Branch `seo-b4-1217`. Change reviewed: `git diff eb0be27` (commit 3e324c3 plus uncommitted work). Body only. Gatekeeper is a fresh agent; no page source was edited.
 
 ## Commands and results
-- `pnpm build`: first run was a full turbo cache replay (10/10 cached), so it was rerun as `pnpm build --force`: 10/10 tasks, 0 cached, exit 0. SEO gate (`seo-check.mjs --gate`): **18 passed, 0 failed**, 6 known warnings (two `/app#...` anchors in product components, four "—" in `lib/format.ts`), none on this page.
-- `pnpm typecheck`: 18/18 tasks, exit 0.
-- `pnpm test`: 18/18 tasks, exit 0. web 794, worker 1327, shared 608, linkedin 248, agents 171, calendar 70, db 58, billing 44, email 52, crm 22; 0 failed.
-- `page_checks.py --file apps/web/.next/server/app/how-it-works.html --base-url https://norasdr.com/how-it-works` (claude-seo `.venv`): 45 checks, Critical 0, High 0, Medium 0, Low 0 (headers not checked in file mode).
-- `hooks/validate-schema.py <same html>`: exit 0, no errors or warnings.
+
+| Command | Result |
+|---|---|
+| `pnpm build --force` | exit 0, 10/10 tasks. SEO gate: **18 passed, 0 failed**, 6 warnings, none on this page |
+| `pnpm typecheck` | exit 0, 18/18 tasks |
+| `pnpm test` | exit 0. 3,394 tests in 268 files, 0 failed (shared 608, web 794, worker 1,327, linkedin 248, agents 171, calendar 70, db 58, email 52, billing 44, crm 22). No worker timeout |
+| `page_checks.py --file .next/server/app/how-it-works.html --base-url https://norasdr.com/how-it-works` | 45 checks, **0 findings**. 3 JSON-LD blocks, 0 invalid. 2,788 words. Title relevance 1.0, description relevance 0.86 |
+| `validate-schema.py how-it-works.html` | exit 0, no errors printed |
 
 ## Section 1, item by item
+
 | Item | Result | Evidence |
 |---|---|---|
-| H1 = title | PASS | "How an AI SDR works: LinkedIn automation with your approval" (59 chars), shared `TITLE` constant |
-| Title / meta unchanged | PASS | `metadata` untouched in the diff; description 149 chars, unchanged |
-| No H2 changed | PASS | the 6 body H2s and the CTA are identical to HEAD; the new heading is an H3 |
-| FAQ / Conclusion | N/A | core page, not an article (no FAQPage on this page; the gate's article checks don't apply) |
-| No dashes, banned words, competitor names | PASS | gate PASS; rendered `<main>` scan found no en/em dash or spaced hyphen |
-| Nora numbers and names from code | PASS | `NORA` from `lib/team`, plan name `PRO_NAME` from `PLANS` in `lib/plans.ts`; option labels match `reply-handling-choice.tsx` word for word ("I'll check each reply first", "Let Nora run it and fill my calendar"); "ticked by default" matches `defaultChecked={handling !== "nora"}`; "a few kinds wait for you on any plan" matches `AUTOPILOT_ALWAYS_HOLDS` (`packages/shared/src/autopilot.ts`); "on Pro every reply waits" matches `auto-send.ts:22` (rule 67) |
-| No dollar figure beside Nora | PASS | no `$` amount in rendered main |
-| Each internal URL once in-sentence, no self link | PASS | `/` in-sentence once (other is the breadcrumb); `/linkedin-automation-limits` twice (CTA button + one in-sentence), the same as HEAD; no new links in this diff; no self link |
-| Every internal href resolves | PASS | gate |
-| dateModified = sitemap lastmod | PASS (N/A for Article) | no Article schema on this core page; sitemap lastmod 2026-12-17T00:00:00.000Z = `PAGES.updated` 2026-12-17 |
-| 3+ inbound links | PASS | 40+ files link here (guides, tools, /for, /alternatives, home, nav) |
-| `updated` moved only for a visible body change | PASS | new visible H3 passage and Reese line |
-| Prerendered, Organization logo, analytics in layout | PASS | gate |
-| Rater bar (90+ on all 7 dimensions) | **FAIL** | `05-rater.md` Batch 4: round 3 (fix and confirm) 90 / 93 / 86 / 88 / 87 / 90 / 80; recorded result NOT PASS; post-round-3 fixes were not re-rated |
+| H1 = title word for word | PASS | "How an AI SDR works: LinkedIn automation with your approval" (`TITLE` constant shared) |
+| Title, unchanged vs eb0be27 | PASS | 59 chars, identical |
+| Meta, unchanged vs eb0be27 | PASS | 149 chars, identical |
+| Every H2 text unchanged | PASS | Same 7 H2s. "Who does what" moved below "Nora reads your website and LinkedIn page first"; its text is unchanged, and moving a section is allowed |
+| New heading | PASS | H3 "Does Nora send messages without my approval?" under "What actually needs you". It is not an H2, and the page has no FAQ it could repeat |
+| Lede | N/A, noted | 38 words. /how-it-works is a core page, not an article under the rulebook's Structure scope. It grew from the eb0be27 lede |
+| FAQ / FAQPage / Conclusion | N/A | Not an article; no FAQ before or after. No FAQPage JSON-LD to mismatch |
+| No dashes, no emoji, banned words, Sources, competitor names | PASS | Gate PASS; my scan of `<main>` agrees |
+| Nora numbers from code | PASS | Pro plan name from `PLANS` (`PRO_NAME`), Autopilot name from `PLANS` in reply-gate, posts per week from `POST_DRAFTS_MIN`/`POST_DRAFTS_MAX` (2 to 3) in tour.ts, trial from `TRIAL_DAYS`. Removed the caps sentence instead of retyping it. Nothing retyped |
+| No dollar figure beside Nora | PASS | No `$` in body; `team.test.ts` green |
+| 3+ in-sentence internal links, home in first 30%, each URL once, no self links | PASS | In-sentence: / (lede), /guides/ideal-customer-profile-for-linkedin, /guides/ai-personalized-linkedin-messages, /linkedin-automation-limits ("Why those numbers"). The second /linkedin-automation-limits is the hero CTA button "Read the limits", and the second / is the breadcrumb. Both were there at eb0be27 and neither is body copy |
+| Inbound links 3+ | PASS | 42 source files link to /how-it-works, 8+ marketing pages in body copy |
+| `updated` moved only for a visible body change | PASS | 2026-12-15 to 2026-12-17, with a visible body change |
+| Sitemap lastmod | PASS | 2026-12-17. The page has no Article schema, so there is no dateModified to compare |
+| Prerendered, logo, analytics | PASS | Gate PASS |
+| No other public page's rendered body changed | PASS | `GateSimulator` and `ReplyGate` render only here. `TOUR_STAGES` is read only here and by /app/tutorial (in-app, not indexed). The /for/* pages and /free-linkedin-automation-tool read `YOUR_DECISIONS` through `AudSteps`, which renders only `decision.title`, and no title changed |
+
+## Rater (05-rater.md, Batch 4b): FAIL
+
+Owner direction: every body dimension 90+, judged on a rating of the final text.
+
+Last rating, round 12:
+
+| Fast | Gain | Accuracy | Flow | Voice | Title+meta | Overlap |
+|---|---|---|---|---|---|---|
+| **88** | 93 | 95 | 90 | **86** | 90 | 90 |
+
+- Answers fast is 88 and voice is 86, both under 90.
+- Fixes were made after round 12: the H3 answer now says "send on their own from those approved lines", two sentences around the internal links were rewritten, and the step 1 caveat was trimmed. The log says "applied but not re-rated". By the rulebook, an unrated fix does not pass, and the page source (21:02:56) and tour.ts (21:00:23) were last edited after round 12's findings.
+- No round in Batch 4b has every dimension at 90+ on the same text. Round 7 came closest (90/93/94/90/92/92/86), with overlap at 86.
+- The log notes that raters do not converge on this page: each round raises new items in older copy, and round 9 and round 10 asked for opposite things. That is an owner question about scope or the stopping rule. It does not waive the bar.
 
 ## Issues
-1. **Rater bar not met (blocking).** Accuracy 86, flow 88, voice 87, zero overlap 80. The rulebook allows no further rounds, so this needs an owner decision.
-2. **Accuracy 86 traces to copy outside this edit:** the gate simulator and reply-flow footer lines imply anyone can let Reese answer pricing (Autopilot only, per `plans.ts` and rule 67), and `tour.ts` stage 9 writes "autopilot" in lowercase. Fixing these means widening the scope beyond this change.
-3. **Overlap 80:** reply approval is explained in four places (decision list, new H3, step 9, reply-flow footer). The new H3 adds a fourth.
-4. The new passage's claims were checked against code and are accurate. The blocking items are the rater scores, not a factual error in the diff.
 
-Blocking: rater bar not met (Batch 4 round 3: accuracy 86, flow 88, voice 87, zero overlap 80; result NOT PASS); owner decision needed on widening scope to the pre-existing pricing/Autopilot lines and the repeated reply-approval copy.
+1. **Blocking:** last rating is 88 (answers fast) and 86 (voice), and the round 12 fixes are unrated. A fresh cold rater has to score the current rendered text at 90+ on every dimension. If a new round brings fixes, those need one more confirm.
+2. Round count is well past the rulebook's 2 rounds plus one fix-and-confirm (rounds 4 to 12 in this batch), on the owner's approval to continue. The owner may want to decide whether to cap it.
+3. Shared copy: the `tour.ts` edits also change /app/tutorial (in-app, not indexed). Tests are green, and no indexed page other than this one renders the changed fields.
+4. The lede is 38 words. That is not blocking, because the article lede rule does not cover this core page. Noted in case the owner applies it.
+
+Blocking: last rater round (12) scored answers fast 88 and voice 86, under the 90 bar, and the round 12 fixes were never re-rated; needs a fresh cold rating of the final text at 90+ on every dimension.
 STATUS: NOT READY
