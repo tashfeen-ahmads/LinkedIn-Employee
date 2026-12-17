@@ -2,6 +2,10 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-17: SEO is the 2-day focus (dashboard/ML audit lowered)
+
+Baseline: 45/50 indexed, 6 impressions at position 90, PSI 99, 0 links, no brand entity. Plan: `docs/seo/plan-2026-12-17.md`. Daily: `docs/seo/daily/2026-12-17.md`.
+
 ## 2026-12-16 (later): Batch 3 + launch funnel fixes (deployed b96c5b1)
 
 **Daily pull:** GSC and Bing 0 data (verified today; GSC says "processing data"). URL Inspection: 44 of 50 indexed. Report `docs/seo/daily/2026-12-16.md`. GA4 still not installed (owner decision pending).
