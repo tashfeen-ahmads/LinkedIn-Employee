@@ -27,7 +27,7 @@ export const SITE = {
   app: appOrigin(process.env.APP_URL),
   tagline: BRAND.tagline,
   description:
-    `Nora is an AI SDR for LinkedIn. It finds your buyers, writes each one a personal note, answers their replies and books the meetings. ${TRIAL_DAYS}-day free trial, no card.`,
+    `Nora is an AI SDR for LinkedIn. It finds your buyers, writes each a personal note, answers replies and books meetings. ${TRIAL_DAYS}-day free trial, no card.`,
   locale: "en_US",
 } as const;
 
