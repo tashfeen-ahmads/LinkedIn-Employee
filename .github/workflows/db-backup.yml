@@ -1,0 +1,59 @@
+name: Nightly database backup
+
+# Off-site copy of the production database, independent of Supabase's own
+# daily backups (owner decision 2026-12-21: no PITR, add our own copy).
+# The repo is public, so the dump is encrypted before it is stored, and only
+# the encrypted file is ever uploaded. Restore:
+#   gpg --batch --passphrase "$BACKUP_PASSPHRASE" -d nora-db-<date>.dump.gpg > nora.dump
+#   pg_restore --no-owner -d "<target db url>" nora.dump
+#
+# Secrets (set by the owner, never in code):
+#   SUPABASE_DB_URL     session pooler URI with password, from Supabase > Connect
+#   BACKUP_PASSPHRASE   long random passphrase, kept in the owner's password manager
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: postgres:17
+    steps:
+      - name: Check secrets are set
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::SUPABASE_DB_URL and BACKUP_PASSPHRASE must both be set"; exit 1
+          fi
+
+      - name: Dump and encrypt
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          apt-get update -qq && apt-get install -y -qq gnupg >/dev/null
+          f="nora-db-$(date -u +%F).dump"
+          pg_dump "$DB" --format=custom --no-owner --no-privileges \
+            --schema=le --schema=auth --file="$f"
+          test -s "$f"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
+            --symmetric --cipher-algo AES256 -o "$f.gpg" "$f"
+          shred -u "$f" || rm -f "$f"
+          ls -la "$f.gpg"
+          echo "FILE=$f.gpg" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.FILE }}
+          path: ${{ env.FILE }}
+          retention-days: 30
+          if-no-files-found: error
