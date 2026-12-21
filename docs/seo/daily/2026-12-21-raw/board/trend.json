@@ -1,0 +1,26 @@
+[
+ {
+  "date": "2026-12-17",
+  "impressions": 6,
+  "clicks": 0,
+  "avg_position": 90.3,
+  "indexed": 45,
+  "psi_home_mobile": 99
+ },
+ {
+  "date": "2026-12-19",
+  "impressions": 19,
+  "clicks": 1,
+  "avg_position": 52.2,
+  "indexed": null,
+  "psi_home_mobile": null
+ },
+ {
+  "date": "2026-12-21",
+  "impressions": 72,
+  "clicks": 1,
+  "avg_position": 61.1,
+  "indexed": 48,
+  "psi_home_mobile": 98
+ }
+]

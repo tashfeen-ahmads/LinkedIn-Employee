@@ -1,0 +1,128 @@
+[
+ {
+  "area": "Indexing",
+  "check": "Pages indexed in Google",
+  "result": "48 of 50",
+  "status": "ok",
+  "note": "2 discovered, not indexed: ai-sdr-vs-human-sdr, connection-note-checker"
+ },
+ {
+  "area": "Technical",
+  "check": "HTTP status, 50 sitemap URLs",
+  "result": "50 x 200",
+  "status": "ok",
+  "note": "No redirect chains"
+ },
+ {
+  "area": "Technical",
+  "check": "Broken internal links",
+  "result": "0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Technical",
+  "check": "Duplicate titles / descriptions / H1",
+  "result": "0 / 0 / 0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Technical",
+  "check": "Meta description over 155 chars",
+  "result": "1 (home, 160)",
+  "status": "warn",
+  "note": "Trim in next deploy"
+ },
+ {
+  "area": "Technical",
+  "check": "Images missing alt text",
+  "result": "3 (home)",
+  "status": "warn",
+  "note": "Fix in next deploy"
+ },
+ {
+  "area": "Technical",
+  "check": "Thin pages under 300 words",
+  "result": "2 (/for, /tools hubs)",
+  "status": "warn",
+  "note": "Hub pages; add intro copy"
+ },
+ {
+  "area": "Sitemap",
+  "check": "Sitemap URLs crawled / orphaned",
+  "result": "50 / 0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Internal links",
+  "check": "Click depth over 3",
+  "result": "0 pages",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Internal links",
+  "check": "Weakest linked pages",
+  "result": "artisan 2, phantombuster 3, tool-bans 3",
+  "status": "warn",
+  "note": "Add in-sentence links from related guides"
+ },
+ {
+  "area": "Speed",
+  "check": "PageSpeed mobile, home",
+  "result": "98 / 100 / 100 / 100",
+  "status": "ok",
+  "note": "Perf / A11y / Best practices / SEO"
+ },
+ {
+  "area": "Speed",
+  "check": "PageSpeed mobile, /guides/linkedin-prospecting",
+  "result": "99 / 100 / 100 / 100",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Core Web Vitals",
+  "check": "Field data (CrUX)",
+  "result": "Not enough traffic yet",
+  "status": "info",
+  "note": "Google needs real Chrome visits before field CWV exists"
+ },
+ {
+  "area": "GEO / AI",
+  "check": "robots.txt AI crawlers",
+  "result": "OAI-SearchBot, PerplexityBot, Bingbot allowed",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "GEO / AI",
+  "check": "llms.txt",
+  "result": "200",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "GEO / AI",
+  "check": "Brand known to search",
+  "result": "'nora pro' 9 impr at pos 8.6",
+  "status": "info",
+  "note": "Entity still weak; no listings beyond AlternativeTo (owner hold)"
+ },
+ {
+  "area": "Authority",
+  "check": "Bing inbound links",
+  "result": "0",
+  "status": "bad",
+  "note": "Main bottleneck; off-page on owner hold"
+ },
+ {
+  "area": "Analytics",
+  "check": "GA4 organic sessions, 7 days",
+  "result": "0",
+  "status": "info",
+  "note": "Tag live since 12-17; report mapping fixed today"
+ }
+]

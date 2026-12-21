@@ -1,0 +1,197 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.nb { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.nb h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.nb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.nb .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nb .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.nb .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.nb .big { font-family: var(--font-anthropic-serif); font-size: 2rem; font-variant-numeric: tabular-nums; }
+.nb .chg { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.nb .good { color: var(--color-ok); } .nb .badc { color: var(--color-bad); }
+.nb .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+.nb .tw { overflow-x: auto; }
+.nb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.nb th, .nb td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.nb td.n, .nb th.n { text-align: right; }
+.nb .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); }
+.nb .pill.ok { color: var(--color-ok); } .nb .pill.warn { color: var(--color-warn); } .nb .pill.bad { color: var(--color-bad); }
+.nb .chart { position: relative; min-height: 220px; }
+.nb .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); }
+.nb .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.nb ul { margin: 0; padding-left: 1.2em; } .nb li { margin-bottom: 6px; }
+</style>
+<div class="nb">
+  <header id="top">
+    <h1>Nora SDR daily SEO board</h1>
+    <p class="muted">norasdr.com · Google Search Console (28-day window), URL Inspection, site crawl, PageSpeed, Bing, GA4 · updated 2026-12-21</p>
+    <p id="takeaway">Google impressions moved from <b data-draw="t-first" data-source="kpi" data-field="first_impressions" data-row="0">—</b> to <b data-draw="t-last" data-source="kpi" data-field="impressions" data-row="0">—</b> since 12-17, and the site is now ranking for limits and prospecting searches, but almost all of it sits on page 6 to 10 because the site has no inbound links yet.</p>
+  </header>
+
+  <section class="tiles" id="kpis">
+    <div class="card" id="kpi-impr" data-embeddable>
+      <div class="muted">Impressions, last 28 days</div>
+      <div class="big dash-skeleton" data-draw="k-impr" data-source="kpi" data-field="impressions" data-row="0">—</div>
+      <div class="chg" data-draw="k-impr-chg">—</div>
+    </div>
+    <div class="card" id="kpi-pos" data-embeddable>
+      <div class="muted">Average position, last 28 days</div>
+      <div class="big dash-skeleton" data-draw="k-pos" data-source="kpi" data-field="avg_position" data-row="0">—</div>
+      <div class="chg" data-draw="k-pos-chg">—</div>
+    </div>
+    <div class="card" id="kpi-idx" data-embeddable>
+      <div class="muted">Pages indexed, of 50 in sitemap</div>
+      <div class="big dash-skeleton" data-draw="k-idx" data-source="kpi" data-field="indexed" data-row="0">—</div>
+      <div class="chg" data-draw="k-idx-chg">—</div>
+    </div>
+    <div class="card" id="kpi-clicks" data-embeddable>
+      <div class="muted">Clicks, last 28 days</div>
+      <div class="big dash-skeleton" data-draw="k-clk" data-source="kpi" data-field="clicks" data-row="0">—</div>
+      <div class="chg muted">From /tools</div>
+    </div>
+  </section>
+
+  <section class="card" id="trend-card" data-embeddable>
+    <h2>Impressions by pull date</h2>
+    <div class="chart dash-skeleton" data-draw="trend" data-source="trend"></div>
+    <p class="muted">Each point is the 28-day total on the day of the pull, so it grows as Google tests more pages.</p>
+  </section>
+
+  <section class="card" id="why">
+    <h2>Why it improved, and what is not improving</h2>
+    <ul>
+      <li><b>Improving: indexing and new rankings.</b> Batches 1 to 4 added depth to the limits and prospecting pages, IndexNow and GSC requests got the new guides crawled, and Google now shows the limits pillar for over a dozen limit questions.</li>
+      <li><b>Improving: commercial pages appear.</b> /pricing, the home page and several guides now show in the top 10 for a few searches each (brand and long tail).</li>
+      <li><b>Not improving: position on head terms.</b> "linkedin limits", "linkedin connection limit" and "linkedin prospecting" sit past position 70. The pages are fine on speed and structure; the gap is authority (zero inbound links) while off-page work is on owner hold.</li>
+      <li><b>Not improving: organic visits.</b> GA4 records no organic sessions yet, which matches one click in 28 days.</li>
+      <li><b>Next:</b> one new troubleshooting guide a day from the keyword plan, internal links into the weakest pages, home meta and alt fixes, and a decision on off-page links.</li>
+    </ul>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="pages-card" data-embeddable>
+      <h2>Pages in Google results</h2>
+      <div class="tw"><table data-source="pages" data-row-key="page">
+        <thead><tr><th data-field="page">Page</th><th class="n" data-field="impressions">Impr.</th><th class="n" data-field="clicks">Clicks</th><th class="n" data-field="position">Pos.</th></tr></thead>
+        <tbody data-draw="pages"></tbody>
+      </table></div>
+    </div>
+    <div class="card" id="queries-card" data-embeddable>
+      <h2>Search queries</h2>
+      <div class="tw"><table data-source="queries" data-row-key="query">
+        <thead><tr><th data-field="query">Query</th><th class="n" data-field="impressions">Impr.</th><th class="n" data-field="position">Pos.</th></tr></thead>
+        <tbody data-draw="queries"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="card" id="tech-card" data-embeddable>
+    <h2>Technical, speed, links, GEO and analytics checks</h2>
+    <div class="tw"><table data-source="tech" data-row-key="check">
+      <thead><tr><th data-field="area">Area</th><th data-field="check">Check</th><th data-field="result">Result</th><th data-field="status">Status</th><th data-field="note">Note</th></tr></thead>
+      <tbody data-draw="tech"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card" id="index-card" data-embeddable>
+    <h2>Pages not yet indexed</h2>
+    <div class="tw"><table data-source="index" data-row-key="page">
+      <thead><tr><th data-field="page">Page</th><th data-field="status">Google status</th></tr></thead>
+      <tbody data-draw="notidx"></tbody>
+    </table></div>
+  </section>
+</div>
+<script>
+dash.calc('kpi', {
+  title: 'Latest vs first pull',
+  description: 'Newest pull row with its change against the 12-17 baseline.',
+  inputs: ['trend'],
+  fn: (trend) => {
+    const rows = [...trend].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const f = rows[0], l = rows[rows.length - 1];
+    const lastIdx = [...rows].reverse().find(r => r.indexed != null);
+    return [{
+      date: l.date, impressions: +l.impressions, clicks: +l.clicks, avg_position: +l.avg_position,
+      indexed: lastIdx ? +lastIdx.indexed : null,
+      first_impressions: +f.impressions, first_position: +f.avg_position, first_indexed: +f.indexed,
+      impr_change: +l.impressions - +f.impressions,
+      pos_change: Math.round((+l.avg_position - +f.avg_position) * 10) / 10,
+      indexed_change: lastIdx ? +lastIdx.indexed - +f.indexed : null
+    }];
+  }
+});
+const fmt = d3.format(',');
+function kpiRow(el) {
+  const k = dash.data('kpi');
+  if (k.status !== 'ok' || !k.data.length) { el.textContent = '—'; return null; }
+  el.classList.remove('dash-skeleton');
+  return k.data[0];
+}
+dash.draw('t-first', el => { const r = kpiRow(el); if (r) { el.textContent = fmt(r.first_impressions); } });
+dash.draw('t-last', el => { const r = kpiRow(el); if (r) { el.textContent = fmt(r.impressions); } });
+dash.draw('k-impr', el => { const r = kpiRow(el); if (r) el.textContent = fmt(r.impressions); });
+dash.draw('k-pos', el => { const r = kpiRow(el); if (r) el.textContent = r.avg_position.toFixed(1); });
+dash.draw('k-idx', el => { const r = kpiRow(el); if (r) el.textContent = String(r.indexed); });
+dash.draw('k-clk', el => { const r = kpiRow(el); if (r) el.textContent = fmt(r.clicks); });
+function chg(el, v, goodIfUp, unit) {
+  el.className = 'chg';
+  if (v == null) { el.textContent = '—'; return; }
+  const good = goodIfUp ? v > 0 : v < 0;
+  el.classList.add(v === 0 ? 'muted' : (good ? 'good' : 'badc'));
+  el.textContent = (v > 0 ? '+' : '') + (unit === 'pos' ? v.toFixed(1) : fmt(v)) + ' vs 12-17';
+}
+dash.draw('k-impr-chg', el => { const k = dash.data('kpi'); chg(el, k.status === 'ok' && k.data.length ? k.data[0].impr_change : null, true); });
+dash.draw('k-pos-chg', el => { const k = dash.data('kpi'); chg(el, k.status === 'ok' && k.data.length ? k.data[0].pos_change : null, false, 'pos'); });
+dash.draw('k-idx-chg', el => { const k = dash.data('kpi'); chg(el, k.status === 'ok' && k.data.length ? k.data[0].indexed_change : null, true); });
+
+dash.draw('trend', el => {
+  const t = dash.data('trend');
+  if (t.status === 'error') { el.textContent = 'Could not load the trend.'; el.classList.remove('dash-skeleton'); return; }
+  if (t.status !== 'ok') return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const rows = t.data.map(r => ({ d: new Date(r.date + 'T00:00:00Z'), v: +r.impressions, date: r.date })).sort((a, b) => a.d - b.d);
+  const W = el.clientWidth || 600, H = 220, m = { t: 16, r: 24, b: 28, l: 40 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, r => r.d)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, r => r.v) * 1.15]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Search Console impressions at each pull date');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(rows.map(r => r.d)).tickFormat(d3.utcFormat('%b %d')))
+    .call(g => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4))
+    .call(g => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
+    .attr('d', d3.line().x(r => x(r.d)).y(r => y(r.v)));
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.selectAll('circle').data(rows).join('circle').attr('cx', r => x(r.d)).attr('cy', r => y(r.v)).attr('r', 5)
+    .style('fill', dash.colors[0])
+    .on('pointerenter', (e, r) => { tip.style('display', null).text(`${r.date}: ${fmt(r.v)} impressions`)
+      .style('left', Math.min(x(r.d), W - 160) + 'px').style('top', (y(r.v) - 36) + 'px'); })
+    .on('pointerleave', () => tip.style('display', 'none'));
+  svg.selectAll('text.lbl').data(rows).join('text').attr('class', 'lbl').attr('x', r => x(r.d)).attr('y', r => y(r.v) - 10)
+    .attr('text-anchor', 'middle').text(r => fmt(r.v));
+});
+
+function rowsTable(el, id, cols, filter) {
+  const s = dash.data(id);
+  if (s.status === 'error') { el.replaceChildren(); const tr = el.insertRow(); tr.insertCell().textContent = 'Could not load.'; return; }
+  if (s.status !== 'ok') { el.replaceChildren(); return; }
+  el.replaceChildren();
+  const data = filter ? s.data.filter(filter) : s.data;
+  if (!data.length) { const tr = el.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.textContent = 'None.'; return; }
+  for (const r of data) {
+    const tr = el.insertRow();
+    for (const c of cols) {
+      const td = tr.insertCell();
+      if (c.n) td.className = 'n';
+      if (c.pill) { const sp = document.createElement('span'); sp.className = 'pill ' + r[c.k]; sp.textContent = r[c.k]; td.append(sp); }
+      else td.textContent = r[c.k] == null ? '' : String(r[c.k]);
+    }
+  }
+}
+dash.draw('pages', el => rowsTable(el, 'pages', [{ k: 'page' }, { k: 'impressions', n: 1 }, { k: 'clicks', n: 1 }, { k: 'position', n: 1 }]));
+dash.draw('queries', el => rowsTable(el, 'queries', [{ k: 'query' }, { k: 'impressions', n: 1 }, { k: 'position', n: 1 }]));
+dash.draw('tech', el => rowsTable(el, 'tech', [{ k: 'area' }, { k: 'check' }, { k: 'result' }, { k: 'status', pill: 1 }, { k: 'note' }]));
+dash.draw('notidx', el => rowsTable(el, 'index', [{ k: 'page' }, { k: 'status' }], r => !r.indexed));
+</script>

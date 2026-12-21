@@ -1,0 +1,1 @@
+{"title": "Search Console totals by pull date", "description": "28-day GSC totals, indexed count and home PSI at each daily pull.", "source": {"kind": "file", "url": "/_blob/fa2dd626fef973f171a2685f4918739e", "name": "trend.json", "format": "json"}, "updated": {"at": "2026-12-21T13:11:19Z", "by": "Claude"}, "fixed": true}
