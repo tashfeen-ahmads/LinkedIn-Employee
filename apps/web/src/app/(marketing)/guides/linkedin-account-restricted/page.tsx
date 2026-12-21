@@ -255,6 +255,10 @@ export default function Page() {
         columns={["What it is", "First action", "Typical duration"]}
         rows={DECISION}
       />
+      <p>
+        No notice at all, just requests that will not go through? That is often not a restriction, and our guide to a{" "}
+        <Link href="/guides/linkedin-connection-request-not-sending">LinkedIn connection request not sending</Link> sorts out the other causes first.
+      </p>
       <p>Each notice in more detail:</p>
 
       <h3 id="weekly-limit-notice">&quot;You&apos;ve reached the weekly invitation limit&quot;</h3>

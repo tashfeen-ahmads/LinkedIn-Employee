@@ -330,7 +330,8 @@ export default function Page() {
       <p>
         After you withdraw an invitation, LinkedIn will not let you invite the same person again for up to
         three weeks. An invitation that is left alone instead expires after six months and can be sent
-        again once it has gone, as covered above.
+        again once it has gone, as covered above. A request to that person inside the lockout simply fails, which is
+        one of the causes in our guide to a <Link href="/guides/linkedin-connection-request-not-sending">LinkedIn connection request not sending</Link>.
       </p>
       <p>
         Both rules answer a question that rarely needs asking. Somebody who saw your invitation for{" "}

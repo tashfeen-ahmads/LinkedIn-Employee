@@ -240,7 +240,9 @@ export default function Page() {
       </ol>
       <p>
         Third-party guides quote the banner in slightly different words, some with a date after which you can send again;
-        LinkedIn does not publish the text, so go by what your own account shows.
+        LinkedIn does not publish the text, so go by what your own account shows. If requests fail with no banner at
+        all, our guide to a <Link href="/guides/linkedin-connection-request-not-sending">LinkedIn connection request not sending</Link> matches
+        the other causes to their fixes.
       </p>
       <h3 id="check-sent">How to check what you have sent in the last seven days</h3>
       <p>
