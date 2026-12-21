@@ -2,6 +2,12 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-21: Daily board, new guide, DB hygiene (deployed e20a06c)
+
+**Daily board:** https://claude.ai/artifact/FPbFEJQ8cVLxtaERiP1ALb, report `docs/seo/daily/2026-12-21.md`. GSC 28d: 72 impr (12-17: 6), 1 click, pos 61.1 (90.3). Indexed 48/50 (ai-sdr-vs-human-sdr, connection-note-checker still discovered-not-indexed). Crawl clean (0 broken, 0 orphans, depth <=3). PSI mobile 98-99. Bing links 0. GA4 mapped in claude-seo (properties/570765177), 0 organic sessions. Bottleneck still authority.
+**New URL (1/day guardrail):** /guides/linkedin-connection-request-not-sending, "LinkedIn connection request not sending? 9 causes and fixes", ~2,170 words, 9-cause table, own flow figure (Gc1RequestFlow), 6 FAQ. Rater r3 91/93/94/90/92/95/97, gatekeeper READY. In-sentence links added from weekly-invitation-limit, withdraw-pending, account-restricted (updated 12-21). Home meta 160 to 146 chars. Live: 200, self canonical, index/follow, in sitemap, OG 200. IndexNow 200 (5 URLs). GSC Request indexing pending quota (Lori first).
+**Next candidates:** message-someone-without-connecting, what-is-an-ai-sdr, linkedin-reply-rate (clusters file). Weak-inlink pages: alternatives/artisan, phantombuster, tool-bans.
+
 ## 2026-12-17: SEO is the 2-day focus (dashboard/ML audit lowered)
 
 Baseline: 45/50 indexed, 6 impressions at position 90, PSI 99, 0 links, no brand entity. Plan: `docs/seo/plan-2026-12-17.md`. Daily: `docs/seo/daily/2026-12-17.md`.
