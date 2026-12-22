@@ -2,6 +2,16 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-22: new guide, figures on four pages, Scout learns from outcomes (prepared, see git for the deploy)
+
+- Report `daily/2026-12-22.md`: 125 impressions, 1 click, position 62.2. Data ends 12-19.
+- New: `/guides/message-someone-on-linkedin-without-connecting` (rater: accuracy 88 to 95, flow 87 to 93; gate READY).
+- Figure plus one body gap: withdraw-pending, linkedin-automation-limits, pricing, linkedin-prospecting. Gate READY.
+- Corrected: event attendees cannot message each other unless connected (weekly limit guide); Nora does like and comment (prospecting guide).
+- Worker: CLAUDE.md rule 81, the learned send order.
+- After the deploy: IndexNow for the 7 URLs and /guides; GSC Request indexing for the new guide, connection-request-not-sending, ai-sdr-vs-human-sdr, connection-note-checker (after Lori).
+- Queue: pricing says Pro users "approve every message" but follow-ups send on their own; 12 og images over 80 KB; figures for the other pages in `media-audit-2026-12-22.md`; `OPENAI_API_KEY` GitHub secret for the agent evals.
+
 ## 2026-12-21: Daily board, new guide, DB hygiene (deployed e20a06c)
 
 **Daily board:** https://claude.ai/artifact/FPbFEJQ8cVLxtaERiP1ALb, report `docs/seo/daily/2026-12-21.md`. GSC 28d: 72 impr (12-17: 6), 1 click, pos 61.1 (90.3). Indexed 48/50 (ai-sdr-vs-human-sdr, connection-note-checker still discovered-not-indexed). Crawl clean (0 broken, 0 orphans, depth <=3). PSI mobile 98-99. Bing links 0. GA4 mapped in claude-seo (properties/570765177), 0 organic sessions. Bottleneck still authority.
