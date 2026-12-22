@@ -214,14 +214,8 @@ export default function LimitsPage() {
               name={BRAND.name}
               rows={DAILY_ROWS}
               max={CITED_DAILY.profileViews[1]}
-              caption={`Actions a day. The ranges are commonly cited estimates, not LinkedIn figures. For requests the week binds first: ${BRAND.name} never sends more than ${PUBLIC_LIMITS.invitesPerWeek} invitations in seven days.`}
+              caption={`Actions a day. The ranges are commonly cited estimates, not LinkedIn figures. ${BRAND.name}'s ${PUBLIC_LIMITS.invitesPerDayMax} is the most a fully warmed account can send on one day, not a daily pace: the limit of ${PUBLIC_LIMITS.invitesPerWeek} in any seven days averages ${WEEKDAY_AVERAGE} a day over a five-day week.`}
             />
-            <p>
-              The monthly row is the weekly figure carried across a month: {PUBLIC_LIMITS.invitesPerWeek}{" "}
-              a week over 52 weeks, divided by 12, is about {MONTHLY_AVERAGE} a month. LinkedIn
-              publishes no monthly number of its own, so any monthly figure you read elsewhere is the
-              same arithmetic.
-            </p>
             <p>
               One figure is above the usual guidance on purpose: a fully warmed account may send up
               to {PUBLIC_LIMITS.invitesPerDayMax} invitations on a single day. It cannot keep that
@@ -233,6 +227,12 @@ export default function LimitsPage() {
               {(20 * 5 * 52).toLocaleString("en-US")} invitations, reaches far more people than one
               that runs for six weeks at 50, about {(50 * 5 * 6).toLocaleString("en-US")}, and then
               loses the account.
+            </p>
+            <p>
+              The monthly row is the weekly figure carried across a month: {PUBLIC_LIMITS.invitesPerWeek}{" "}
+              a week over 52 weeks, divided by 12, is about {MONTHLY_AVERAGE} a month. LinkedIn
+              publishes no monthly number of its own, so any monthly figure you read elsewhere is the
+              same arithmetic.
             </p>
             <p>
               Under a rolling seven days, each invitation stops counting a week after it was sent, so

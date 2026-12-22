@@ -199,10 +199,11 @@ export default function Page() {
       <p>
         For your best-fit people, a useful comment on something they posted, a few days before the invitation, turns a stranger
         into a name they have seen. It also gives the note something true to refer to. Keep it real: a comment that only exists
-        to set up a pitch reads as exactly that. Nora does this too while a campaign is running. It likes recent
-        posts by the people in that campaign, starting with those who accepted, and leaves a short comment when a post says
-        enough to respond to. Likes and comments are on by default, and each has its own off switch. Nora can also view a
-        profile shortly before the invitation, a lighter version of the same courtesy.
+        to set up a pitch reads as exactly that. Nora likes and comments too while a
+        campaign is running, but it does not time them to land before an invitation. It likes recent posts by the people in
+        that campaign, starting with those who accepted, and leaves a short comment when a post says enough to respond to.
+        Likes and comments are on by default, and each has its own off switch. What Nora can do shortly before an invitation
+        is view the person&rsquo;s profile, a lighter version of the same courtesy.
       </p>
 
       <h3 id="inmail">InMail: for the few, not the many</h3>
@@ -550,7 +551,8 @@ export default function Page() {
           list.
         </li>
         <li>
-          <strong>Open the profiles you plan to invite.</strong> Drop anyone who has changed job or does not fit.
+          <strong>Open the profiles you plan to invite.</strong> Drop anyone whose current role or company no longer
+          fits.
         </li>
         <li>
           <strong>Send the day&rsquo;s invitations.</strong> Spread them across your working hours.

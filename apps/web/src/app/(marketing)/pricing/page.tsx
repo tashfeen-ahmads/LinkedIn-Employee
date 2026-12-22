@@ -261,8 +261,9 @@ export default function PricingPage() {
             everything, free, for good.
           </p>
           <p className="pr-explain">
-            {PRO.name} is the plan for people who want to approve every reply and confirm every meeting themselves. It
-            costs ${PRO.monthly} a month, or ${PRO.yearly.toLocaleString("en-US")} a year.
+            {PRO.name} is the plan for people who want to approve every reply and confirm every meeting themselves.{" "}
+            {BRAND.name} still writes the notes, the follow-ups and the reply drafts. A question about your prices waits
+            for you, and nothing syncs to a CRM. It costs ${PRO.monthly} a month, or ${PRO.yearly.toLocaleString("en-US")} a year.
           </p>
           <WhoDoesWhat
             label="Which steps Nora does and which you approve on the Pro and Autopilot plans, from first note to CRM"
