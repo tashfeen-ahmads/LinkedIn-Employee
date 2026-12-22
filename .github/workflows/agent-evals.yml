@@ -1,0 +1,47 @@
+name: Agent evals
+
+# The two evals call the real model and cost money, so they run weekly and on
+# demand, never on a push. Without the OPENAI_API_KEY secret the job says so
+# and scores nothing. Every case in packages/agents/evals is synthetic.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Is there a key?
+        id: key
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::warning::OPENAI_API_KEY is not set in the repository secrets. No eval ran."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.key.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile && pnpm --filter @le/shared build
+      - name: Reese, may a machine answer this?
+        if: steps.key.outputs.present == 'true'
+        run: pnpm --filter @le/agents eval:classify
+      # Runs even when the first eval fails, so one bad number never hides the other.
+      - name: Scout, would this person buy?
+        if: ${{ !cancelled() && steps.key.outputs.present == 'true' }}
+        run: pnpm --filter @le/agents eval:fit
