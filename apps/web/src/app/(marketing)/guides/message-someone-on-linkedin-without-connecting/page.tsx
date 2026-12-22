@@ -30,7 +30,7 @@ const ROUTES = [
   },
   {
     label: "Open Profile message",
-    values: ["Any account, if the other person has Premium and switched the setting on", "Free, no InMail credit", "Limited on a free plan, number not published"],
+    values: ["Any account, if the other person has Premium and switched the setting on", "Free, no InMail credit", "Limited, number not published"],
   },
   {
     label: "Group message request",
@@ -62,11 +62,11 @@ const PATHWAY: readonly Gc1FlowStep[] = [
     otherwise: "No: go to 3.",
   },
   {
-    question: "Do they have Premium with Open Profile on?",
+    question: "Do they have Premium, and might Open Profile be on?",
     stopWhen: "Yes",
-    cause: "message them from their profile.",
-    fix: "free, no InMail credit.",
-    otherwise: "No, or you can’t tell: go to 4.",
+    cause: "try to message them from their profile.",
+    fix: "free if the setting is on. If LinkedIn asks for a credit or an upgrade, go to 4.",
+    otherwise: "No: go to 4.",
   },
   {
     question: "Do you have a note left this month?",
@@ -120,6 +120,10 @@ export default function Page() {
       path={PATH}
       lede="Yes, you can message someone on LinkedIn without connecting first. Put a note on a connection request, write to them free if their Open Profile is on, send a message request if you share a group or an employer, or pay for InMail. Which one works depends on your plan, their settings and what the two of you already have in common."
       faq={FAQ}
+      cta={{
+        title: "Let Nora send the connection requests",
+        text: "It finds the people, sends connection requests with a note while your account has one left, and messages people once they accept. It does not send InMail or message requests.",
+      }}
       conclusion={
         <p>
           Look for what you share before you look for a way to pay. A common employer or group gets you a free message
@@ -160,7 +164,7 @@ export default function Page() {
         steps={PATHWAY}
         actionLabel="Cost"
         tone="route"
-        caption="Stop at the first yes. The free routes come first, and InMail waits until the end because it is the only one that costs money."
+        caption="Stop at the first yes that works. If that route is blocked, go on to the next question. The free routes come first, and InMail waits until the end because it is the only one that costs money."
       />
 
       <h2 id="note">Send a connection request with a note</h2>
@@ -249,7 +253,7 @@ export default function Page() {
 
       <h3 id="events">Why the event route stopped working</h3>
       <p>
-        Plenty of advice still tells you to join a LinkedIn event and message the other attendees. That has closed. As of
+        Plenty of advice still tells you to join a LinkedIn event and message the other attendees. That no longer works. As of
         December 2026,{" "}
         <a href={LI_EVENTS} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s page on messaging event attendees</a>{" "}
         says an attendee can privately message only the attendees they are already connected to, and can no longer send a
@@ -262,8 +266,9 @@ export default function Page() {
       <h2 id="inmail">Send an InMail</h2>
       <p>
         InMail is LinkedIn&rsquo;s paid way to write to someone you have no link with. You need a paid plan, and each
-        message uses a credit. Plans include between 5 and 50 credits a month, and our page on{" "}
-        <Link href="/linkedin-automation-limits">LinkedIn limits by account type</Link> lists them plan by plan.
+        message uses a credit. The plans LinkedIn lists include between 5 and 50 credits a month, and our page on{" "}
+        <Link href="/linkedin-automation-limits">LinkedIn limits by account type</Link> has the figures for the main
+        ones. If the person accepts, declines or answers within 90 days, you get the credit back.
       </p>
       <p>
         On a computer, open the profile, click <strong>More</strong>, then <strong>Message</strong> followed by their name.

@@ -297,7 +297,7 @@ export default function Page() {
         longer works: as of December 2026, LinkedIn&rsquo;s page on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a570508" rel="nofollow noopener" target="_blank">messaging event attendees</a>{" "}
         says an attendee can message only the attendees they are already connected to, and only the organizer can write to
-        the rest. A member of a group you share can still get a message request from you, and our guide on{" "}
+        the rest. A member of a group you share can still get a message request from you, unless they have opted out, and our guide on{" "}
         <Link href="/guides/message-someone-on-linkedin-without-connecting">how to message someone on LinkedIn without connecting</Link>{" "}
         shows how. Keep it for people you have a real reason to write to. Sent in volume, it is a stranger&rsquo;s message
         arriving uninvited, which is the reaction LinkedIn&rsquo;s triggers are built around.

@@ -103,6 +103,7 @@ export function ArticleLayout({
   faq,
   conclusion,
   aside,
+  cta,
   children,
 }: {
   path: string;
@@ -116,6 +117,11 @@ export function ArticleLayout({
   conclusion: React.ReactNode;
   /** Something interactive or visual beside the opening, e.g. a tool. */
   aside?: React.ReactNode;
+  /**
+   * The closing offer in this page's own words, where "Let Nora run this"
+   * would claim something the page describes and Nora does not do.
+   */
+  cta?: { title: string; text: string };
   children: React.ReactNode;
 }) {
   const page = contentAt(path);
@@ -228,7 +234,7 @@ export function ArticleLayout({
 
           <div className="article-body">{children}</div>
 
-          {COMMERCIAL.has(page.kind) ? null : <ArticleCta />}
+          {COMMERCIAL.has(page.kind) ? null : <ArticleCta copy={cta} />}
 
           {faq?.length ? (
             <section className="article-faq" aria-labelledby="article-faq-heading">
@@ -279,7 +285,15 @@ export function ArticleLayout({
  * fold on pages where the reader came to choose a tool; after the body on
  * guides, where they came to learn something first.
  */
-function ArticleCta({ compact = false, hero = false }: { compact?: boolean; hero?: boolean }) {
+function ArticleCta({
+  compact = false,
+  hero = false,
+  copy,
+}: {
+  compact?: boolean;
+  hero?: boolean;
+  copy?: { title: string; text: string };
+}) {
   // Three looks for one offer: a quiet card in the light body, a glass panel
   // in a tool's dark opening, and a small dark band after a guide.
   const look = hero ? " is-hero hm-glass" : compact ? " is-compact" : " nx-dark";
@@ -287,12 +301,12 @@ function ArticleCta({ compact = false, hero = false }: { compact?: boolean; hero
     <div className={`article-cta${look}`}>
       <div>
         <p className="article-cta-title">
-          {compact ? `Try Nora free for ${TRIAL_DAYS} days` : "Let Nora run this for you"}
+          {compact ? `Try Nora free for ${TRIAL_DAYS} days` : (copy?.title ?? "Let Nora run this for you")}
         </p>
         <p className="article-cta-text">
           {compact
             ? "No card. You approve who it reaches, what they read and the launch."
-            : `It finds the people, writes one note per person and paces the sending inside these limits. ${TRIAL_DAYS}-day free trial, no card.`}
+            : `${copy?.text ?? "It finds the people, writes one note per person and paces the sending inside these limits."} ${TRIAL_DAYS}-day free trial, no card.`}
         </p>
       </div>
       <div className="article-cta-actions">
