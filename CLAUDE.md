@@ -2808,6 +2808,32 @@ tests that were verified by deliberately breaking the code.
     have approved strategies and campaigns, so they see the offer and the
     Needs you row.
 
+81. **The queue goes out in the order outcomes taught it.** Until 22 Dec 2026
+    nothing Nora sent ever changed what it did next: queues went oldest
+    first, and 3,700 answered-or-not invitations were read by no code.
+    `learnOrder` (`packages/shared/src/learned-order.ts`, pure) counts
+    acceptance per kind of profile (headline length, about text, company,
+    fit 90+), each person against **their own campaign's rate**, shrunk
+    toward no difference. Backtest, trained before 14 Nov and tested on the
+    next 1,500: the third ranked last accepted 18.0% against 23.7% and
+    24.7%, and the third ranked first replied 7.3% against 2.2%. The same
+    split tested after 25 Nov looks better and is not quoted: five accounts
+    were disconnected on 14 Dec, and an acceptance nobody could see reads as
+    a refusal.
+
+    *It orders, and nothing else.* Nobody is added, dropped, rescored or
+    sent past a cap; `linkedin-action.ts` still decides every send. Every
+    fourth place goes to whoever has waited longest (`OLDEST_EVERY`), so
+    nobody waits for ever and a wrong lesson can be unlearned. A warm-up
+    campaign applies it to who is viewed; warmed people still go by whose
+    window closes first.
+
+    *Too little, or unreadable, means oldest first.* Under
+    `MIN_OUTCOMES_TO_LEARN`, or on any read error, the queue is what it was.
+    The worker (`apps/worker/src/learned-order.ts`) learns once a day in
+    memory, from every workspace together, and keeps only rates per kind of
+    profile (rule 15).
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the
@@ -2876,8 +2902,9 @@ and the mutation no longer matches — fix the mutation, or it silently stops
 checking anything.
 
 The classification eval (`packages/agents/evals/`) costs money and needs an API
-key, so it is not in CI and **has not been run yet**. Run it before the first
-live campaign and record the number in its README.
+key, so it is not in CI and **has not been run yet**. The "Agent evals" workflow
+(`.github/workflows/agent-evals.yml`) runs both evals weekly and on demand once
+the `OPENAI_API_KEY` repository secret exists; record the number in its README.
 
 ## Known gaps
 

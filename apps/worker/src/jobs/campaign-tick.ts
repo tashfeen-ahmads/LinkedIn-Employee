@@ -34,6 +34,7 @@ import { outreachPause } from "../platform.js";
 import { heldForCopy } from "../pitch.js";
 import { INVITE_FOLLOW_MS, WARM_FOLLOW_SPAN_MS, WARM_MARGIN_MS, viewFitsToday } from "../warm.js";
 import { lastInviteAt } from "../pace.js";
+import { inLearnedOrder, ORDER_POOL } from "../learned-order.js";
 import { workspaceEntitlement } from "../billing.js";
 
 /**
@@ -636,7 +637,7 @@ async function enqueueWarmUps(
 
   const { data: pool } = await db
     .from("campaign_prospects")
-    .select("id, warmed_at, next_action_at")
+    .select("id, prospect_id, warmed_at, next_action_at")
     .eq("campaign_id", campaign.id)
     .eq("status", "queued")
     .order("created_at")
@@ -654,16 +655,18 @@ async function enqueueWarmUps(
      * path gives: the in-memory double cannot model that filter faithfully,
      * and a query the tests cannot reproduce is a query nothing checks.
      */
-    .limit((budget + pendingOnCampaign) * 4);
+    .limit(Math.max((budget + pendingOnCampaign) * 4, ORDER_POOL));
 
-  const waiting = (pool ?? [])
+  const viewable = (pool ?? [])
     .filter((row) => !warmStillCounts(row.warmed_at, now))
     // A view already waiting to run is already bought.
     .filter((row) => !inFlight.warms.has(row.id))
     // Somebody held back on their own refusal is not viewed for an invitation
     // that cannot follow until the hold ends.
-    .filter((row) => !row.next_action_at || !(Date.parse(row.next_action_at) > now.getTime()))
-    .slice(0, budget);
+    .filter((row) => !row.next_action_at || !(Date.parse(row.next_action_at) > now.getTime()));
+  // Who is looked at decides who is invited, so the learned order applies here
+  // on a warm-up campaign (rule 81).
+  const waiting = (await inLearnedOrder(db, viewable, budget, now)).slice(0, budget);
   if (!waiting.length) return { enqueued: 0, reason: null };
 
   /*
@@ -801,7 +804,7 @@ async function enqueueInvites(
     .from("campaign_prospects")
     // `warmed_at` is read, not just tested for null: a view older than the
     // warm-up window bought nothing that is still there to spend.
-    .select("id, next_action_at, warmed_at")
+    .select("id, prospect_id, next_action_at, warmed_at")
     .eq("campaign_id", campaign.id)
     .eq("status", "queued")
     // Oldest first, and the same order every run, so a person held back past
@@ -818,7 +821,7 @@ async function enqueueInvites(
     // their own and are filtered out below. Taking exactly `budget` rows first
     // would let a handful of held prospects fill the whole allowance and send
     // nobody. Widened by what is already queued, which is filtered out too.
-    .limit((budget + campaignInFlight) * 4);
+    .limit(Math.max((budget + campaignInFlight) * 4, ORDER_POOL));
 
   // A prospect LinkedIn refused *about them* — "already invited recently" —
   // carries its own wait. Filtered here rather than in the query because the
@@ -837,7 +840,7 @@ async function enqueueInvites(
   const stale = campaign.warm_up && !probing
     ? (waiting ?? []).filter((row) => !warmStillCounts(row.warmed_at, now)).length
     : 0;
-  const queued = (waiting ?? [])
+  const ready = (waiting ?? [])
     // Already on its way. Its job holds the id, so enqueueing it again would
     // be declined anyway — but only after it had taken a slot in this run's
     // budget that a new invitation should have had.
@@ -853,8 +856,9 @@ async function enqueueInvites(
     // room when two are ready at once.
     .sort((a, b) =>
       campaign.warm_up && !probing ? Date.parse(a.warmed_at ?? "") - Date.parse(b.warmed_at ?? "") || 0 : 0,
-    )
-    .slice(0, budget);
+    );
+  // Sent cold, nothing is about to expire, so the learned order decides (rule 81).
+  const queued = (campaign.warm_up && !probing ? ready : await inLearnedOrder(db, ready, budget, now)).slice(0, budget);
   if (!queued.length) {
     return {
       enqueued: 0,

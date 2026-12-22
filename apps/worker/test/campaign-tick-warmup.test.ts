@@ -247,4 +247,37 @@ describe("a warm that has gone stale", () => {
     expect(invites(added), "a fresh warm was not invited on").toHaveLength(1);
     expect(warmUps(added), "re-warmed somebody already warm").toHaveLength(0);
   });
+
+  it("looks first at the kind of person who accepts, not the oldest (rule 81)", async () => {
+    // One invitation left today and two people waiting: the older has the kind
+    // of profile that rarely accepts, the newer the kind that does.
+    const db = harness();
+    db.find("campaigns", { id: CAMPAIGN })!.daily_invite_cap = 1;
+    const long = "x".repeat(120);
+    const sent = Array.from({ length: 800 }, (_, i) => i);
+    db.seed("prospects", [
+      { id: "p-1", headline: "Owner", about: null, company: null, fit_score: 70 },
+      { id: "p-2", headline: long, about: null, company: null, fit_score: 70 },
+      ...sent.map((i) => ({ id: `h-${i}`, headline: i < 400 ? long : "Owner", about: null, company: null, fit_score: 70 })),
+    ]);
+    const mine = db.find("campaign_prospects", { id: "cp-1" })!;
+    db.seed("campaign_prospects", [
+      { ...mine, created_at: "2026-09-20T00:00:00Z" },
+      { ...mine, id: "cp-2", prospect_id: "p-2", created_at: "2026-09-21T00:00:00Z" },
+      ...sent.map((i) => ({
+        id: `sent-${i}`,
+        workspace_id: WORKSPACE,
+        campaign_id: "old-campaign",
+        prospect_id: `h-${i}`,
+        status: "closed",
+        invited_at: "2026-09-05T10:00:00Z",
+        accepted_at: i % 400 < (i < 400 ? 120 : 40) ? "2026-09-06T10:00:00Z" : null,
+      })),
+    ]);
+    const { queues, added } = fakeQueues();
+
+    await runCampaignTick(db.asDb(), queues, NOW);
+
+    expect(warmUps(added).map((job) => job.data.campaignProspectId)).toEqual(["cp-2"]);
+  });
 });
