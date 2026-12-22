@@ -280,7 +280,9 @@ export default function Page() {
         1,900. LinkedIn&rsquo;s own{" "}
         <a href="https://business.linkedin.com/sales-solutions/resources/improve-inmail-response-rates/keep-readability-in-mind" rel="nofollow noopener" target="_blank">InMail writing advice</a>{" "}
         suggests 50 to 75 words and warns that phones cut subject lines at 30 to 40 characters, so the
-        real limit is far below the one in the box.
+        real limit is far below the one in the box. InMail is also only one of the ways to{" "}
+        <Link href="/guides/message-someone-on-linkedin-without-connecting">message someone on LinkedIn without connecting</Link>,
+        and the others are free.
       </p>
       <p>
         <strong>Message ads.</strong> Sponsored messages bought through LinkedIn&rsquo;s ad tools follow the{" "}

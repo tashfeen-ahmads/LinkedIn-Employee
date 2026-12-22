@@ -7060,6 +7060,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 .article-body .gc1-flow-q { margin: 0; display: flex; gap: var(--space-2); align-items: flex-start; font-weight: 600; color: var(--text); line-height: 1.45; }
 .gc1-flow-n { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: var(--radius-pill); background: var(--accent-2); color: var(--surface-raised); font-size: 0.875rem; font-weight: 700; }
 .gc1-flow-stop { grid-row: span 2; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--warning); border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.gc1-flow.is-route .gc1-flow-stop { border-left-color: var(--accent); }
 .article-body .gc1-flow-cause, .article-body .gc1-flow-fix { margin: 0; font-size: 0.9375rem; line-height: 1.5; }
 .article-body .gc1-flow-next { margin: 0; padding-left: 2.1rem; font-size: 0.875rem; color: var(--text-muted); }
 @media (max-width: 640px) {
