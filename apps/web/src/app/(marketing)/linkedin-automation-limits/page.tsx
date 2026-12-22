@@ -5,6 +5,7 @@ import { PAGES, PUBLIC_LIMITS, pageMeta } from "@/lib/site";
 import { Faq, Glance, PageHero } from "@/components/marketing";
 import { CompareTable } from "@/components/article";
 import { WarmupRamp } from "@/components/diagrams";
+import { DailyRanges, type DailyRange } from "@/components/seo/media-figures";
 import { Forecast } from "@/components/forecast";
 import { formatDate } from "@/lib/format";
 import { BRAND, FREE_NOTES_PER_MONTH, LINKEDIN_LIMITS } from "@le/shared";
@@ -75,21 +76,41 @@ const FAQ = [
   },
 ];
 
+/** The commonly cited daily ranges, said once: the table and the drawn figure both read them. */
+const CITED_DAILY = { invites: [20, 25], messages: [50, 100], profileViews: [80, 150] } as const;
+const range = ([low, high]: readonly [number, number]) => `${low} to ${high}`;
+
 /** The table: the industry's figures beside ours, ours read from the constants. */
 const LIMIT_ROWS = [
   {
     label: "Connection requests a day",
-    values: ["20 to 25", `${PUBLIC_LIMITS.invitesPerDayStart} rising to ${PUBLIC_LIMITS.invitesPerDayMax}`],
+    values: [range(CITED_DAILY.invites), `${PUBLIC_LIMITS.invitesPerDayStart} rising to ${PUBLIC_LIMITS.invitesPerDayMax}`],
   },
   { label: "Connection requests a week", values: ["100 to 200", `${PUBLIC_LIMITS.invitesPerWeek}`] },
   { label: "Connection requests a month", values: ["About 430 to 870", `About ${MONTHLY_AVERAGE} on average`] },
-  { label: "Messages a day", values: ["50 to 100", `${PUBLIC_LIMITS.messagesPerDay}`] },
-  { label: "Profile views a day", values: ["80 to 150", `${LINKEDIN_LIMITS.profileViewsPerDay}`] },
+  { label: "Messages a day", values: [range(CITED_DAILY.messages), `${PUBLIC_LIMITS.messagesPerDay}`] },
+  { label: "Profile views a day", values: [range(CITED_DAILY.profileViews), `${LINKEDIN_LIMITS.profileViewsPerDay}`] },
   { label: "Warm-up before full volume", values: ["2 to 4 weeks", `${PUBLIC_LIMITS.warmupWeeks} weeks`] },
   {
     // A warning, not a cap: nothing stops sending at this rate, it raises an alert.
     label: "Healthy acceptance rate",
     values: ["Above 30%", `Alert below ${PUBLIC_LIMITS.healthyAcceptance}%`],
+  },
+];
+
+const DAILY_ROWS: readonly DailyRange[] = [
+  {
+    label: "Connection requests",
+    cited: CITED_DAILY.invites,
+    cap: [PUBLIC_LIMITS.invitesPerDayStart, PUBLIC_LIMITS.invitesPerDayMax],
+    capText: `${PUBLIC_LIMITS.invitesPerDayStart} rising to ${PUBLIC_LIMITS.invitesPerDayMax}`,
+  },
+  { label: "Messages", cited: CITED_DAILY.messages, cap: PUBLIC_LIMITS.messagesPerDay, capText: `${PUBLIC_LIMITS.messagesPerDay}` },
+  {
+    label: "Profile views",
+    cited: CITED_DAILY.profileViews,
+    cap: LINKEDIN_LIMITS.profileViewsPerDay,
+    capText: `${LINKEDIN_LIMITS.profileViewsPerDay}`,
   },
 ];
 
@@ -175,10 +196,25 @@ export default function LimitsPage() {
         <div className="container mk-article-grid">
           <section className="mk-article-block">
             <h2 className="mk-h2-sm">The LinkedIn connection request limit, and the other numbers</h2>
+            <p>
+              Yes, LinkedIn limits the number of connection requests you can send. It also limits the
+              number of connections you can have, and the two are easy to mix up. The request limit
+              covers invitations you send, and LinkedIn does not publish the number. The{" "}
+              <a href="#connection-cap">connection cap</a> covers people already in your network, and
+              it is {CONNECTION_CAP.toLocaleString("en-US")}. The table below is about the first one,
+              along with messages and profile views.
+            </p>
             <CompareTable
               caption={`Commonly cited figures, and what ${BRAND.name} does`}
               columns={["Commonly cited as safe", `What ${BRAND.name} enforces`]}
               rows={LIMIT_ROWS}
+            />
+            <DailyRanges
+              label="Commonly cited daily ranges for LinkedIn requests, messages and profile views, with the cap Nora sets for each"
+              name={BRAND.name}
+              rows={DAILY_ROWS}
+              max={CITED_DAILY.profileViews[1]}
+              caption={`Actions a day. The ranges are commonly cited estimates, not LinkedIn figures. For requests the week binds first: ${BRAND.name} never sends more than ${PUBLIC_LIMITS.invitesPerWeek} invitations in seven days.`}
             />
             <p>
               The monthly row is the weekly figure carried across a month: {PUBLIC_LIMITS.invitesPerWeek}{" "}
@@ -309,7 +345,7 @@ export default function LimitsPage() {
           </section>
 
           <section className="mk-article-block">
-            <h2 className="mk-h2-sm">The 30,000 connection cap</h2>
+            <h2 className="mk-h2-sm" id="connection-cap">The 30,000 connection cap</h2>
             <p>
               There is one hard number LinkedIn does publish. As of December 2026,{" "}
               <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">

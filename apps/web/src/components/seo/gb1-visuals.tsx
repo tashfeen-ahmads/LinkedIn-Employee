@@ -54,9 +54,9 @@ export interface Gb1Step {
  * whose gaps grow (the follow-up sequence page). Vertical on every screen, so it
  * needs no phone fallback and labels never collide.
  */
-export function Gb1Timeline({ label, steps }: { label: string; steps: readonly Gb1Step[] }) {
+export function Gb1Timeline({ label, steps, alt }: { label: string; steps: readonly Gb1Step[]; alt?: string }) {
   return (
-    <figure className="gb1-figure">
+    <figure className="gb1-figure" aria-label={alt}>
       <figcaption className="gb1-caption">{label}</figcaption>
       <ol className="gb1-timeline">
         {steps.map((step) => (

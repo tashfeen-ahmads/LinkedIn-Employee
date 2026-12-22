@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArticleLayout, articleMeta, Callout, CompareTable } from "@/components/article";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { Gb1Summary, Gb1Timeline, type Gb1Step } from "@/components/seo/gb1-visuals";
+import { ClickPath, type PathRow } from "@/components/seo/media-figures";
 import { LINKEDIN_LIMITS } from "@le/shared";
 
 const PATH = "/guides/withdraw-pending-linkedin-invitations";
@@ -53,6 +54,12 @@ const LIFE: readonly Gb1Step[] = [
     body: <p>It no longer shows as pending, and you can send a new one at once.</p>,
     tone: "end",
   },
+];
+
+/** LinkedIn Help a568295, re-read 22 December 2026; the numbered lists below say the same in full. */
+const CLICK_PATH: readonly PathRow[] = [
+  { where: "On desktop", steps: ["My Network", "Manage, or Show all", "Sent tab", "Withdraw, then confirm"] },
+  { where: "In the app", steps: ["My Network", "Invitations", "Sent tab", "Withdraw, then confirm"] },
 ];
 
 const FAQ = [
@@ -153,6 +160,11 @@ export default function Page() {
       </p>
 
       <h2 id="how-to">How to withdraw pending LinkedIn invitations, on desktop and mobile</h2>
+      <ClickPath
+        label="Steps to withdraw a LinkedIn invitation on desktop and in the app, from My Network to the Sent tab"
+        rows={CLICK_PATH}
+        caption="One at a time. LinkedIn has no bulk option."
+      />
       <h3 id="desktop">On desktop</h3>
       <p>
         As <a href={LI_WITHDRAW} rel="noopener nofollow" target="_blank">LinkedIn&rsquo;s withdrawal help page</a> describes it as of
@@ -197,6 +209,13 @@ export default function Page() {
       <p>
         LinkedIn has no bulk withdraw of its own, so a long list is cleared one at a time. Clear the oldest first: they are the
         least likely ever to be accepted.
+      </p>
+
+      <h3 id="unsend">How to unsend a LinkedIn invite you just sent</h3>
+      <p>
+        LinkedIn has no separate unsend button. If an invite went to the wrong person, withdraw it by the same steps, at any
+        time before they accept. They are not told. Check the name before you confirm: you cannot undo it, and you may have
+        to wait up to three weeks to invite that person again.
       </p>
 
       <h3 id="bulk-tools">Bulk-withdraw extensions and scripts</h3>

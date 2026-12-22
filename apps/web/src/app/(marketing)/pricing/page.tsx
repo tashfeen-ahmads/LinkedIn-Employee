@@ -4,6 +4,7 @@ import { SalesNavigator } from "@/components/home";
 import { NavIcon } from "@/components/icons";
 import { PageDrawing } from "@/components/article-visual";
 import { Faq, PageHero } from "@/components/marketing";
+import { WhoDoesWhat } from "@/components/seo/media-figures";
 import { BreadcrumbSchema, SoftwareSchema } from "@/components/schema";
 import { PUBLIC_LIMITS, SITE, pageMeta } from "@/lib/site";
 import { PLANS, PLAN_FEATURES, TRIAL_DAYS, yearlyPerMonth, yearlySaving } from "@/lib/plans";
@@ -32,6 +33,24 @@ export const metadata: Metadata = pageMeta({
 });
 
 const [PRO, AUTOPILOT] = PLANS as [(typeof PLANS)[number], (typeof PLANS)[number]];
+
+/**
+ * The steps drawn in the figure, picked from the comparison by label so the
+ * figure can only say what the table says. A renamed row fails the build
+ * rather than dropping out of the drawing.
+ */
+const STEPS = [
+  "A personal note written for every person",
+  "Automatic follow-ups",
+  "Replies drafted for you",
+  "Meetings booked on your calendar",
+  "Answers pricing questions from your own facts",
+  "CRM sync",
+].map((label) => {
+  const feature = PLAN_FEATURES.find((f) => f.label === label);
+  if (!feature) throw new Error(`No plan feature called "${label}"`);
+  return feature;
+});
 
 const QA = [
   {
@@ -241,6 +260,16 @@ export default function PricingPage() {
             Prices in US dollars. No card for the trial. Workspaces that joined while {BRAND.name} was free keep
             everything, free, for good.
           </p>
+          <p className="pr-explain">
+            {PRO.name} is the plan for people who want to approve every reply and confirm every meeting themselves. It
+            costs ${PRO.monthly} a month, or ${PRO.yearly.toLocaleString("en-US")} a year.
+          </p>
+          <WhoDoesWhat
+            label="Which steps Nora does and which you approve on the Pro and Autopilot plans, from first note to CRM"
+            name={BRAND.name}
+            steps={STEPS}
+            caption="Who does each step on each plan. The full list is in the table below."
+          />
         </div>
       </section>
 

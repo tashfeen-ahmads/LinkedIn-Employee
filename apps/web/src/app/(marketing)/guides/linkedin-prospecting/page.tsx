@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { ProspectingGates } from "@/components/seo/gb2-funnel";
-import { Gb1Message } from "@/components/seo/gb1-visuals";
+import { Gb1Message, Gb1Timeline, type Gb1Step } from "@/components/seo/gb1-visuals";
 import { PUBLIC_LIMITS } from "@/lib/site";
 import { INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS, alwaysHoldsSentence } from "@le/shared";
 import { dailyInviteCap } from "@le/linkedin";
@@ -30,6 +30,37 @@ const MIN_GAP_MIN = Math.round(LINKEDIN_LIMITS.minGapMs / MINUTE_MS);
 const MAX_GAP_MIN = Math.round(LINKEDIN_LIMITS.maxGapMs / MINUTE_MS);
 const FOLLOW_MIN = Math.round(LINKEDIN_LIMITS.acceptFollowUpMinMs / MINUTE_MS);
 const FOLLOW_MAX = Math.round(LINKEDIN_LIMITS.acceptFollowUpMaxMs / MINUTE_MS);
+
+const ONE_PROSPECT: readonly Gb1Step[] = [
+  {
+    when: "Day 0",
+    title: "The invitation goes out",
+    body: <p>It counts toward the day&rsquo;s allowance: {PUBLIC_LIMITS.invitesPerDayStart} a day for a new account.</p>,
+  },
+  {
+    when: "When they accept",
+    title: "Nora notices at its next hourly check",
+    gap: { label: "their decision", size: 2 },
+  },
+  {
+    when: "Inside working hours",
+    title: "The first message, with no pitch",
+    gap: { label: `${FOLLOW_MIN} to ${FOLLOW_MAX} minutes`, size: 1 },
+  },
+  {
+    when: "When they reply",
+    title: "An answer is drafted for you",
+    body: <p>You approve it, unless you switched on autopilot for clean replies.</p>,
+    gap: { label: "their decision", size: 2 },
+  },
+  {
+    when: `The other path: day ${LINKEDIN_LIMITS.withdrawAfterDays}, no answer`,
+    title: "The invitation is withdrawn",
+    body: <p>It comes off the pending pile, and that person is not invited again.</p>,
+    gap: { label: "or, if they never accept", size: 1 },
+    tone: "muted",
+  },
+];
 
 const FAQ: readonly Faq[] = [
   {
@@ -168,8 +199,10 @@ export default function Page() {
       <p>
         For your best-fit people, a useful comment on something they posted, a few days before the invitation, turns a stranger
         into a name they have seen. It also gives the note something true to refer to. Keep it real: a comment that only exists
-        to set up a pitch reads as exactly that. Nora does not comment or like on your behalf; it can view a profile shortly
-        before the invitation, which is a lighter version of the same courtesy.
+        to set up a pitch reads as exactly that. Nora does this too while a campaign is running. It likes recent
+        posts by the people in that campaign, starting with those who accepted, and leaves a short comment when a post says
+        enough to respond to. Likes and comments are on by default, and each has its own off switch. Nora can also view a
+        profile shortly before the invitation, a lighter version of the same courtesy.
       </p>
 
       <h3 id="inmail">InMail: for the few, not the many</h3>
@@ -483,6 +516,11 @@ export default function Page() {
         acceptance. That message continues the note rather than selling. The offer arrives when they reply, as a single line you
         approved.
       </p>
+      <Gb1Timeline
+        label="What happens to one prospect, from invitation to reply"
+        alt="Timeline of one LinkedIn prospect: invitation, acceptance, first message, reply, or withdrawal at day 14"
+        steps={ONE_PROSPECT}
+      />
       <p>
         From there, answer the question they asked, offer two or three real times rather than
         &ldquo;a quick call sometime&rdquo;, and stop the moment anyone says no. Nora drafts each reply from your own documents
@@ -492,6 +530,34 @@ export default function Page() {
         <Link href="/guides/book-meetings-from-linkedin">booking meetings from LinkedIn</Link> covers
         the last mile in detail.
       </p>
+
+      <h2 id="daily-routine">A daily LinkedIn prospecting routine</h2>
+      <p>
+        The seven steps set a campaign up. On a normal working day, using LinkedIn for sales prospecting comes down to six
+        jobs. Do them in this order, so the people already talking to you come before anyone new.
+      </p>
+      <ol>
+        <li>
+          <strong>Answer replies.</strong> Someone who wrote back is closer to a meeting than anyone on your list.
+        </li>
+        <li>
+          <strong>Message new acceptances.</strong> Continue the note, with no pitch.
+        </li>
+        <li>
+          <strong>Check your <a href="#warm-signals">warm signals</a>.</strong> Add the people who fit to today&rsquo;s
+          list.
+        </li>
+        <li>
+          <strong>Open the profiles you plan to invite.</strong> Drop anyone who has changed job or does not fit.
+        </li>
+        <li>
+          <strong>Send the day&rsquo;s invitations.</strong> Spread them across your working hours.
+        </li>
+        <li>
+          <strong>Withdraw old invitations.</strong> Clear those past {LINKEDIN_LIMITS.withdrawAfterDays} days, a few at a
+          time, once you have finished sending.
+        </li>
+      </ol>
 
       <h2 id="mistakes">LinkedIn outreach mistakes that sink a campaign</h2>
       <p>
