@@ -3,9 +3,9 @@
  *
  * Every invitation ever sent has an outcome, and until 22 Dec 2026 nothing
  * read them: a queue went out oldest first. Trained on invitations before
- * 14 Nov and tested on the 1,500 sent after it, the third this ranks last was
- * accepted 18.0% of the time against 23.7% and 24.7% for the other two, and
- * the third it ranks first replied at 7.3% against 2.2%.
+ * 14 Nov and tested on the 1,451 sent after it and before 3 Dec, the thirds it
+ * ranks first, second and last were accepted 26.1%, 22.6% and 18.8% of the
+ * time, and replied at 6.5%, 3.7% and 2.5%.
  *
  * Deliberately small: a handful of cells counted and shrunk, not a model
  * nobody can read. It orders people the rep already approved and never adds,
@@ -41,6 +41,9 @@ export const LIFT_PRIOR = 10;
  * One place in this many goes to whoever has waited longest. It keeps a
  * low-ranked person from waiting for ever, and keeps outcomes arriving for the
  * cells ranked last, without which a wrong lesson could never be unlearned.
+ *
+ * A chance per place, not a count: a run of the loop often has one to three
+ * places, and a count that starts again each run never reaches the fourth.
  */
 export const OLDEST_EVERY = 4;
 
@@ -97,6 +100,7 @@ export function orderQueue<T>(
   rows: readonly T[],
   featuresOf: (row: T) => OrderFeatures | undefined,
   learned: LearnedOrder | null,
+  random: () => number = Math.random,
 ): T[] {
   if (!learned) return [...rows];
   const liftOf = (row: T): number => {
@@ -111,7 +115,7 @@ export function orderQueue<T>(
   let oldest = 0;
   let best = 0;
   while (out.length < rows.length) {
-    const oldestTurn = (out.length + 1) % OLDEST_EVERY === 0;
+    const oldestTurn = random() < 1 / OLDEST_EVERY;
     if (oldestTurn) {
       while (taken.has(oldest)) oldest += 1;
       taken.add(oldest);
