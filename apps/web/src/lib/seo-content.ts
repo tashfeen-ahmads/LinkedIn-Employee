@@ -125,7 +125,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Is the LinkedIn connection note limit 200 or 300 characters? Why the numbers disagree, what happens when you go over, and why under 200 is safest.",
     query: "linkedin connection note character limit",
     published: D,
-    updated: "2026-12-15",
+    updated: "2026-12-22",
     related: ["/tools/connection-note-checker", "/guides/linkedin-connection-request-templates", "/guides/should-you-add-a-note-linkedin", "/linkedin-automation-limits"],
     owner: "quinn",
   },
@@ -257,7 +257,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "How LinkedIn's weekly invitation limit works, when it resets, what to do when you hit it, and why bypass tricks put the account at more risk.",
     query: "linkedin weekly invitation limit",
     published: D,
-    updated: "2026-12-21",
+    updated: "2026-12-22",
     related: ["/linkedin-automation-limits", "/tools/linkedin-limit-calculator", "/guides/linkedin-warm-up-schedule", "/guides/withdraw-pending-linkedin-invitations"],
     owner: "reese",
   },
@@ -271,6 +271,17 @@ export const CONTENT: readonly ContentPage[] = [
     updated: "2026-12-21",
     related: ["/guides/linkedin-weekly-invitation-limit", "/guides/withdraw-pending-linkedin-invitations", "/guides/linkedin-account-restricted", "/linkedin-automation-limits"],
     owner: "reese",
+  },
+  {
+    path: "/guides/message-someone-on-linkedin-without-connecting",
+    kind: "guide",
+    title: "How to message someone on LinkedIn without connecting",
+    description: "Learn how to message someone on LinkedIn without connecting: note, Open Profile, group, coworker and InMail routes, what each costs, and who can use it.",
+    query: "how to message someone on linkedin without connecting",
+    published: "2026-12-22",
+    updated: "2026-12-22",
+    related: ["/guides/linkedin-connection-request-templates", "/guides/linkedin-connection-note-character-limit", "/guides/should-you-add-a-note-linkedin", "/guides/linkedin-follow-up-after-connection"],
+    owner: "quinn",
   },
   {
     path: "/guides/linkedin-warm-up-schedule",
@@ -523,6 +534,7 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
       "/guides/linkedin-connection-request-templates",
       "/guides/linkedin-connection-note-character-limit",
       "/guides/should-you-add-a-note-linkedin",
+      "/guides/message-someone-on-linkedin-without-connecting",
       "/guides/ai-personalized-linkedin-messages",
       "/guides/linkedin-acceptance-rate"
     ]

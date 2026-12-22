@@ -211,7 +211,9 @@ export default function Page() {
         <a href="https://www.linkedin.com/help/linkedin/answer/a554514" rel="nofollow noopener" target="_blank">InMail FAQ</a> lists 15 a month on Premium Business and 50 on Sales Navigator Core as of October 2026, with unused credits expiring
         after 90 days and a credit returned when the recipient accepts. That makes it worth using for a handful of people where
         a connection request is unlikely to land, such as senior buyers with thousands of pending invitations, and a poor fit
-        for volume. Nora does not send InMail.
+        for volume. Nora does not send InMail. Before you spend a credit, check whether a free route fits; our guide to{" "}
+        <Link href="/guides/message-someone-on-linkedin-without-connecting">messaging someone on LinkedIn without connecting</Link>{" "}
+        puts them in order.
       </p>
 
       <h3 id="groups-events">Groups and events</h3>

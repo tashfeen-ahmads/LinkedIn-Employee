@@ -287,7 +287,12 @@ export default function LimitsPage() {
               </a>
               . A new batch arrives every month, and unused credits build up until you hold the number
               in the last column. An InMail that is accepted, declined or answered within 90 days gives
-              its credit back, so you pay only for the ones that go unanswered.
+              its credit back, so you pay only for the ones that go unanswered. If you have no credits,
+              there are free ways to{" "}
+              <Link href="/guides/message-someone-on-linkedin-without-connecting">
+                message someone on LinkedIn without connecting
+              </Link>
+              .
             </p>
             <p>
               {BRAND.name} does not send InMail, and it holds every account to the same weekly

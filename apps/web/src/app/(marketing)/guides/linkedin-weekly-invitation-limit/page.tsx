@@ -293,10 +293,14 @@ export default function Page() {
 
       <h3 id="events-groups">Event and group invitations</h3>
       <p>
-        Messaging fellow group members or event attendees is often cited as not counting toward the limit. Even where that
-        holds, it is a stranger receiving an unexpected message, which is the reaction LinkedIn&rsquo;s triggers are built around.
-        Used for people you genuinely share the group or event with, it is ordinary networking. Used as a volume channel, it is
-        the same pattern through a side door.
+        Messaging fellow group members or event attendees is often suggested as a way around the limit. For events it no
+        longer works: as of December 2026, LinkedIn&rsquo;s page on{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a570508" rel="nofollow noopener" target="_blank">messaging event attendees</a>{" "}
+        says an attendee can message only the attendees they are already connected to, and only the organizer can write to
+        the rest. A member of a group you share can still get a message request from you, and our guide on{" "}
+        <Link href="/guides/message-someone-on-linkedin-without-connecting">how to message someone on LinkedIn without connecting</Link>{" "}
+        shows how. Keep it for people you have a real reason to write to. Sent in volume, it is a stranger&rsquo;s message
+        arriving uninvited, which is the reaction LinkedIn&rsquo;s triggers are built around.
       </p>
 
       <h3 id="inmail">Swapping invitations for InMail</h3>
