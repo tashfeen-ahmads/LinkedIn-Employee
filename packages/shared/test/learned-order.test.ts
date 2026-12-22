@@ -45,8 +45,18 @@ describe("the queue it orders", () => {
   const queue = ["s1", "s2", "s3", "l1", "l2", "l3", "l4"];
   const features = (id: string) => (id.startsWith("l") ? LONG : SHORT);
 
-  it("sends the better kind first and gives every fourth place to the oldest", () => {
-    expect(orderQueue(queue, features, learned)).toEqual(["l1", "l2", "l3", "s1", "l4", "s2", "s3"]);
+  it("sends the better kind first, and a place the draw gives away goes to the oldest", () => {
+    expect(orderQueue(queue, features, learned, () => 0.9)).toEqual(["l1", "l2", "l3", "l4", "s1", "s2", "s3"]);
+    const draws = [0.9, 0.9, 0.9, 0.1, 0.9, 0.9, 0.9];
+    expect(orderQueue(queue, features, learned, () => draws.shift()!)).toEqual(["l1", "l2", "l3", "s1", "l4", "s2", "s3"]);
+  });
+
+  it("gives the oldest about one place in four even when a run has only one", () => {
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const oldestFirst = Array.from({ length: 2000 }, () => orderQueue(queue, features, learned, random)[0]).filter((id) => id === "s1");
+    expect(oldestFirst.length).toBeGreaterThan(400);
+    expect(oldestFirst.length).toBeLessThan(600);
   });
 
   it("neither loses nor repeats anybody", () => {

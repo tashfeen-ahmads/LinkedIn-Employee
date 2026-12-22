@@ -2814,17 +2814,19 @@ tests that were verified by deliberately breaking the code.
     `learnOrder` (`packages/shared/src/learned-order.ts`, pure) counts
     acceptance per kind of profile (headline length, about text, company,
     fit 90+), each person against **their own campaign's rate**, shrunk
-    toward no difference. Backtest, trained before 14 Nov and tested on the
-    next 1,500: the third ranked last accepted 18.0% against 23.7% and
-    24.7%, and the third ranked first replied 7.3% against 2.2%. The same
-    split tested after 25 Nov looks better and is not quoted: five accounts
-    were disconnected on 14 Dec, and an acceptance nobody could see reads as
-    a refusal.
+    toward no difference. A reply counts as an acceptance, and what a
+    disconnected account sent in its last week is left out
+    (`visibleOutcomes`): an acceptance nobody could see reads as a refusal.
+    Backtest, trained before 14 Nov and tested on the next 1,451: best to
+    worst third accepted 26.1%, 22.6% and 18.8%, and replied 6.5%, 3.7% and
+    2.5%.
 
     *It orders, and nothing else.* Nobody is added, dropped, rescored or
-    sent past a cap; `linkedin-action.ts` still decides every send. Every
-    fourth place goes to whoever has waited longest (`OLDEST_EVERY`), so
-    nobody waits for ever and a wrong lesson can be unlearned. A warm-up
+    sent past a cap; `linkedin-action.ts` still decides every send. Each
+    place has a one in four chance of going to whoever has waited longest
+    (`OLDEST_EVERY`), so nobody waits for ever and a wrong lesson can be
+    unlearned. A chance, not a count: a run often has one to three places,
+    and a count restarted each run never reached the fourth. A warm-up
     campaign applies it to who is viewed; warmed people still go by whose
     window closes first.
 

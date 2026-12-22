@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LINKEDIN_LIMITS } from "@le/shared";
 import { FakeDb } from "./fake-db.js";
 import { runCampaignTick } from "../src/jobs/campaign-tick.js";
@@ -258,8 +258,10 @@ describe("a warm that has gone stale", () => {
     db.seed("prospects", [
       { id: "p-1", headline: "Owner", about: null, company: null, fit_score: 70 },
       { id: "p-2", headline: long, about: null, company: null, fit_score: 70 },
-      ...sent.map((i) => ({ id: `h-${i}`, headline: i < 400 ? long : "Owner", about: null, company: null, fit_score: 70 })),
+      ...sent.map((i) => ({ id: `h-${i}`, headline: i < 400 ? long : "Owner", about: null, company: null, fit_score: 70, last_contacted_at: "2026-09-05T10:00:00Z" })),
     ]);
+    // No place drawn for the oldest in this run.
+    const draw = vi.spyOn(Math, "random").mockReturnValue(0.9);
     const mine = db.find("campaign_prospects", { id: "cp-1" })!;
     db.seed("campaign_prospects", [
       { ...mine, created_at: "2026-09-20T00:00:00Z" },
@@ -277,6 +279,7 @@ describe("a warm that has gone stale", () => {
     const { queues, added } = fakeQueues();
 
     await runCampaignTick(db.asDb(), queues, NOW);
+    draw.mockRestore();
 
     expect(warmUps(added).map((job) => job.data.campaignProspectId)).toEqual(["cp-2"]);
   });

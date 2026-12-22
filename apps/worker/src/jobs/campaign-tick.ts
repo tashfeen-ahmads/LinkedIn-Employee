@@ -862,7 +862,8 @@ async function enqueueInvites(
   if (!queued.length) {
     return {
       enqueued: 0,
-      reason: stale
+      // Said only when every view has lapsed: with a fresh one waiting, that wait is the reason.
+      reason: stale && stale === waiting?.length
         ? `${stale} warmed too long ago to still count — re-warming before inviting`
         : waiting?.length
           ? whyNobodyIsReady(waiting, inFlight, now)
