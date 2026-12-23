@@ -285,8 +285,8 @@ Run this before the first real prospect:
 ## Seeing it without any of this
 
 ```bash
-supabase start
-supabase db push
+cd packages/db && supabase start && cd ../..
+node scripts/schema-install.mjs | docker exec -i supabase_db_nora psql -U postgres -v ON_ERROR_STOP=1
 SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=<from supabase status> \
   pnpm --filter @le/db seed
 LINKEDIN_PROVIDER=mock CALENDAR_PROVIDER=mock CRM_PROVIDER=mock EMAIL_PROVIDER=mock \

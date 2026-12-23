@@ -6,6 +6,7 @@
  * bypasses row-level security entirely.
  */
 import { createClient } from "@supabase/supabase-js";
+import { DB_SCHEMA } from "../client.js";
 import { seedDemo } from "./index.js";
 import type { Database } from "../database.types.js";
 
@@ -20,7 +21,8 @@ if (!url || !key) {
   process.exit(1);
 }
 
-const client = createClient<Database>(url, key, {
+const client = createClient<Database, typeof DB_SCHEMA>(url, key, {
+  db: { schema: DB_SCHEMA },
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
