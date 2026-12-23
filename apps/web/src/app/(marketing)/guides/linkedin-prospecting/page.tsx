@@ -474,7 +474,8 @@ export default function Page() {
         fails, the campaign falls back to the template you approved and records that it did. For worked
         examples, see our{" "}
         <Link href="/guides/linkedin-connection-request-templates">connection request templates</Link>, each up to{" "}
-        {INVITE_NOTE_MAX_CHARS} characters.
+        {INVITE_NOTE_MAX_CHARS} characters. If you would rather set up your own AI writer, there is a prompt to copy in
+        our guide to <Link href="/guides/automate-linkedin-outreach-with-ai">automating LinkedIn outreach with AI</Link>.
       </p>
 
       <h2 id="pace">Step 6: pace the sending</h2>

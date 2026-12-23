@@ -218,7 +218,7 @@ export default function Page() {
         and past company, school and connection degree. It has no seniority filter, no company headcount filter and
         no way to exclude titles; those come with{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">Sales Navigator&rsquo;s filters</a>, and the{" "}
-        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">Premium FAQ</a> explains which plans avoid the commercial use limit
+        <a href="https://www.linkedin.com/help/linkedin/answer/a564226" rel="nofollow noopener" target="_blank">commercial use limit page</a> names the plans that raise the cap
         on searches. Its keyword box does support Boolean operators, per LinkedIn&rsquo;s{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">help page on Boolean search</a>: quotes, capitalized <code>OR</code>, <code>AND</code> and <code>NOT</code>, and
         parentheses. Use <code>OR</code> between titles. Typed with spaces, several titles become

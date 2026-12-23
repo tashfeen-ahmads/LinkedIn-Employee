@@ -1,0 +1,17 @@
+{
+  "property": "570765177",
+  "report": "top_organic_pages",
+  "date_range": {
+    "start": "2026-11-25",
+    "end": "2026-12-22"
+  },
+  "pages": [],
+  "total_organic_sessions": 0,
+  "quota_tokens_used": {
+    "daily_consumed": 1,
+    "daily_remaining": 199899,
+    "hourly_consumed": 1,
+    "hourly_remaining": 39899
+  },
+  "error": null
+}

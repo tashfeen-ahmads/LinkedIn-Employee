@@ -200,7 +200,8 @@ export default function Page() {
         with its terms. The page gives one example and no full list. Its test for any other tool is whether it connects through LinkedIn&apos;s
         official paths or asks for your password or session instead. Unless a vendor can show
         that LinkedIn approved it, assume the ban covers its tool and judge it by the behavior the rest of this page describes.
-        Nora sends through your own account, so the same rules apply to it.
+        Nora sends through your own account, so the same rules apply to it. If you are wiring up an assistant yourself, see{" "}
+        <Link href="/guides/automate-linkedin-outreach-with-ai">what Claude, MCP and n8n can and can&apos;t do on LinkedIn</Link>.
       </p>
 
       <h2 id="what-linkedin-observes">What LinkedIn can observe</h2>

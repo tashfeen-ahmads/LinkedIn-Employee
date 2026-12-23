@@ -103,7 +103,8 @@ export default function Page() {
         Nearly every outreach tool now says its messages are AI-personalized, and most quote a lift in acceptance or
         replies without showing what any one message actually used. This guide is about the part they skip: how to
         tell whether a message is personal, what a good one looks like next to a template, and the guardrails that
-        stop an AI writer doing damage under your name.
+        stop an AI writer doing damage under your name. Writing is one job of six, and our guide to{" "}
+        <Link href="/guides/automate-linkedin-outreach-with-ai">automating LinkedIn outreach with AI</Link> covers the other five.
       </p>
 
       <h2 id="what-personalized-means">What &lsquo;personalized&rsquo; should mean</h2>

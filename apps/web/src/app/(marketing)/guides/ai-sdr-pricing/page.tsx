@@ -350,7 +350,8 @@ export default function Page() {
         one. The per-invitation figure is only the LinkedIn view. An SDR or an agency also writes email, makes calls and
         qualifies the people who answer, so their cost is not all LinkedIn cost. But if LinkedIn is the channel you are
         buying, the table shows what the higher price pays for: somebody else&rsquo;s time and judgment, not more
-        invitations from your profile.
+        invitations from your profile. Building your own is a fifth option, and our{" "}
+        <Link href="/guides/automate-linkedin-outreach-with-ai">step-by-step guide to AI outreach on LinkedIn</Link> lists the checks it needs.
       </p>
       <p>
         Agencies that promise more volume usually get it by sending from more profiles. LinkedIn&rsquo;s{" "}

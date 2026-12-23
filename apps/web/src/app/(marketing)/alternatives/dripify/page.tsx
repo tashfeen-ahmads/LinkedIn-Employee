@@ -20,9 +20,8 @@ const PERSONAL_FITS = PERSONAL_NOTE.length <= INVITE_NOTE_MAX_CHARS && !contains
 const DRIPIFY_PRICING = "https://dripify.com/pricing/";
 const DRIPIFY_LIMITS = "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account";
 const DRIPIFY_FAQ = "https://dripify.io/faq/";
-const DRIPIFY_DUPES = "https://help.dripify.com/en/articles/6367147-how-to-avoid-adding-the-same-leads-within-a-team";
 const DRIPIFY_BLACKLIST = "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify";
-const DRIPIFY_FILTERS = "https://help.dripify.io/en/articles/11199236-step-2-how-to-manage-lead-list-filters";
+const DRIPIFY_FILTERS = "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 
@@ -141,8 +140,7 @@ export default function Page() {
         range setting that randomizes each day&rsquo;s number around the one you choose. Its{" "}
         <Ext href={DRIPIFY_FAQ}>FAQ</Ext> calls 75 a hard ceiling. We could not find a weekly ceiling
         or an automatic warm-up ramp. To avoid double contact, lead list filters can{" "}
-        <Ext href={DRIPIFY_FILTERS}>skip leads already in other campaigns</Ext>, a team setting can{" "}
-        <Ext href={DRIPIFY_DUPES}>skip teammates&rsquo; leads</Ext>, and you can{" "}
+        <Ext href={DRIPIFY_FILTERS}>skip leads already in your other campaigns or a teammate&rsquo;s</Ext>, and you can{" "}
         <Ext href={DRIPIFY_BLACKLIST}>blacklist individual people</Ext>.
       </p>
 

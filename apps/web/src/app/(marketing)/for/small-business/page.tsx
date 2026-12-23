@@ -120,7 +120,7 @@ export default function Page() {
         something that handles the replies. You do not necessarily need a paid LinkedIn seat. Free
         search filters by keywords, location, industry and company; it cannot filter by seniority or
         company size, and heavy searching runs into LinkedIn&rsquo;s monthly{" "}
-        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">
+        <a href="https://www.linkedin.com/help/linkedin/answer/a564226" rel="nofollow noopener" target="_blank">
           commercial use limit
         </a>
         .

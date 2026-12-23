@@ -1,0 +1,51 @@
+{
+  "property": "sc-domain:norasdr.com",
+  "rows": [
+    {
+      "keys": [
+        "DESKTOP"
+      ],
+      "clicks": 1,
+      "impressions": 116,
+      "ctr": 0.86,
+      "position": 74.4,
+      "device": "DESKTOP"
+    },
+    {
+      "keys": [
+        "MOBILE"
+      ],
+      "clicks": 0,
+      "impressions": 42,
+      "ctr": 0,
+      "position": 29.5,
+      "device": "MOBILE"
+    },
+    {
+      "keys": [
+        "TABLET"
+      ],
+      "clicks": 0,
+      "impressions": 3,
+      "ctr": 0,
+      "position": 67,
+      "device": "TABLET"
+    }
+  ],
+  "totals": {
+    "clicks": 1,
+    "impressions": 161,
+    "ctr": 0.62,
+    "position": 62.5
+  },
+  "totals_source": "dimensionless_aggregate",
+  "totals_complete": true,
+  "quick_wins": [],
+  "warnings": [],
+  "row_count": 3,
+  "error": null,
+  "date_range": {
+    "start": "2026-11-23",
+    "end": "2026-12-20"
+  }
+}

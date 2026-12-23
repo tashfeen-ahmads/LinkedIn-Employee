@@ -22,7 +22,7 @@ const EXPANDI_LIMITS = "https://help.expandi.io/en/articles/9688856-recommended-
 const EXPANDI_WARMUP = "https://help.expandi.io/en/articles/5405001-account-warm-up";
 const EXPANDI_BLACKLIST = "https://help.expandi.io/en/articles/5405272-blacklists";
 const DRIPIFY_LIMITS = "https://help.dripify.com/en/articles/8201637-how-dripify-daily-limits-safeguard-your-linkedin-account";
-const DRIPIFY_DUPES = "https://help.dripify.com/en/articles/6367147-how-to-avoid-adding-the-same-leads-within-a-team";
+const DRIPIFY_DUPES = "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters";
 const PB_PRICING = "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained";
 const PB_LIMITS = "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/";
 

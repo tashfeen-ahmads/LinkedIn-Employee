@@ -14,7 +14,7 @@ const MIN_GAP_MIN = Math.round(LINKEDIN_LIMITS.minGapMs / 60_000);
 
 const PB_PRICING = "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained";
 const PB_LIMITS = "https://phantombuster.com/blog/linkedin-automation/linkedin-automation-safe-limits-2026/";
-const PB_COOKIE = "https://phantombuster.com/blog/linkedin-automation/linkedin-session-cookie-disconnected/";
+const PB_COOKIE = "https://support.phantombuster.com/hc/en-us/articles/11034816771090-How-to-Fix-Expired-or-Invalid-Session-Cookie-Errors";
 const LI_PROHIBITED = "https://www.linkedin.com/help/linkedin/answer/a1341387";
 const LI_AGREEMENT = "https://www.linkedin.com/legal/user-agreement";
 
@@ -191,7 +191,7 @@ export default function Page() {
       <p>
         PhantomBuster connects to LinkedIn with your session cookie, the <code>li_at</code> value your
         browser stores when you sign in, and asks you to{" "}
-        <Ext href={PB_COOKIE}>paste a fresh one</Ext> when the session expires. That is not unsafe in
+        <Ext href={PB_COOKIE}>reconnect</Ext> when the session expires. That is not unsafe in
         itself, but it means LinkedIn sees your account acting from a server, at whatever volume the
         Phantoms are set to. LinkedIn&rsquo;s help center says accounts using{" "}
         <Ext href={LI_PROHIBITED}>third-party automation software</Ext> may be restricted, and its{" "}

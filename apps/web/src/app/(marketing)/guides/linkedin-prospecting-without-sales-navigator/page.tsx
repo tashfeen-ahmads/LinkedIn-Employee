@@ -27,7 +27,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "When does the commercial use limit reset?",
-    a: "LinkedIn’s help center says the commercial use limit is counted on your search activity since the start of the calendar month and resets on the first of the month. LinkedIn does not publish the number. As of October 2026, its Premium FAQ says Premium Business, Sales Navigator and Recruiter Lite browse without the limit.",
+    a: "LinkedIn’s help center says the commercial use limit is counted on your search activity since the start of the calendar month and resets on the first of the month. LinkedIn does not publish the number. As of December 2026, it says Premium Business, Sales Navigator and Recruiter Lite raise the number of searches and profile views you get.",
   },
   {
     q: "Is there a free alternative to Sales Navigator?",
@@ -203,9 +203,8 @@ export default function Page() {
         LinkedIn does not publish the number.
       </p>
       <p>
-        Its{" "}
-        <a href="https://premium.linkedin.com/professional/faq" rel="nofollow noopener" target="_blank">Premium FAQ</a> says Premium Business, Sales Navigator and Recruiter
-        Lite browse without this limit. If you prospect a few times a month, you may never meet it. If prospecting is a
+        As of December 2026, the same page says Premium Business, Sales Navigator and Recruiter Lite raise the number of
+        searches and profile views you get. If you prospect a few times a month, you may never meet it. If prospecting is a
         daily job, expect to.
       </p>
 

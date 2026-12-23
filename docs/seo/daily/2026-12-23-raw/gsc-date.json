@@ -1,0 +1,81 @@
+{
+  "property": "sc-domain:norasdr.com",
+  "rows": [
+    {
+      "keys": [
+        "2026-12-15"
+      ],
+      "clicks": 0,
+      "impressions": 6,
+      "ctr": 0,
+      "position": 90.3,
+      "date": "2026-12-15"
+    },
+    {
+      "keys": [
+        "2026-12-16"
+      ],
+      "clicks": 1,
+      "impressions": 13,
+      "ctr": 7.69,
+      "position": 34.5,
+      "date": "2026-12-16"
+    },
+    {
+      "keys": [
+        "2026-12-17"
+      ],
+      "clicks": 0,
+      "impressions": 19,
+      "ctr": 0,
+      "position": 63.4,
+      "date": "2026-12-17"
+    },
+    {
+      "keys": [
+        "2026-12-18"
+      ],
+      "clicks": 0,
+      "impressions": 34,
+      "ctr": 0,
+      "position": 64.8,
+      "date": "2026-12-18"
+    },
+    {
+      "keys": [
+        "2026-12-19"
+      ],
+      "clicks": 0,
+      "impressions": 53,
+      "ctr": 0,
+      "position": 63.8,
+      "date": "2026-12-19"
+    },
+    {
+      "keys": [
+        "2026-12-20"
+      ],
+      "clicks": 0,
+      "impressions": 36,
+      "ctr": 0,
+      "position": 63.6,
+      "date": "2026-12-20"
+    }
+  ],
+  "totals": {
+    "clicks": 1,
+    "impressions": 161,
+    "ctr": 0.62,
+    "position": 62.5
+  },
+  "totals_source": "dimensionless_aggregate",
+  "totals_complete": true,
+  "quick_wins": [],
+  "warnings": [],
+  "row_count": 6,
+  "error": null,
+  "date_range": {
+    "start": "2026-11-23",
+    "end": "2026-12-20"
+  }
+}
