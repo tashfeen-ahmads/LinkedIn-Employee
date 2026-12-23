@@ -1,24 +1,27 @@
 # 06 Gatekeeper, 2026-12-23
 
-Commit 591ee9e against origin/claude/linkedin-sales-enablement-cpzkyu. Evidence is the HTML served from the finished build on localhost:4391.
+Commits 591ee9e and 1bd32cb against origin/claude/linkedin-sales-enablement-cpzkyu. Evidence is the HTML served from the finished build on localhost:4391.
 
-**The new guide passes. One phrase on /guides/linkedin-prospecting-without-sales-navigator still conflicts with the rest of that page.**
+**The new guide and all 10 edited pages pass. No blockers open.**
 
-## Blocker, round 2
+## Blockers found and closed
 
-Round 1 found the page saying paid plans "raise the number of searches and profile views" (LinkedIn Help a564226) while four other places said unlimited. All four replacements, and the matching one in the /guides/linkedin-prospecting FAQ, are in the rendered HTML. They are uncommitted edits on top of 591ee9e.
+| Round | Page | Problem | Now in the rendered page |
+|---|---|---|---|
+| 1 | linkedin-prospecting-without-sales-navigator | New text says paid plans raise the search limit (LinkedIn Help a564226); lede, two tables and one bullet said unlimited | "a higher monthly search limit"; "Higher limit, number not published"; "Advertised as unlimited on LinkedIn's Premium Business page"; "A higher monthly limit on searches and profile views" |
+| 1 | linkedin-prospecting | FAQ said Sales Navigator "removes that limit" | "raises that limit" |
+| 2 | linkedin-prospecting-without-sales-navigator | "as often as you like", missed in round 1 | "the same search you already run, more times a month" |
 
-One phrase remains, which round 1 missed. Below the plan table, in our own voice: "Premium Business buys volume: the same search you already run, as often as you like." The table now credits "unlimited" to LinkedIn's advertising, and the limit section says Premium Business only raises the number.
+Every mention of the limit on both pages was read; none conflict. FAQ markup is 7 of 7 and dateModified is 2026-12-23 on both.
 
-In `apps/web/src/app/(marketing)/guides/linkedin-prospecting-without-sales-navigator/page.tsx`, lines 296 to 297: `the same search you already run, as often as you like.` becomes `the same search you already run, more times a month.`
-
-## Round 2 recheck
+## Final build
 
 | Check | Result | Evidence |
 |---|---|---|
-| Build is newer than the edits | PASS | Edits 18:42:58, build 18:43:15; no web or package source file is newer; served text equals built text on both pages |
-| linkedin-prospecting-without-sales-navigator | **FAIL** | Every mention of the limit read; only the phrase above conflicts. Lede 52 words, FAQ markup 7 of 7, dateModified 2026-12-23 |
-| linkedin-prospecting | PASS | FAQ says "raises that limit"; no conflict. FAQ markup 7 of 7, dateModified 2026-12-23 |
+| Build is newer than the edits | PASS | Last edit 18:44:39, build 18:45:00; no newer web or package source file; served text equals built text on both pages |
+| Edits committed | PASS | 1bd32cb; its only site changes are the replacements above |
+| SEO gate | PASS | gate.txt, 18:45:09: 18 passed, 0 failed |
+| Web tests | PASS | test.log, 18:45:12: 797 of 797 in 77 files |
 
 ## Must-fixes from 05-rater.md
 
@@ -69,16 +72,16 @@ Both optional edits are in too. Rescore: **Accuracy 85 to 95.** The other six ke
 | /alternatives/phantombuster | PASS | New link 200; says to click Re-connect; date moved |
 | /for/small-business | PASS | New link 200, link only; date unchanged |
 | /guides/ideal-customer-profile-for-linkedin | PASS | Link 200; names the three plans; date moved |
-| /guides/linkedin-prospecting-without-sales-navigator | **FAIL** | Link 52950 redirects to a564226 and supports the text. See Blocker, round 2 |
-| /guides/linkedin-prospecting | PASS | New sentence reads well; FAQ line fixed in round 2 |
+| /guides/linkedin-prospecting-without-sales-navigator | PASS | Link 52950 redirects to a564226 and supports the text; conflicts closed, see above |
+| /guides/linkedin-prospecting | PASS | New sentence reads well; FAQ line fixed |
 | /guides/ai-personalized-linkedin-messages, ai-sdr-pricing, is-linkedin-automation-safe | PASS | New sentences read well; dates moved |
 
 FAQ markup equals visible text on every edited page that has a FAQ.
 
 ## Not checked
 
-- Build, typecheck and tests were not rerun: the 18 gate checks and 797 web tests are as reported to me.
-- Gate output for the 18:43 rebuild was not seen.
-- Screen widths: relies on 04-director.md (375 and 1280).
+- Typecheck was not seen for the final build. It was reported green on 591ee9e; the later edits change text only.
+- Tests outside apps/web: no run seen. This diff touches only apps/web and docs.
+- Screen widths: relies on 04-director.md (375 and 1280). The longer table cell added in round 1 was not viewed on a phone.
 
-STATUS: NOT READY
+STATUS: READY TO DEPLOY

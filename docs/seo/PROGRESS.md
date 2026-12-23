@@ -2,6 +2,14 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-23: new guide on automating outreach with AI, dead links fixed
+
+- Report `daily/2026-12-23.md`: 161 impressions, 1 click, position 62.5. Data ends 12-20. 48 of 52 indexed. Bing 60 in index, 0 impressions. External links 0.
+- New: `/guides/automate-linkedin-outreach-with-ai` (accuracy 85 to 95 after fixes, all other dimensions 91+; gate READY). In-sentence links from ai-personalized-linkedin-messages, is-linkedin-automation-safe, ai-sdr-pricing, linkedin-prospecting.
+- Fixed: 3 dead outbound links on 6 pages. "Unlimited search on paid plans" corrected on without-sales-navigator and prospecting (LinkedIn Help a564226 says the paid plans raise the number).
+- GSC Request indexing: quota already used up on 12-23. Queue for 12-24, after Lori: automate-linkedin-outreach-with-ai, message-someone-on-linkedin-without-connecting, linkedin-connection-request-not-sending, ai-sdr-vs-human-sdr, tools/connection-note-checker.
+- Next guides: linkedin-boolean-search, linkedin-reply-rate, what-is-an-ai-sdr. Also about 12 old LinkedIn Help links that redirect.
+
 ## 2026-12-22: new guide, figures on four pages, Scout learns from outcomes (prepared, see git for the deploy)
 
 - Report `daily/2026-12-22.md`: 125 impressions, 1 click, position 62.2. Data ends 12-19.
