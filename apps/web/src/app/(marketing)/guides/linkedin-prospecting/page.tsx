@@ -73,7 +73,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Do I need Sales Navigator to prospect on LinkedIn?",
-    a: "No. As of October 2026, free search can filter by keywords, location, industry, current company and connection degree, and supports OR, NOT and quotes in the keyword box. What it cannot filter by is seniority, company headcount or excluded titles, and a free account runs into LinkedIn’s monthly commercial use limit on searches. Sales Navigator adds those filters and removes that limit.",
+    a: "No. As of October 2026, free search can filter by keywords, location, industry, current company and connection degree, and supports OR, NOT and quotes in the keyword box. What it cannot filter by is seniority, company headcount or excluded titles, and a free account runs into LinkedIn’s monthly commercial use limit on searches. Sales Navigator adds those filters and raises that limit.",
   },
   {
     q: "How many prospects should I contact per day?",

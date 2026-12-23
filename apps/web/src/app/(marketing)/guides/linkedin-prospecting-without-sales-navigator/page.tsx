@@ -49,14 +49,14 @@ const FILTERS = [
   { label: "Seniority level", values: ["No", "Yes"] },
   { label: "Company headcount", values: ["No", "Yes"] },
   { label: "Exclude titles", values: ["No (NOT in keywords is the nearest)", "Yes"] },
-  { label: "Monthly search limit", values: ["Commercial use limit applies", "Unlimited browsing, per LinkedIn"] },
+  { label: "Monthly search limit", values: ["Commercial use limit applies", "Higher limit, number not published"] },
 ];
 
 export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      lede="LinkedIn prospecting without Sales Navigator works: free search can filter by keywords, location, industry, company and connection degree, and handles OR, NOT and quotes. What you lose is seniority, company size and excluded-title filters, plus unlimited searching, and none of that changes how many invitations you can safely send."
+      lede="LinkedIn prospecting without Sales Navigator works: free search can filter by keywords, location, industry, company and connection degree, and handles OR, NOT and quotes. What you lose is seniority, company size and excluded-title filters, plus a higher monthly search limit, and none of that changes how many invitations you can safely send."
       faq={FAQ}
       conclusion={
         <p>
@@ -281,7 +281,7 @@ export default function Page() {
           { label: "Seniority, headcount and excluded titles", values: ["No", "No", "Yes"] },
           {
             label: "People searches a month",
-            values: ["Commercial use limit, number not published", "Unlimited people browsing, per LinkedIn", "Unlimited people browsing, per LinkedIn"],
+            values: ["Commercial use limit, number not published", "Advertised as unlimited on LinkedIn’s Premium Business page", "Higher limit, number not published"],
           },
           { label: "Saved lead lists with alerts", values: ["No", "No", "Yes"] },
           { label: "Who viewed your profile", values: ["A few recent viewers", "The past 365 days", "The past 365 days"] },
@@ -293,8 +293,7 @@ export default function Page() {
         ]}
       />
       <p>
-        Read the rows as three different purchases. Premium Business buys volume: the same search you already run, as often
-        as you like. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that
+        Read the rows as three different purchases. Premium Business buys volume: the same search you already run, more times a month. Sales Navigator buys precision: filters that describe a buyer by rank and company size, and lists that
         tell you when someone on them changes. Free buys neither and still finds most buyers who can be named by title,
         place and industry. None of the three changes how many invitations are safe to send, which is why the last row is
         the same across the table. LinkedIn also sells Premium All-in-One, which its help page on account types lists with advanced search while its
@@ -348,7 +347,7 @@ export default function Page() {
       <h3 id="what-it-adds">What the seat adds</h3>
       <ul>
         <li>Seniority, company headcount and excluded-title filters, plus many more lead and account filters.</li>
-        <li>Unlimited browsing instead of the monthly commercial use limit.</li>
+        <li>A higher monthly limit on searches and profile views than a free account.</li>
         <li>Saved lead and account lists with alerts, including when a saved lead changes jobs, and more InMail credits than Premium Business (the table above has both).</li>
       </ul>
 
