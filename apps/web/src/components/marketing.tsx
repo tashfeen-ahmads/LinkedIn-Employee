@@ -166,8 +166,8 @@ export const FAQ_ITEMS = [
     a: `No. Nora works with any LinkedIn account. A free account can add a note to only ${FREE_NOTES_PER_MONTH} invitations a month, LinkedIn's own limit, and after that Nora sends invitations without one. Sales Navigator, which LinkedIn sells separately, lifts that limit and lets it search more precisely by seniority and company size, and where a filter cannot be applied, the campaign says so before you launch.`,
   },
   {
-    q: "Can I approve every message?",
-    a: "Yes, and that is the default: Nora drafts each reply from your documents and you approve it with one click. Autopilot is a switch you flip once you trust it, and then clean replies go out on their own. " + alwaysHoldsSentence(),
+    q: "Can I approve every reply?",
+    a: "Yes, and that is the default: Nora drafts each reply from your documents and you approve it with one click. You read the notes and follow-ups before launch, and those then go out on their own. Autopilot is a switch you flip once you trust it, and then clean replies go out on their own. " + alwaysHoldsSentence(),
   },
   {
     q: "Does Nora post, like and comment for me?",

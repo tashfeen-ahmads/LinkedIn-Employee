@@ -9,7 +9,9 @@ Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keywo
 - 40 LinkedIn Help links moved to their live address. Pricing: Pro says "approve every reply" (follow-ups send on their own).
 - Live check: 54 of 54 return 200; IndexNow 200 and Bing 200 for 7 URLs; app and worker 200.
 - GSC Request indexing: none sent on 12-24, held for Lori's queue. Next, after Lori: linkedin-boolean-search, automate-linkedin-outreach-with-ai, linkedin-connection-request-not-sending, ai-sdr-vs-human-sdr, tools/connection-note-checker.
-- Next guides: linkedin-reply-rate, what-is-an-ai-sdr. Also: help.expandi.io returned 502 on 3 links from /alternatives pages (recheck); "approve every message" is still in the trial ending email.
+- Next guides: linkedin-reply-rate, what-is-an-ai-sdr.
+- Later on 12-24 ("fix all"): "approve every message" became "approve every reply" in the trial ending email and the home FAQ, which now also says notes and follow-ups are read before launch and then go out on their own. Body-only; no title, H1, meta or heading changed. Checks: build gate 18 of 18, web tests 798 of 798, all package tests and typecheck green. No separate rater run for these two lines.
+- help.expandi.io: the whole help centre answers 502, its home page included, so the 3 links stay as they are. Recheck 12-25.
 
 ## 2026-12-23: new guide on automating outreach with AI, dead links fixed
 

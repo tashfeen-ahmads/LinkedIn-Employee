@@ -344,7 +344,7 @@ export function trialEndingEmail(input: TrialEndingInput): EmailMessage {
   const lines = [
     `${first ? `${first}, y` : "Y"}our free trial of Nora Autopilot ends in ${input.daysLeft === 1 ? "a day" : `${input.daysLeft} days`}.`,
     summary,
-    "Keep Autopilot and Nora goes on answering and booking on its own, or choose Pro and approve every message yourself. Paying yearly gives you two months free.",
+    "Keep Autopilot and Nora goes on answering and booking on its own, or choose Pro and approve every reply yourself. Paying yearly gives you two months free.",
     "If you do not choose, sending pauses when the trial ends. Your prospects, conversations and booked meetings stay where they are.",
   ];
   const billing = `${input.appUrl}/app/profile#billing`;

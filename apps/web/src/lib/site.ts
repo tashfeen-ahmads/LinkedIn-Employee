@@ -94,7 +94,7 @@ export function pageMeta(input: {
  * to ignore the field altogether.
  */
 export const PAGES = [
-  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: "2026-12-14" },
+  { path: "/", changeFrequency: "weekly", priority: 1.0, updated: "2026-12-24" },
   { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-17" },
   { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-22" },
   // Kept, and kept indexed: it answers "what does it cost" with "nothing, for now".
