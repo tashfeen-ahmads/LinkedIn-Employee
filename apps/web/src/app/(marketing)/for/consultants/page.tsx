@@ -132,7 +132,7 @@ export default function Page() {
         contacted twice, an opt-out stops everything, and a falling acceptance rate usually points at
         targeting rather than volume. LinkedIn&rsquo;s User Agreement{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, so no tool removes the risk entirely, and its own{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
         real reason to know. We do not promise reply or booking rates; you will see your
         own. The reasoning is on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> page, and{" "}

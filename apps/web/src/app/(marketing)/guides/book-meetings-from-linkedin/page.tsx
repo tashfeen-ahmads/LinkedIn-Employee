@@ -280,7 +280,7 @@ export default function Page() {
       <p>
         Silence after a warm reply is usually a busy day, not a change of mind. Before you read anything into it, know
         what LinkedIn shows you. As of December 2026, LinkedIn&apos;s help center says a{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/71013" rel="nofollow noopener" target="_blank">small profile photo appears next to a message</a>{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a567370" rel="nofollow noopener" target="_blank">small profile photo appears next to a message</a>{" "}
         once the other person has read it, and that if read receipts are turned off, nobody in the conversation can see
         whether messages were read. A message that still says{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a569649" rel="nofollow noopener" target="_blank">&quot;Sent&quot; in LinkedIn&apos;s message indicators</a>{" "}
@@ -448,7 +448,7 @@ export default function Page() {
       <h3 id="not-in-the-request">Never in the connection request</h3>
       <p>
         As of December 2026, LinkedIn&apos;s help center caps a{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">personalized invitation message</a>{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">personalized invitation message</a>{" "}
         at {INVITE_NOTE_MAX_CHARS} characters, and the note has one job: a reason to accept. A URL from a stranger is what spam looks like, and it spends characters that should be
         about the person. Nora checks every note for a link in code, not just in the writing instructions.
         A note such as &quot;{LINK_NOTE_EXAMPLE}&quot; {LINK_NOTE_BLOCKED ? "is caught by that check" : "is the kind it looks for"}, and

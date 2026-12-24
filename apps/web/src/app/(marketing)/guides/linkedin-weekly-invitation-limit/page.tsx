@@ -153,7 +153,7 @@ export default function Page() {
         The weekly invitation limit is the point at which LinkedIn stops accepting new connection requests from your account for
         a while. You find out from a banner saying you have reached the weekly invitation limit, or from invitations that
         quietly fail in a tool. As of October 2026,{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help center is clear about causes and durations</a> and
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help center is clear about causes and durations</a> and
         silent about numbers.
       </p>
       <CompareTable
@@ -259,7 +259,7 @@ export default function Page() {
         People use &ldquo;restricted&rdquo; for two different things, and the fix depends on which one you have. The weekly
         banner and an invitation restriction only stop new connection requests. An account restriction reaches further, and the
         notice usually says so in its first line. As of December 2026, LinkedIn&rsquo;s page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity on LinkedIn</a>{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340567" rel="nofollow noopener" target="_blank">automated activity on LinkedIn</a>{" "}
         tells you to turn off the tool or browser extension involved, and says the account comes back on its own at the time
         given in the notice.
       </p>

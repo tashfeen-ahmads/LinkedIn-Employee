@@ -338,7 +338,7 @@ export default function Page() {
         </li>
         <li>
           <strong>Mass sending to people you do not know.</strong>{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s own help pages</a>
+          <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s own help pages</a>
           name sending too many invitations to people you do not know as the most common reason
           invitations get restricted. Notes that land with the right people protect the account as well as the acceptance rate,
           which our <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rate guide</Link>{" "}
@@ -355,7 +355,7 @@ export default function Page() {
         </li>
         <li>
           <strong>Spend notes where they count.</strong>{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/46662" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page on personalized invitations</a>{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a563153" rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s help page on personalized invitations</a>{" "}
           says a free account can add a note to up to {FREE_NOTES_PER_MONTH} requests a month, while
           Premium members can add one to every request (checked December 2026). On a free account,
           save them for the people where you have the best detail.
@@ -368,7 +368,7 @@ export default function Page() {
         </li>
         <li>
           <strong>Do not resend to get a better note in.</strong>{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/62008" rel="nofollow noopener" target="_blank">After you withdraw an invitation</a>,
+          <a href="https://www.linkedin.com/help/linkedin/answer/a568295" rel="nofollow noopener" target="_blank">After you withdraw an invitation</a>,
           LinkedIn blocks a fresh invitation to the same member for as long as three weeks. Clear out old ones
           on a schedule instead, as our guide on{" "}
           <Link href="/guides/withdraw-pending-linkedin-invitations">withdrawing pending LinkedIn invitations</Link>{" "}

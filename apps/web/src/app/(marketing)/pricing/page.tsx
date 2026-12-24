@@ -28,7 +28,7 @@ const TITLE = "Nora pricing: Pro and Autopilot, 14-day free trial";
 export const metadata: Metadata = pageMeta({
   title: TITLE,
   description:
-    "Two plans for an AI SDR on LinkedIn. Approve every message on Pro, or let Autopilot book meetings for you. 14-day free trial, no card.",
+    "Two plans for an AI SDR on LinkedIn. Approve every reply on Pro, or let Autopilot book meetings for you. 14-day free trial, no card.",
   path: "/pricing",
 });
 
@@ -86,7 +86,7 @@ const TRIAL_STEPS = [
   {
     day: `Day ${TRIAL_DAYS + 1}`,
     title: "You choose",
-    body: `Keep ${AUTOPILOT.name}, or move to ${PRO.name} and approve every message yourself. If you choose neither, sending pauses and nothing is deleted.`,
+    body: `Keep ${AUTOPILOT.name}, or move to ${PRO.name} and approve every reply yourself. If you choose neither, sending pauses and nothing is deleted.`,
   },
 ];
 

@@ -98,7 +98,7 @@ export const PAGES = [
   { path: "/how-it-works", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-17" },
   { path: "/linkedin-automation-limits", changeFrequency: "monthly", priority: 0.9, updated: "2026-12-22" },
   // Kept, and kept indexed: it answers "what does it cost" with "nothing, for now".
-  { path: "/pricing", changeFrequency: "monthly", priority: 0.5, updated: "2026-12-22" },
+  { path: "/pricing", changeFrequency: "monthly", priority: 0.5, updated: "2026-12-24" },
   { path: "/security", changeFrequency: "monthly", priority: 0.6, updated: "2026-12-14" },
   { path: "/about", changeFrequency: "yearly", priority: 0.4, updated: "2026-12-14" },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3, updated: "2026-12-14" },

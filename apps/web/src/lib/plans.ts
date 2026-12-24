@@ -29,7 +29,7 @@ export const PLANS: readonly PlanDefinition[] = [
   {
     key: "pro",
     name: "Nora Pro",
-    bestFor: "For people who want to approve every message",
+    bestFor: "For people who want to approve every reply",
     monthly: 99,
     yearly: 990,
   },

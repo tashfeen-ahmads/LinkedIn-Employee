@@ -215,7 +215,7 @@ export default function Page() {
       <p>
         Withdrawing old, unanswered invitations is good hygiene: pending requests that never resolve drag on
         an account. But{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">
           LinkedIn&rsquo;s help center says
         </a>{" "}
         that after you withdraw an invitation, you cannot invite the same person again for up to three weeks. It is tempting to re-invite the day the wait

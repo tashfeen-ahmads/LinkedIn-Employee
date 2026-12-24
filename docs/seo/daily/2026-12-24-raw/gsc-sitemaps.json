@@ -1,0 +1,26 @@
+{
+  "property": "sc-domain:norasdr.com",
+  "sitemaps": [
+    {
+      "path": "https://norasdr.com/sitemap.xml",
+      "last_submitted": "2026-12-15T19:55:36.073Z",
+      "is_pending": false,
+      "is_index": false,
+      "type": "sitemap",
+      "warnings": "0",
+      "errors": "0",
+      "contents": [
+        {
+          "type": "web",
+          "submitted": "53"
+        },
+        {
+          "type": "image",
+          "submitted": "41"
+        }
+      ],
+      "indexation_note": "Sitemaps API contents[].submitted reflects submitted URL counts only. Use the URL Inspection API as the indexation truth for whether specific URLs are indexed."
+    }
+  ],
+  "error": null
+}

@@ -11,10 +11,10 @@ const PATH = "/guides/linkedin-connection-request-not-sending";
 export const metadata: Metadata = articleMeta(PATH);
 
 /* LinkedIn Help pages this guide cites, as read on 21 December 2026. */
-const LI_RESTRICTIONS = "https://www.linkedin.com/help/linkedin/answer/4800";
+const LI_RESTRICTIONS = "https://www.linkedin.com/help/linkedin/answer/a551012";
 const LI_LIMIT_REACHED = "https://www.linkedin.com/help/billing/answer/a550555";
 const LI_PERSONALIZE = "https://www.linkedin.com/help/linkedin/answer/a563153";
-const LI_BEST_PRACTICES = "https://www.linkedin.com/help/linkedin/answer/62928";
+const LI_BEST_PRACTICES = "https://www.linkedin.com/help/linkedin/answer/a1340458";
 const LI_MISSING_CONNECT = "https://www.linkedin.com/help/linkedin/answer/a548094";
 
 /* The site's one phrasing of the free note allowance (see /linkedin-automation-limits). */

@@ -317,7 +317,7 @@ export default function Page() {
         Free search cannot express those three at all: if your profile says &ldquo;directors and
         above at companies of 11 to 50 people&rdquo;, a free account can type
         &ldquo;director&rdquo; as a keyword, which is a hint, not a filter. Free accounts also run into a monthly{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/52950" rel="nofollow noopener" target="_blank">commercial use limit</a> on people searches.
+        <a href="https://www.linkedin.com/help/linkedin/answer/a564226" rel="nofollow noopener" target="_blank">commercial use limit</a> on people searches.
       </p>
       <p>
         Whichever tier you search on, set connection degree to second and third. First-degree connections have already
@@ -347,9 +347,9 @@ export default function Page() {
       </p>
       <p>
         LinkedIn documents{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">Boolean search</a> itself; quotes, <code>NOT</code> and
+        <a href="https://www.linkedin.com/help/linkedin/answer/a524335" rel="nofollow noopener" target="_blank">Boolean search</a> itself; quotes, <code>NOT</code> and
         parentheses, with examples, are in the{" "}
-        <Link href="/guides/linkedin-prospecting-without-sales-navigator#boolean">section on Boolean search that returns people</Link>.
+        <Link href="/guides/linkedin-boolean-search">guide to LinkedIn Boolean search</Link>.
       </p>
 
       <h2 id="decision-maker">Finding the decision maker</h2>
@@ -481,7 +481,7 @@ export default function Page() {
       <h2 id="pace">Step 6: pace the sending</h2>
       <p>
         LinkedIn does not publish a daily or weekly number. As of October 2026, its help page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations get
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations get
         restricted when an account sends many in a short time, or when many are ignored, left
         pending or marked as spam, and that support will not lift those restrictions on request.
         So pacing is two things: how many, and how spread out.

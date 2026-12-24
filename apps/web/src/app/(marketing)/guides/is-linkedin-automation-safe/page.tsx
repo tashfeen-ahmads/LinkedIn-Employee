@@ -156,8 +156,8 @@ export default function Page() {
         </li>
         <li>
           <strong>Most consequences are temporary.</strong>{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">LinkedIn&apos;s help center says most invitation restrictions lift within a week</a>, and{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">an automated-activity restriction ends</a> at the time in the notice once the software is off.
+          <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">LinkedIn&apos;s help center says most invitation restrictions lift within a week</a>, and{" "}
+          <a href="https://www.linkedin.com/help/linkedin/answer/a1340567" rel="nofollow noopener" target="_blank">an automated-activity restriction ends</a> at the time in the notice once the software is off.
         </li>
         <li>
           <strong>Behavior decides the risk, not the brand of tool.</strong> Speed, acceptance and what happens after a refusal are
@@ -183,7 +183,7 @@ export default function Page() {
       </p>
       <p>
         A ban is rarely the first step, though. As of December 2026,{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">LinkedIn&apos;s page on automated activity</a>{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340567" rel="nofollow noopener" target="_blank">LinkedIn&apos;s page on automated activity</a>{" "}
         says unauthorized tools may lead to a degraded experience, restricted features or an account restriction, and that a
         restriction is more likely when it sees more harmful behavior. Once you disable the software, the account is turned back
         on at the time shown in the notice, and you can ask LinkedIn to take a second look.
@@ -234,7 +234,7 @@ export default function Page() {
 
       <h3 id="dont-know">&quot;I don&apos;t know this person&quot; reports</h3>
       <p>
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">LinkedIn&apos;s best-practices page</a> asks members to use the &quot;I don&apos;t know&quot; option only when they truly do not know the
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">LinkedIn&apos;s best-practices page</a> asks members to use the &quot;I don&apos;t know&quot; option only when they truly do not know the
         sender, and says invitations to strangers are behind more invitation restrictions than anything else. A generic note to a stranger is the invitation most likely to collect one.
       </p>
 

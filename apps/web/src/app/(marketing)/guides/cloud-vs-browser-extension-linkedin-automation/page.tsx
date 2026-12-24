@@ -37,7 +37,7 @@ const FAQ: readonly Faq[] = [
   },
 ];
 
-const LI_AUTOMATION = "https://www.linkedin.com/help/linkedin/answer/90586";
+const LI_AUTOMATION = "https://www.linkedin.com/help/linkedin/answer/a1340567";
 const BLEEPING = "https://www.bleepingcomputer.com/news/security/linkedin-secretely-scans-for-6-000-plus-chrome-extensions-collects-data";
 const TOMS_GUIDE = "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission";
 const COMPUTING = "https://computing.co.uk/news/2026/security/linkedin-accused-of-covert-data-collection-in-browsergate-report";

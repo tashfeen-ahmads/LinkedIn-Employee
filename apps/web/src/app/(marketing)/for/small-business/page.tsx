@@ -70,7 +70,7 @@ export default function Page() {
         owner&rsquo;s profile, which is also its referral network and often its only sales channel.
         LinkedIn&rsquo;s User Agreement{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its help center says{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitations get restricted</a> when many go out in a short time or many are
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">invitations get restricted</a> when many go out in a short time or many are
         ignored. No tool can
         promise zero risk, so the tool has to send slowly, to the right people, and never in the
         forty-on-a-quiet-Friday bursts that owners fall into by hand. In a small market, the same

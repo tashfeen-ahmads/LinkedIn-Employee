@@ -252,7 +252,7 @@ export default function Page() {
       <h2 id="seven-questions">Seven questions that separate a safe AI SDR from a risky one</h2>
       <p>
         LinkedIn&rsquo;s{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340567" rel="nofollow noopener" target="_blank">
           help page on automated activity
         </a>{" "}
         says, as of December 2026, that it does not allow unauthorized software that automates activity on the site, so

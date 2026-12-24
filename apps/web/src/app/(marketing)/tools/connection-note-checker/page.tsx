@@ -58,7 +58,7 @@ export default function Page() {
         accept. The connection note checker looks for the mechanical mistakes that most often sink a
         note. It does not score your writing: it cannot know whether a detail matters to the person
         you are writing to, and you can. LinkedIn&rsquo;s own{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">
           advice on connecting with other members
         </a>{" "}
         makes the same point: invite people you know or have a real reason to know.

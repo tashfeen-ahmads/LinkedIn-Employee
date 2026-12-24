@@ -8,9 +8,12 @@ export function SearchRecipe({
   title,
   keywords,
   filters,
+  field = "Keyword box",
 }: {
   title: string;
   keywords: string;
+  /** The box the string is typed into, when it is not the keyword box. */
+  field?: string;
   filters: ReadonlyArray<{ label: string; value: string }>;
 }) {
   return (
@@ -18,7 +21,7 @@ export function SearchRecipe({
       <figcaption className="gb2-chart-title">{title}</figcaption>
       <dl className="gb2-query-list">
         <div>
-          <dt>Keyword box</dt>
+          <dt>{field}</dt>
           <dd>
             <code className="gb2-code">{keywords}</code>
           </dd>

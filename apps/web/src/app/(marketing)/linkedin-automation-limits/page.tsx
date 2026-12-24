@@ -252,7 +252,7 @@ export default function LimitsPage() {
             <h2 className="mk-h2-sm">LinkedIn limits by account type: free, Premium and Sales Navigator</h2>
             <p>
               Paying for LinkedIn changes less than most people expect.{" "}
-              <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+              <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">
                 LinkedIn&rsquo;s page on invitation restrictions
               </a>{" "}
               says basic and Premium members are both subject to invitation limits, and it gives no
@@ -325,7 +325,7 @@ export default function LimitsPage() {
             <h2 className="mk-h2-sm">LinkedIn profile view limits and other daily actions</h2>
             <p>
               Viewing profiles has no published daily cap either. The nearest official rule is the{" "}
-              <a href="https://www.linkedin.com/help/billing/answer/52950" rel="nofollow noopener" target="_blank">
+              <a href="https://www.linkedin.com/help/billing/answer/a564226" rel="nofollow noopener" target="_blank">
                 commercial use limit
               </a>
               . On a free account, LinkedIn counts profile searches and some profile browsing each
@@ -353,7 +353,7 @@ export default function LimitsPage() {
             <h2 className="mk-h2-sm" id="connection-cap">The 30,000 connection cap</h2>
             <p>
               There is one hard number LinkedIn does publish. As of December 2026,{" "}
-              <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+              <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">
                 LinkedIn&rsquo;s help center sets a network size limit
               </a>{" "}
               of {CONNECTION_CAP.toLocaleString("en-US")} first-degree connections for every member, and

@@ -266,7 +266,7 @@ export default function Page() {
       />
       <p>
         <strong>Messages to connections.</strong> LinkedIn&rsquo;s help page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/1645" rel="nofollow noopener" target="_blank">messaging your connections</a>{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a541865" rel="nofollow noopener" target="_blank">messaging your connections</a>{" "}
         gives no length limit. Once someone accepts, the cap stops mattering; what matters is that the
         first message reads like a reply to the note, not a second pitch.
       </p>

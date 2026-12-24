@@ -92,7 +92,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "LinkedIn prospecting step by step: define who buys, search on your tier, check every profile, write one note per person, pace sends, never contact twice.",
     query: "linkedin prospecting",
     published: D,
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     related: ["/guides/ideal-customer-profile-for-linkedin", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-connection-request-templates", "/linkedin-automation-limits"],
     owner: "scout",
   },
@@ -103,7 +103,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Build an ideal customer profile for LinkedIn that finds buyers, not competitors: the two fields most templates miss, and how to turn it into a search.",
     query: "ideal customer profile for linkedin outreach",
     published: D,
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     related: ["/guides/linkedin-prospecting", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-acceptance-rate", "/how-it-works"],
     owner: "sage",
   },
@@ -114,7 +114,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Free LinkedIn search vs Sales Navigator: the filters you lose, the commercial use limit, boolean traps that return nobody, and when the seat is worth it.",
     query: "linkedin prospecting without sales navigator",
     published: D,
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     related: ["/guides/linkedin-prospecting", "/guides/ideal-customer-profile-for-linkedin", "/linkedin-automation-limits", "/guides/linkedin-weekly-invitation-limit"],
     owner: "scout",
   },
@@ -290,8 +290,19 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Learn how to automate LinkedIn outreach with AI: which steps to hand over, what Claude, MCP and n8n can do, a prompt to copy, and LinkedIn's own rules.",
     query: "automate linkedin outreach with ai",
     published: "2026-12-23",
-    updated: "2026-12-23",
+    updated: "2026-12-24",
     related: ["/guides/ai-personalized-linkedin-messages", "/guides/safest-linkedin-automation-tool", "/guides/best-ai-sdr-for-linkedin", "/guides/cloud-vs-browser-extension-linkedin-automation"],
+    owner: "scout",
+  },
+  {
+    path: "/guides/linkedin-boolean-search",
+    kind: "guide",
+    title: "LinkedIn Boolean search for sales: operators and examples",
+    description: "LinkedIn Boolean search for sales: the five operators, the order LinkedIn reads them in, eight strings to copy, and how to fix one that finds nobody.",
+    query: "linkedin boolean search",
+    published: "2026-12-24",
+    updated: "2026-12-24",
+    related: ["/guides/linkedin-prospecting-without-sales-navigator", "/guides/ideal-customer-profile-for-linkedin", "/guides/linkedin-prospecting", "/guides/message-someone-on-linkedin-without-connecting"],
     owner: "scout",
   },
   {
@@ -536,7 +547,8 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
     "paths": [
       "/guides/linkedin-prospecting",
       "/guides/ideal-customer-profile-for-linkedin",
-      "/guides/linkedin-prospecting-without-sales-navigator"
+      "/guides/linkedin-prospecting-without-sales-navigator",
+      "/guides/linkedin-boolean-search"
     ]
   },
   {

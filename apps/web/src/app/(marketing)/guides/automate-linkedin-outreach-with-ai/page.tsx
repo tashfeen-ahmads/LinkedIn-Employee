@@ -182,7 +182,9 @@ export default function Page() {
 
       <h3 id="step-2">2. Build a short list</h3>
       <p>
-        Search LinkedIn yourself and start with {FIRST_BATCH} people. For each one, put four things in the
+        Search LinkedIn yourself, with a{" "}
+        <Link href="/guides/linkedin-boolean-search">Boolean search string</Link> for the job titles you want, and start
+        with {FIRST_BATCH} people. For each one, put four things in the
         spreadsheet: their role, their company, one thing they said or did lately, and why you are writing to them. That
         last column is the one people skip, and without it the AI has nothing to say.
       </p>

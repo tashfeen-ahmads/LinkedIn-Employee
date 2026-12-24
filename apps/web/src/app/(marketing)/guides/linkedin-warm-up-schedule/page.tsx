@@ -73,7 +73,7 @@ export default function Page() {
         A warm-up exists so that an account&rsquo;s behavior never changes suddenly. A profile that has sent five invitations a
         month for two years and then sends forty on a Tuesday looks like something new is driving it, because something is.
         LinkedIn publishes no warm-up schedule, daily number or weekly number as of October 2026. It does publish{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">the reasons it restricts invitations</a>, and the first is many invitations in a short time; the others are invitations ignored, left
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">the reasons it restricts invitations</a>, and the first is many invitations in a short time; the others are invitations ignored, left
         pending or marked as spam, and suspected automation. A warm-up answers the first and tests the second: low volume early
         is when you learn whether people accept, before there are enough invitations for it to matter.
       </p>

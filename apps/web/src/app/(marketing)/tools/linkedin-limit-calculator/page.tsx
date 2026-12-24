@@ -143,7 +143,7 @@ export default function Page() {
         <li>
           <strong>Spend it on your best-fit people first.</strong> If fewer than {PUBLIC_LIMITS.healthyAcceptance}% of invitations
           are accepted, fix the list or the note before sending more. Ignored invitations are one of the{" "}
-          <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">
+          <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">
             reasons LinkedIn gives for restricting invitations
           </a>
           . The <Link href="/tools/connection-note-checker">connection note checker</Link> helps with the note.

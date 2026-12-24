@@ -122,7 +122,7 @@ export default function Page() {
         invitations in four weeks ({FIRST_MONTH_WEEKS.join(", ")} a week): enough to learn which
         segment and angle respond, too few to burn a market. LinkedIn&rsquo;s User Agreement{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, so no tool can promise zero risk, and its{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is the test every note should pass: would
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is the test every note should pass: would
         this buyer see a real reason to know you? The reasoning is on the{" "}
         <Link href="/linkedin-automation-limits">LinkedIn automation limits</Link> page.
       </p>

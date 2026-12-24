@@ -317,7 +317,7 @@ export default function Page() {
         If LinkedIn has already stopped you sending invitations, withdrawing pending ones will not lift it. The same
         invitation limit page says withdrawing &ldquo;will not remove the restriction,&rdquo; and LinkedIn&rsquo;s help
         page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> adds that its support team cannot remove one on request. For too many outstanding
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">invitation restrictions</a> adds that its support team cannot remove one on request. For too many outstanding
         invitations, that page says to wait up to a month.
         Withdrawing still helps the next week, because the outstanding pile is one of the named causes. What
         to do while you wait is in{" "}

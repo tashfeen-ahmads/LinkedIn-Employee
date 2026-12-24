@@ -276,7 +276,7 @@ export default function Page() {
       <p>
         This one has two common shapes. If you can still use LinkedIn but invitations fail, it is an <strong>invitation
         restriction</strong>. LinkedIn&apos;s help page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> gives three reasons for
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">invitation restrictions</a> gives three reasons for
         those, as of October 2026: too many invitations sent too fast, invitations that people ignore, leave pending or flag
         as spam, and suspected automation. LinkedIn
         says it cannot share more about the specific reason.
@@ -284,7 +284,7 @@ export default function Page() {
       <p>
         If the notice names automation, third-party software or a browser extension, it is an <strong>automated-activity
         restriction</strong>. LinkedIn&apos;s instruction on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/90586" rel="nofollow noopener" target="_blank">automated activity</a> is to review the software,
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340567" rel="nofollow noopener" target="_blank">automated activity</a> is to review the software,
         disable it, and wait: the account is
         re-enabled automatically at the time the notice states.
       </p>

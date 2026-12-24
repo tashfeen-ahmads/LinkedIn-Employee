@@ -9,7 +9,7 @@ const PATH = "/guides/linkedin-automation-tool-bans";
 export const metadata: Metadata = articleMeta(PATH);
 
 const MARTECH_2025 = "https://martech.org/a-pair-of-lead-gen-providers-have-disappeared-from-linkedin/";
-const LINKEDIN_AUTOMATION_HELP = "https://www.linkedin.com/help/linkedin/answer/90586";
+const LINKEDIN_AUTOMATION_HELP = "https://www.linkedin.com/help/linkedin/answer/a1340567";
 
 const FAQ: readonly Faq[] = [
   {

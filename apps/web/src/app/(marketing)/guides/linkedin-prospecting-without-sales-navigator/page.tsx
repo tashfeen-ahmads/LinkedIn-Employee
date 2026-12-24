@@ -171,9 +171,11 @@ export default function Page() {
       </p>
       <p>
         LinkedIn&rsquo;s{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">help page on Boolean search</a> says the operators must be capitalized and are processed in a
+        <a href="https://www.linkedin.com/help/linkedin/answer/a524335" rel="nofollow noopener" target="_blank">help page on Boolean search</a> says the operators must be capitalized and are processed in a
         fixed order: quotes, then parentheses, then NOT, then AND, then OR. When you mix AND and OR,
-        wrap the alternatives in parentheses so the order is the one you meant.
+        wrap the alternatives in parentheses so the order is the one you meant. There are eight strings to copy, and a
+        table of what goes wrong, in our guide to{" "}
+        <Link href="/guides/linkedin-boolean-search">LinkedIn Boolean search for sales</Link>.
       </p>
 
       <h3 id="quotes-not">Quotes and NOT</h3>
@@ -198,7 +200,7 @@ export default function Page() {
       <p>
         The real ceiling on free prospecting is not a filter. LinkedIn&rsquo;s help center says
         free accounts that search for people heavily hit a{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/52950" rel="nofollow noopener" target="_blank">commercial use limit</a>, counted on search
+        <a href="https://www.linkedin.com/help/linkedin/answer/a564226" rel="nofollow noopener" target="_blank">commercial use limit</a>, counted on search
         activity since the start of the calendar month and reset on the first of the month.
         LinkedIn does not publish the number.
       </p>
@@ -356,7 +358,7 @@ export default function Page() {
         Sales Navigator finds people; it does not let you invite more of them. LinkedIn publishes
         no invitation limit for any plan, and third-party reports disagree about whether paid seats
         get more. Its help page on{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations are restricted
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">invitation restrictions</a> says invitations are restricted
         when an account sends many in a short time or many are ignored, and that applies to every plan. Nora treats every account
         the same: {PUBLIC_LIMITS.invitesPerDayStart} invitations a day from the first send, rising
         to {PUBLIC_LIMITS.invitesPerDayMax} over about {PUBLIC_LIMITS.warmupWeeks} weeks, never more

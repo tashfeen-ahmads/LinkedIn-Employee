@@ -102,7 +102,7 @@ export default function Page() {
         that profile is restricted, the agency loses its main sales channel and its public face on
         the same day. LinkedIn&rsquo;s User Agreement{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a>, as of October 2026, says invitations can
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">advice on connecting with other members</a>, as of October 2026, says invitations can
         be restricted when too many go to people who do not know the sender. No tool removes that risk; the job is to keep it small.
       </p>
       <AudStats

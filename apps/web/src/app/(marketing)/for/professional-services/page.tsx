@@ -148,7 +148,7 @@ export default function Page() {
       <p>
         LinkedIn&rsquo;s User Agreement{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a1341387" rel="nofollow noopener" target="_blank">prohibits automated software</a>, and its{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/62928" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
+        <a href="https://www.linkedin.com/help/linkedin/answer/a1340458" rel="nofollow noopener" target="_blank">advice on connecting with other members</a> is to invite people you know or have a
         reason to know, so no tool can promise zero risk;
         read <Link href="/guides/is-linkedin-automation-safe">what actually gets accounts restricted</Link>{" "}
         and <Link href="/guides/is-linkedin-automation-legal">whether LinkedIn automation is legal</Link>{" "}

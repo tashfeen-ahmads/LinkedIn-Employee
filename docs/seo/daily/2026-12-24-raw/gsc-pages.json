@@ -1,0 +1,181 @@
+{
+  "property": "sc-domain:norasdr.com",
+  "rows": [
+    {
+      "keys": [
+        "https://norasdr.com/tools"
+      ],
+      "clicks": 1,
+      "impressions": 5,
+      "ctr": 20.0,
+      "position": 70.2,
+      "page": "https://norasdr.com/tools"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/"
+      ],
+      "clicks": 0,
+      "impressions": 7,
+      "ctr": 0,
+      "position": 9.4,
+      "page": "https://norasdr.com/"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/about"
+      ],
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 9,
+      "page": "https://norasdr.com/about"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/best-ai-sdr-for-linkedin"
+      ],
+      "clicks": 0,
+      "impressions": 4,
+      "ctr": 0,
+      "position": 24.2,
+      "page": "https://norasdr.com/guides/best-ai-sdr-for-linkedin"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/best-time-to-send-linkedin-connection-requests"
+      ],
+      "clicks": 0,
+      "impressions": 4,
+      "ctr": 0,
+      "position": 8,
+      "page": "https://norasdr.com/guides/best-time-to-send-linkedin-connection-requests"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/is-linkedin-automation-legal"
+      ],
+      "clicks": 0,
+      "impressions": 6,
+      "ctr": 0,
+      "position": 6.5,
+      "page": "https://norasdr.com/guides/is-linkedin-automation-legal"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/linkedin-account-restricted"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 68,
+      "page": "https://norasdr.com/guides/linkedin-account-restricted"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/linkedin-automation-tool-bans"
+      ],
+      "clicks": 0,
+      "impressions": 10,
+      "ctr": 0,
+      "position": 29.8,
+      "page": "https://norasdr.com/guides/linkedin-automation-tool-bans"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/linkedin-connection-request-templates"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 7,
+      "page": "https://norasdr.com/guides/linkedin-connection-request-templates"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/linkedin-follow-up-after-connection"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 11,
+      "page": "https://norasdr.com/guides/linkedin-follow-up-after-connection"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/linkedin-prospecting"
+      ],
+      "clicks": 0,
+      "impressions": 76,
+      "ctr": 0,
+      "position": 82.9,
+      "page": "https://norasdr.com/guides/linkedin-prospecting"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/safest-linkedin-automation-tool"
+      ],
+      "clicks": 0,
+      "impressions": 2,
+      "ctr": 0,
+      "position": 3,
+      "page": "https://norasdr.com/guides/safest-linkedin-automation-tool"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/guides/withdraw-pending-linkedin-invitations"
+      ],
+      "clicks": 0,
+      "impressions": 12,
+      "ctr": 0,
+      "position": 50.8,
+      "page": "https://norasdr.com/guides/withdraw-pending-linkedin-invitations"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/linkedin-automation-limits"
+      ],
+      "clicks": 0,
+      "impressions": 50,
+      "ctr": 0,
+      "position": 91.2,
+      "page": "https://norasdr.com/linkedin-automation-limits"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/pricing"
+      ],
+      "clicks": 0,
+      "impressions": 25,
+      "ctr": 0,
+      "position": 11.9,
+      "page": "https://norasdr.com/pricing"
+    },
+    {
+      "keys": [
+        "https://norasdr.com/security"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 9,
+      "page": "https://norasdr.com/security"
+    }
+  ],
+  "totals": {
+    "clicks": 1,
+    "impressions": 206,
+    "ctr": 0.49,
+    "position": 62.0
+  },
+  "totals_source": "dimensionless_aggregate",
+  "totals_complete": true,
+  "quick_wins": [],
+  "warnings": [],
+  "row_count": 16,
+  "error": null,
+  "date_range": {
+    "start": "2026-11-24",
+    "end": "2026-12-21"
+  }
+}

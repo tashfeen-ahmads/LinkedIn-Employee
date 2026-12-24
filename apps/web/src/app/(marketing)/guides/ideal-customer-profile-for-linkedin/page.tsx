@@ -220,9 +220,11 @@ export default function Page() {
         <a href="https://www.linkedin.com/help/linkedin/answer/a104003" rel="nofollow noopener" target="_blank">Sales Navigator&rsquo;s filters</a>, and the{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a564226" rel="nofollow noopener" target="_blank">commercial use limit page</a> names the plans that raise the cap
         on searches. Its keyword box does support Boolean operators, per LinkedIn&rsquo;s{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/75814" rel="nofollow noopener" target="_blank">help page on Boolean search</a>: quotes, capitalized <code>OR</code>, <code>AND</code> and <code>NOT</code>, and
+        <a href="https://www.linkedin.com/help/linkedin/answer/a524335" rel="nofollow noopener" target="_blank">help page on Boolean search</a>: quotes, capitalized <code>OR</code>, <code>AND</code> and <code>NOT</code>, and
         parentheses. Use <code>OR</code> between titles. Typed with spaces, several titles become
-        a requirement that a profile contain all of them, which matches almost nobody.
+        a requirement that a profile contain all of them, which matches almost nobody. Our guide to{" "}
+        <Link href="/guides/linkedin-boolean-search">building a LinkedIn Boolean string</Link> takes one profile through it
+        step by step.
       </p>
       <p>
         Places and industries have to be LinkedIn&rsquo;s own names, picked from its suggestions.
@@ -268,7 +270,7 @@ export default function Page() {
       <p>
         Targeting quality shows up later as acceptance rate: a profile aimed at the wrong people is
         ignored, and ignored invitations are one of the reasons LinkedIn gives for{" "}
-        <a href="https://www.linkedin.com/help/linkedin/answer/4800" rel="nofollow noopener" target="_blank">restricting invitations</a> from an account. Our guide to{" "}
+        <a href="https://www.linkedin.com/help/linkedin/answer/a551012" rel="nofollow noopener" target="_blank">restricting invitations</a> from an account. Our guide to{" "}
         <Link href="/guides/linkedin-acceptance-rate">LinkedIn connection acceptance rates</Link>{" "}
         explains how to read yours on small numbers.
       </p>
