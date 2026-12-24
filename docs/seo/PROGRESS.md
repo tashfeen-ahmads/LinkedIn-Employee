@@ -2,6 +2,15 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-24: Boolean search guide, LinkedIn Help links updated (deployed 4fced13)
+
+- Report `daily/2026-12-24.md`: 206 impressions, 1 click, position 62.0. Data ends 12-21. 49 of 53 indexed. First 2 external links (lipperville.com, novafirsttech.com, both to home). Bing 60 in index, 0 impressions.
+- New: `/guides/linkedin-boolean-search` (accuracy 78, then 94 after fixes; gate READY). Links in from without-sales-navigator, ideal-customer-profile, prospecting, automate-linkedin-outreach-with-ai.
+- 40 LinkedIn Help links moved to their live address. Pricing: Pro says "approve every reply" (follow-ups send on their own).
+- Live check: 54 of 54 return 200; IndexNow 200 and Bing 200 for 7 URLs; app and worker 200.
+- GSC Request indexing: none sent on 12-24, held for Lori's queue. Next, after Lori: linkedin-boolean-search, automate-linkedin-outreach-with-ai, linkedin-connection-request-not-sending, ai-sdr-vs-human-sdr, tools/connection-note-checker.
+- Next guides: linkedin-reply-rate, what-is-an-ai-sdr. Also: help.expandi.io returned 502 on 3 links from /alternatives pages (recheck); "approve every message" is still in the trial ending email.
+
 ## 2026-12-23: new guide on automating outreach with AI, dead links fixed
 
 - Report `daily/2026-12-23.md`: 161 impressions, 1 click, position 62.5. Data ends 12-20. 48 of 52 indexed. Bing 60 in index, 0 impressions. External links 0.

@@ -1,0 +1,320 @@
+[
+ {
+  "page": "/",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-22"
+ },
+ {
+  "page": "/about",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/alternatives",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-21"
+ },
+ {
+  "page": "/alternatives/artisan",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/alternatives/dripify",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/alternatives/expandi",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/alternatives/heyreach",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/alternatives/phantombuster",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/alternatives/waalaxy",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/for",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/for/agencies",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/for/b2b-saas",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/for/consultants",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/for/professional-services",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/for/small-business",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/free-linkedin-automation-tool",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/ai-personalized-linkedin-messages",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/ai-sdr-pricing",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/ai-sdr-vs-human-sdr",
+  "status": "URL is unknown to Google",
+  "indexed": false,
+  "last_crawl": null
+ },
+ {
+  "page": "/guides/automate-linkedin-outreach-with-ai",
+  "status": "URL is unknown to Google",
+  "indexed": false,
+  "last_crawl": null
+ },
+ {
+  "page": "/guides/best-ai-sdr-for-linkedin",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/guides/best-time-to-send-linkedin-connection-requests",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-22"
+ },
+ {
+  "page": "/guides/book-meetings-from-linkedin",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/cloud-vs-browser-extension-linkedin-automation",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/ideal-customer-profile-for-linkedin",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/is-linkedin-automation-legal",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/guides/is-linkedin-automation-safe",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-acceptance-rate",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-31"
+ },
+ {
+  "page": "/guides/linkedin-account-restricted",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-automation-tool-bans",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-17"
+ },
+ {
+  "page": "/guides/linkedin-connection-note-character-limit",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-connection-request-not-sending",
+  "status": "Discovered - currently not indexed",
+  "indexed": false,
+  "last_crawl": null
+ },
+ {
+  "page": "/guides/linkedin-connection-request-templates",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-follow-up-after-connection",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-follow-up-sequence",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-26"
+ },
+ {
+  "page": "/guides/linkedin-prospecting",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-17"
+ },
+ {
+  "page": "/guides/linkedin-prospecting-without-sales-navigator",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-16"
+ },
+ {
+  "page": "/guides/linkedin-warm-up-schedule",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/linkedin-weekly-invitation-limit",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-21"
+ },
+ {
+  "page": "/guides/message-someone-on-linkedin-without-connecting",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-24"
+ },
+ {
+  "page": "/guides/safest-linkedin-automation-tool",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-21"
+ },
+ {
+  "page": "/guides/should-you-add-a-note-linkedin",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/guides/withdraw-pending-linkedin-invitations",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-17"
+ },
+ {
+  "page": "/how-it-works",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-20"
+ },
+ {
+  "page": "/linkedin-automation-limits",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-21"
+ },
+ {
+  "page": "/pricing",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/privacy",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/security",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-11-19"
+ },
+ {
+  "page": "/terms",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ },
+ {
+  "page": "/tools",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-12-15"
+ },
+ {
+  "page": "/tools/connection-note-checker",
+  "status": "URL is unknown to Google",
+  "indexed": false,
+  "last_crawl": null
+ },
+ {
+  "page": "/tools/linkedin-limit-calculator",
+  "status": "Submitted and indexed",
+  "indexed": true,
+  "last_crawl": "2026-10-24"
+ }
+]

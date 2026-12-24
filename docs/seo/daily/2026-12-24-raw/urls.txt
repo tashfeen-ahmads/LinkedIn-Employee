@@ -33,6 +33,7 @@ https://norasdr.com/guides/linkedin-weekly-invitation-limit
 https://norasdr.com/guides/linkedin-connection-request-not-sending
 https://norasdr.com/guides/message-someone-on-linkedin-without-connecting
 https://norasdr.com/guides/automate-linkedin-outreach-with-ai
+https://norasdr.com/guides/linkedin-boolean-search
 https://norasdr.com/guides/linkedin-warm-up-schedule
 https://norasdr.com/guides/linkedin-connection-request-templates
 https://norasdr.com/guides/cloud-vs-browser-extension-linkedin-automation

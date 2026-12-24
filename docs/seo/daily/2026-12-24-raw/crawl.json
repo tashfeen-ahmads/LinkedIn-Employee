@@ -285,6 +285,14 @@
    "issues": []
   },
   {
+   "path": "/guides/linkedin-boolean-search",
+   "status": "200",
+   "title": [
+    "LinkedIn Boolean search for sales: operators and examples"
+   ],
+   "issues": []
+  },
+  {
    "path": "/guides/linkedin-warm-up-schedule",
    "status": "200",
    "title": [
@@ -430,58 +438,59 @@
   }
  ],
  "inlinks": {
-  "/pricing": 52,
-  "/terms": 52,
-  "/linkedin-automation-limits": 52,
-  "/free-linkedin-automation-tool": 52,
-  "/security": 52,
-  "/alternatives": 52,
-  "/guides/linkedin-connection-request-templates": 52,
-  "/guides/linkedin-prospecting": 52,
-  "/for": 52,
-  "/about": 52,
-  "/privacy": 52,
-  "/guides/linkedin-account-restricted": 52,
-  "/guides/is-linkedin-automation-safe": 52,
-  "/how-it-works": 52,
-  "/guides/best-ai-sdr-for-linkedin": 52,
-  "/guides/book-meetings-from-linkedin": 52,
-  "/tools/connection-note-checker": 52,
-  "/guides": 52,
-  "/guides/linkedin-prospecting-without-sales-navigator": 7,
-  "/tools": 52,
-  "/tools/linkedin-limit-calculator": 52,
-  "/": 52,
+  "/guides/linkedin-connection-request-templates": 53,
+  "/alternatives": 53,
+  "/guides/linkedin-prospecting-without-sales-navigator": 8,
+  "/tools": 53,
+  "/guides/linkedin-prospecting": 53,
+  "/free-linkedin-automation-tool": 53,
+  "/security": 53,
+  "/guides/linkedin-account-restricted": 53,
+  "/terms": 53,
+  "/guides/is-linkedin-automation-safe": 53,
+  "/privacy": 53,
+  "/how-it-works": 53,
+  "/pricing": 53,
+  "/about": 53,
+  "/guides/book-meetings-from-linkedin": 53,
+  "/linkedin-automation-limits": 53,
+  "/guides": 53,
+  "/guides/best-ai-sdr-for-linkedin": 53,
+  "/tools/connection-note-checker": 53,
+  "/for": 53,
+  "/tools/linkedin-limit-calculator": 53,
+  "/": 53,
   "/guides/ai-personalized-linkedin-messages": 5,
-  "/guides/ideal-customer-profile-for-linkedin": 7,
-  "/guides/linkedin-weekly-invitation-limit": 11,
-  "/guides/message-someone-on-linkedin-without-connecting": 5,
-  "/guides/linkedin-follow-up-sequence": 7,
+  "/guides/ideal-customer-profile-for-linkedin": 8,
   "/guides/linkedin-connection-note-character-limit": 6,
-  "/for/consultants": 6,
+  "/guides/linkedin-follow-up-sequence": 7,
+  "/guides/linkedin-weekly-invitation-limit": 11,
+  "/guides/message-someone-on-linkedin-without-connecting": 6,
   "/for/professional-services": 7,
-  "/for/small-business": 8,
-  "/for/b2b-saas": 6,
   "/for/agencies": 8,
-  "/guides/ai-sdr-vs-human-sdr": 6,
-  "/guides/safest-linkedin-automation-tool": 9,
-  "/guides/should-you-add-a-note-linkedin": 6,
-  "/guides/withdraw-pending-linkedin-invitations": 9,
-  "/guides/linkedin-automation-tool-bans": 3,
+  "/for/b2b-saas": 6,
+  "/for/consultants": 6,
+  "/for/small-business": 8,
+  "/guides/linkedin-boolean-search": 5,
+  "/guides/linkedin-warm-up-schedule": 10,
   "/guides/ai-sdr-pricing": 6,
-  "/guides/linkedin-acceptance-rate": 10,
-  "/guides/best-time-to-send-linkedin-connection-requests": 4,
+  "/guides/ai-sdr-vs-human-sdr": 6,
+  "/guides/withdraw-pending-linkedin-invitations": 9,
+  "/guides/linkedin-connection-request-not-sending": 5,
+  "/guides/safest-linkedin-automation-tool": 9,
+  "/guides/automate-linkedin-outreach-with-ai": 5,
   "/guides/cloud-vs-browser-extension-linkedin-automation": 8,
   "/guides/linkedin-follow-up-after-connection": 7,
-  "/guides/linkedin-connection-request-not-sending": 5,
-  "/guides/automate-linkedin-outreach-with-ai": 5,
+  "/guides/linkedin-automation-tool-bans": 3,
+  "/guides/should-you-add-a-note-linkedin": 6,
   "/guides/is-linkedin-automation-legal": 7,
-  "/guides/linkedin-warm-up-schedule": 10,
-  "/alternatives/expandi": 6,
-  "/alternatives/artisan": 2,
-  "/alternatives/waalaxy": 6,
-  "/alternatives/dripify": 4,
+  "/guides/best-time-to-send-linkedin-connection-requests": 4,
+  "/guides/linkedin-acceptance-rate": 10,
   "/alternatives/heyreach": 6,
+  "/alternatives/artisan": 2,
+  "/alternatives/dripify": 4,
+  "/alternatives/waalaxy": 6,
+  "/alternatives/expandi": 6,
   "/alternatives/phantombuster": 3
  },
  "external": [
@@ -495,12 +504,59 @@
    ]
   },
   {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a551012",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a551012",
+   "pages": [
+    "/linkedin-automation-limits",
+    "/guides/linkedin-account-restricted",
+    "/guides/linkedin-prospecting",
+    "/guides/ideal-customer-profile-for-linkedin",
+    "/guides/linkedin-prospecting-without-sales-navigator",
+    "/guides/best-time-to-send-linkedin-connection-requests",
+    "/guides/withdraw-pending-linkedin-invitations",
+    "/guides/should-you-add-a-note-linkedin",
+    "/guides/is-linkedin-automation-safe",
+    "/guides/linkedin-weekly-invitation-limit",
+    "/guides/linkedin-connection-request-not-sending",
+    "/guides/linkedin-warm-up-schedule",
+    "/tools/linkedin-limit-calculator",
+    "/for/small-business"
+   ]
+  },
+  {
    "url": "https://www.linkedin.com/help/linkedin/answer/a541643",
    "status": "200",
    "redirects": "0",
    "final": "https://www.linkedin.com/help/linkedin/answer/a541643",
    "pages": [
     "/linkedin-automation-limits"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/billing/answer/a564226",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/billing/answer/a564226",
+   "pages": [
+    "/linkedin-automation-limits"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a563153",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a563153",
+   "pages": [
+    "/linkedin-automation-limits",
+    "/guides/book-meetings-from-linkedin",
+    "/guides/linkedin-connection-note-character-limit",
+    "/guides/ai-sdr-vs-human-sdr",
+    "/guides/linkedin-connection-request-not-sending",
+    "/guides/message-someone-on-linkedin-without-connecting",
+    "/guides/linkedin-connection-request-templates",
+    "/tools/connection-note-checker"
    ]
   },
   {
@@ -515,51 +571,6 @@
     "/guides/linkedin-weekly-invitation-limit",
     "/guides/linkedin-connection-request-not-sending",
     "/guides/linkedin-warm-up-schedule"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a563153",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a563153",
-   "pages": [
-    "/linkedin-automation-limits",
-    "/guides/linkedin-connection-note-character-limit",
-    "/guides/ai-sdr-vs-human-sdr",
-    "/guides/linkedin-connection-request-not-sending",
-    "/guides/message-someone-on-linkedin-without-connecting",
-    "/guides/linkedin-connection-request-templates",
-    "/tools/connection-note-checker"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/4800",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a551012/",
-   "pages": [
-    "/linkedin-automation-limits",
-    "/guides/linkedin-account-restricted",
-    "/guides/linkedin-prospecting",
-    "/guides/ideal-customer-profile-for-linkedin",
-    "/guides/linkedin-prospecting-without-sales-navigator",
-    "/guides/withdraw-pending-linkedin-invitations",
-    "/guides/should-you-add-a-note-linkedin",
-    "/guides/is-linkedin-automation-safe",
-    "/guides/linkedin-weekly-invitation-limit",
-    "/guides/linkedin-connection-request-not-sending",
-    "/guides/linkedin-warm-up-schedule",
-    "/tools/linkedin-limit-calculator",
-    "/for/small-business"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/billing/answer/52950",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/billing/answer/a564226/",
-   "pages": [
-    "/linkedin-automation-limits"
    ]
   },
   {
@@ -581,17 +592,12 @@
    ]
   },
   {
-   "url": "https://help.expandi.io/en/articles/9688856-recommended-limits",
-   "status": "401",
+   "url": "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters",
+   "status": "200",
    "redirects": "0",
-   "final": "https://help.expandi.io/en/articles/9688856-recommended-limits",
+   "final": "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters",
    "pages": [
     "/alternatives",
-    "/alternatives/artisan",
-    "/alternatives/phantombuster",
-    "/alternatives/heyreach",
-    "/alternatives/waalaxy",
-    "/alternatives/expandi",
     "/alternatives/dripify"
    ]
   },
@@ -606,28 +612,13 @@
    ]
   },
   {
-   "url": "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign-in-heyreach",
+   "url": "https://help.expandi.io/en/articles/5405272-blacklists",
+   "status": "502",
+   "redirects": "0",
+   "final": "https://help.expandi.io/en/articles/5405272-blacklists",
    "pages": [
     "/alternatives",
-    "/alternatives/heyreach"
-   ]
-  },
-  {
-   "url": "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://help.heyreach.io/en/articles/15128619-connection-request-limits-overview",
-   "pages": [
-    "/alternatives",
-    "/alternatives/artisan",
-    "/alternatives/phantombuster",
-    "/alternatives/heyreach",
-    "/alternatives/waalaxy",
-    "/alternatives/expandi",
-    "/alternatives/dripify"
+    "/alternatives/expandi"
    ]
   },
   {
@@ -655,6 +646,60 @@
     "/for/b2b-saas",
     "/for/professional-services",
     "/free-linkedin-automation-tool"
+   ]
+  },
+  {
+   "url": "https://help.expandi.io/en/articles/9688856-recommended-limits",
+   "status": "401",
+   "redirects": "0",
+   "final": "https://help.expandi.io/en/articles/9688856-recommended-limits",
+   "pages": [
+    "/alternatives",
+    "/alternatives/artisan",
+    "/alternatives/phantombuster",
+    "/alternatives/heyreach",
+    "/alternatives/waalaxy",
+    "/alternatives/expandi",
+    "/alternatives/dripify"
+   ]
+  },
+  {
+   "url": "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained/",
+   "pages": [
+    "/alternatives",
+    "/alternatives/phantombuster",
+    "/alternatives/heyreach",
+    "/alternatives/waalaxy",
+    "/alternatives/expandi",
+    "/alternatives/dripify"
+   ]
+  },
+  {
+   "url": "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://help.heyreach.io/en/articles/9877952-how-to-launch-your-first-campaign-in-heyreach",
+   "pages": [
+    "/alternatives",
+    "/alternatives/heyreach"
+   ]
+  },
+  {
+   "url": "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://www.waalaxy.com/blog/linkedin-platform-knowledge/what-is-the-linkedin-maximum-connections-per-day",
+   "pages": [
+    "/alternatives",
+    "/alternatives/artisan",
+    "/alternatives/phantombuster",
+    "/alternatives/heyreach",
+    "/alternatives/waalaxy",
+    "/alternatives/expandi",
+    "/alternatives/dripify"
    ]
   },
   {
@@ -686,21 +731,6 @@
    ]
   },
   {
-   "url": "https://blog.waalaxy.com/en/what-is-the-linkedin-maximum-connections-per-day/",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.waalaxy.com/blog/linkedin-platform-knowledge/what-is-the-linkedin-maximum-connections-per-day",
-   "pages": [
-    "/alternatives",
-    "/alternatives/artisan",
-    "/alternatives/phantombuster",
-    "/alternatives/heyreach",
-    "/alternatives/waalaxy",
-    "/alternatives/expandi",
-    "/alternatives/dripify"
-   ]
-  },
-  {
    "url": "https://www.linkedin.com/legal/user-agreement",
    "status": "200",
    "redirects": "0",
@@ -724,36 +754,17 @@
    ]
   },
   {
-   "url": "https://help.expandi.io/en/articles/5405272-blacklists",
-   "status": "502",
-   "redirects": "0",
-   "final": "https://help.expandi.io/en/articles/5405272-blacklists",
-   "pages": [
-    "/alternatives",
-    "/alternatives/expandi"
-   ]
-  },
-  {
-   "url": "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained",
+   "url": "https://help.heyreach.io/en/articles/15128619-how-do-connection-request-limits-work-in-heyreach",
    "status": "200",
    "redirects": "1",
-   "final": "https://phantombuster.com/blog/ai-automation/phantombuster-pricing-explained/",
+   "final": "https://help.heyreach.io/en/articles/15128619-connection-request-limits-overview",
    "pages": [
     "/alternatives",
+    "/alternatives/artisan",
     "/alternatives/phantombuster",
     "/alternatives/heyreach",
     "/alternatives/waalaxy",
     "/alternatives/expandi",
-    "/alternatives/dripify"
-   ]
-  },
-  {
-   "url": "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://help.dripify.com/en/articles/11199236-step-2-how-to-manage-lead-list-filters",
-   "pages": [
-    "/alternatives",
     "/alternatives/dripify"
    ]
   },
@@ -768,10 +779,19 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/90586",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a1340567/",
+   "url": "https://www.g2.com/categories/ai-sdrs",
+   "status": "403",
+   "redirects": "0",
+   "final": "https://www.g2.com/categories/ai-sdrs",
+   "pages": [
+    "/guides/best-ai-sdr-for-linkedin"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a1340567",
+   "status": "000",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a1340567",
    "pages": [
     "/guides/best-ai-sdr-for-linkedin",
     "/guides/linkedin-account-restricted",
@@ -779,15 +799,6 @@
     "/guides/linkedin-weekly-invitation-limit",
     "/guides/cloud-vs-browser-extension-linkedin-automation",
     "/guides/linkedin-automation-tool-bans"
-   ]
-  },
-  {
-   "url": "https://www.g2.com/categories/ai-sdrs",
-   "status": "403",
-   "redirects": "0",
-   "final": "https://www.g2.com/categories/ai-sdrs",
-   "pages": [
-    "/guides/best-ai-sdr-for-linkedin"
    ]
   },
   {
@@ -820,16 +831,6 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/46662",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a563153/",
-   "pages": [
-    "/guides/book-meetings-from-linkedin",
-    "/guides/linkedin-connection-request-templates"
-   ]
-  },
-  {
    "url": "https://calendly.com/integration/linkedin",
    "status": "200",
    "redirects": "0",
@@ -839,28 +840,10 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a1484520",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a567370",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a1484520",
-   "pages": [
-    "/guides/book-meetings-from-linkedin"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/legal/professional-community-policies",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/legal/professional-community-policies",
-   "pages": [
-    "/guides/book-meetings-from-linkedin"
-   ]
-  },
-  {
-   "url": "https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a567370",
    "pages": [
     "/guides/book-meetings-from-linkedin"
    ]
@@ -876,10 +859,19 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/71013",
+   "url": "https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a567370/",
+   "redirects": "0",
+   "final": "https://calendly.com/newsroom/press-release/calendly-teams-up-with-linkedin-to-help-professionals-source-more-client",
+   "pages": [
+    "/guides/book-meetings-from-linkedin"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/legal/professional-community-policies",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/legal/professional-community-policies",
    "pages": [
     "/guides/book-meetings-from-linkedin"
    ]
@@ -894,13 +886,33 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/52950",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a1484520",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a564226/",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a1484520",
+   "pages": [
+    "/guides/book-meetings-from-linkedin"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/sales-navigator/answer/a122541",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/sales-navigator/answer/a122541",
+   "pages": [
+    "/guides/linkedin-prospecting"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a524335",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a524335",
    "pages": [
     "/guides/linkedin-prospecting",
-    "/guides/linkedin-prospecting-without-sales-navigator"
+    "/guides/ideal-customer-profile-for-linkedin",
+    "/guides/linkedin-prospecting-without-sales-navigator",
+    "/guides/linkedin-boolean-search"
    ]
   },
   {
@@ -914,58 +926,16 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/sales-navigator/answer/a105133",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a564226",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/sales-navigator/answer/a105133",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a564226",
    "pages": [
     "/guides/linkedin-prospecting",
-    "/guides/linkedin-prospecting-without-sales-navigator"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/sales-navigator/answer/a122541",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/sales-navigator/answer/a122541",
-   "pages": [
-    "/guides/linkedin-prospecting"
-   ]
-  },
-  {
-   "url": "https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what/",
-   "pages": [
-    "/guides/linkedin-prospecting"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a548046",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a548046",
-   "pages": [
-    "/guides/linkedin-prospecting"
-   ]
-  },
-  {
-   "url": "https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/",
-   "pages": [
-    "/guides/linkedin-prospecting"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a548295",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a548295",
-   "pages": [
-    "/guides/linkedin-prospecting"
+    "/guides/ideal-customer-profile-for-linkedin",
+    "/guides/linkedin-prospecting-without-sales-navigator",
+    "/guides/linkedin-boolean-search",
+    "/for/small-business"
    ]
   },
   {
@@ -978,25 +948,22 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/75814",
+   "url": "https://www.linkedin.com/help/sales-navigator/answer/a105133",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a524335/",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/sales-navigator/answer/a105133",
    "pages": [
     "/guides/linkedin-prospecting",
-    "/guides/ideal-customer-profile-for-linkedin",
     "/guides/linkedin-prospecting-without-sales-navigator"
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a104003",
+   "url": "https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a104003",
+   "final": "https://www.socialmediatoday.com/news/what-influences-a-b2b-purchase-decision-infographic/607725/",
    "pages": [
-    "/guides/linkedin-prospecting",
-    "/guides/ideal-customer-profile-for-linkedin",
-    "/guides/linkedin-prospecting-without-sales-navigator"
+    "/guides/linkedin-prospecting"
    ]
   },
   {
@@ -1011,13 +978,41 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a564226",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a104003",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a564226",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a104003",
    "pages": [
+    "/guides/linkedin-prospecting",
     "/guides/ideal-customer-profile-for-linkedin",
-    "/for/small-business"
+    "/guides/linkedin-prospecting-without-sales-navigator"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a548046",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a548046",
+   "pages": [
+    "/guides/linkedin-prospecting"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a548295",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a548295",
+   "pages": [
+    "/guides/linkedin-prospecting"
+   ]
+  },
+  {
+   "url": "https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://recruitingdaily.com/linkedin-is-277-more-effective-than-just-about-everything-wait-what/",
+   "pages": [
+    "/guides/linkedin-prospecting"
    ]
   },
   {
@@ -1031,24 +1026,6 @@
    ]
   },
   {
-   "url": "https://premium.linkedin.com/small-business/business",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://premium.linkedin.com/small-business/business",
-   "pages": [
-    "/guides/linkedin-prospecting-without-sales-navigator"
-   ]
-  },
-  {
-   "url": "https://business.linkedin.com/sell/sales-navigator/premium-versus-sales-navigator",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://business.linkedin.com/sell/sales-navigator/premium-versus-sales-navigator",
-   "pages": [
-    "/guides/linkedin-prospecting-without-sales-navigator"
-   ]
-  },
-  {
    "url": "https://business.linkedin.com/sell/sales-navigator/compare-plans",
    "status": "200",
    "redirects": "0",
@@ -1058,10 +1035,10 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a545596",
+   "url": "https://premium.linkedin.com/small-business/business",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a545596",
+   "final": "https://premium.linkedin.com/small-business/business",
    "pages": [
     "/guides/linkedin-prospecting-without-sales-navigator"
    ]
@@ -1076,6 +1053,34 @@
    ]
   },
   {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a545596",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a545596",
+   "pages": [
+    "/guides/linkedin-prospecting-without-sales-navigator",
+    "/guides/linkedin-boolean-search"
+   ]
+  },
+  {
+   "url": "https://business.linkedin.com/sell/sales-navigator/premium-versus-sales-navigator",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://business.linkedin.com/sell/sales-navigator/premium-versus-sales-navigator",
+   "pages": [
+    "/guides/linkedin-prospecting-without-sales-navigator"
+   ]
+  },
+  {
+   "url": "https://business.linkedin.com/sales-solutions/resources/improve-inmail-response-rates/keep-readability-in-mind",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://business.linkedin.com/sell/resources/sales-inmail-templates",
+   "pages": [
+    "/guides/linkedin-connection-note-character-limit"
+   ]
+  },
+  {
    "url": "https://www.linkedin.com/help/lms/answer/a427509",
    "status": "200",
    "redirects": "0",
@@ -1085,10 +1090,10 @@
    ]
   },
   {
-   "url": "https://business.linkedin.com/sales-solutions/resources/improve-inmail-response-rates/keep-readability-in-mind",
+   "url": "https://www.linkedin.com/help/sales-navigator/answer/a411986",
    "status": "200",
-   "redirects": "1",
-   "final": "https://business.linkedin.com/sell/resources/sales-inmail-templates",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/sales-navigator/answer/a411986",
    "pages": [
     "/guides/linkedin-connection-note-character-limit"
    ]
@@ -1104,31 +1109,12 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/sales-navigator/answer/a411986",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a541865",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.linkedin.com/help/sales-navigator/answer/a411986",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a541865",
    "pages": [
     "/guides/linkedin-connection-note-character-limit"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/1645",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a541865/",
-   "pages": [
-    "/guides/linkedin-connection-note-character-limit"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a551012",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a551012",
-   "pages": [
-    "/guides/best-time-to-send-linkedin-connection-requests",
-    "/guides/withdraw-pending-linkedin-invitations"
    ]
   },
   {
@@ -1136,6 +1122,16 @@
    "status": "403",
    "redirects": "0",
    "final": "https://www.bls.gov/opub/ted/2026/compensation-costs-for-private-industry-workers-averaged-46-89-per-hour-worked-in-june-2026.htm",
+   "pages": [
+    "/guides/ai-sdr-pricing",
+    "/guides/ai-sdr-vs-human-sdr"
+   ]
+  },
+  {
+   "url": "https://www.bridgegroupinc.com/research/2025-sdr-models-metrics-report-the-bridge-group",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.bridgegroupinc.com/research/2025-sdr-models-metrics-report-the-bridge-group",
    "pages": [
     "/guides/ai-sdr-pricing",
     "/guides/ai-sdr-vs-human-sdr"
@@ -1151,16 +1147,6 @@
    ]
   },
   {
-   "url": "https://www.bridgegroupinc.com/research/2025-sdr-models-metrics-report-the-bridge-group",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.bridgegroupinc.com/research/2025-sdr-models-metrics-report-the-bridge-group",
-   "pages": [
-    "/guides/ai-sdr-pricing",
-    "/guides/ai-sdr-vs-human-sdr"
-   ]
-  },
-  {
    "url": "https://www.linkedin.com/help/linkedin/answer/a548242",
    "status": "200",
    "redirects": "0",
@@ -1171,22 +1157,23 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/mynetwork/invitation-manager/sent/",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/uas/login?session_redirect=%2Fmynetwork%2Finvitation-manager%2Fsent%2F&skipRedirect=true",
-   "pages": [
-    "/guides/withdraw-pending-linkedin-invitations"
-   ]
-  },
-  {
    "url": "https://www.linkedin.com/help/linkedin/answer/a568295",
    "status": "200",
    "redirects": "0",
    "final": "https://www.linkedin.com/help/linkedin/answer/a568295",
    "pages": [
     "/guides/withdraw-pending-linkedin-invitations",
-    "/guides/linkedin-weekly-invitation-limit"
+    "/guides/linkedin-weekly-invitation-limit",
+    "/guides/linkedin-connection-request-templates"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/mynetwork/invitation-manager/sent/",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://www.linkedin.com/uas/login?session_redirect=%2Fmynetwork%2Finvitation-manager%2Fsent%2F&skipRedirect=true",
+   "pages": [
+    "/guides/withdraw-pending-linkedin-invitations"
    ]
   },
   {
@@ -1218,69 +1205,6 @@
    ]
   },
   {
-   "url": "https://gdpr-info.eu/recitals/no-47/",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://gdpr-info.eu/recitals/no-47/",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://www.mintz.com/insights-center/viewpoints/2826/2016-07-facebook-v-vachani-user-authorization-can-be-revoked",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.mintz.com/insights-center/viewpoints/2016-07-19-facebook-v-vachani-user-authorization-can-be-revoked-service",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm",
-   "status": "202",
-   "redirects": "0",
-   "final": "https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://gdpr-info.eu/art-14-gdpr/",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://gdpr-info.eu/art-14-gdpr/",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
-   "url": "https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa",
-   "status": "403",
-   "redirects": "0",
-   "final": "https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa",
-   "pages": [
-    "/guides/is-linkedin-automation-legal"
-   ]
-  },
-  {
    "url": "https://www.linkedin.com/help/linkedin/answer/a1341216/updates-to-user-agreement-and-privacy-policy",
    "status": "200",
    "redirects": "0",
@@ -1299,10 +1223,10 @@
    ]
   },
   {
-   "url": "https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf",
+   "url": "https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf",
+   "final": "https://www.socialmediatoday.com/news/linkedin-wins-legal-case-data-scrapers-proxycurl/756101/",
    "pages": [
     "/guides/is-linkedin-automation-legal"
    ]
@@ -1317,10 +1241,64 @@
    ]
   },
   {
-   "url": "https://gdpr-info.eu/art-6-gdpr/",
+   "url": "https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa",
+   "status": "403",
+   "redirects": "0",
+   "final": "https://www.jenner.com/en/news-insights/publications/client-alert-data-scraping-in-hiq-v-linkedin-the-ninth-circuit-reaffirms-narrow-interpretation-of-cfaa",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://www.mintz.com/insights-center/viewpoints/2826/2016-07-facebook-v-vachani-user-authorization-can-be-revoked",
+   "status": "200",
+   "redirects": "1",
+   "final": "https://www.mintz.com/insights-center/viewpoints/2016-07-19-facebook-v-vachani-user-authorization-can-be-revoked-service",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://gdpr-info.eu/art-14-gdpr/",
    "status": "200",
    "redirects": "0",
-   "final": "https://gdpr-info.eu/art-6-gdpr/",
+   "final": "https://gdpr-info.eu/art-14-gdpr/",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.acc.com/sites/default/files/2023-04/4.11.23%20Data%20Privacy%20Slides.pdf",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://gdpr-info.eu/recitals/no-47/",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://gdpr-info.eu/recitals/no-47/",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm",
+   "status": "202",
+   "redirects": "0",
+   "final": "https://blog.ericgoldman.org/archives/2011/04/facebook_v_maxbounty.htm",
    "pages": [
     "/guides/is-linkedin-automation-legal"
    ]
@@ -1335,10 +1313,19 @@
    ]
   },
   {
-   "url": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
+   "url": "https://gdpr-info.eu/art-6-gdpr/",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.cppa.ca.gov/regulations/cpi_adjustment.html",
+   "final": "https://gdpr-info.eu/art-6-gdpr/",
+   "pages": [
+    "/guides/is-linkedin-automation-legal"
+   ]
+  },
+  {
+   "url": "https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://newmedialaw.proskauer.com/2022/11/11/court-finds-hiq-breached-linkedins-terms-prohibiting-scraping-but-in-mixed-ruling-declines-to-grant-summary-judgment-to-either-party-as-to-certain-key-issues/",
    "pages": [
     "/guides/is-linkedin-automation-legal"
    ]
@@ -1362,10 +1349,10 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/62928",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a1340458",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a1340458/",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a1340458",
    "pages": [
     "/guides/is-linkedin-automation-safe",
     "/guides/linkedin-connection-request-not-sending",
@@ -1396,46 +1383,10 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a554575",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a554575",
-   "pages": [
-    "/guides/message-someone-on-linkedin-without-connecting"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a544801",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a544801",
-   "pages": [
-    "/guides/message-someone-on-linkedin-without-connecting"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a552485",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a552485",
-   "pages": [
-    "/guides/message-someone-on-linkedin-without-connecting"
-   ]
-  },
-  {
    "url": "https://www.linkedin.com/help/linkedin/answer/a541684",
    "status": "200",
    "redirects": "0",
    "final": "https://www.linkedin.com/help/linkedin/answer/a541684",
-   "pages": [
-    "/guides/message-someone-on-linkedin-without-connecting"
-   ]
-  },
-  {
-   "url": "https://www.linkedin.com/help/linkedin/answer/a544787",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a544787",
    "pages": [
     "/guides/message-someone-on-linkedin-without-connecting"
    ]
@@ -1450,12 +1401,39 @@
    ]
   },
   {
-   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "url": "https://www.linkedin.com/help/linkedin/answer/a544787",
    "status": "200",
    "redirects": "0",
-   "final": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a544787",
    "pages": [
-    "/guides/automate-linkedin-outreach-with-ai"
+    "/guides/message-someone-on-linkedin-without-connecting"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a552485",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a552485",
+   "pages": [
+    "/guides/message-someone-on-linkedin-without-connecting"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a544801",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a544801",
+   "pages": [
+    "/guides/message-someone-on-linkedin-without-connecting"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a554575",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a554575",
+   "pages": [
+    "/guides/message-someone-on-linkedin-without-connecting"
    ]
   },
   {
@@ -1463,15 +1441,6 @@
    "status": "200",
    "redirects": "0",
    "final": "https://learn.microsoft.com/en-us/linkedin/shared/integrations/communications/invitations",
-   "pages": [
-    "/guides/automate-linkedin-outreach-with-ai"
-   ]
-  },
-  {
-   "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.linkedin",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.linkedin",
    "pages": [
     "/guides/automate-linkedin-outreach-with-ai"
    ]
@@ -1486,6 +1455,15 @@
    ]
   },
   {
+   "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+   "pages": [
+    "/guides/automate-linkedin-outreach-with-ai"
+   ]
+  },
+  {
    "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
    "status": "200",
    "redirects": "1",
@@ -1495,21 +1473,39 @@
    ]
   },
   {
-   "url": "https://www.linkedin.com/help/linkedin/answer/62008",
+   "url": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.linkedin",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.linkedin.com/help/linkedin/answer/a568295/",
+   "redirects": "0",
+   "final": "https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.linkedin",
    "pages": [
-    "/guides/linkedin-connection-request-templates"
+    "/guides/automate-linkedin-outreach-with-ai"
    ]
   },
   {
-   "url": "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission",
+   "url": "https://support.google.com/websearch/answer/2466433",
    "status": "200",
    "redirects": "0",
-   "final": "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission",
+   "final": "https://support.google.com/websearch/answer/2466433",
    "pages": [
-    "/guides/cloud-vs-browser-extension-linkedin-automation"
+    "/guides/linkedin-boolean-search"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/linkedin/answer/a524411",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/linkedin/answer/a524411",
+   "pages": [
+    "/guides/linkedin-boolean-search"
+   ]
+  },
+  {
+   "url": "https://www.linkedin.com/help/sales-navigator/answer/a168061",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.linkedin.com/help/sales-navigator/answer/a168061",
+   "pages": [
+    "/guides/linkedin-boolean-search"
    ]
   },
   {
@@ -1517,6 +1513,15 @@
    "status": "200",
    "redirects": "2",
    "final": "https://www.bleepingcomputer.com/news/security/linkedin-secretly-scans-for-6-000-plus-chrome-extensions-collects-data/",
+   "pages": [
+    "/guides/cloud-vs-browser-extension-linkedin-automation"
+   ]
+  },
+  {
+   "url": "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.tomsguide.com/computing/online-security/linkedin-reportedly-extracting-the-customer-lists-of-thousands-of-software-companies-from-their-users-browsers-and-its-not-asking-for-permission",
    "pages": [
     "/guides/cloud-vs-browser-extension-linkedin-automation"
    ]
@@ -1540,28 +1545,10 @@
    ]
   },
   {
-   "url": "https://docs.11x.ai/help-center/overview/11x-pricing-overview",
+   "url": "https://techcrunch.com/2026/01/07/yes-linkedin-banned-ai-agent-startup-artisan-but-now-its-back",
    "status": "200",
-   "redirects": "0",
-   "final": "https://docs.11x.ai/help-center/overview/11x-pricing-overview",
-   "pages": [
-    "/alternatives/artisan"
-   ]
-  },
-  {
-   "url": "https://docs.11x.ai/alice/overview",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://docs.11x.ai/alice/overview",
-   "pages": [
-    "/alternatives/artisan"
-   ]
-  },
-  {
-   "url": "https://www.artisan.co/ai-sales-agent",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.artisan.co/ai-sales-agent",
+   "redirects": "1",
+   "final": "https://techcrunch.com/2026/01/07/yes-linkedin-banned-ai-agent-startup-artisan-but-now-its-back/",
    "pages": [
     "/alternatives/artisan"
    ]
@@ -1581,33 +1568,28 @@
    ]
   },
   {
-   "url": "https://artisan.co/pricing",
+   "url": "https://www.artisan.co/ai-sales-agent",
    "status": "200",
-   "redirects": "1",
-   "final": "https://www.artisan.co/pricing",
+   "redirects": "0",
+   "final": "https://www.artisan.co/ai-sales-agent",
    "pages": [
     "/alternatives/artisan"
    ]
   },
   {
-   "url": "https://www.capterra.com/p/251762/Expandi/",
-   "status": "403",
+   "url": "https://docs.11x.ai/help-center/overview/11x-pricing-overview",
+   "status": "200",
    "redirects": "0",
-   "final": "https://www.capterra.com/p/251762/Expandi/",
+   "final": "https://docs.11x.ai/help-center/overview/11x-pricing-overview",
    "pages": [
-    "/alternatives/artisan",
-    "/alternatives/phantombuster",
-    "/alternatives/heyreach",
-    "/alternatives/waalaxy",
-    "/alternatives/expandi",
-    "/alternatives/dripify"
+    "/alternatives/artisan"
    ]
   },
   {
-   "url": "https://techcrunch.com/2026/01/07/yes-linkedin-banned-ai-agent-startup-artisan-but-now-its-back",
+   "url": "https://artisan.co/pricing",
    "status": "200",
    "redirects": "1",
-   "final": "https://techcrunch.com/2026/01/07/yes-linkedin-banned-ai-agent-startup-artisan-but-now-its-back/",
+   "final": "https://www.artisan.co/pricing",
    "pages": [
     "/alternatives/artisan"
    ]
@@ -1627,6 +1609,29 @@
    ]
   },
   {
+   "url": "https://www.capterra.com/p/251762/Expandi/",
+   "status": "403",
+   "redirects": "0",
+   "final": "https://www.capterra.com/p/251762/Expandi/",
+   "pages": [
+    "/alternatives/artisan",
+    "/alternatives/phantombuster",
+    "/alternatives/heyreach",
+    "/alternatives/waalaxy",
+    "/alternatives/expandi",
+    "/alternatives/dripify"
+   ]
+  },
+  {
+   "url": "https://docs.11x.ai/alice/overview",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://docs.11x.ai/alice/overview",
+   "pages": [
+    "/alternatives/artisan"
+   ]
+  },
+  {
    "url": "https://support.phantombuster.com/hc/en-us/articles/11034816771090-How-to-Fix-Expired-or-Invalid-Session-Cookie-Errors",
    "status": "200",
    "redirects": "0",
@@ -1640,6 +1645,15 @@
    "status": "200",
    "redirects": "0",
    "final": "https://www.heyreach.io/pricing",
+   "pages": [
+    "/alternatives/heyreach"
+   ]
+  },
+  {
+   "url": "https://www.heyreach.io/blog/heyreach-ban",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://www.heyreach.io/blog/heyreach-ban",
    "pages": [
     "/alternatives/heyreach"
    ]
@@ -1663,19 +1677,10 @@
    ]
   },
   {
-   "url": "https://www.heyreach.io/blog/heyreach-ban",
+   "url": "https://blog.waalaxy.com/en/waalaxy-cloud/",
    "status": "200",
-   "redirects": "0",
-   "final": "https://www.heyreach.io/blog/heyreach-ban",
-   "pages": [
-    "/alternatives/heyreach"
-   ]
-  },
-  {
-   "url": "https://www.waalaxy.com/pricing",
-   "status": "200",
-   "redirects": "0",
-   "final": "https://www.waalaxy.com/pricing",
+   "redirects": "1",
+   "final": "https://www.waalaxy.com/blog/linkedin-automation-software/waalaxy-cloud",
    "pages": [
     "/alternatives/waalaxy"
    ]
@@ -1699,21 +1704,12 @@
    ]
   },
   {
-   "url": "https://blog.waalaxy.com/en/waalaxy-cloud/",
-   "status": "200",
-   "redirects": "1",
-   "final": "https://www.waalaxy.com/blog/linkedin-automation-software/waalaxy-cloud",
-   "pages": [
-    "/alternatives/waalaxy"
-   ]
-  },
-  {
-   "url": "https://expandi.io/blog/linkedin-connections-limit/",
+   "url": "https://www.waalaxy.com/pricing",
    "status": "200",
    "redirects": "0",
-   "final": "https://expandi.io/blog/linkedin-connections-limit/",
+   "final": "https://www.waalaxy.com/pricing",
    "pages": [
-    "/alternatives/expandi"
+    "/alternatives/waalaxy"
    ]
   },
   {
@@ -1726,10 +1722,19 @@
    ]
   },
   {
-   "url": "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify",
+   "url": "https://expandi.io/blog/linkedin-connections-limit/",
    "status": "200",
    "redirects": "0",
-   "final": "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify",
+   "final": "https://expandi.io/blog/linkedin-connections-limit/",
+   "pages": [
+    "/alternatives/expandi"
+   ]
+  },
+  {
+   "url": "https://dripify.com/pricing/",
+   "status": "200",
+   "redirects": "0",
+   "final": "https://dripify.com/pricing/",
    "pages": [
     "/alternatives/dripify"
    ]
@@ -1744,10 +1749,10 @@
    ]
   },
   {
-   "url": "https://dripify.com/pricing/",
+   "url": "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify",
    "status": "200",
    "redirects": "0",
-   "final": "https://dripify.com/pricing/",
+   "final": "https://help.dripify.com/en/articles/5029130-how-to-blacklist-certain-linkedin-users-in-dripify",
    "pages": [
     "/alternatives/dripify"
    ]
