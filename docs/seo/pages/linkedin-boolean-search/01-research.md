@@ -4,6 +4,8 @@
 - Query: linkedin boolean search. Intent: a salesperson wants strings that work, and to know why theirs does not.
 - Uniqueness: the without-Sales-Navigator page has a short Boolean section. It keeps it and links here; this page is the home for operators, order, strings and fixes.
 
+- Length: about 2,230 words in `main`, at the floor of the 3b band (2,228). Nothing the ranking pages cover is missing, so it was not padded.
+
 ## Facts (all read 2026-12-24)
 | Fact | Page |
 |---|---|
@@ -11,6 +13,7 @@
 | Free search has an unpublished operator limit; Sales Navigator 15; Recruiter and Recruiter Lite none | LinkedIn Help a524411 |
 | Straight quotes only; AND implied between terms; works in company, title and keyword fields in Sales Navigator, keyword field on LinkedIn.com and Recruiter | Sales Navigator Help a168061 (5 years old) |
 | Commercial use limit resets on the 1st | LinkedIn Help a564226 |
+| A free account can save three searches with weekly alerts | LinkedIn Help a545596 |
 | Google: minus sign, site: | Google Search Help 2466433 |
 | Nora: Sales Navigator titles go to the title filter; free search asks one term at a time and merges | packages/linkedin/src/unipile.ts, classicTerms() |
 

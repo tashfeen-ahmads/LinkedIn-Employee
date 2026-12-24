@@ -12,6 +12,7 @@ export const metadata: Metadata = articleMeta(PATH);
 const LI_BOOLEAN = "https://www.linkedin.com/help/linkedin/answer/a524335";
 const LI_BOOLEAN_LIMITS = "https://www.linkedin.com/help/linkedin/answer/a524411";
 const LI_COMMERCIAL_LIMIT = "https://www.linkedin.com/help/linkedin/answer/a564226";
+const LI_FREE_VS_PREMIUM = "https://www.linkedin.com/help/linkedin/answer/a545596";
 const SN_BOOLEAN = "https://www.linkedin.com/help/sales-navigator/answer/a168061";
 const GOOGLE_OPERATORS = "https://support.google.com/websearch/answer/2466433";
 
@@ -166,7 +167,7 @@ const FAQ = [
   },
   {
     q: "Can I save a Boolean search on LinkedIn?",
-    a: "Sales Navigator saves lead searches and alerts you to new matches. On a free account the option is more limited, and some people don’t see it at all. Keep your best strings in a note, and type the quotes again after you paste.",
+    a: "Sales Navigator saves lead searches and alerts you to new matches. LinkedIn says a free account can save up to three searches and get weekly alerts on them. Keep your best strings in a note too, and type the quotes again after you paste.",
   },
 ];
 
@@ -249,7 +250,8 @@ export default function Page() {
       />
       <p>
         The limits come from LinkedIn&rsquo;s page on{" "}
-        <a href={LI_BOOLEAN_LIMITS} rel="nofollow noopener" target="_blank">Boolean query limitations</a>. {SN_MAX_OPERATORS}{" "}
+        <a href={LI_BOOLEAN_LIMITS} rel="nofollow noopener" target="_blank">Boolean query limitations</a>, as of December 2026.{" "}
+        {SN_MAX_OPERATORS}{" "}
         sounds like plenty until you list titles. {SN_MAX_OPERATORS + 1} titles joined with OR use all {SN_MAX_OPERATORS},
         with nothing left for an exclusion.
       </p>
@@ -349,7 +351,8 @@ export default function Page() {
       />
       <p>
         If none of these fit, strip the string back to the title group and add one piece at a time. The piece that breaks it
-        is the one you added last. On a free account each rerun counts as another search, so read the string through once before you run it.
+        is the one you added last. On a free account each rerun counts as another search, so read the string through once before you run it. Once a string works, save it. As of December 2026, LinkedIn says a{" "}
+        <a href={LI_FREE_VS_PREMIUM} rel="nofollow noopener" target="_blank">free account can save up to three searches</a>.
       </p>
 
       <h3 id="google">Searching LinkedIn through Google</h3>
