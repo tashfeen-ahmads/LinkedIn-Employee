@@ -150,3 +150,40 @@ export function WhoDoesWhat({
     </figure>
   );
 }
+
+export interface CountedRow {
+  label: string;
+  part: number;
+  whole: number;
+  /** The percentage, worked out by the page from part and whole. */
+  value: number;
+}
+
+/**
+ * The same replies over different totals, on one scale: the bar changes
+ * length while the number of replies does not. Server-only.
+ */
+export function SameReplies({ caption, rows }: { caption: string; rows: readonly CountedRow[] }) {
+  const top = Math.max(...rows.map((r) => r.value), 1);
+  return (
+    <figure className="ga1-figure">
+      <ul className="ga1-bars" aria-label={caption}>
+        {rows.map((row) => (
+          <li key={row.label}>
+            <div className="ga1-bars-head">
+              <span className="ga1-bars-label">{row.label}</span>
+              <span className="ga1-bars-value">{row.value}%</span>
+            </div>
+            <span className="ga1-bars-track" aria-hidden="true">
+              <span className="ga1-bars-fill" style={{ width: `${((row.value / top) * 100).toFixed(2)}%` }} />
+            </span>
+            <span className="ga1-bars-note">
+              {row.part} replies divided by {row.whole}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}

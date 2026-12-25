@@ -2,6 +2,17 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-25: LinkedIn reply rate guide, worker fixes
+
+- Report `daily/2026-12-25.md`: 265 impressions, 1 click, position 63.2. Data ends 12-22. 49 of 54 indexed. Bing 61 in index, 0 impressions. External links 2. AI answers 0 of 3.
+- The Pages report's 10 "crawled, not indexed" are share images and an icon, not pages. No action.
+- New: `/guides/linkedin-reply-rate` (rater round 1: accuracy 80, fixed; final scores in `pages/linkedin-reply-rate/06-playbook-check.md`). Links in from linkedin-acceptance-rate, linkedin-prospecting, linkedin-follow-up-sequence, automate-linkedin-outreach-with-ai.
+- Strategy: new guides go to narrow searches with their own results, where the site reaches positions 2 to 11. Head terms wait for links.
+- Worker: the stuck-people sweep skips paused campaigns; copy repair no longer reports unchanged messages as repaired; a hold reason is stated once.
+- Open, owner's decision: about 75 approved follow-ups are flagged by copy repair every night and never rewritten, because `reviseForVoice` is not told about the step 2 question rule or repeated openers. Fixing it rewrites approved copy.
+- GSC Request indexing, after Lori: linkedin-reply-rate, linkedin-boolean-search, automate-linkedin-outreach-with-ai, linkedin-connection-request-not-sending, ai-sdr-vs-human-sdr, tools/connection-note-checker.
+- Next guides: what-is-an-ai-sdr, then more from the clusters file.
+
 ## 2026-12-24: Boolean search guide, LinkedIn Help links updated (deployed 4fced13)
 
 - Report `daily/2026-12-24.md`: 206 impressions, 1 click, position 62.0. Data ends 12-21. 49 of 53 indexed. First 2 external links (lipperville.com, novafirsttech.com, both to home). Bing 60 in index, 0 impressions.

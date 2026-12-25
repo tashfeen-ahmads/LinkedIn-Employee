@@ -325,7 +325,8 @@ export default function Page() {
         </li>
         <li>
           <strong>Reply rate.</strong> People who answered divided by people who accepted. If they accept and then go
-          quiet, your first message is the problem.
+          quiet, your first message is the problem. See what a{" "}
+          <Link href="/guides/linkedin-reply-rate">good LinkedIn reply rate</Link> looks like before you judge yours.
         </li>
         <li>
           <strong>Meetings booked.</strong> If you get replies and no meetings, look at how long you take to answer

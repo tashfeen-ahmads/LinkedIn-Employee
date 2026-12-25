@@ -611,7 +611,8 @@ export default function Page() {
         Read them in order. Low acceptance points back to steps 1 to 5: the wrong people, or a note that reads like a template.
         Healthy acceptance with few replies points to the first message. Replies without meetings point to the offer or the
         times you proposed. And compare one angle against another only once both have enough sends to mean something; our guide
-        to <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rates</Link> goes deeper on the first number.
+        to <Link href="/guides/linkedin-acceptance-rate">LinkedIn acceptance rates</Link> goes deeper on the first number, and
+        the one on <Link href="/guides/linkedin-reply-rate">LinkedIn reply rates</Link> on the second.
       </p>
 
       <h2 id="statistics">The unsourced statistics you will see quoted, and why we do not repeat them</h2>

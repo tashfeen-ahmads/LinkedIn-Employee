@@ -200,6 +200,10 @@ export default function Page() {
         <li>After the first message, that is usually one or two follow-ups.</li>
       </ol>
       <p>
+        Judge the count by people who answered, not by messages sent. Our guide to{" "}
+        <Link href="/guides/linkedin-reply-rate">LinkedIn reply rates</Link> shows why the two give different answers.
+      </p>
+      <p>
         Nora&rsquo;s campaigns follow the same count. Each is written as a connection note and then two or three
         messages after an acceptance: the first message, then one or two follow-ups, the last of which makes the
         campaign&rsquo;s ask. A sequence never runs past three messages after an acceptance, and you see every

@@ -92,7 +92,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "LinkedIn prospecting step by step: define who buys, search on your tier, check every profile, write one note per person, pace sends, never contact twice.",
     query: "linkedin prospecting",
     published: D,
-    updated: "2026-12-24",
+    updated: "2026-12-25",
     related: ["/guides/ideal-customer-profile-for-linkedin", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-connection-request-templates", "/linkedin-automation-limits"],
     owner: "scout",
   },
@@ -202,8 +202,19 @@ export const CONTENT: readonly ContentPage[] = [
     description: "What a good LinkedIn acceptance rate is, how to read yours on small numbers, why a low rate is also a restriction risk, and how to test angles properly.",
     query: "linkedin connection acceptance rate",
     published: D,
-    updated: "2026-12-15",
+    updated: "2026-12-25",
     related: ["/guides/linkedin-connection-request-templates", "/guides/ideal-customer-profile-for-linkedin", "/linkedin-automation-limits", "/guides/is-linkedin-automation-safe"],
+    owner: "quinn",
+  },
+  {
+    path: "/guides/linkedin-reply-rate",
+    kind: "guide",
+    title: "LinkedIn reply rate in 2026: what's good and how to raise it",
+    description: "What a good LinkedIn reply rate is in 2026, why published benchmarks run from 7% to 22%, how to measure your own, and what to fix first when it is low.",
+    query: "linkedin reply rate",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    related: ["/guides/linkedin-acceptance-rate", "/guides/linkedin-follow-up-after-connection", "/guides/linkedin-follow-up-sequence", "/guides/book-meetings-from-linkedin"],
     owner: "quinn",
   },
   {
@@ -213,7 +224,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "A LinkedIn follow-up sequence that reads as a conversation: how long to wait, how many follow-ups, when to stop, and why a second campaign backfires.",
     query: "linkedin follow up sequence",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-25",
     related: ["/guides/book-meetings-from-linkedin", "/guides/linkedin-follow-up-after-connection", "/guides/is-linkedin-automation-legal", "/how-it-works"],
     owner: "quinn",
   },
@@ -290,7 +301,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Learn how to automate LinkedIn outreach with AI: which steps to hand over, what Claude, MCP and n8n can do, a prompt to copy, and LinkedIn's own rules.",
     query: "automate linkedin outreach with ai",
     published: "2026-12-23",
-    updated: "2026-12-24",
+    updated: "2026-12-25",
     related: ["/guides/ai-personalized-linkedin-messages", "/guides/safest-linkedin-automation-tool", "/guides/best-ai-sdr-for-linkedin", "/guides/cloud-vs-browser-extension-linkedin-automation"],
     owner: "scout",
   },
@@ -567,7 +578,8 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
     "paths": [
       "/guides/book-meetings-from-linkedin",
       "/guides/linkedin-follow-up-after-connection",
-      "/guides/linkedin-follow-up-sequence"
+      "/guides/linkedin-follow-up-sequence",
+      "/guides/linkedin-reply-rate"
     ]
   },
   {

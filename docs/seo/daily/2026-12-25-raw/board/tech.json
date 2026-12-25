@@ -1,0 +1,135 @@
+[
+ {
+  "area": "Indexing",
+  "check": "Pages indexed in Google",
+  "result": "49 of 54",
+  "status": "warn",
+  "note": "5 left; request indexing after Lori"
+ },
+ {
+  "area": "Indexing",
+  "check": "Manual actions / security issues",
+  "result": "None",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Indexing",
+  "check": "Bing pages in index",
+  "result": "61",
+  "status": "ok",
+  "note": "0 crawl issues, 0 impressions so far"
+ },
+ {
+  "area": "Technical",
+  "check": "HTTP status, 54 sitemap URLs",
+  "result": "54 x 200",
+  "status": "ok",
+  "note": "Crawled 12-25, before the day's deploy"
+ },
+ {
+  "area": "Technical",
+  "check": "Broken internal links",
+  "result": "0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Technical",
+  "check": "Dead outbound links",
+  "result": "0 confirmed",
+  "status": "ok",
+  "note": "help.expandi.io articles still 502 (3) and 401 (1); recheck 12-26"
+ },
+ {
+  "area": "Technical",
+  "check": "Duplicate titles / descriptions",
+  "result": "0 / 0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Technical",
+  "check": "Meta description over 155 chars",
+  "result": "0",
+  "status": "ok",
+  "note": "Home fixed 12-21"
+ },
+ {
+  "area": "Technical",
+  "check": "Schema (JSON-LD)",
+  "result": "54 of 54 parse",
+  "status": "ok",
+  "note": "Article fields present; FAQ matches visible text"
+ },
+ {
+  "area": "Technical",
+  "check": "Thin pages under 300 words",
+  "result": "2 (/for, /tools hubs)",
+  "status": "warn",
+  "note": "Hub pages; add intro copy"
+ },
+ {
+  "area": "Sitemap",
+  "check": "Sitemap errors / warnings",
+  "result": "0 / 0",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "Internal links",
+  "check": "Weakest linked pages",
+  "result": "artisan 2, linkedin-automation-tool-bans 3, phantombuster 3, best-time-to-send-linkedin-connection-requests 4",
+  "status": "warn",
+  "note": "Competitor pages can only be linked from /alternatives"
+ },
+ {
+  "area": "Speed",
+  "check": "PageSpeed mobile, home",
+  "result": "95 / 100 / 100 / 100",
+  "status": "ok",
+  "note": "Perf / A11y / Best practices / SEO"
+ },
+ {
+  "area": "Core Web Vitals",
+  "check": "Field data (CrUX)",
+  "result": "Not enough traffic yet",
+  "status": "info",
+  "note": "Google needs real Chrome visits first"
+ },
+ {
+  "area": "GEO / AI",
+  "check": "robots.txt AI crawlers",
+  "result": "OAI-SearchBot, PerplexityBot, Bingbot allowed",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "GEO / AI",
+  "check": "llms.txt",
+  "result": "200",
+  "status": "ok",
+  "note": ""
+ },
+ {
+  "area": "GEO / AI",
+  "check": "Nora in AI-assistant searches",
+  "result": "0 of 3",
+  "status": "bad",
+  "note": "Missing even for its own name; lists cite G2, Capterra and vendor roundups"
+ },
+ {
+  "area": "Authority",
+  "check": "External links (Google / Bing)",
+  "result": "2 / 0",
+  "status": "bad",
+  "note": "First two links, both to the home page; off-page on owner hold"
+ },
+ {
+  "area": "Analytics",
+  "check": "GA4 organic sessions, 28 days",
+  "result": "0",
+  "status": "info",
+  "note": "40 sessions in all, 37 of them direct"
+ }
+]

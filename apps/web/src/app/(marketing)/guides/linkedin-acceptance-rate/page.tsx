@@ -410,8 +410,8 @@ export default function Page() {
       />
       <p>
         Read every stage the way you read acceptance: as a share of the stage before it, over enough people to
-        mean something. Reply rate after acceptance is usually where good targeting and a good first message
-        show up most clearly. To see how the rest of the process works, from the strategy you approve to the
+        mean something. The <Link href="/guides/linkedin-reply-rate">LinkedIn reply rate</Link> after acceptance is usually
+        where good targeting and a good first message show up most clearly. To see how the rest of the process works, from the strategy you approve to the
         meeting, see <Link href="/how-it-works">how Nora works</Link>: it shows each angle&rsquo;s acceptance as a range
         and holds off calling winners until the numbers can support it.
       </p>
