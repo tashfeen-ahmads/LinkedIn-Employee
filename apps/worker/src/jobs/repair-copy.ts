@@ -293,6 +293,14 @@ export async function repairCopy(ctx: WorkerContext): Promise<RepairCopyResult> 
           tally(item.workspaceId, "unchanged");
           return;
         }
+        // The reviser was handed no problem it could see and returned the text
+        // as it was. Storing it again repairs nothing, and counting it as a
+        // repair reported 75 fixed messages a night while none had changed
+        // (25 Dec 2026).
+        if (next === item.text) {
+          tally(item.workspaceId, "unchanged");
+          return;
+        }
         // The four tables share the columns used here; the builder's types
         // cannot follow a table chosen at run time.
         let write = (db.from(item.table) as unknown as LooseTable)

@@ -2024,6 +2024,16 @@ describe("a prospect asking for a file Nora cannot send", () => {
     expect(replyJobs(log)).toHaveLength(0);
     expect(db.rows("reply_drafts").filter((d) => d.status === "approved")).toHaveLength(0);
     expect(String(conversation(db).needs_human_reason)).toContain("already waiting for you");
+
+    // A third message says it once, with the reason that started the wait.
+    vi.setSystemTime(new Date(NOW.getTime() + 120_000));
+    await handleInboundMessage(ctx, queues, {
+      ...inboundJob("And what does it cost?", "msg_3"),
+      receivedAt: new Date(NOW.getTime() + 120_000).toISOString(),
+    });
+    const reason = String(conversation(db).needs_human_reason);
+    expect(reason.match(/already waiting for you/g)).toHaveLength(1);
+    expect(reason).toContain("resume");
     // Each reason is told, even inside the same six hours.
     expect(sent.filter((m) => m.subject.includes("is waiting for your reply"))).toHaveLength(2);
   });

@@ -60,11 +60,28 @@ export async function unstickProspects(db: Db, now: Date = new Date(), limit = 2
    * acceptance window allows. Oldest first, so whatever is not reached this
    * hour is reached next.
    */
+  /*
+   * Only people in a running campaign can be stuck.
+   *
+   * A paused campaign sends nothing, so everybody in it is overdue by design,
+   * and re-arming them to now only made them overdue again an hour later: 156
+   * people in paused campaigns were rewritten every hour (25 Dec 2026), filling
+   * most of the window below ahead of anybody who could still be sent to. Once
+   * the campaign runs again they are overdue rows of a running campaign, and
+   * the next pass finds them.
+   */
+  const { data: running, error: runningError } = await db.from("campaigns").select("id").eq("status", "running");
+  // A read that failed is not "no campaign is running" (rule 17).
+  if (runningError) throw new Error(`could not read running campaigns: ${runningError.message}`);
+  const campaignIds = (running ?? []).map((c) => c.id as string);
+  if (!campaignIds.length) return 0;
+
   const COLUMNS = "id, campaign_id, variant_id, status, last_step_sent, next_action_at, accepted_at, status_reason";
   const [{ data: unscheduled }, { data: overdue }, { data: distant }] = await Promise.all([
     db
       .from("campaign_prospects")
       .select(COLUMNS)
+      .in("campaign_id", campaignIds)
       .in("status", LIVE)
       .is("next_action_at", null)
       .order("updated_at")
@@ -72,6 +89,7 @@ export async function unstickProspects(db: Db, now: Date = new Date(), limit = 2
     db
       .from("campaign_prospects")
       .select(COLUMNS)
+      .in("campaign_id", campaignIds)
       .in("status", LIVE)
       .lt("next_action_at", new Date(overdueBefore).toISOString())
       .order("next_action_at")
@@ -79,6 +97,7 @@ export async function unstickProspects(db: Db, now: Date = new Date(), limit = 2
     db
       .from("campaign_prospects")
       .select(COLUMNS)
+      .in("campaign_id", campaignIds)
       .eq("status", "accepted")
       // Mid-sequence rows come back too and are turned away by
       // staleAcceptWindow, the one place that rule lives: filtered here as

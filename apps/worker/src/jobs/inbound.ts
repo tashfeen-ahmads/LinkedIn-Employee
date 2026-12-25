@@ -751,7 +751,7 @@ export async function handleInboundMessage(
       : move.holdReason
       ? { action: "hold_for_human", reason: move.holdReason }
       : standingHold
-      ? { action: "hold_for_human", reason: `${STANDING_HOLD} ${standingHold}` }
+      ? { action: "hold_for_human", reason: withStandingHold(standingHold) }
       : decision.action === "send"
         ? { action: "send" }
         : { action: "hold_for_human", reason: decision.reason };
@@ -1077,6 +1077,19 @@ export const NOT_ANSWERED =
 
 /** Said when a message arrives in a conversation that is already waiting for the rep. */
 export const STANDING_HOLD = "This conversation is already waiting for you, so Nora is not replying in it.";
+
+/**
+ * The standing reason with that sentence in front, once.
+ *
+ * The stored reason already starts with it from the second message on, so
+ * putting it in front again told a rep the same thing three times over before
+ * the actual reason, on the pill in their inbox (25 Dec 2026).
+ */
+export function withStandingHold(reason: string): string {
+  let rest = reason.trim();
+  while (rest.startsWith(STANDING_HOLD)) rest = rest.slice(STANDING_HOLD.length).trim();
+  return rest ? `${STANDING_HOLD} ${rest}` : STANDING_HOLD;
+}
 
 /** How long a machine-written reply waits for the prospect to finish typing. */
 export const REPLY_SETTLE_MS = 75_000;

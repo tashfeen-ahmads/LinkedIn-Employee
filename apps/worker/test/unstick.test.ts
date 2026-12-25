@@ -12,6 +12,7 @@ function db(rows: Array<Record<string, unknown>>, steps: Array<Record<string, un
   const fake = new FakeDb();
   fake.seed("campaign_prospects", rows);
   fake.seed("campaign_steps", steps);
+  fake.seed("campaigns", [{ id: CAMPAIGN, status: "running" }]);
   return fake;
 }
 
@@ -49,6 +50,25 @@ describe("putting a stuck prospect back on the rails", () => {
       [{ ...STEP2, step_number: 1 }],
     );
     expect(await unstickProspects(fake.asDb(), NOW)).toBe(1);
+  });
+
+  it("leaves people in a paused campaign alone, and finds them once it runs again", async () => {
+    // Overdue by design: re-armed every hour, 156 of them filled the window
+    // ahead of anybody a running campaign could still write to.
+    const past = new Date(NOW.getTime() - 5 * 86_400_000).toISOString();
+    const fake = db(
+      [
+        { id: "cp1", campaign_id: CAMPAIGN, status: "messaged_1", last_step_sent: 1, next_action_at: past },
+        { id: "cp2", campaign_id: CAMPAIGN, status: "messaged_1", last_step_sent: 1, next_action_at: null },
+      ],
+      [STEP2],
+    );
+    fake.find("campaigns", { id: CAMPAIGN })!.status = "paused";
+    expect(await unstickProspects(fake.asDb(), NOW)).toBe(0);
+    expect(fake.find("campaign_prospects", { id: "cp1" })?.next_action_at).toBe(past);
+
+    fake.find("campaigns", { id: CAMPAIGN })!.status = "running";
+    expect(await unstickProspects(fake.asDb(), NOW)).toBe(2);
   });
 
   it("never brings forward a schedule somebody is waiting out", async () => {

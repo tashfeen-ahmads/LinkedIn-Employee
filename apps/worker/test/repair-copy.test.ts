@@ -103,6 +103,16 @@ describe("repairCopy", () => {
     expect(result.cleared).toBe(1);
   });
 
+  it("does not call a message repaired when the reviser gave it back unchanged", async () => {
+    const { db, ctx } = harness();
+    reviseMock.mockImplementation(async (...args: unknown[]) => (args[1] as { text: string } | undefined)?.text ?? null);
+    const result = await repairCopy(ctx);
+    expect(result.failing).toBeGreaterThan(0);
+    expect(result.repaired).toBe(0);
+    expect(result.unchanged).toBe(result.failing);
+    expect(db.find("campaign_steps", { id: "s1" })?.prompt_version).toBeUndefined();
+  });
+
   it("does not overwrite a step somebody edited while the model was writing", async () => {
     const { db, ctx } = harness();
     reviseMock.mockImplementation(async () => {
