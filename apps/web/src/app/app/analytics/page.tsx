@@ -1,4 +1,6 @@
+import { resultPeriod } from "@le/shared";
 import { PageHeader } from "@/components/page";
+import { PageNotice } from "@/components/page-notice";
 import { LimitsSection } from "../limits-section";
 import { ResultsSection } from "../analytics-section";
 
@@ -15,14 +17,20 @@ export const dynamic = "force-dynamic";
  * the numbers themselves are computed once, in the same functions, so the two
  * pages cannot disagree.
  */
-export default async function ResultsPage() {
+export default async function ResultsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string; error?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <>
       <PageHeader
         title="Results"
         lede="How your campaigns are doing, and how close your LinkedIn account is to its safe limits."
       />
-      <ResultsSection limits={<LimitsSection />} />
+      <PageNotice error={params.error} />
+      <ResultsSection days={resultPeriod(params.days)} limits={<LimitsSection />} />
     </>
   );
 }

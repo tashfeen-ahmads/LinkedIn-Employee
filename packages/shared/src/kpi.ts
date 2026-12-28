@@ -73,9 +73,27 @@ export function rate(numerator: number, denominator: number, target: number): Ra
   };
 }
 
+/** A share with no target to be judged against: `rate` without the verdict. */
+export interface Share {
+  /** Null under `MIN_FOR_RATE`: too few to judge, on every screen and in the file. */
+  value: number | null;
+  numerator: number;
+  denominator: number;
+}
+
+export function share(numerator: number, denominator: number): Share {
+  return {
+    value: denominator < MIN_FOR_RATE ? null : numerator / denominator,
+    numerator,
+    denominator,
+  };
+}
+
 /** A row with the timestamps needed to place it in time. */
 export interface DatedFunnelRow extends FunnelRow {
   invited_at?: string | null;
+  /** On a `meeting_booked` row, when it was booked: every writer stamps both. */
+  closed_at?: string | null;
 }
 
 /**
@@ -119,6 +137,8 @@ export interface FunnelReport {
   counts: ReturnType<typeof countFunnel>;
   acceptance: Rate;
   reply: Rate;
+  /** Positive replies out of everybody who replied. */
+  positive: Share;
   momentum: Momentum;
 }
 
@@ -135,6 +155,7 @@ export function funnelReport(
     // second reading of the number the first one is judged against.
     acceptance: rate(counts.accepted, counts.invited, RATE_TARGETS.acceptance),
     reply: rate(counts.replied, counts.accepted, RATE_TARGETS.reply),
+    positive: share(counts.positive, counts.replied),
     momentum: momentum(rows, now, WEEK_MS),
   };
 }
@@ -175,4 +196,149 @@ export function dailySends(
   }
 
   return [...byDay.entries()].map(([date, value]) => ({ date, value }));
+}
+
+/** The periods Results offers, in days. */
+export const RESULT_PERIODS = [7, 30, 90] as const;
+export type ResultPeriod = (typeof RESULT_PERIODS)[number];
+
+/** What a URL asked for, or 30 days when it asked for nothing we offer. */
+export function resultPeriod(value: unknown): ResultPeriod {
+  return RESULT_PERIODS.find((days) => String(days) === value) ?? 30;
+}
+
+const DAY_MS = 86_400_000;
+
+/** Epoch ms of a stored timestamp, or null when there is none we can read. */
+function instant(iso: string | null | undefined): number | null {
+  if (!iso) return null;
+  const at = new Date(iso).getTime();
+  return Number.isFinite(at) ? at : null;
+}
+
+/**
+ * The people invited in one window, and everything they have done since.
+ *
+ * A cohort: every figure is about the same people, so a rate can never pass
+ * 100% and an acceptance is credited to the invitation that earned it, on
+ * whichever day it came. `countFunnel` does the counting, so a stage means
+ * here what it means in the funnel.
+ */
+export interface Cohort {
+  counts: ReturnType<typeof countFunnel>;
+  acceptance: Share;
+  reply: Share;
+  positive: Share;
+}
+
+function cohort(rows: readonly DatedFunnelRow[], isIn: (at: number) => boolean): Cohort {
+  const counts = countFunnel(
+    rows.filter((row) => {
+      const at = instant(row.invited_at);
+      return at !== null && isIn(at);
+    }),
+  );
+  return {
+    counts,
+    acceptance: share(counts.accepted, counts.invited),
+    reply: share(counts.replied, counts.accepted),
+    positive: share(counts.positive, counts.replied),
+  };
+}
+
+/**
+ * This period's cohort beside the one before it.
+ *
+ * The window rolls back from now with the same bounds as `momentum`, so
+ * "invited in the last 7 days" is one number wherever it is printed.
+ */
+export interface PeriodReport {
+  days: ResultPeriod;
+  current: Cohort;
+  previous: Cohort;
+}
+
+export function periodReport(
+  rows: readonly DatedFunnelRow[],
+  days: ResultPeriod,
+  now: number,
+): PeriodReport {
+  const start = now - days * DAY_MS;
+  const previousStart = start - days * DAY_MS;
+  return {
+    days,
+    current: cohort(rows, (at) => at >= start && at <= now),
+    previous: cohort(rows, (at) => at >= previousStart && at < start),
+  };
+}
+
+export const WEEKLY_STAGES = ["invited", "accepted", "replied", "meetings"] as const;
+export type WeeklyStage = (typeof WEEKLY_STAGES)[number];
+
+/** When a row reached a stage, or null when it did not or nobody recorded it. */
+function reachedAt(row: DatedFunnelRow, stage: WeeklyStage): number | null {
+  if (stage === "invited") return instant(row.invited_at);
+  if (stage === "accepted") return instant(row.accepted_at);
+  if (stage === "replied") return instant(row.replied_at);
+  // `closed_at` is also when a row ended for any other reason, so it is a
+  // booking date only on a booked row.
+  return row.status === "meeting_booked" ? instant(row.closed_at) : null;
+}
+
+export interface ActivityWeek {
+  /** Epoch ms. The first instant of the week, and the first after it. */
+  from: number;
+  to: number;
+  counts: Record<WeeklyStage, number>;
+}
+
+export interface WeeklyActivity {
+  /** Oldest first. A week with nothing in it is here, at zero. */
+  weeks: ActivityWeek[];
+  /** Reached the stage, but with no date to place it in a week. */
+  undated: Record<WeeklyStage, number>;
+}
+
+/**
+ * What happened in each week, by the date it happened.
+ *
+ * The other reading of the same rows: an acceptance is counted in the week it
+ * arrived, whoever it came from. Never divide one of these by another; the
+ * people are not the same people.
+ *
+ * Weeks are seven full days rolling back from now, as `momentum` counts them,
+ * so the newest is comparable with the rest instead of starting again at zero
+ * every Monday. At least four are returned, because one bar is not a
+ * direction.
+ */
+export function weeklyActivity(
+  rows: readonly DatedFunnelRow[],
+  days: ResultPeriod,
+  now: number,
+): WeeklyActivity {
+  const none = (): Record<WeeklyStage, number> => ({ invited: 0, accepted: 0, replied: 0, meetings: 0 });
+  const span = Math.max(4, Math.ceil(days / 7));
+  const weeks: ActivityWeek[] = Array.from({ length: span }, (_, i) => ({
+    from: now - (span - i) * WEEK_MS,
+    to: now - (span - i - 1) * WEEK_MS,
+    counts: none(),
+  }));
+  const undated = none();
+
+  for (const row of rows) {
+    const reached = countFunnel([row]);
+    for (const stage of WEEKLY_STAGES) {
+      if (!reached[stage]) continue;
+      const at = reachedAt(row, stage);
+      if (at === null) {
+        undated[stage] += 1;
+        continue;
+      }
+      // Half-open, except that the newest week includes this very instant.
+      const week = weeks.find((w) => at >= w.from && (at < w.to || (at === now && w.to === now)));
+      if (week) week.counts[stage] += 1;
+    }
+  }
+
+  return { weeks, undated };
 }

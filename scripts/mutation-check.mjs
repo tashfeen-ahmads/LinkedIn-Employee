@@ -24,6 +24,34 @@ import { join } from "node:path";
  */
 const MUTATIONS = [
   /*
+   * Results: a person who booked is still a positive reply, a rep's file holds
+   * only a rep's campaigns, and a typed name is never run as a formula.
+   */
+  {
+    id: "results/booked-is-still-positive",
+    rule: "A positive reply that became a meeting is still counted as positive",
+    file: "packages/shared/src/funnel.ts",
+    from: `  const positive = meetings || (at("positive") ? 1 : 0);`,
+    to: `  const positive = row.status === "positive" ? 1 : 0;`,
+    pkg: "@le/shared",
+  },
+  {
+    id: "results/download-is-scoped",
+    rule: "The Results download gives a rep only their own campaigns, as the page does",
+    file: "apps/web/src/app/app/analytics/download/route.ts",
+    from: `canSeeTeam: wholeTeam }`,
+    to: `canSeeTeam: true }`,
+    pkg: "@le/web",
+  },
+  {
+    id: "results/csv-formula",
+    rule: "A name typed by a person is never run as a formula by the spreadsheet that opens the file",
+    file: "apps/web/src/lib/csv.ts",
+    from: "`'${value}` : value;",
+    to: "value : value;",
+    pkg: "@le/web",
+  },
+  /*
    * What Nora learned (rule 80): Sage rewrites the suggestions on its own only
    * while nothing is approved or built, never touches an approved strategy or
    * one with a campaign, rewrites from a run once, and facts nobody confirmed

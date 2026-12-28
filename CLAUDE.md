@@ -2872,6 +2872,12 @@ tests that were verified by deliberately breaking the code.
 - Tenant tables all carry `workspace_id` and RLS. The worker uses the service
   role, so it must filter by `workspace_id` itself — RLS will not save you
   there.
+- On Results a rate is always about a cohort (`periodReport`: the people
+  invited in the period, and what they did since), and the week-by-week chart
+  is always by event date and carries no rate (`weeklyActivity`). Both use
+  `countFunnel`, `MIN_FOR_RATE` and the rolling window of `momentum`. The CSV
+  (`resultsCsv`) is built from the same functions; anything typed by a person
+  goes through `csvCell`, which stops a spreadsheet running it as a formula.
 - OAuth tokens are encrypted before insert (`apps/worker/src/crypto.ts`). Never
   store a raw token.
 

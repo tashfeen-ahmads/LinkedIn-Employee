@@ -8961,6 +8961,29 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
   align-items: stretch;
 }
 
+/* Results, week by week: one small panel per figure, each on its own scale. */
+.app .rs-period-cell { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.app .rs-weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-7); }
+.app .rs-week-title { font-weight: 600; color: var(--text); }
+.app .rs-week-plot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  height: 8rem;
+  border-bottom: 1px solid var(--viz-grid);
+}
+/* The bar's height leaves the number's line free, so the tallest bar never
+   pushes its own number out of the plot. */
+.app .rs-week-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.app .rs-week-bar { flex: none; width: min(80%, 1.5rem); min-height: 2px; border-radius: 4px 4px 0 0; }
+.app .rs-week-value { font-size: 0.6875rem; line-height: 1.25rem; color: var(--text-muted); }
+/* The width at which `.card-rows` turns a table into cards. */
+@media (max-width: 820px) {
+  .app .rs-weeks { grid-template-columns: minmax(0, 1fr); }
+  .app .rs-period-cell { flex-direction: column; align-items: flex-end; text-align: right; }
+}
+
 /* Inbox: conversations on the left, the open one on the right. */
 .app .ib-split {
   display: grid;

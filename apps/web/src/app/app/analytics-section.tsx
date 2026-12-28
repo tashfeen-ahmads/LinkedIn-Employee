@@ -9,18 +9,23 @@ import {
   countFunnel,
   dailySends,
   funnelReport,
+  periodReport,
   rate,
+  share,
   stagesForGoals,
-  type CtaKind,
-  type DatedFunnelRow,
+  weeklyActivity,
   type FunnelReport,
   type Rate,
+  type ResultPeriod,
+  type Share,
 } from "@le/shared";
 import { requireSession } from "@/lib/workspace";
 import { createClient } from "@/lib/supabase-server";
 import { readFunnelData } from "@/lib/funnel-data";
 import { workspaceUsesOwnBookingLink } from "@/lib/booking-link";
 import { canSeeTeamFunnel, scopeFunnel } from "@/lib/funnel-scope";
+import { groupByStrategy } from "@/lib/results";
+import { PeriodSection } from "./period-section";
 import { Section, Empty } from "@/components/page";
 import { FunnelChart, RankedBars, Sparkline, TrendChart, type SeriesPoint } from "@/components/charts";
 import { NavIcon } from "@/components/icons";
@@ -49,7 +54,14 @@ export const dynamic = "force-dynamic";
  * on the screen everybody opens is not. It lives in the operator console, on
  * `platform_workspace_spend()`, where somebody can do something about it.
  */
-export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
+export async function ResultsSection({
+  limits,
+  days = 30,
+}: {
+  limits?: ReactNode;
+  /** The period chosen above the figures (`?days=`). */
+  days?: ResultPeriod;
+} = {}) {
   const session = await requireSession();
   const supabase = await createClient();
   const now = Date.now();
@@ -70,25 +82,12 @@ export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
   const canSeeTeam = canSeeTeamFunnel(session.role);
   const funnel = scopeFunnel(everything, { userId: session.userId, canSeeTeam });
   const report = funnelReport(funnel.rows, funnel.goals, now);
+  const period = periodReport(funnel.rows, days, now);
+  const activity = weeklyActivity(funnel.rows, days, now);
   const trend = dailySends(funnel.rows, now, 30);
   const visibleRows = funnel.rows;
 
-  // Grouped by the strategy each campaign was built from. A fit score means
-  // nothing without the strategy it was scored against, and neither does a
-  // funnel.
-  const byStrategy = new Map<string, { rows: DatedFunnelRow[]; goals: Set<CtaKind>; name: string }>();
-  const profileName = new Map((profiles ?? []).map((p) => [p.id, p.name]));
-  for (const campaign of funnel.campaigns) {
-    const key = campaign.customer_profile_id ?? "none";
-    const entry = byStrategy.get(key) ?? {
-      rows: [],
-      goals: new Set<CtaKind>(),
-      name: key === "none" ? "No strategy" : profileName.get(key) ?? "Unnamed strategy",
-    };
-    entry.rows.push(...(funnel.rowsByCampaign.get(campaign.id) ?? []));
-    entry.goals.add(campaign.cta_kind);
-    byStrategy.set(key, entry);
-  }
+  const byStrategy = groupByStrategy(funnel, profiles ?? []);
 
   const strategyBars = [...byStrategy.entries()]
     .map(([id, entry]) => {
@@ -142,6 +141,13 @@ export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
       ) : null}
 
       <ResultsHero report={report} />
+
+      <PeriodSection
+        period={period}
+        activity={activity}
+        hasMeetings={report.stages.some((stage) => stage.key === "meetings")}
+        ownBookingLink={ownBookingLink}
+      />
 
       {/* The guardrails, read through the same allowance as the overview's
           short version (rule 51), directly under the figures they protect. */}
@@ -234,6 +240,7 @@ export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
                 ))}
                 <th className="num">Acceptance</th>
                 <th className="num">Reply</th>
+                <th className="num">Positive, of replies</th>
               </tr>
             </thead>
             <tbody>
@@ -268,6 +275,9 @@ export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
                     <td data-label="Reply" className="num">
                       <RatePill rate={rate(counts.replied, counts.accepted, RATE_TARGETS.reply)} />
                     </td>
+                    <td data-label="Positive, of replies" className="num">
+                      <ShareCell of={share(counts.positive, counts.replied)} />
+                    </td>
                   </tr>
                 );
               })}
@@ -286,6 +296,9 @@ export async function ResultsSection({ limits }: { limits?: ReactNode } = {}) {
                 </td>
                 <td data-label="Reply" className="num">
                   <RatePill rate={report.reply} />
+                </td>
+                <td data-label="Positive, of replies" className="num">
+                  <ShareCell of={report.positive} />
                 </td>
               </tr>
             </tbody>
@@ -462,6 +475,17 @@ function RatePill({ rate }: { rate: Rate }) {
     <span className={`pill tiny ${rate.verdict === "on-target" ? "positive" : "warning"}`}>
       {((rate.value ?? 0) * 100).toFixed(0)}%
     </span>
+  );
+}
+
+/** A share nobody set a target for: plain, because there is no good or bad to colour. */
+function ShareCell({ of }: { of: Share }) {
+  return of.value === null ? (
+    <span className="small subtle" title={`${of.denominator} so far; a rate appears at ${MIN_FOR_RATE}`}>
+      Not yet
+    </span>
+  ) : (
+    <>{Math.round(of.value * 100)}%</>
   );
 }
 

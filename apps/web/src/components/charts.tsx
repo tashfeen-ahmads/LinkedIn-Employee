@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MIN_FOR_RATE } from "@le/shared";
 
 /**
  * The charts this product draws.
@@ -78,7 +79,10 @@ export function FunnelChart({ steps }: { steps: FunnelStep[] }) {
                 ? "where everybody starts"
                 : share === null
                   ? "—"
-                  : `${Math.round(share * 100)}% of ${steps[i - 1]!.label.toLowerCase()}`}
+                  : // Too few to judge: the two numbers, never "100%" of one person.
+                    previous! < MIN_FOR_RATE
+                    ? `${step.value} of ${previous} ${steps[i - 1]!.label.toLowerCase()}`
+                    : `${Math.round(share * 100)}% of ${steps[i - 1]!.label.toLowerCase()}`}
             </span>
           </div>
         );
@@ -508,6 +512,63 @@ export function StackedDays({
           </span>
         ))}
       </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * One figure, week by week.
+ *
+ * A panel per figure rather than four colours in one plot: a good week is a
+ * hundred invitations and two meetings, and on a shared scale the meetings are
+ * a flat line. Each panel has its own scale, so every bar prints its number
+ * and nobody compares heights across panels. The screen offers the same
+ * numbers as a table, which is where a keyboard or a screen reader reads them.
+ */
+export function WeeklyBars({
+  label,
+  series,
+  weeks,
+}: {
+  label: string;
+  /** Position in the fixed colour order, so a figure keeps its colour. */
+  series: number;
+  /** Oldest first. `to` is the week's last instant, in epoch ms. */
+  weeks: { to: number; value: number }[];
+}) {
+  const peak = Math.max(1, ...weeks.map((week) => week.value));
+  const date = (at: number) => axisLabel(new Date(at).toISOString().slice(0, 10), 8);
+  const first = weeks[0];
+  const last = weeks[weeks.length - 1];
+  if (!first || !last) return null;
+
+  return (
+    <figure
+      className="viz rs-week"
+      role="img"
+      aria-label={`${label} per week, oldest first, from the week to ${date(first.to)} to the week to ${date(last.to)}: ${weeks
+        .map((week) => week.value)
+        .join(", ")}`}
+    >
+      <figcaption className="rs-week-title small">{label}</figcaption>
+      <div className="rs-week-plot">
+        {weeks.map((week) => (
+          <div className="rs-week-col" key={week.to}>
+            <span className="rs-week-value nums">{week.value.toLocaleString()}</span>
+            <span
+              className="rs-week-bar"
+              style={{
+                height: week.value > 0 ? `calc((100% - 1.25rem) * ${week.value / peak})` : "2px",
+                background: week.value > 0 ? seriesColor(series) : "var(--border-strong)",
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="viz-caption tiny subtle">
+        <span>Week to {date(first.to)}</span>
+        <span>Week to {date(last.to)}</span>
+      </div>
     </figure>
   );
 }

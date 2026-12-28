@@ -60,7 +60,7 @@ export async function readFunnelData(
   const { rows, truncated } = await fetchAllRows<DatedFunnelRow & { campaign_id: string }>((from, to) =>
     supabase
       .from("campaign_prospects")
-      .select("campaign_id, status, invited_at, accepted_at, replied_at")
+      .select("campaign_id, status, invited_at, accepted_at, replied_at, closed_at")
       .eq("workspace_id", workspaceId)
       // Ordered, because paging an unordered query can repeat or skip a row.
       .order("id", { ascending: true })
