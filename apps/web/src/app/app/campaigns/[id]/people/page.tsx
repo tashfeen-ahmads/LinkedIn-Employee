@@ -11,6 +11,7 @@ import { FIND_MORE_BATCH, listInWords, loadCampaign, nameOf, personOf, ruleStrin
 import { findMore, removeFromCampaign, retryFailed, saveInviteNote } from "../actions";
 import { sectionHref } from "../sections";
 import { PersonAvatar } from "@/components/person";
+import { PersonResearch } from "@/components/person-research";
 
 /**
  * Who is on the list, and what each of them receives.
@@ -342,6 +343,8 @@ export default async function CampaignPeoplePage({
                   </div>
 
                   {row.status_reason ? <p className="tiny muted">{plainReason(row.status_reason)}</p> : null}
+
+                  <PersonResearch prospectId={prospect.id} campaignId={campaign.id} name={name} />
                 </li>
               );
             })}

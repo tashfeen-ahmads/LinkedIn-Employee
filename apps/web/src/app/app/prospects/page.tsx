@@ -16,6 +16,7 @@ import { label } from "@/lib/labels";
 import { inboxStageOf, type InboxStage } from "@/lib/inbox-stage";
 import { displayName, loadProspectMenu, shortName } from "./data";
 import { PersonHead } from "@/components/person";
+import { PersonResearch } from "@/components/person-research";
 
 /** How many rows the list reads at once. Said on screen when there are more. */
 const PAGE_LIMIT = 200;
@@ -597,6 +598,8 @@ export default async function ProspectsPage({
                       </form>
                     )}
                   </div>
+
+                  <PersonResearch prospectId={prospect.id} name={name} />
                 </li>
               );
             })}

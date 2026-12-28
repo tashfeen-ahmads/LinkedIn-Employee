@@ -2538,6 +2538,14 @@ tests that were verified by deliberately breaking the code.
     campaign's writers read only its strategy's (`businessForCampaign`),
     never the oldest.
 
+    *The customer sees the file.* "What Nora read" on a campaign's People
+    cards and on Prospects opens one person's file (`openPersonFile`,
+    `buildPersonFile`), read on opening and never with the list. No file is
+    the usual case and is said with the real daily limit; a failed read is
+    said as one. "Used in the note" is worked out by comparing words
+    (`citesResearch`), because `research_citations` is still written by
+    nothing.
+
 75. **A reply that cannot be delivered is never offered, and a backlog can
     be cleared in one press.** Read on 14 Dec 2026 (`docs/audit-2026-12-14/`).
 

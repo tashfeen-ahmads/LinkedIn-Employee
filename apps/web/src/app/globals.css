@@ -8903,6 +8903,26 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
 .app .px-actions { display: flex; justify-content: flex-end; }
 .app .px-erase { display: flex; flex-direction: column; }
 
+/* What Nora read about one person, opened in place on their row or card. An
+   open card takes the whole width and the next cards fill in beside the
+   others, so a long file never stands next to an empty column. */
+.app .pp-list:has(.rf[data-open]) { grid-auto-flow: dense; }
+.app .pp-card:has(.rf[data-open]) { grid-column: 1 / -1; }
+.app .rf { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.app .pp-card > .rf { margin-top: auto; }
+.app .px-row > .rf { order: 1; grid-column: 1 / -1; padding-left: calc(44px + var(--space-3)); margin-top: calc(var(--space-2) * -1); }
+.app .rf-panel { width: 100%; min-width: 0; padding: var(--space-4); border-radius: 12px; background: var(--surface-sunken); overflow-wrap: anywhere; }
+.app .rf-panel[hidden] { display: none; }
+.app .rf-file { display: flex; flex-direction: column; gap: var(--space-5); }
+.app .rf-file p { margin: 0; max-width: 72ch; }
+.app .rf-part { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.app .rf-title { margin: 0; font-size: 0.875rem; font-weight: 650; line-height: 1.4; }
+.app .rf-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-5); align-items: start; }
+.app .rf-items { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.app .rf-file > .rf-part > .rf-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.app .rf-items > li { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.app .rf-about { white-space: pre-line; }
+
 /* Results: the four figures on the dark band, then the charts in pairs. */
 .app .rs-hero {
   display: grid;
@@ -9116,6 +9136,8 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
   .app .px-row > .px-person > .pc-head { grid-column: 1 / -1; }
   .app .px-why { order: 0; padding-left: 0; margin-top: 0; }
   .app .px-actions { order: 2; grid-column: 1 / -1; justify-content: flex-start; }
+  .app .px-row > .rf { padding-left: 0; margin-top: 0; }
+  .app .rf-panel { padding: var(--space-3); }
   .app .cd-person-when { grid-column: 1 / -1; text-align: left; padding-left: calc(44px + var(--space-3)); }
   .app .pp-card { padding: 0 var(--space-4) var(--space-4); }
   .app .pp-cover { margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1); }
