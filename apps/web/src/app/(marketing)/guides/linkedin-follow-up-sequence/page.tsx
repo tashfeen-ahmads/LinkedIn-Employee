@@ -185,6 +185,12 @@ export default function Page() {
         never turns into a morning burst of identical-looking follow-ups.
       </p>
 
+      <p>
+        Sending by hand, the hard part is remembering who is due. The free{" "}
+        <Link href="/guides/linkedin-outreach-tracker">spreadsheet for tracking LinkedIn outreach</Link> uses these same
+        gaps and shows each person&rsquo;s next date.
+      </p>
+
       <h2 id="how-many">How many follow-ups: the myth stat and a stopping rule</h2>
       <p>
         Many guides push five to eight follow-ups on the strength of a statistic: 80% of sales need five or more

@@ -2,6 +2,13 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-28: LinkedIn outreach tracker guide (prepared on seo-b8-1228, not deployed)
+
+- New: `/guides/linkedin-outreach-tracker` with a downloadable workbook, `/templates/linkedin-outreach-tracker.xlsx`. Separate rater: accuracy 76, then 92; every dimension 92 or more in round 2. Links in from automate-linkedin-outreach-with-ai, linkedin-follow-up-sequence, linkedin-prospecting, linkedin-reply-rate.
+- Chosen over what-is-an-ai-sdr: that search belongs to Salesforce and IBM under an AI Overview. Reasons in `pages/linkedin-outreach-tracker/SERP.md`.
+- Before deploying: import the workbook into Google Sheets once, and run a gatekeeper.
+- To change the workbook, edit `apps/web/src/lib/outreach-tracker.json` and run `scripts/make-outreach-tracker.py`.
+
 ## 2026-12-25: LinkedIn reply rate guide, worker fixes
 
 - Report `daily/2026-12-25.md`: 265 impressions, 1 click, position 63.2. Data ends 12-22. 49 of 54 indexed. Bing 61 in index, 0 impressions. External links 2. AI answers 0 of 3.

@@ -168,8 +168,9 @@ export default function Page() {
 
       <h2 id="step-by-step">Six steps to automate LinkedIn outreach with AI</h2>
       <p>
-        These steps work with any AI chat and a spreadsheet. A paid tool can take over some of them later, but the order
-        stays the same.
+        These steps work with any AI chat and a spreadsheet, and our{" "}
+        <Link href="/guides/linkedin-outreach-tracker">LinkedIn outreach tracker template</Link> saves you building the
+        second. A paid tool can take over some of them later, but the order stays the same.
       </p>
 
       <h3 id="step-1">1. Write down who you want to reach</h3>

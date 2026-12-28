@@ -245,6 +245,8 @@ export default function Page() {
       <ol>
         <li>
           <strong>Group people by the week you invited them.</strong> Mixing a new batch into an old one hides both.
+          Our <Link href="/guides/linkedin-outreach-tracker">outreach tracker spreadsheet</Link> has a tab that does the
+          grouping.
         </li>
         <li>
           <strong>Count people, not messages.</strong> Somebody who answers your third message counts once, the same as

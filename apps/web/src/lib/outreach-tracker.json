@@ -1,0 +1,45 @@
+{
+  "file": "/templates/linkedin-outreach-tracker.xlsx",
+  "outcomes": ["Interested", "Not now", "Meeting", "No"],
+  "columns": [
+    ["Name", "Full name. One row per person"],
+    ["Company", "Where they work now"],
+    ["Profile link", "The address of their LinkedIn profile. Paste the plain /in/ link, so the sheet can catch duplicates"],
+    ["Why them", "The fact you would open with. If this is empty, don’t invite them yet"],
+    ["Angle", "A short name for the note you used, so you can compare two"],
+    ["Invited", "Date the request went out"],
+    ["Accepted", "Date they accepted"],
+    ["Message 1", "Date of your first message after they accept"],
+    ["Message 2", "Date of the first follow-up"],
+    ["Message 3", "Date of the last follow-up"],
+    ["Replied", "Date of their first reply, whatever it said"],
+    ["Outcome", "Interested, Not now, Meeting or No"],
+    ["Withdrawn", "Date you took the invitation back"],
+    ["My date", "A date they gave you, or the day you will chase. It replaces the worked-out one"],
+    ["Next step", "Filled in by a formula"],
+    ["Due", "Filled in by a formula"]
+  ],
+  "next": "=IF(A{r}=\"\",\"\",IF(AND(L{r}<>\"\",K{r}=\"\"),\"Add reply date\",IF(OR(L{r}=\"Meeting\",L{r}=\"No\",M{r}<>\"\"),\"Done\",IF(L{r}=\"Not now\",IF(N{r}=\"\",\"Set a date\",\"Check back\"),IF(L{r}=\"Interested\",\"Offer times\",IF(K{r}<>\"\",\"Answer them\",IF(J{r}<>\"\",\"Done\",IF(I{r}<>\"\",\"Send message 3\",IF(H{r}<>\"\",\"Send message 2\",IF(G{r}<>\"\",\"Send message 1\",IF(F{r}<>\"\",\"Withdraw invite\",\"Send invite\")))))))))))",
+  "due": "=IF(OR(O{r}=\"\",O{r}=\"Done\"),\"\",IF(OR(O{r}=\"Set a date\",O{r}=\"Add reply date\"),TODAY(),IF(N{r}<>\"\",N{r},IF(OR(O{r}=\"Answer them\",O{r}=\"Offer times\"),K{r},IF(O{r}=\"Send message 3\",I{r}+7,IF(O{r}=\"Send message 2\",WORKDAY(H{r},4),IF(O{r}=\"Send message 1\",G{r},IF(O{r}=\"Withdraw invite\",F{r}+14,\"\"))))))))",
+  "overdue": "=AND(ISNUMBER($P2),$P2<=TODAY())",
+  "duplicate": "=COUNTIF($C:$C,\"*/in/\"&SUBSTITUTE(MID($C2,SEARCH(\"/in/\",$C2)+4,200),\"/\",\"\"))+COUNTIF($C:$C,\"*/in/\"&SUBSTITUTE(MID($C2,SEARCH(\"/in/\",$C2)+4,200),\"/\",\"\")&\"/\")>1",
+  "weekly": [
+    ["Week starting", "=A{p}+7"],
+    ["Invited", "=COUNTIFS(People!F:F,\">=\"&A{r},People!F:F,\"<\"&A{r}+7)"],
+    ["Accepted", "=COUNTIFS(People!F:F,\">=\"&A{r},People!F:F,\"<\"&A{r}+7,People!G:G,\">0\")"],
+    ["Replied", "=COUNTIFS(People!F:F,\">=\"&A{r},People!F:F,\"<\"&A{r}+7,People!K:K,\">0\")"],
+    ["Meetings", "=COUNTIFS(People!F:F,\">=\"&A{r},People!F:F,\"<\"&A{r}+7,People!L:L,\"Meeting\")"],
+    ["Acceptance rate", "=IF(B{r}<10,\"Too few\",C{r}/B{r})"],
+    ["Reply rate", "=IF(C{r}<10,\"Too few\",D{r}/C{r})"]
+  ],
+  "exampleDay": "2026-12-14",
+  "firstWeek": "2026-11-23",
+  "example": [
+    { "cells": ["Priya Nair", "Larkfield Studio", "linkedin.com/in/example-priya", "Posted about late client payments", "Late payments", "2026-12-01", "2026-12-02", "2026-12-02", "", "", "", "", "", ""], "next": "Send message 2", "due": "2026-12-08" },
+    { "cells": ["Tom Weller", "Weller & Hart", "linkedin.com/in/example-tom", "Hiring a second bookkeeper", "Hiring", "2026-11-30", "", "", "", "", "", "", "", ""], "next": "Withdraw invite", "due": "2026-12-14" },
+    { "cells": ["Ana Ruiz", "Copper Lane", "linkedin.com/in/example-ana", "Opened a Madrid office", "New office", "2026-12-03", "2026-12-07", "2026-12-07", "", "", "2026-12-10", "Interested", "", "2026-12-14"], "next": "Offer times", "due": "2026-12-14" },
+    { "cells": ["Sam Okoro", "Brightwater Design", "linkedin.com/in/example-sam", "Asked for invoicing advice", "Late payments", "2026-12-02", "2026-12-03", "2026-12-03", "2026-12-09", "", "", "", "", ""], "next": "Send message 3", "due": "2026-12-16" },
+    { "cells": ["Lena Fischer", "Fischer Interiors", "linkedin.com/in/example-lena", "New finance lead this fall", "Hiring", "2026-11-23", "2026-11-24", "2026-11-24", "", "", "2026-11-25", "Not now", "", "2027-03-01"], "next": "Check back", "due": "2027-03-01" },
+    { "cells": ["Grace Lim", "Oakline Studio", "linkedin.com/in/example-grace", "Spoke on a pricing panel", "Late payments", "2026-11-24", "2026-11-24", "2026-11-24", "", "", "2026-11-26", "Meeting", "", ""], "next": "Done", "due": "" }
+  ]
+}

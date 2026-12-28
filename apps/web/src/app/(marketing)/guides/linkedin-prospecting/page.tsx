@@ -604,7 +604,9 @@ export default function Page() {
       <h2 id="measure">What to measure</h2>
       <p>
         Five numbers tell you which gate is failing. Measure them on your own campaigns, by angle and by month, rather than
-        against anybody&rsquo;s published benchmark.
+        against anybody&rsquo;s published benchmark. If you send by hand, a{" "}
+        <Link href="/guides/linkedin-outreach-tracker">LinkedIn outreach tracker</Link> will work out the first two from the
+        dates you type.
       </p>
       <CompareTable caption="LinkedIn prospecting metrics and what each one tells you" columns={["How to count it", "What it tells you"]} rows={MEASURES} />
       <p>

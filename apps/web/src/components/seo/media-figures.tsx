@@ -187,3 +187,44 @@ export function SameReplies({ caption, rows }: { caption: string; rows: readonly
     </figure>
   );
 }
+
+export interface TalliedRow {
+  label: string;
+  /** People whose status cell says this today. */
+  status: number;
+  /** People with a date in this column. */
+  dates: number;
+}
+
+/**
+ * The same people counted by a status cell and by dates, one pair of bars per
+ * stage on one scale: the status bars shrink as people move on. Server-only.
+ */
+export function StatusVsDates({ caption, total, rows }: { caption: string; total: number; rows: readonly TalliedRow[] }) {
+  const bar = (count: number, tone: string, by: string) => (
+    <>
+      <span className="ga1-bars-track" aria-hidden="true">
+        <span className={`ga1-bars-fill${tone}`} style={{ width: `${((count / total) * 100).toFixed(2)}%` }} />
+      </span>
+      <span className="ga1-bars-note">
+        {by}: {count}
+      </span>
+    </>
+  );
+  return (
+    <figure className="ga1-figure">
+      <ul className="ga1-bars" aria-label={caption}>
+        {rows.map((row) => (
+          <li key={row.label}>
+            <div className="ga1-bars-head">
+              <span className="ga1-bars-label">{row.label}</span>
+            </div>
+            {bar(row.status, " is-below", "Counted from a status column")}
+            {bar(row.dates, "", "Counted from dates")}
+          </li>
+        ))}
+      </ul>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
