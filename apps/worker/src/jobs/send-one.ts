@@ -1,4 +1,4 @@
-import { LINKEDIN_LIMITS, roughly } from "@le/shared";
+import { IMPORT_HOLD_UNTIL, isImportHold, LINKEDIN_LIMITS, roughly } from "@le/shared";
 import { describeRefusal, plainReason, warmStillCounts } from "@le/linkedin";
 import { entitlementMessage } from "@le/billing";
 import { INVITE_CLAIM_LEASE_MS, runLinkedInAction, RescheduleError } from "./linkedin-action.js";
@@ -65,6 +65,13 @@ export async function sendOneNow(
    * both (rule 1); choosing by the same rules here is what makes the button
    * send somebody rather than report a refusal it walked into.
    */
+  const { count: unopened } = await db
+    .from("campaign_prospects")
+    .select("id", { count: "exact", head: true })
+    .eq("campaign_id", input.campaignId)
+    .eq("workspace_id", input.workspaceId)
+    .eq("status", "queued")
+    .eq("next_action_at", IMPORT_HOLD_UNTIL);
   const { data: queued } = await db
     .from("campaign_prospects")
     .select("id, next_action_at, warmed_at, invite_claimed_at")
@@ -72,7 +79,7 @@ export async function sendOneNow(
     .eq("workspace_id", input.workspaceId)
     .eq("status", "queued")
     .order("created_at")
-    .limit(SEND_ONE_WINDOW);
+    .limit(SEND_ONE_WINDOW + (unopened ?? 0));
   if (!queued?.length) return { ok: false, detail: "Nobody on this campaign is waiting to be invited." };
 
   const { data: account } = await db
@@ -91,6 +98,9 @@ export async function sendOneNow(
     if (!warmStillCounts(row.warmed_at, new Date(now))) return false;
     return Date.parse(row.warmed_at!) + LINKEDIN_LIMITS.warmUpToInviteMinMs <= now;
   });
+  if (!next && queued.every((row) => isImportHold(row.next_action_at))) {
+    return { ok: false, detail: "Nora is still opening the profiles of the people you added. Each one can be invited once that is done." };
+  }
   if (!next) {
     return {
       ok: false,

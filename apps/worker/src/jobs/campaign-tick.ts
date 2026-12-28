@@ -2,6 +2,8 @@ import {
   canTransition,
   INVITE_CAPACITY_BEAT,
   INVITE_CAPACITY_EVERY_MS,
+  IMPORT_HOLD_UNTIL,
+  isImportHold,
   LINKEDIN_LIMITS,
   PACING_LAST_ACTION,
   PACING_LAST_FAILURE,
@@ -655,7 +657,7 @@ async function enqueueWarmUps(
      * path gives: the in-memory double cannot model that filter faithfully,
      * and a query the tests cannot reproduce is a query nothing checks.
      */
-    .limit(Math.max((budget + pendingOnCampaign) * 4, ORDER_POOL));
+    .limit(Math.max((budget + pendingOnCampaign) * 4, ORDER_POOL) + (await waitingToBeOpened(db, campaign.id)));
 
   const viewable = (pool ?? [])
     .filter((row) => !warmStillCounts(row.warmed_at, now))
@@ -705,6 +707,23 @@ async function enqueueWarmUps(
 
   if (added + revived === 0) return { enqueued: 0, reason: null };
   return { enqueued: added + revived, reason: `warmed ${added + revived} profile(s)` };
+}
+
+/**
+ * People on a campaign whose profile has not been opened yet (rule 82).
+ *
+ * The pools below read a window of the oldest rows, and a list added first
+ * thing would fill it with people nobody may invite while everybody ready
+ * waited behind them. So the window grows by exactly that many.
+ */
+async function waitingToBeOpened(db: Db, campaignId: string): Promise<number> {
+  const { count } = await db
+    .from("campaign_prospects")
+    .select("id", { count: "exact", head: true })
+    .eq("campaign_id", campaignId)
+    .eq("status", "queued")
+    .eq("next_action_at", IMPORT_HOLD_UNTIL);
+  return count ?? 0;
 }
 
 async function enqueueInvites(
@@ -821,7 +840,7 @@ async function enqueueInvites(
     // their own and are filtered out below. Taking exactly `budget` rows first
     // would let a handful of held prospects fill the whole allowance and send
     // nobody. Widened by what is already queued, which is filtered out too.
-    .limit(Math.max((budget + campaignInFlight) * 4, ORDER_POOL));
+    .limit(Math.max((budget + campaignInFlight) * 4, ORDER_POOL) + (await waitingToBeOpened(db, campaign.id)));
 
   // A prospect LinkedIn refused *about them* — "already invited recently" —
   // carries its own wait. Filtered here rather than in the query because the
@@ -1202,10 +1221,15 @@ export function whyNobodyIsReady(
   let queued = 0;
   let warming = 0;
   let held = 0;
+  let unopened = 0;
   let nextWarm = Number.POSITIVE_INFINITY;
   for (const row of rows) {
     if (inFlight.entries.has(row.id)) {
       queued++;
+      continue;
+    }
+    if (isImportHold(row.next_action_at)) {
+      unopened++;
       continue;
     }
     const due = row.next_action_at ? Date.parse(row.next_action_at) : Number.NaN;
@@ -1228,6 +1252,7 @@ export function whyNobodyIsReady(
     parts.push(`${warming} viewed and waiting the usual pause before their invitation (next ready in ${minutes} min)`);
   }
   if (held) parts.push(`${held} waiting on a per-person hold from LinkedIn`);
+  if (unopened) parts.push(`${unopened} added by you and waiting for their profile to be opened`);
   if (queued) parts.push(`${queued} already queued`);
   return parts.join(", ") || "nobody ready to invite";
 }

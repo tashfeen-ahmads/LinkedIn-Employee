@@ -188,6 +188,20 @@ describe("rewriting a campaign's notes", () => {
     expect(row?.invite_note_prompt_version).toBe("invite/test");
   });
 
+  it("writes for one person alone when asked, and does not count as the campaign's fill (rule 82)", async () => {
+    // Recorded as a fill, one opened profile a few minutes would rest the
+    // campaign for ever and nobody else's missing note would be written.
+    notesMock.mockResolvedValue(new Map([["pv-queued", { note: "Dana, hello.", promptVersion: "invite/test", grounding: [], tooThin: false }]]));
+    const { db, ctx } = harness();
+    db.seed("prospects", [{ id: "p-2", workspace_id: WORKSPACE, provider_id: "pv-2", first_name: "Sam", linkedin_url: "linkedin.com/in/sam" }]);
+    db.seed("campaign_prospects", [{ id: "cp-2", workspace_id: WORKSPACE, campaign_id: CAMPAIGN, prospect_id: "p-2", variant_id: null, status: "queued", invite_note: null }]);
+
+    await rewriteCampaignNotes(ctx, { ...input, campaignProspectId: "cp-queued" });
+
+    expect((notesMock.mock.calls[0]![1] as { prospects: Array<{ providerId: string }> }).prospects.map((p) => p.providerId)).toEqual(["pv-queued"]);
+    expect(db.rows("events").some((e) => e.name === "campaign.notes_rewritten")).toBe(false);
+  });
+
   it("hands the agent's approved openers to the writer as optional shapes, behind the strategy's own", async () => {
     // Written without them the notes come back generic. But the agent's line
     // is tied to no strategy, so it no longer replaces the strategy's own

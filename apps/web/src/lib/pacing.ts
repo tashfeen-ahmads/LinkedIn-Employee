@@ -42,6 +42,8 @@ export interface PacingState {
 export function describePacing(input: {
   status: string;
   queued: number;
+  /** People the customer added whose profile is still to be opened (rule 82). */
+  openingProfiles?: number;
   account: AccountRecord | null;
   timezone: string;
   /** When the pacing loop last ran, from `worker_heartbeats`. */
@@ -121,6 +123,13 @@ export function describePacing(input: {
     };
   }
 
+  if (input.queued === 0 && input.openingProfiles) {
+    return {
+      tone: "muted",
+      title: "Nora is opening the profiles of the people you added.",
+      body: "A few a day, inside your sending hours, so your LinkedIn account stays safe. Each person is invited once they have been checked.",
+    };
+  }
   if (input.queued === 0) {
     return {
       tone: "muted",

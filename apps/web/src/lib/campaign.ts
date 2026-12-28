@@ -18,6 +18,8 @@ export interface LaunchState {
   steps: ReadonlyArray<{ message: string; delayDays: number }>;
   dailyInviteCap: number;
   prospectCount: number;
+  /** People from the customer's own list whose profile is still to be opened (rule 82). Not in `prospectCount`. */
+  openingProfiles?: number;
   /** The status of the LinkedIn account the campaign sends from, if connected. */
   accountStatus: string | null;
   /** The account was released after a fortnight unused (rule 63): say how to come back. */
@@ -85,6 +87,7 @@ export const BILLING_HREF = "/app/profile/billing";
 export type LaunchBlockerCode =
   | "plan"
   | "no_people"
+  | "profiles_opening"
   | "note_empty"
   | "note_too_long"
   | "personal_notes_too_long"
@@ -106,7 +109,13 @@ export function launchBlockerList(state: LaunchState): Array<{ code: LaunchBlock
   if (state.plan && !state.plan.canSend) blockers.push("plan", planBlocker(state.plan.reason));
 
   if (state.prospectCount === 0 && !state.resuming) {
-    blockers.push("no_people", "There is nobody on the list yet.");
+    // Launched now, there would be nobody to read and nothing to send.
+    if (state.openingProfiles) {
+      blockers.push(
+        "profiles_opening",
+        "Nora is still opening the profiles of the people you added. You can launch once the first of them has been checked and has a note to read.",
+      );
+    } else blockers.push("no_people", "There is nobody on the list yet.");
   }
 
   const note = state.connectionNote.trim();

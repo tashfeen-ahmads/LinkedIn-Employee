@@ -24,6 +24,7 @@ import { readOwnProfiles } from "./jobs/own-profile.js";
 import { runStrategyJob } from "./jobs/strategy.js";
 import { relearnStrategies, strategyRelearnEnqueuer } from "./jobs/relearn.js";
 import { runTargetingJob } from "./jobs/targeting.js";
+import { openImportedProfiles } from "./jobs/import-leads.js";
 import { detectAcceptedInvitations } from "./jobs/acceptance.js";
 import { pollInbound } from "./jobs/inbound-poll.js";
 import { sendDueDrafts } from "./jobs/auto-send.js";
@@ -258,10 +259,18 @@ const workers = [
     connection,
     concurrency: 2,
   }),
-  new Worker<CampaignTickJob>(QUEUE_NAMES.campaignTick, () => runCampaignTick(ctx.db, queues, new Date(), ctx.linkedin), {
-    connection,
-    concurrency: 1,
-  }),
+  new Worker<CampaignTickJob>(
+    QUEUE_NAMES.campaignTick,
+    async () => {
+      const placed = await runCampaignTick(ctx.db, queues, new Date(), ctx.linkedin);
+      // After the day's invitations have had their say, one profile per
+      // account from a customer's own list (rule 82). Not waited for: a note
+      // being written must never hold up the next tick or a launch.
+      void openImportedProfiles(ctx).catch((err) => console.error("opening added profiles failed", err));
+      return placed;
+    },
+    { connection, concurrency: 1 },
+  ),
   // Concurrency 1 on purpose: LinkedIn actions are paced, and two sends leaving
   // one account at the same instant is what the minimum gap exists to stop. The
   // counters themselves are safe either way — record_linkedin_action increments

@@ -14,6 +14,7 @@ import {
 } from "@le/billing";
 import type { ConnectedAccount } from "@le/linkedin";
 import {
+  IMPORT_FILE_MAX_BYTES,
   MESSAGE_WEBHOOK_BEAT,
   adminCan,
   integrationsConfigured,
@@ -60,6 +61,7 @@ import {
 import { runDiagnostics } from "./jobs/diagnostics.js";
 import { eraseProspect, exportWorkspace } from "./jobs/retention.js";
 import { IMPORT_MAX_BYTES, importWorkspace } from "./jobs/import-workspace.js";
+import { importLeads } from "./jobs/import-leads.js";
 import { bodyLimit } from "hono/body-limit";
 import { inviteEmail, verifyUnsubscribeToken } from "@le/email";
 import { trySend } from "./email.js";
@@ -278,6 +280,27 @@ const EraseRequest = LinkRequest.extend({
 });
 
 const ExportRequest = LinkRequest;
+
+/** A customer's own list for one campaign (rule 82). The file is text, read again here in full. */
+const IMPORT_TOO_LARGE = "That file is too large to add. The limit is 500 KB, so split it or remove the columns you do not need.";
+const ImportColumn = z.number().int().min(0).max(99).optional();
+const ImportLeadsRequest = z.object({
+  workspaceId: z.string().uuid(),
+  userId: z.string().uuid(),
+  campaignId: z.string().uuid(),
+  text: z.string().min(1).refine((text) => Buffer.byteLength(text) <= IMPORT_FILE_MAX_BYTES),
+  mapping: z.object({
+    link: ImportColumn,
+    firstName: ImportColumn,
+    lastName: ImportColumn,
+    fullName: ImportColumn,
+    title: ImportColumn,
+    company: ImportColumn,
+  }),
+  hasHeader: z.boolean(),
+  confirm: z.boolean(),
+  acceptsNoReview: z.boolean().default(false),
+});
 
 // The file is checked field by field in `importWorkspace`; here it is only
 // required to be an object, so a version mismatch is answered in words rather
@@ -1762,6 +1785,36 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
 
     return c.json(await exportWorkspace(ctx, parsed.data.workspaceId));
   });
+
+  // A customer's own people, previewed and then saved (rule 82). Any member,
+  // as with Find more: it adds people to a campaign and sends nothing.
+  app.post(
+    "/jobs/import-leads",
+    bodyLimit({
+      // The text twice over, for a file that is mostly quotation marks.
+      maxSize: IMPORT_FILE_MAX_BYTES * 2 + 64 * 1024,
+      onError: (c) => c.json({ error: IMPORT_TOO_LARGE }, 413),
+    }),
+    async (c) => {
+      const body: unknown = await c.req.json().catch(() => null);
+      const parsed = ImportLeadsRequest.safeParse(body);
+      if (!parsed.success) {
+        const tooLarge = parsed.error.issues.some((issue) => issue.path[0] === "text" && issue.code === "custom");
+        return c.json({ error: tooLarge ? IMPORT_TOO_LARGE : "invalid request" }, tooLarge ? 413 : 400);
+      }
+      if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+        return c.json({ error: "not a member of that workspace" }, 403);
+      }
+      try {
+        const result = await importLeads(ctx, parsed.data);
+        return result.ok ? c.json(result.summary) : c.json({ error: result.error }, 422);
+      } catch (err) {
+        // A check that could not be made adds nobody, and says so.
+        console.error("import leads failed", err);
+        return c.json({ error: "We could not check these people just now, so nobody was added. Try again in a minute." }, 503);
+      }
+    },
+  );
 
   // Configuration and suppression from an export, into the caller's own
   // workspace. Owners and admins only, checked here as well as on the page:

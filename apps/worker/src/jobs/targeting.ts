@@ -1443,6 +1443,26 @@ interface KnownPeople {
   providerIds: Set<string>;
 }
 
+/**
+ * Provider ids whose invitation cleanup withdrew lately: LinkedIn refuses a
+ * new one to them for about three weeks, and the refusal reads as the whole
+ * account being held (rule 70). Shared with a customer's own list (rule 82).
+ */
+export async function withdrawnLately(ctx: WorkerContext, workspaceId: string): Promise<string[]> {
+  const since = new Date(Date.now() - LINKEDIN_LIMITS.reinviteBlockDays * 86_400_000).toISOString();
+  const { data, error } = await ctx.db
+    .from("events")
+    .select("payload")
+    .eq("workspace_id", workspaceId)
+    .eq("name", WITHDRAWN_EVENT)
+    .gte("created_at", since);
+  if (error) throw new Error(`could not check who was withdrawn lately: ${error.message}`);
+  return (data ?? []).flatMap((e) => {
+    const people = (e.payload as { people?: unknown } | null)?.people;
+    return Array.isArray(people) ? people.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
+  });
+}
+
 async function loadKnown(
   ctx: WorkerContext,
   workspaceId: string,
@@ -1452,27 +1472,17 @@ async function loadKnown(
   const providerIds = [...new Set(candidates.map((c) => c.providerId).filter(Boolean))];
   if (urls.length === 0) return { urls: new Set(), providerIds: new Set() };
 
-  const since = new Date(Date.now() - LINKEDIN_LIMITS.reinviteBlockDays * 86_400_000).toISOString();
-  const [byUrl, byProviderId, withdrawals] = await Promise.all([
+  const [byUrl, byProviderId, withdrawn] = await Promise.all([
     ctx.db.from("prospects").select("linkedin_url").eq("workspace_id", workspaceId).in("linkedin_url", urls),
     providerIds.length
       ? ctx.db.from("prospects").select("provider_id").eq("workspace_id", workspaceId).in("provider_id", providerIds)
       : Promise.resolve({ data: [] as Array<{ provider_id: string | null }>, error: null }),
-    // Somebody whose invitation cleanup withdrew lately: LinkedIn refuses a
-    // new one to them for about three weeks, and the refusal reads as the
-    // whole account being held (rule 70).
-    ctx.db.from("events").select("payload").eq("workspace_id", workspaceId).eq("name", WITHDRAWN_EVENT).gte("created_at", since),
+    withdrawnLately(ctx, workspaceId),
   ]);
   // Unanswered is not "nobody". A dedupe that silently reads an error as an
   // empty list is how somebody already contacted is put on a second campaign.
   if (byUrl.error) throw new Error(`could not check who is already known: ${byUrl.error.message}`);
   if (byProviderId.error) throw new Error(`could not check who is already known: ${byProviderId.error.message}`);
-  if (withdrawals.error) throw new Error(`could not check who was withdrawn lately: ${withdrawals.error.message}`);
-
-  const withdrawn = (withdrawals.data ?? []).flatMap((e) => {
-    const people = (e.payload as { people?: unknown } | null)?.people;
-    return Array.isArray(people) ? people.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
-  });
   return {
     urls: new Set((byUrl.data ?? []).map((p) => normalizeLinkedInUrl(p.linkedin_url))),
     providerIds: new Set([

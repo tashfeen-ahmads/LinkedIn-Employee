@@ -54,6 +54,13 @@ export interface RewriteNotesInput {
    * have, which a human may already have read or rewritten.
    */
   onlyMissing?: boolean;
+  /**
+   * One person only: somebody from a customer's own list whose profile was
+   * just opened (rule 82). Not recorded as a campaign's fill, or the rest
+   * that follows one (`FILL_RETRY_MS`) would hold everybody else's notes back
+   * for as long as the list takes to work through.
+   */
+  campaignProspectId?: string;
 }
 
 export type RewriteNotesResult =
@@ -87,6 +94,7 @@ export async function rewriteCampaignNotes(
   if (input.onlyMissing) {
     queuedQuery = queuedQuery.is("invite_note", null).neq("invite_note_edited", true).is("invite_claimed_at", null);
   }
+  if (input.campaignProspectId) queuedQuery = queuedQuery.eq("id", input.campaignProspectId);
   const { data: queued } = await queuedQuery;
 
   if (!queued?.length) {
@@ -345,6 +353,7 @@ export async function rewriteCampaignNotes(
     }
   }
 
+  if (input.campaignProspectId) return { ok: true, rewritten, unanswered };
   await recordEvent(db, {
     workspaceId: input.workspaceId,
     name: "campaign.notes_rewritten",

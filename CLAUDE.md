@@ -2850,6 +2850,34 @@ tests that were verified by deliberately breaking the code.
     memory, from every workspace together, and keeps only rates per kind of
     profile (rule 15).
 
+82. **A customer's own list is checked by the worker, and nobody on it is
+    invited until their profile has been opened.** `/app/campaigns/[id]/people/import`
+    takes a CSV or one link. `importLeads`
+    (`apps/worker/src/jobs/import-leads.ts`) reads the same text for the
+    preview and for the save and makes every check both times: anybody the
+    workspace already has a row for is refused with a reason, and so is
+    anybody on the exclusion list. A read that fails adds nobody (rule 17).
+
+    *Held, with no new column.* Each person is written with
+    `next_action_at = IMPORT_HOLD_UNTIL`, the wait every sending path already
+    honours, and the send path ends any job that meets it. Only
+    `openImportedProfiles` lifts it, once LinkedIn has said who they are: the
+    same person under another link, an excluded real company, a hidden profile
+    and a recent withdrawal are closed with the reason, never failed, because
+    Retry would put a failed row back in line unchecked.
+
+    *One allowance.* A look goes through `checkAction` and `recordAction` as a
+    `profile_view` and spends only what `researchReadsLeft` leaves after the
+    day's invitations: about thirty a day on a new account, five at full ramp.
+    The screen says the days before anybody confirms. Refused looks count too.
+
+    *An upload launches nothing.* A launched campaign, running or paused, has no
+    review step left, so the worker refuses the save without `acceptsNoReview`; a draft with nobody
+    opened yet does not launch (`profiles_opening`). The file is untrusted:
+    `cleanImportText` drops markup, links and anything that reads as an
+    instruction, and LinkedIn's own words replace the file's. The event holds
+    counts only (rule 15).
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

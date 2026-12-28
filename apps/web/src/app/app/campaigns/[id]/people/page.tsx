@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { INVITE_NOTE_MAX_CHARS, fitCutoffSentence, profileHref, renderMerge } from "@le/shared";
+import { INVITE_NOTE_MAX_CHARS, fitCutoffSentence, isImportHold, profileHref, renderMerge } from "@le/shared";
 import { plainReason } from "@le/linkedin";
 import { Empty, Section } from "@/components/page";
 import { PageNotice } from "@/components/page-notice";
@@ -42,7 +42,7 @@ export default async function CampaignPeoplePage({
 }) {
   const query = await searchParams;
   const { id } = await params;
-  const { campaign, rows, failed, searchNotice, viewerTimezone, sendingPlan } = await loadCampaign(id);
+  const { campaign, rows, failed, opening, searchNotice, viewerTimezone, sendingPlan } = await loadCampaign(id);
 
   const dropped = ruleStrings(campaign.rules, "droppedFilters");
   // What the words in the customer profile actually became. LinkedIn searches
@@ -154,6 +154,22 @@ export default async function CampaignPeoplePage({
             Find {FIND_MORE_BATCH} more
           </SubmitButton>
         </form>
+
+        <div className="card action-card">
+          <div className="action-card-text">
+            <p>
+              <strong>Have your own list?</strong>
+            </p>
+            <p className="small muted">
+              {opening > 0
+                ? `Nora is still opening the profiles of ${opening} ${opening === 1 ? "person" : "people"} you added, a few a day.`
+                : "Upload a CSV, or add one person by their LinkedIn link."}
+            </p>
+          </div>
+          <Link className="btn secondary" href={`${here}/import`}>
+            Add your own people
+          </Link>
+        </div>
 
         {failed.length > 0 ? (
           <form action={retryFailed} className="card action-card">
@@ -297,7 +313,7 @@ export default async function CampaignPeoplePage({
                         <span className="pill plain tiny">edited by you</span>
                       ) : row.invite_note_thin ? (
                         <span className="pill warning tiny">too little to go on</span>
-                      ) : !row.invite_note ? (
+                      ) : isImportHold(row.next_action_at) ? null : !row.invite_note ? (
                         <span className="pill warning tiny">standard note</span>
                       ) : null}
                     </div>

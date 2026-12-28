@@ -108,6 +108,9 @@ describe("the app waits for setup (rule 65)", () => {
       const path = sectionHref("7d3c", section.slug);
       expect(openDuringSetup(`${path}?notice=x`), path).toBe(true);
     }
+    // Adding your own people is part of People (rule 82).
+    expect(openDuringSetup("/app/campaigns/7d3c/people/import")).toBe(true);
+    expect(openDuringSetup("/app/campaigns/7d3c/goal/import")).toBe(false);
     expect(openDuringSetup("/app/campaigns/7d3c/elsewhere")).toBe(false);
     expect(openDuringSetup("/app/campaigns/new/people")).toBe(false);
   });

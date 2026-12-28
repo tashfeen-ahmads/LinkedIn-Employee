@@ -7793,6 +7793,17 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
   align-items: stretch;
 }
 
+/* Adding your own people: where you are, the columns to match, and text from
+   somebody's file, which may be one long word. */
+.app .import-steps { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; color: var(--text-subtle); }
+.app .import-steps .is-now { color: var(--accent); font-weight: 600; }
+.app .import-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); }
+.app .import-given { overflow-wrap: anywhere; }
+.app .import-check { display: flex; align-items: flex-start; gap: var(--space-2); }
+.app .import-check input { flex: none; margin-block-start: 0.2rem; }
+/* Focused by the page itself when a step changes, never by a Tab. */
+.app .import-flow:focus { outline: none; }
+
 /* A filter as a row of links: People's states, and step 1's two sources. */
 .app .campaign-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .app .campaign-filter a {

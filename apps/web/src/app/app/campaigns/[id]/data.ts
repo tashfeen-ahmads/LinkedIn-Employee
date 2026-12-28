@@ -14,6 +14,7 @@ import {
   standings,
   campaignRunState,
   campaignRunSentence,
+  isImportHold,
 } from "@le/shared";
 import { ACCOUNT_USAGE_COLUMNS, dailyInviteCap, localDayStart, parseWorkingHours, planOf } from "@le/linkedin";
 import { notesLeftThisMonth } from "@/lib/invite-notes";
@@ -73,7 +74,7 @@ export const loadCampaign = cache(async (id: string) => {
       .order("step_number"),
     supabase
       .from("campaign_prospects")
-      .select("id, status, status_reason, invited_at, accepted_at, replied_at, variant_id, invite_note, invite_note_grounding, invite_note_thin, invite_note_edited, prospects (id, first_name, last_name, headline, title, company, location, linkedin_url, fit_score, fit_reasons, do_not_contact, last_contacted_at)")
+      .select("id, status, status_reason, next_action_at, invited_at, accepted_at, replied_at, variant_id, invite_note, invite_note_grounding, invite_note_thin, invite_note_edited, prospects (id, first_name, last_name, headline, title, company, location, linkedin_url, fit_score, fit_reasons, do_not_contact, last_contacted_at)")
       .eq("campaign_id", id)
       .order("created_at"),
     // Every column the rate limiter reads, not only the two the header shows:
@@ -179,6 +180,10 @@ export const loadCampaign = cache(async (id: string) => {
    */
   const onTemplate = rows.filter((row) => !row.invite_note).length;
   const queued = rows.filter((row) => row.status === "queued");
+  // People from somebody's own list whose profile is still to be opened
+  // (rule 82). On the list, and not yet anybody an invitation can go to.
+  const ready = queued.filter((row) => !isImportHold(row.next_action_at));
+  const opening = queued.length - ready.length;
   // A failed row is finished as far as the pacing loop is concerned — it reads
   // `queued` and nothing else — so these need a way back or they are stranded.
   const failed = rows.filter((row) => row.status === "failed");
@@ -187,7 +192,8 @@ export const loadCampaign = cache(async (id: string) => {
     connectionNote: campaign.connection_note,
     steps: (steps ?? []).map((s) => ({ message: s.message, delayDays: s.delay_days })),
     dailyInviteCap: campaign.daily_invite_cap,
-    prospectCount: queued.length,
+    prospectCount: ready.length,
+    openingProfiles: opening,
     accountStatus: account?.status ?? null,
     accountReleasedIdle: isIdleReleased(account),
     inviteNotes: queued.map((row) => row.invite_note),
@@ -216,7 +222,7 @@ export const loadCampaign = cache(async (id: string) => {
     reason: row.reason,
   }));
   const { actionable, skipped } = actionableQueue(
-    queued.map((row) => ({
+    ready.map((row) => ({
       invited_at: row.invited_at,
       prospect: row.prospects as unknown as {
         do_not_contact: boolean | null;
@@ -307,6 +313,7 @@ export const loadCampaign = cache(async (id: string) => {
   const pacing = describePacing({
     status: campaign.status,
     queued: actionable,
+    openingProfiles: opening,
     sentToday,
     queuedOnAccount: queuedNow?.account,
     queuedOnCampaign: queuedNow?.campaign,
@@ -334,7 +341,7 @@ export const loadCampaign = cache(async (id: string) => {
   const runFacts = {
     status: campaign.status,
     canSend: entitlement ? entitlement.canSend : null,
-    queued: actionable,
+    queued: actionable + opening,
     searchExhausted: Boolean(campaign.search_exhausted),
     hasStrategy: Boolean(campaign.customer_profile_id),
     lastInvitedAt,
@@ -361,6 +368,7 @@ export const loadCampaign = cache(async (id: string) => {
     planNote,
     onTemplate,
     queued,
+    opening,
     failed,
     counts,
     blockers,

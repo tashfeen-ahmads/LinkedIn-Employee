@@ -1,5 +1,5 @@
 import "server-only";
-import { isIdleReleased } from "@le/shared";
+import { isIdleReleased, isImportHold } from "@le/shared";
 import { createClient } from "@/lib/supabase-server";
 import { callWorker } from "@/lib/worker";
 import { launchBlockerList, type LaunchBlockerCode, type LaunchState } from "@/lib/campaign";
@@ -72,7 +72,7 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
       .from("campaign_prospects")
       // The notes as well as the count: launchBlockers holds each person's
       // note to LinkedIn's cap, and the re-check must see what the page saw.
-      .select("invite_note", { count: "exact" })
+      .select("invite_note, next_action_at", { count: "exact" })
       .eq("campaign_id", campaignId)
       .eq("status", "queued"),
     supabase
@@ -85,11 +85,14 @@ export async function launchState(campaignId: string, workspaceId: string): Prom
     readWorkspaceEntitlement(supabase, workspaceId),
   ]);
 
+  // At most a few hundred can wait (`IMPORT_MAX_WAITING`), so the rows show them all.
+  const opening = (queuedNotes ?? []).filter((row) => isImportHold(row.next_action_at)).length;
   return {
     connectionNote: campaign.connection_note,
     steps: (steps ?? []).map((s) => ({ message: s.message, delayDays: s.delay_days })),
     dailyInviteCap: campaign.daily_invite_cap,
-    prospectCount: count ?? 0,
+    prospectCount: Math.max(0, (count ?? 0) - opening),
+    openingProfiles: opening,
     accountStatus: account?.status ?? null,
     accountReleasedIdle: isIdleReleased(account),
     inviteNotes: (queuedNotes ?? []).map((row) => row.invite_note),

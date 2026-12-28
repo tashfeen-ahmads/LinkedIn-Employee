@@ -37,6 +37,7 @@ import {
   type CampaignProspectStatus,
   INVITE_NOTE_MAX_CHARS,
   CTA_PLACEHOLDER,
+  isImportHold,
   LINKEDIN_LIMITS,
   renderPitch,
   usesPitch,
@@ -122,6 +123,11 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
     .eq("id", cp.prospect_id)
     .single();
   if (!prospect) return;
+
+  // Somebody from a customer's own list whose profile has not been opened yet
+  // (rule 82): nobody has checked who they are, so nothing goes to them. The
+  // job simply ends, and the loop places another once the hold is lifted.
+  if (isImportHold(cp.next_action_at)) return;
 
   // A prospect can be banned between scheduling and sending.
   if (prospect.do_not_contact) {

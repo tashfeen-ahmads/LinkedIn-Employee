@@ -248,7 +248,7 @@ export function openDuringSetup(path: string): boolean {
 }
 
 /** The sections of a campaign (`app/app/campaigns/[id]/sections.ts`), as a suffix of its address. */
-const CAMPAIGN_SECTION = /(?<=^\/app\/campaigns\/[^/]+)\/(?:goal|people|opener|follow-ups|replies|settings)$/;
+const CAMPAIGN_SECTION = /(?<=^\/app\/campaigns\/[^/]+)\/(?:goal|people(?:\/import)?|opener|follow-ups|replies|settings)$/;
 
 /**
  * Whether a request is one the setup redirect applies to: an app page being
