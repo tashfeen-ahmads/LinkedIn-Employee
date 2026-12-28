@@ -449,7 +449,9 @@ async function openOne(ctx: WorkerContext, account: AccountRecord & AccountRow, 
     // hundred requests a day that nothing recorded.
     await recordAction(db, account.id, "profile_view");
     const status = (err as { status?: number }).status;
-    if (status === 404 || status === 422 || recipientUnavailable(said)) {
+    // Not every 422: the provider also answers that for a fault with the
+    // account, and a person must not be dropped for good over one.
+    if (status === 404 || recipientUnavailable(said)) {
       await leaveOut(ctx, place.id, "LinkedIn has no profile at this link");
     } else await lookupFailed(ctx, account.workspace_id, place.id, next.failures);
     return false;

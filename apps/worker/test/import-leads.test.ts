@@ -311,6 +311,13 @@ describe("opening profiles", () => {
     expect(place(dead).status).toBe("closed");
     expect(views(dead)).toBe(1);
 
+    // A fault with the account is not a fact about the person.
+    const refused = setup();
+    await add(refused, "linkedin.com/in/ann");
+    refused.linkedin.profileError = new UnipileError("422: invalid account", 422, "invalid account");
+    await openImportedProfiles(refused.ctx, NOW);
+    expect(place(refused)).toMatchObject({ status: "queued", next_action_at: IMPORT_HOLD_UNTIL });
+
     const busy = setup();
     await add(busy, "linkedin.com/in/ann");
     busy.linkedin.profileError = new UnipileError("503", 503, "busy");
