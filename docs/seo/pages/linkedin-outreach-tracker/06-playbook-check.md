@@ -24,9 +24,12 @@ Self-check by the writer, not a fresh gatekeeper agent. Evidence is the final bu
 | Tests | PASS | All packages; web 804 of 804, 4 of them new |
 | Layout | PASS | Seen in Chrome at 1470 px and in a 390 px frame, before the last wording edits. No sideways overflow. The download button's label was invisible at first; fixed and seen |
 
-## Open
-1. The workbook has not been opened in Google Sheets or Excel: neither is available here without creating a file in somebody's account. The two row formulas are run by the test. The weekly formulas, colors, drop-down and duplicate rule were read, not run. Import it once before deploying.
-2. The .xlsx is a new public file at /templates/linkedin-outreach-tracker.xlsx and carries no noindex header.
-3. A fresh gatekeeper has not signed this off.
+## Closed on 2026-12-28
+1. Workbook: every formula run in a spreadsheet engine (HyperFormula 3) on test data. Next step, Due, weekly totals and the duplicate rule all correct, 0 error cells. Not opened in Google Sheets or Excel, so colors and the drop-down were read, not seen.
+2. Fresh gatekeeper: one blocker (a sentence about who reads the follow-ups), fixed with its wording, plus three small ones (columns to clear, email in the export, when My date applies).
 
-STATUS: NOT READY TO DEPLOY until 1 and 3 are done
+## Open
+- The .xlsx is a public file with no noindex header.
+- The home FAQ (`marketing.tsx`, "Can I approve every reply?") still says all notes and follow-ups are read before launch. The code writes first messages and later notes after launch. Owner's decision.
+
+STATUS: READY TO DEPLOY

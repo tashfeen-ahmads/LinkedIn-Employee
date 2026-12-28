@@ -128,9 +128,9 @@ export default function Page() {
         label="How to open the LinkedIn outreach tracker in Google Sheets and in Excel"
         rows={[
           { where: "Google Sheets", steps: ["Open a blank sheet", "File, then Import", "Upload the file", "Create new spreadsheet"] },
-          { where: "Excel", steps: ["Open the file", "Click Enable Editing", "Clear the example rows", "Save your own copy"] },
+          { where: "Excel", steps: ["Open the file", "Click Enable Editing", "Clear columns A to N", "Save your own copy"] },
         ]}
-        caption="Four steps in either one. In Google Sheets, clear the example rows once the new spreadsheet opens."
+        caption="Four steps in either one. In Google Sheets, clear the example rows once the new spreadsheet opens. Leave columns O and P alone: they hold the formulas."
       />
       <p>
         Google&rsquo;s help page on{" "}
@@ -268,7 +268,7 @@ export default function Page() {
         </li>
       </ol>
       <p>
-        My date overrides the worked-out one, so move it forward each time you act on it. And never delete a row. A person you removed in spring is a person you will invite again in the fall.
+        My date overrides the worked-out one, except when the sheet asks for a reply date, so move it forward each time you act on it. And never delete a row. A person you removed in spring is a person you will invite again in the fall.
       </p>
 
       <h3 id="backfill">Filling in the people you already contacted</h3>
@@ -283,8 +283,8 @@ export default function Page() {
       <p>
         LinkedIn lists Invitations as ready within 10 minutes and the other two within 48 hours. The download link lasts 72
         hours.
-        Since December 20, 2026, the connections file no longer includes company or job title, so older instructions that
-        promise both are out of date. Look those up only for people you still plan to write to, and
+        Since December 20, 2026, the connections file no longer includes email, company or job title, so older instructions that
+        promise them are out of date. Look up company and title only for people you still plan to write to, and
         look them up yourself: browser add-ons that copy them off the page are{" "}
         <a href={LI_PROHIBITED} rel="nofollow noopener" target="_blank">software LinkedIn prohibits</a>.
       </p>
@@ -336,7 +336,7 @@ export default function Page() {
       </ul>
       <p>
         Nora does the sending and the record keeping together. It logs each invitation as it goes out, and each acceptance and reply once it notices them. It also checks before every invitation that nobody in your workspace has contacted that person through it already. You
-        read the notes and follow-ups before a campaign launches, and then they go out on their own. On the Pro plan you
+        read the first list, its notes and the planned follow-ups before a campaign launches. After that, Nora adds people, writes to them and adapts each follow-up on its own. On the Pro plan you
         approve every reply. <Link href="/how-it-works">How Nora works</Link> shows each step.
       </p>
     </ArticleLayout>

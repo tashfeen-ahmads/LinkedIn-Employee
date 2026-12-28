@@ -1,0 +1,5 @@
+{"source":"Search Console and GA4 screens, read 2026-12-28 (API sign-in expired)","window":"28 days, data to 2026-12-26","totals":{"clicks":2,"impressions":532,"ctr":0.4,"position":66.6},
+"by_day":{"12-15":[0,6,90.3],"12-16":[1,13,34.5],"12-17":[0,19,63.4],"12-18":[0,34,64.8],"12-19":[0,53,63.8],"12-20":[0,36,63.6],"12-21":[0,45,59.9],"12-22":[0,59,67.7],"12-23":[0,46,62.1],"12-24":[0,52,71.9],"12-25":[1,55,67.8],"12-26":[0,114,73.2]},
+"device":{"desktop":[2,441,73.4],"mobile":[0,85,31.4],"tablet":[0,6,65.5]},
+"index":{"indexed":49,"redirect":3,"robots":1,"crawled_not_indexed":11,"discovered_not_indexed":["/guides/ai-sdr-vs-human-sdr","/guides/automate-linkedin-outreach-with-ai","/guides/linkedin-connection-request-not-sending","/tools/connection-note-checker"]},
+"ga4_sessions":{"total":53,"direct":48,"organic_search":2,"unassigned":2,"organic_social":1}}
