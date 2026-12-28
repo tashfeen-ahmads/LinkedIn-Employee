@@ -235,7 +235,7 @@ export default function Page() {
 
       <p>
         Nora writes one note per person from that person&rsquo;s own profile, names the details each note
-        used, and flags the ones it could find nothing specific for; you read every note before launch, and
+        used, and flags the ones it could find nothing specific for; you read the first list&rsquo;s notes before launch, and
         each account starts at {PUBLIC_LIMITS.invitesPerDayStart} invitations a day. No tool can make LinkedIn
         automation risk-free, since LinkedIn&rsquo;s user agreement prohibits it. See{" "}
         <Link href="/how-it-works">how Nora works</Link> for the guards we use, and more in the{" "}

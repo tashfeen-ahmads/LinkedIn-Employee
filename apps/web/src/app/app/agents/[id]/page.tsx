@@ -803,9 +803,15 @@ export default async function AgentPage({
           </label>
           <label className="field">
             <span>Hand over to a human when</span>
-            <textarea name="hand_over" rows={3} defaultValue={playbook.handOver} maxLength={500} />
+            <textarea
+              name="hand_over"
+              rows={3}
+              defaultValue={playbook.handOver}
+              maxLength={500}
+              placeholder={"They mention a competitor by name\nThey ask about a custom integration"}
+            />
             <span className="hint">
-              Never the only thing that stops it. A message it is unsure of, and a prospect who asks
+              A reply that fits this waits for you, even on autopilot. It is never the only thing that stops it. A message it is unsure of, and a prospect who asks
               for a person, are always held: the first because it does not know what was said, the
               second because they asked.
             </span>

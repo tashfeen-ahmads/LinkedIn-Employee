@@ -16,6 +16,7 @@ const GATES = [
   { test: "Asked to be removed", then: "Stops for good", kind: "stop", optional: false },
   { test: "Asks to speak to a person", then: "Waits for you", kind: "hold", optional: false },
   { test: "The model is not confident", then: "Waits for you", kind: "hold", optional: false },
+  { test: "Fits your own hand-over rule", then: "Waits for you", kind: "hold", optional: false },
   { test: "Asks about price", then: "Waits for you", kind: "hold", optional: true },
   { test: "Raises legal or security", then: "Waits for you", kind: "hold", optional: true },
   { test: "Sounds annoyed", then: "Waits for you", kind: "hold", optional: true },

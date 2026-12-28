@@ -466,6 +466,12 @@ export const ReplyClassificationSchema = z.object({
    * before it lacks the key and reads as false.
    */
   solicitation: z.boolean(),
+  /**
+   * The part of the agent's own "Hand over to a human when" rule this message
+   * meets, quoted, or null (rule 41). Null whenever the agent has no rule. A
+   * stored classification from before it lacks the key and reads as no match.
+   */
+  handOverMatch: z.string().nullable(),
 });
 export type ReplyClassification = z.infer<typeof ReplyClassificationSchema>;
 

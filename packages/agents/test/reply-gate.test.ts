@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RulesOfEngagementSchema, type ReplyClassification } from "@le/shared";
-import { applyRules, containsOptOut } from "../src/reply.js";
+import type { AgentContext } from "../src/client.js";
+import { applyRules, classifyReply, containsOptOut } from "../src/reply.js";
 
 const autopilot = RulesOfEngagementSchema.parse({ mode: "autopilot" });
 const approval = RulesOfEngagementSchema.parse({ mode: "approval" });
@@ -16,6 +17,7 @@ function classification(overrides: Partial<ReplyClassification> = {}): ReplyClas
     mentionsPricing: false,
     mentionsLegalOrCompliance: false,
     asksForHuman: false,
+    handOverMatch: null,
     optOut: false,
     confidence: 0.95,
     ...overrides,
@@ -224,6 +226,21 @@ describe("an autonomous workspace", () => {
     expect(applyRules(classification({ asksForHuman: true }), autonomous).action).toBe("hold_for_human");
   });
 
+  it("holds a message that fits the rep's own hand-over rule, and says which part", () => {
+    // Clean in every other way: only the rule can be what holds it.
+    const matched = classification({ handOverMatch: "they mention a competitor" });
+    expect(applyRules(matched, autonomous)).toEqual({
+      action: "hold_for_human",
+      reason: "your hand-over rule: they mention a competitor",
+    });
+    expect(applyRules(matched, autopilot).action).toBe("hold_for_human");
+    expect(applyRules(classification({ handOverMatch: null }), autonomous)).toEqual({ action: "send" });
+  });
+
+  it("still stops on an opt-out that also fits the hand-over rule", () => {
+    expect(applyRules(classification({ optOut: true, handOverMatch: "anything" }), autonomous).action).toBe("stop_sequence");
+  });
+
   it("holds a request for a person even when the stored rules say not to", () => {
     /*
      * `handOffOnHumanRequest` is kept in the schema for old rows and ignored.
@@ -254,5 +271,34 @@ describe("an autonomous workspace", () => {
       RulesOfEngagementSchema.parse({ mode: "autopilot", autonomy: "supervised" }),
     );
     expect(decision.action).toBe("hold_for_human");
+  });
+});
+
+describe("the hand-over rule on its way through the classifier", () => {
+  function recording(parsed: ReplyClassification) {
+    const sent: string[] = [];
+    const ctx = {
+      client: {
+        models: { writer: "w", classifier: "c" },
+        complete: async (request: unknown) => {
+          sent.push(JSON.stringify(request));
+          return { usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0 }, refusal: null, incomplete: null, parsed };
+        },
+      },
+    } as unknown as AgentContext;
+    return { ctx, sent };
+  }
+  const message = { message: "How do you compare with Acme?", history: [], knowledgeTitles: [] };
+
+  it("is put in front of the model in the rep's words", async () => {
+    const { ctx, sent } = recording(classification({ handOverMatch: " They name a competitor " }));
+    const read = await classifyReply(ctx, { ...message, handOver: "They name a competitor" });
+    expect(sent[0]).toContain("They name a competitor");
+    expect(read.handOverMatch).toBe("They name a competitor");
+  });
+
+  it("can match nothing when the agent has no rule, whatever the model says", async () => {
+    const { ctx } = recording(classification({ handOverMatch: "made up" }));
+    expect((await classifyReply(ctx, { ...message, handOver: "  " })).handOverMatch).toBeNull();
   });
 });

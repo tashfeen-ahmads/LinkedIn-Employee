@@ -21,6 +21,7 @@ describe("the holds autopilot never overrides", () => {
       "opt-out",
       "asks-for-a-person",
       "not-understood",
+      "hand-over-rule",
       "invented-link",
       "unoffered-time",
       "unapproved-offer",

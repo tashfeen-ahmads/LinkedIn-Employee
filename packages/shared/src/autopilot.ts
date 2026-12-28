@@ -46,6 +46,13 @@ export const AUTOPILOT_ALWAYS_HOLDS: readonly AutopilotHold[] = [
     clause: "a message the agent is not sure it understood waits for you",
   },
   {
+    // applyRules, on the agent's own `playbook.handOver`, in every mode.
+    id: "hand-over-rule",
+    title: "Anything you told the agent to hand over.",
+    detail: "Write it in your own words on the agent's page. A reply that fits it waits for you.",
+    clause: "a message that fits the hand-over rule you wrote for the agent waits for you",
+  },
+  {
     // draftLinkCheck in the inbound job (rule 30).
     id: "invented-link",
     title: "A reply carrying a link the agent was not given.",

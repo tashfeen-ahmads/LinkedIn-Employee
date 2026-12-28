@@ -25,7 +25,7 @@ const FAQ: readonly Faq[] = [
   },
   {
     q: "Can I keep my own voice in automated messages?",
-    a: "Yes, if you approve the words that speak for you. In Nora you approve the opening lines and the one-line pitch before anything is sent, and editing a line clears its approval. Each note is written from the recipient's own details rather than a template, you read the list and every note before launch, and replies come to you as drafts unless you switch on autopilot.",
+    a: "Yes, if you approve the words that speak for you. In Nora you approve the opening lines and the one-line pitch before anything is sent, and editing a line clears its approval. Each note is written from the recipient's own details rather than a template, you read the first list and its notes before launch, and replies come to you as drafts unless you switch on autopilot.",
   },
 ];
 

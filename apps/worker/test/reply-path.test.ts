@@ -440,6 +440,39 @@ describe("the business a reply introduces", () => {
   });
 });
 
+describe("the agent's own hand-over rule", () => {
+  const withRule = (db: FakeDb, handOver: string) => {
+    db.seed("agents", [
+      { id: "agent-h", workspace_id: WORKSPACE, name: "H", playbook: { handOver }, custom_fields: [], archived_at: null },
+    ]);
+    db.find("campaigns", { id: CAMPAIGN })!.agent_id = "agent-h";
+  };
+
+  it("reaches the classifier, and a match holds the draft on autopilot", async () => {
+    const { db, ctx, queues, log } = harness();
+    withRule(db, "They mention a competitor");
+    classifyMock.mockResolvedValue(classification({ handOverMatch: "They mention a competitor" }));
+
+    await handleInboundMessage(ctx, queues, inboundJob("How do you compare with the one we have?"));
+
+    expect((classifyMock.mock.calls[0]![1] as { handOver?: string }).handOver).toBe("They mention a competitor");
+    expect(conversation(db).needs_human).toBe(true);
+    expect(conversation(db).needs_human_reason).toContain("They mention a competitor");
+    expect(db.rows("reply_drafts")[0]!.status).toBe("pending");
+    expect(replyJobs(log)).toHaveLength(0);
+  });
+
+  it("sends as before when nothing in the rule was met", async () => {
+    const { db, ctx, queues, log } = harness();
+    withRule(db, "They mention a competitor");
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    expect(db.rows("reply_drafts")[0]!.status).toBe("approved");
+    expect(replyJobs(log)).toHaveLength(1);
+  });
+});
+
 describe("a reply job id held by a finished job", () => {
   async function approvedDraft(db: FakeDb) {
     db.seed("conversations", [{ id: "conv-1", workspace_id: WORKSPACE, prospect_id: PROSPECT, linkedin_account_id: ACCOUNT }]);

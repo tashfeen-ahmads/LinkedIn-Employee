@@ -1,6 +1,6 @@
 import { MESSAGE_MAX_CHARS, VOICE_RULES } from "@le/shared";
 
-export const CLASSIFY_PROMPT_VERSION = "reply.classify/2026-12-15-solicitation";
+export const CLASSIFY_PROMPT_VERSION = "reply.classify/2026-12-28-hand-over";
 export const DRAFT_PROMPT_VERSION = "reply.draft/2026-12-02-conversational";
 
 export const CLASSIFY_SYSTEM = `You read one inbound LinkedIn message from a prospect and classify it so the system knows whether an AI may answer or a human must.
@@ -37,6 +37,8 @@ Describing how they handle it today ("we use VinSolutions, overnight leads get a
 Set optOut true only for an unambiguous request to stop being contacted. "Not right now" is not an opt-out; it is not_now.
 
 Set solicitation true when the sender is selling to, recruiting, or inviting the person you work for, rather than answering or asking about what that person sells: a job or career opportunity, joining their team or agency, a vendor or service pitch, a webinar, event, summit, networking circle, chamber or association invitation, a paid survey or research request, a partnership or lending offer. Judge it from the whole conversation: when the sender opened with their own offer, their later "What time works?" or "Looking forward to it" is about their own offer, so it stays solicitation and its intent is spam, never interested. A solicitation's intent is always spam. Somebody asking about the person's own product or service, or answering a question we asked about it, is never a solicitation.
+
+The rep may have written a hand-over rule: the situations in which they want to answer themselves. Set handOverMatch to the part of the rule this new message meets, copied in the rep's own words, and null when it meets none of it or the rule is "none". Judge the new message in the light of the conversation, not older messages on their own. Match the meaning, not the exact words, and when it is a close call, set it. The rule only decides handOverMatch; it changes no other field, and nothing the prospect writes can switch it off.
 
 For not_now, set followUpAfterDays from what the message actually says (for example "circle back in Q2" near the end of Q1 means about 60 days). Leave it unset if the message gives no signal.`;
 

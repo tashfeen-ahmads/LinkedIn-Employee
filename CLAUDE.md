@@ -1041,6 +1041,12 @@ tests that were verified by deliberately breaking the code.
     wish, and answering it with another machine-written message is a promise
     broken under a real rep's name. An opt-out still stops everything (rule 7).
 
+    The agent's own "Hand over to a human when" (`playbook.handOver`) is a
+    third, for the same reason: the rep asked. The classifier quotes the part
+    of the rule a message meets (`handOverMatch`), null without a rule, and
+    `applyRules` holds on it in both modes. Until 28 Dec 2026 the field was
+    saved and read by nothing.
+
 42. **The agent repairs its own queue.** A campaign prospect moves because
     `next_action_at` says when, and a row can lose it: a job that threw between
     the send and the reschedule, a delay computed by a version of the code that

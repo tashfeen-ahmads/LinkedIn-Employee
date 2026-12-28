@@ -167,7 +167,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Can I approve every reply?",
-    a: "Yes, and that is the default: Nora drafts each reply from your documents and you approve it with one click. You read the notes and follow-ups before launch, and those then go out on their own. Autopilot is a switch you flip once you trust it, and then clean replies go out on their own. " + alwaysHoldsSentence(),
+    a: "Yes, and that is the default: Nora drafts each reply from your documents and you approve it with one click. You read the first list, its notes and the planned follow-ups before launch. After that, Nora adds new people, writes to them and adapts each follow-up on its own. Autopilot is a switch you flip once you trust it, and then clean replies go out on their own. " + alwaysHoldsSentence(),
   },
   {
     q: "Does Nora post, like and comment for me?",

@@ -253,8 +253,8 @@ export default function Page() {
           and cannot approve them.
         </li>
         <li>
-          <strong>You approve the copy and the launch.</strong> Every note is on a review screen before
-          launch, and nothing is sent until someone presses the button.
+          <strong>You approve the copy and the launch.</strong> The first list and its notes are on a review
+          screen, and nothing is sent until someone presses the button. People Nora adds later get their notes without that step.
         </li>
         <li>
           <strong>You choose which replies wait for you.</strong> By default Nora drafts each reply

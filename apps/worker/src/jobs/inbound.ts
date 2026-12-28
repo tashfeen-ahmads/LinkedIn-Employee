@@ -347,6 +347,8 @@ export async function handleInboundMessage(
       message: job.text,
       history,
       knowledgeTitles: knowledge.map((k) => k.title),
+      // When this agent's rep wants the conversation themselves (rule 41).
+      handOver: agent?.playbook.handOver,
     });
   } catch (error) {
     await holdWithoutDraft(ctx, job.workspaceId, conversation.id, inbound.id as string, UNREAD_REASON);

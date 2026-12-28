@@ -196,7 +196,7 @@ export default function Page() {
       </p>
       <p>
         Nora writes one note per person from their own details, holds each to{" "}
-        {INVITE_NOTE_MAX_CHARS} characters, and shows you every note before launch. See{" "}
+        {INVITE_NOTE_MAX_CHARS} characters, and shows you the first list&rsquo;s notes before launch. See{" "}
         <Link href="/how-it-works">how Nora works</Link>.
       </p>
     </ArticleLayout>

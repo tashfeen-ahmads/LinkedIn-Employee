@@ -1223,6 +1223,22 @@ const MUTATIONS = [
     pkg: "@le/agents",
   },
   {
+    id: "autonomy/hand-over-rule-holds",
+    rule: "A message that fits the agent's own hand-over rule waits for the rep, on autopilot too",
+    file: "packages/agents/src/reply.ts",
+    from: "  if (classification.handOverMatch) {",
+    to: "  if (!autonomous && classification.handOverMatch) {",
+    pkg: "@le/agents",
+  },
+  {
+    id: "autonomy/hand-over-rule-reaches-the-classifier",
+    rule: "The hand-over rule saved on the agent page is what the classifier reads",
+    file: "apps/worker/src/jobs/inbound.ts",
+    from: "      handOver: agent?.playbook.handOver,",
+    to: "",
+    pkg: "@le/worker",
+  },
+  {
     id: "autonomy/does-not-guess",
     rule: "A message the agent did not understand is held in both modes",
     file: "packages/agents/src/reply.ts",

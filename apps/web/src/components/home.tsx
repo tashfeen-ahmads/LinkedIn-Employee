@@ -548,7 +548,7 @@ export function Notes() {
                 <span className="hm-fact-icon">
                   <NavIcon name="profile" className="mk-icon" />
                 </span>
-                <span>You read every one before launch</span>
+                <span>You read the first ones before launch</span>
               </li>
               <li>
                 <span className="hm-fact-icon">

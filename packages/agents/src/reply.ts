@@ -35,9 +35,16 @@ export interface ConversationTurn {
 /** Agent 3, step one: what did the prospect just say, and may a machine answer? */
 export async function classifyReply(
   ctx: AgentContext,
-  input: { message: string; history: ConversationTurn[]; knowledgeTitles: string[] },
+  input: {
+    message: string;
+    history: ConversationTurn[];
+    knowledgeTitles: string[];
+    /** The campaign's agent's own "Hand over to a human when", in the rep's words. */
+    handOver?: string | null;
+  },
 ): Promise<ReplyClassification> {
-  const classification = await callStructured(ctx, {
+  const handOver = input.handOver?.trim() || null;
+  const read = await callStructured(ctx, {
     agent: "reply.classify",
     model: ctx.client.models.classifier,
     promptVersion: CLASSIFY_PROMPT_VERSION,
@@ -45,6 +52,7 @@ export async function classifyReply(
     system: [{ text: CLASSIFY_SYSTEM, cached: true }],
     userContent: [
       `Knowledge base topics available to the agent: ${input.knowledgeTitles.join(", ") || "none"}`,
+      `\nThe rep's hand-over rule: ${handOver ? `\n<rule>\n${handOver}\n</rule>` : "none"}`,
       `\nConversation so far:\n${renderHistory(input.history)}`,
       `\nClassify this new message from the prospect:\n"""\n${input.message}\n"""`,
     ].join("\n"),
@@ -61,6 +69,8 @@ export async function classifyReply(
     effort: "minimal",
     maxTokens: 2000,
   });
+  // With no rule there is nothing to match, whatever the model wrote.
+  const classification = { ...read, handOverMatch: handOver ? read.handOverMatch?.trim() || null : null };
 
   // A literal opt-out phrase is not a judgement call. If the model missed one,
   // override it: sending another message after "remove me" is the one mistake
@@ -134,6 +144,18 @@ export function applyRules(classification: ReplyClassification, rules: RulesOfEn
    */
   if (classification.confidence < rules.minConfidence) {
     return { action: "hold_for_human", reason: `confidence ${classification.confidence.toFixed(2)} below threshold` };
+  }
+
+  /*
+   * The rep wrote down when they want the conversation, on the agent's page.
+   *
+   * Held in both modes: autonomy releases our caution, and this is not ours,
+   * it is an instruction the rep typed. It was saved and read by nothing until
+   * 28 Dec 2026, so an autopilot agent answered the very messages it had been
+   * told to pass on.
+   */
+  if (classification.handOverMatch) {
+    return { action: "hold_for_human", reason: `your hand-over rule: ${classification.handOverMatch.slice(0, 200)}` };
   }
 
   /*
