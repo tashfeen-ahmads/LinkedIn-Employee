@@ -215,7 +215,8 @@ export default function Page() {
         As of December 2026, LinkedIn&rsquo;s help page on the limit lists three things that use it up: people searches on
         the website or the app, profiles opened from the People Also Viewed panel beside a profile, and profiles opened from
         the People tab of a company page. Three things are left out: looking someone up by name in the search box at the top
-        of the page, browsing your own first-degree connections, and searching for jobs.
+        of the page, browsing your own first-degree connections, and searching for jobs. You can also{" "}
+        <Link href="/guides/export-linkedin-connections">download your connections as a spreadsheet</Link> and sort them there.
       </p>
       <p>
         LinkedIn shows a warning as you get close, but says the warning may never appear if you search quickly. It will not

@@ -25,7 +25,10 @@ import {
 import { SEARCH_FILTERS } from "@le/linkedin";
 import { RampChart } from "./diagrams";
 import { HeroStage } from "./home-stage";
+import { INTRO_TRANSCRIPT } from "@/lib/intro-video";
+import { latestGuides } from "@/lib/seo-content";
 import { NavIcon } from "./icons";
+import { IntroPlayer } from "./intro-video";
 import { LogoMark } from "./logo";
 import { Reveal } from "./reveal";
 
@@ -264,7 +267,38 @@ function HeroScene() {
   );
 }
 
-/* ---------------------------------------------------- 2. three decisions */
+/* ------------------------------------------------------------ 2. the film */
+
+/**
+ * The introduction, straight after the hero and in the same dark room, so the
+ * first thing below the promise is the product doing it. The transcript is
+ * there for anybody who cannot listen, and it is closed until asked for.
+ */
+export function Intro() {
+  return (
+    <section className="hm-band hm-band-dark hm-intro nx-dark" id="video">
+      <div className="container hm-stack hm-intro-stack">
+        <header className="hm-head">
+          <h2 className="hm-h2 hm-h2-mid">See {BRAND.name} work, from first search to booked call</h2>
+          <p className="hm-lede">
+            One campaign in under two minutes: who {BRAND.name} finds, what it writes, and where it stops to ask you.
+          </p>
+        </header>
+        <IntroPlayer />
+        <details className="hm-transcript">
+          <summary>Read the transcript</summary>
+          <div className="hm-transcript-body">
+            {INTRO_TRANSCRIPT.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------- 3. three decisions */
 
 const RAIL = [
   { icon: "profile", label: "Finds real people" },
@@ -963,5 +997,41 @@ function PostMock() {
         </span>
       </div>
     </figure>
+  );
+}
+
+/* ------------------------------------------------------- the newest guides */
+
+/**
+ * The six newest guides, read from the registry. Crawlers come back to the
+ * home page far more often than to the /guides hub (the hub had not been read
+ * for two months on 29 Dec 2026, while the home page was read weekly), so a
+ * new guide is one link from the page they do visit from the day it ships.
+ */
+export function LatestGuides() {
+  return (
+    <section className="hm-band hm-latest" id="guides">
+      <div className="container hm-stack">
+        <header className="hm-head">
+          <h2 className="hm-h2 hm-h2-mid">New LinkedIn outreach guides</h2>
+          <p className="hm-lede">
+            Practical guides to finding, inviting and following up with people on LinkedIn. <Link href="/guides" className="mk-textlink">See all the guides</Link>.
+          </p>
+        </header>
+        <ul className="hub-index">
+          {latestGuides(6).map((page) => (
+            <li key={page.path}>
+              <Link href={page.path}>
+                <strong>{page.title}</strong>
+                <span>{page.description}</span>
+                <span className="hub-index-arrow" aria-hidden="true">
+                  &rarr;
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

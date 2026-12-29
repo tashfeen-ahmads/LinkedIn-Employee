@@ -1,0 +1,50 @@
+{
+  "property": "570765177",
+  "report": "organic_traffic",
+  "date_range": {
+    "start": "2026-12-01",
+    "end": "2026-12-28"
+  },
+  "totals": {
+    "sessions": 2,
+    "users": 1,
+    "pageviews": 1,
+    "avg_daily_sessions": 0.1
+  },
+  "daily_data": [
+    {
+      "date": "20261225",
+      "sessions": 2,
+      "users": 1,
+      "pageviews": 1,
+      "bounce_rate": 100.0,
+      "avg_session_duration": 0.0,
+      "engagement_rate": 0.0
+    }
+  ],
+  "top_pages": [
+    {
+      "landing_page": "(not set)",
+      "sessions": 1,
+      "users": 1,
+      "pageviews": 0,
+      "bounce_rate": 100.0,
+      "engagement_rate": 0.0
+    },
+    {
+      "landing_page": "/guides/linkedin-automation-tool-bans",
+      "sessions": 1,
+      "users": 1,
+      "pageviews": 1,
+      "bounce_rate": 100.0,
+      "engagement_rate": 0.0
+    }
+  ],
+  "quota_tokens_used": {
+    "daily_consumed": 1,
+    "daily_remaining": 199999,
+    "hourly_consumed": 1,
+    "hourly_remaining": 39999
+  },
+  "error": null
+}

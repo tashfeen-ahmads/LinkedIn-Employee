@@ -321,7 +321,9 @@ export default function Page() {
       </p>
       <p>
         Whichever tier you search on, set connection degree to second and third. First-degree connections have already
-        accepted, so they cannot be invited, and a campaign that spends its day on them sends nothing. Nora searches on the tier
+        accepted, so they cannot be invited, and a campaign that spends its day on them sends nothing. To work
+        through the people you already know,{" "}
+        <Link href="/guides/export-linkedin-connections">export your LinkedIn connections</Link> instead. Nora searches on the tier
         your account actually has and lists every filter that tier dropped on the campaign before you launch. What you lose
         without the paid seat, what it costs and when it pays for itself are in our guide to{" "}
         <Link href="/guides/linkedin-prospecting-without-sales-navigator">LinkedIn prospecting without Sales Navigator</Link>.

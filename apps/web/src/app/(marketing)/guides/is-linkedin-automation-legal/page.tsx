@@ -125,7 +125,9 @@ export default function Page() {
         third-party software, including crawlers, bots, browser plug-ins and browser extensions, that scrapes
         the site, changes its appearance or automates activity, and that all such tools violate the User
         Agreement. It does not name tools, and it does not distinguish between a browser extension and a
-        cloud service: what it describes is the behavior.
+        cloud service: what it describes is the behavior. If all you want is a list of your own connections, LinkedIn&apos;s
+        built-in download does it, and our guide shows{" "}
+        <Link href="/guides/export-linkedin-connections">how to export LinkedIn connections</Link>.
       </p>
       <p>
         What the page does not say is what this means for a sales team. In practice: LinkedIn enforces its

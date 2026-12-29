@@ -92,7 +92,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "LinkedIn prospecting step by step: define who buys, search on your tier, check every profile, write one note per person, pace sends, never contact twice.",
     query: "linkedin prospecting",
     published: D,
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     related: ["/guides/ideal-customer-profile-for-linkedin", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-connection-request-templates", "/linkedin-automation-limits"],
     owner: "scout",
   },
@@ -114,7 +114,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Free LinkedIn search vs Sales Navigator: the filters you lose, the commercial use limit, boolean traps that return nobody, and when the seat is worth it.",
     query: "linkedin prospecting without sales navigator",
     published: D,
-    updated: "2026-12-24",
+    updated: "2026-12-29",
     related: ["/guides/linkedin-prospecting", "/guides/ideal-customer-profile-for-linkedin", "/linkedin-automation-limits", "/guides/linkedin-weekly-invitation-limit"],
     owner: "scout",
   },
@@ -218,6 +218,17 @@ export const CONTENT: readonly ContentPage[] = [
     owner: "quinn",
   },
   {
+    path: "/guides/export-linkedin-connections",
+    kind: "guide",
+    title: "How to export LinkedIn connections to Excel or CSV",
+    description: "How to export LinkedIn connections to CSV or Excel, what the file still holds since December 20, 2026, and how to sort it without job titles.",
+    query: "export linkedin connections",
+    published: "2026-12-29",
+    updated: "2026-12-29",
+    related: ["/guides/linkedin-outreach-tracker", "/guides/linkedin-follow-up-after-connection", "/guides/linkedin-prospecting-without-sales-navigator", "/guides/linkedin-boolean-search"],
+    owner: "scout",
+  },
+  {
     path: "/guides/linkedin-outreach-tracker",
     kind: "guide",
     title: "LinkedIn outreach tracker template (Google Sheets + Excel)",
@@ -246,7 +257,7 @@ export const CONTENT: readonly ContentPage[] = [
     description: "Illegal, or only against the terms? What LinkedIn's section 8.2 says, what hiQ v LinkedIn decided, and how GDPR applies to B2B outreach. Not legal advice.",
     query: "is linkedin automation illegal",
     published: D,
-    updated: "2026-12-14",
+    updated: "2026-12-29",
     related: ["/guides/is-linkedin-automation-safe", "/security", "/guides/linkedin-follow-up-sequence", "/how-it-works"],
     owner: "reese",
   },
@@ -570,7 +581,8 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
       "/guides/linkedin-prospecting",
       "/guides/ideal-customer-profile-for-linkedin",
       "/guides/linkedin-prospecting-without-sales-navigator",
-      "/guides/linkedin-boolean-search"
+      "/guides/linkedin-boolean-search",
+      "/guides/export-linkedin-connections"
     ]
   },
   {
@@ -600,6 +612,7 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
       "/guides/is-linkedin-automation-safe",
       "/guides/linkedin-account-restricted",
       "/guides/linkedin-weekly-invitation-limit",
+      "/guides/linkedin-connection-request-not-sending",
       "/guides/linkedin-warm-up-schedule",
       "/guides/linkedin-automation-tool-bans",
       "/guides/is-linkedin-automation-legal",
@@ -619,3 +632,10 @@ export const GUIDE_GROUPS: ReadonlyArray<{ name: string; paths: readonly string[
     ]
   }
 ];
+
+/** The newest guides first; guides from the same day keep the list's order. */
+export function latestGuides(count: number): ContentPage[] {
+  return CONTENT.filter((page) => page.kind === "guide")
+    .sort((a, b) => b.published.localeCompare(a.published))
+    .slice(0, count);
+}

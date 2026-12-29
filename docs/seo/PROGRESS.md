@@ -2,6 +2,15 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-29: Intro video on the home page, export connections guide
+
+- Report `daily/2026-12-29.md`. No new Google day (data still ends 12-26). 50 indexed. The API sign-in works again.
+- **Cause found for the unindexed guides:** Google last read `/guides` on 24 October. Fix: the home page lists the six newest guides (`LatestGuides`, automatic from the registry), and the footer links two more.
+- Home: 87-second intro film after the hero (`components/intro-video.tsx`, `lib/intro-video.ts`, `public/video/`), transcript, VideoObject. Nothing downloads before play. Source: `~/nora-video`, branch `homepage-intro`. To change the narration, change the film and `INTRO_TRANSCRIPT` together.
+- New: `/guides/export-linkedin-connections`, on LinkedIn's 20 December 2026 export change. Rater: accuracy 70, then 86, then the last blocker fixed. Links in from outreach-tracker, prospecting, without-sales-navigator, is-linkedin-automation-legal.
+- Found, not fixed: Nora's Sales Navigator search sends no connection-degree filter (`packages/linkedin/src/unipile.ts`), so never claim it leaves out 1st-degree people. Lead upload has no check for people already connected.
+- GSC Request indexing order, after Lori: /guides, export-linkedin-connections, linkedin-connection-request-not-sending, linkedin-outreach-tracker, linkedin-reply-rate, automate-linkedin-outreach-with-ai, ai-sdr-vs-human-sdr, withdraw-pending-linkedin-invitations, tools/connection-note-checker.
+
 ## 2026-12-28: LinkedIn outreach tracker guide
 
 - Report `daily/2026-12-28.md`: 532 impressions, 2 clicks, position 66.6. Data ends 12-26. 49 indexed. First 2 organic sessions in GA4. Read from the screens: the API sign-in expired.

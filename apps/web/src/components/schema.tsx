@@ -1,4 +1,5 @@
 import { PUBLIC_LIMITS, SITE, canonical } from "@/lib/site";
+import { INTRO_TRANSCRIPT, INTRO_VIDEO } from "@/lib/intro-video";
 import { BRAND } from "@le/shared";
 import { TRIAL_DAYS } from "@/lib/plans";
 
@@ -95,6 +96,26 @@ export function SoftwareSchema() {
           "Replies answered under the rules you set, and an opt-out stops all contact",
           "Meetings booked from times you are actually available",
         ],
+      }}
+    />
+  );
+}
+
+/** The film on the home page, as the page shows it: same name, length and words. */
+export function VideoSchema() {
+  return (
+    <Json
+      data={{
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: INTRO_VIDEO.name,
+        description: INTRO_VIDEO.description,
+        thumbnailUrl: [`${SITE.url}${INTRO_VIDEO.poster}`],
+        contentUrl: `${SITE.url}${INTRO_VIDEO.src}`,
+        uploadDate: INTRO_VIDEO.uploadDate,
+        duration: `PT${Math.floor(INTRO_VIDEO.seconds / 60)}M${INTRO_VIDEO.seconds % 60}S`,
+        transcript: INTRO_TRANSCRIPT.join(" "),
+        publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
       }}
     />
   );

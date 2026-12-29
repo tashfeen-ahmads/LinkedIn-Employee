@@ -283,7 +283,8 @@ export default function Page() {
       <p>
         LinkedIn lists Invitations as ready within 10 minutes and the other two within 48 hours. The download link lasts 72
         hours.
-        Since December 20, 2026, the connections file no longer includes email, company or job title, so older instructions that
+        Since December 20, 2026, the{" "}
+        <Link href="/guides/export-linkedin-connections">connections file</Link> no longer includes email, company or job title, so older instructions that
         promise them are out of date. Look up company and title only for people you still plan to write to, and
         look them up yourself: browser add-ons that copy them off the page are{" "}
         <a href={LI_PROHIBITED} rel="nofollow noopener" target="_blank">software LinkedIn prohibits</a>.
