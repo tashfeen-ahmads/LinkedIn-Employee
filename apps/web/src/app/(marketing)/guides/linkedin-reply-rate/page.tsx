@@ -284,7 +284,8 @@ export default function Page() {
       <h2 id="why-low">Why your LinkedIn reply rate is low</h2>
       <p>
         Read it next to your acceptance rate. One number alone can&rsquo;t tell you whether the people are wrong or the words
-        are.
+        are, which was also the trouble with{" "}
+        <Link href="/guides/linkedin-ssi-score-discontinued">LinkedIn&rsquo;s SSI score</Link>.
       </p>
       <CompareTable
         caption="What a low LinkedIn reply rate usually points to, and what to change first"

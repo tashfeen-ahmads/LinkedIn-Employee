@@ -195,9 +195,27 @@ export default function Page() {
         <a href={LINKEDIN_AUTOMATION_HELP} rel="nofollow noopener" target="_blank">
           LinkedIn&rsquo;s help page on automated activity
         </a>{" "}
-        says it does not allow third-party software that automates activity on its site, and that an account restricted for
-        automated activity is re-enabled once the software is disabled. That rule applies to every tool, including ours, and
-        was true before March 2026.
+        says it does not allow unauthorized third-party software that automates activity on its site. That rule applies to
+        every tool LinkedIn has not approved, including ours, and was true before March 2026.
+      </p>
+
+      <h2 id="warning">What to do if LinkedIn warns you about an automation tool</h2>
+      <p>
+        A warning about a tool is aimed at your account, so the vendor&rsquo;s news doesn&rsquo;t matter here. The same
+        help page, updated in December 2026, names three things that can follow from using an unauthorized tool: a worse
+        experience on the site, restricted features, or a restricted account.
+      </p>
+      <ol>
+        <li>Turn the tool off, and remove any browser extension that touches LinkedIn. Pausing one campaign is not enough.</li>
+        <li>Save the exact wording of the notice, with the date. On a suspension notice, look for the time access comes back.</li>
+        <li>Change your LinkedIn password. LinkedIn suggests it on the same page, to keep out anything that still has access.</li>
+        <li>Send nothing by hand to make up the numbers until the notice is gone.</li>
+      </ol>
+      <p>
+        Tools LinkedIn has approved are allowed, and it invites you to get in touch if you think yours should be. If you are
+        already locked out, go to our guide to a{" "}
+        <Link href="/guides/linkedin-account-restricted">restricted LinkedIn account</Link>, which matches each notice to its
+        next step.
       </p>
 
       <h2 id="if-affected">If your tool is affected</h2>

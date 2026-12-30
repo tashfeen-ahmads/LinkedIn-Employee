@@ -329,7 +329,8 @@ export default function Page() {
         LinkedIn has never tied it to the invitation limit. As of December 2026, LinkedIn&rsquo;s own{" "}
         <a href="https://business.linkedin.com/sell/resources/SSI" rel="nofollow noopener" target="_blank">page about the Social Selling Index</a>{" "}
         goes further and says the score no longer reflects how selling works today and does not always match sales results. A
-        score LinkedIn steps back from is a poor key to a hidden allowance. The likelier explanation for the anecdotes is that people
+        score LinkedIn steps back from is a poor key to a hidden allowance, and since September 2026 most accounts{" "}
+        <Link href="/guides/linkedin-ssi-score-discontinued">can no longer see their SSI score</Link> at all. The likelier explanation for the anecdotes is that people
         with high scores also tend to have high acceptance rates, and acceptance is a factor LinkedIn does name. Nora applies the
         same weekly ceiling to every account, paid or not. Where a paid plan does matter is search: Sales Navigator filters find
         better-fit people, and better-fit people accept.

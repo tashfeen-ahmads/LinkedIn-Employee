@@ -11,6 +11,8 @@ export const metadata: Metadata = articleMeta(PATH);
 /* LinkedIn Help pages this guide cites, as read on 22 December 2026. */
 const HELP = "https://www.linkedin.com/help/linkedin/answer";
 const LI_SEND = `${HELP}/a554575`;
+/* Read on 30 December 2026. */
+const LI_CONNECTIONS = `${HELP}/a541865`;
 const LI_REQUESTS = `${HELP}/a552485`;
 const LI_OPEN_PROFILE = `${HELP}/a541684`;
 const LI_OPEN_SEND = `${HELP}/a544787`;
@@ -166,6 +168,23 @@ export default function Page() {
         tone="route"
         caption="Stop at the first yes that works. If that route is blocked, go on to the next question. The free routes come first, and InMail waits until the end because it is the only one that costs money."
       />
+
+      <h3 id="already-connected">How to send a message on LinkedIn if you are already connected</h3>
+      <p>
+        Check whether you are connected first, because then messaging is free and has no conditions. If the profile says <strong>1st</strong> beside the
+        name, you are connected:
+      </p>
+      <ol>
+        <li>Open the person&rsquo;s profile and click <strong>Message</strong>.</li>
+        <li>Type in the box that opens and click <strong>Send</strong>.</li>
+      </ol>
+      <p>
+        You can also start from the Messaging icon at the top of LinkedIn: click the compose icon, type the name and pick the
+        person. The app works the same way.{" "}
+        <a href={LI_CONNECTIONS} rel="nofollow noopener" target="_blank">LinkedIn&rsquo;s steps for messaging connections</a>{" "}
+        add that your message may reach them by email too, depending on their settings. If the profile says 2nd or 3rd, use
+        one of the routes below.
+      </p>
 
       <h2 id="note">Send a connection request with a note</h2>
       <p>

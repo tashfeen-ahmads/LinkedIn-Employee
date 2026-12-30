@@ -387,7 +387,9 @@ export default function Page() {
 
       <h2 id="metrics">The metrics worth tracking, by campaign goal</h2>
       <p>
-        Acceptance is the first gate, not the goal. Which later stages you track depends on what the campaign
+        LinkedIn folds acceptance into one score, and most accounts{" "}
+        <Link href="/guides/linkedin-ssi-score-discontinued">lost that SSI score</Link> in September 2026. Acceptance is
+        worth watching on its own, as the first gate rather than the goal. Which later stages you track depends on what the campaign
         asks for, and a funnel that ends in a stage the campaign can never reach reports a working campaign as
         a failure. These are the stages Nora reports for each goal:
       </p>
