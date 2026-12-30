@@ -8,7 +8,8 @@ Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keywo
 - New: `/guides/linkedin-ssi-score-discontinued`. Rater round 1: accuracy 82, six fixes; final scores in `pages/linkedin-ssi-score-discontinued/`. Links in from acceptance-rate, reply-rate, weekly-invitation-limit.
 - Upgraded: linkedin-automation-tool-bans (what to do after a LinkedIn warning; LinkedIn's December 2026 "unauthorized tools" wording) and message-someone-without-connecting (steps for people already connected).
 - Rejected topic: InMail vs connection request (about 15 vendor guides, and a FAQ on message-someone covers it).
-- GSC Request indexing order, after Lori: linkedin-ssi-score-discontinued, linkedin-outreach-tracker, linkedin-reply-rate, automate-linkedin-outreach-with-ai, ai-sdr-vs-human-sdr, tools/connection-note-checker, linkedin-automation-tool-bans, message-someone-on-linkedin-without-connecting, withdraw-pending-linkedin-invitations. /guides: see the last line of this entry.
+- GSC Request indexing order, after Lori: linkedin-ssi-score-discontinued, linkedin-outreach-tracker, linkedin-reply-rate, automate-linkedin-outreach-with-ai, ai-sdr-vs-human-sdr, tools/connection-note-checker, linkedin-automation-tool-bans, message-someone-on-linkedin-without-connecting, withdraw-pending-linkedin-invitations. /guides goes before all of these.
+- Deployed 36b6d55. IndexNow 200 for 8 URLs. /guides Request indexing not sent on 12-30: the Mac browser disconnected.
 - Recheck 01-06: tool-bans on "linkedin automation tool warning" (82.5), message-someone on "how to send a message on linkedin" (48).
 
 ## 2026-12-29: Intro video on the home page, export connections guide
