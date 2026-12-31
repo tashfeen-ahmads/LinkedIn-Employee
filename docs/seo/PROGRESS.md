@@ -2,6 +2,16 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2026-12-31: Message requests guide, 404 fixed, New Year theme
+
+- Report `daily/2026-12-31.md`: 662 impressions, 3 clicks, position 68.5. Data ends 12-29. 54 of 58 indexed. Bing 65 in index, 0 impressions.
+- 404 from the Search Console email: /privacy-policy now 301s to /privacy. "Validate fix" started 12-31.
+- New: `/guides/linkedin-message-requests`. Rater round 2: 90 to 95. Links in from message-someone, weekly-invitation-limit, note-character-limit. Rejected: Focused inbox (weak demand).
+- New Year theme (`components/new-year.tsx`, `lib/season.ts`, `lib/fireworks.ts`): on until 5 January in the reader's own time, then renders nothing. Safe to delete after that.
+- Worker rule 83: a follow-up more than 7 days past its delay ends the sequence.
+- GSC Request indexing order, after Lori: linkedin-message-requests, linkedin-reply-rate, automate-linkedin-outreach-with-ai, ai-sdr-vs-human-sdr, tools/connection-note-checker, linkedin-automation-tool-bans, message-someone-on-linkedin-without-connecting, withdraw-pending-linkedin-invitations.
+- Next: links are the limit now, not pages. Off-page is on hold by the owner.
+
 ## 2026-12-30: SSI score guide, tool-bans and message guide upgraded
 
 - Report `daily/2026-12-30.md`: 662 impressions, 3 clicks, position 68.5. Data ends 12-28. 52 of 57 indexed: connection-request-not-sending and export-linkedin-connections were crawled and indexed on 12-30.

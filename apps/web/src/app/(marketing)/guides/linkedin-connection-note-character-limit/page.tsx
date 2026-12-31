@@ -271,6 +271,11 @@ export default function Page() {
         first message reads like a reply to the note, not a second pitch.
       </p>
       <p>
+        <strong>Message requests.</strong> Coworkers and members of a shared group can write to you without connecting. LinkedIn
+        gives no length limit for these either, but they can&rsquo;t carry attachments. Here is{" "}
+        <Link href="/guides/linkedin-message-requests">how message requests work</Link> on the receiving end.
+      </p>
+      <p>
         <strong>InMail.</strong> InMail reaches people you are not connected to and needs a paid plan. The
         help page on{" "}
         <a href="https://www.linkedin.com/help/linkedin/answer/a546814" rel="nofollow noopener" target="_blank">sending an InMail</a>{" "}

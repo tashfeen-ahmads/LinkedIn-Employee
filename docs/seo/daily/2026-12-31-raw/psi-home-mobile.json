@@ -1,0 +1,812 @@
+{
+  "psi": {
+    "mobile": {
+      "url": "https://norasdr.com/",
+      "strategy": "mobile",
+      "lighthouse_version": "13.9.0",
+      "lighthouse_scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lab_metrics": {
+        "first-contentful-paint": {
+          "value": 1201.009808838006,
+          "display": "1.2\u00a0s",
+          "score": 0.99
+        },
+        "largest-contentful-paint": {
+          "value": 1201.009808838006,
+          "display": "1.2\u00a0s",
+          "score": 1
+        },
+        "total-blocking-time": {
+          "value": 202.9991825968325,
+          "display": "200\u00a0ms",
+          "score": 0.89
+        },
+        "cumulative-layout-shift": {
+          "value": 0,
+          "display": "0",
+          "score": 1
+        },
+        "speed-index": {
+          "value": 1697.5834815295682,
+          "display": "1.7\u00a0s",
+          "score": 1
+        },
+        "interactive": {
+          "value": 4380.523786432164,
+          "display": "4.4\u00a0s",
+          "score": 0.84
+        }
+      },
+      "field_metrics": {},
+      "opportunities": [
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "savings_ms": 150,
+          "description": "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)."
+        }
+      ],
+      "diagnostics": [
+        {
+          "id": "total-byte-weight",
+          "title": "Avoids enormous network payloads",
+          "display": "Total size was 547\u00a0KiB",
+          "score": 1,
+          "description": "Large network payloads cost users real money and are highly correlated with long load times. [Learn how to reduce payload sizes](https://developer.chrome.com/docs/lighthouse/performance/total-byte-weight/)."
+        },
+        {
+          "id": "mainthread-work-breakdown",
+          "title": "Minimizes main-thread work",
+          "display": "1.1\u00a0s",
+          "score": 1,
+          "description": "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)"
+        },
+        {
+          "id": "bootup-time",
+          "title": "JavaScript execution time",
+          "display": "0.7\u00a0s",
+          "score": 1,
+          "description": "Consider reducing the time spent parsing, compiling, and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to reduce Javascript execution time](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)."
+        },
+        {
+          "id": "layout-shifts",
+          "title": "Avoid large layout shifts",
+          "display": "",
+          "score": null,
+          "description": "These are the largest layout shifts observed on the page. Each table item represents a single layout shift, and shows the element that shifted the most. Below each item are possible root causes that led to the layout shift. Some of these layout shifts may not be included in the CLS metric value due to [windowing](https://web.dev/articles/cls#what_is_cls). [Learn how to improve CLS](https://web.dev/articles/optimize-cls)"
+        },
+        {
+          "id": "long-tasks",
+          "title": "Avoid long main-thread tasks",
+          "display": "4 long tasks found",
+          "score": 1,
+          "description": "Lists the longest tasks on the main thread, useful for identifying worst contributors to input delay. [Learn how to avoid long main-thread tasks](https://web.dev/articles/optimize-long-tasks)"
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "display": "Est savings of 103\u00a0KiB",
+          "score": 0.5,
+          "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/)."
+        },
+        {
+          "id": "unused-css-rules",
+          "title": "Reduce unused CSS",
+          "display": "Est savings of 35\u00a0KiB",
+          "score": 0,
+          "description": "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)."
+        }
+      ],
+      "failed_audits": [
+        {
+          "id": "network-dependency-tree-insight",
+          "title": "Network dependency tree",
+          "score": 0,
+          "display": "",
+          "description": "[Avoid chaining critical requests](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) by reducing the length of chains, reducing the download size of resources, or deferring the download of unnecessary resources to improve page load"
+        },
+        {
+          "id": "render-blocking-insight",
+          "title": "Render-blocking requests",
+          "score": 0,
+          "display": "Est savings of 110\u00a0ms",
+          "description": "Requests are blocking the page\u2019s initial render, which may delay LCP. [Deferring or inlining](https://developer.chrome.com/docs/performance/insights/render-blocking) can move these network requests out of the critical path."
+        },
+        {
+          "id": "legacy-javascript-insight",
+          "title": "Legacy JavaScript",
+          "score": 0.5,
+          "display": "Est savings of 11\u00a0KiB",
+          "description": "Polyfills and transforms enable older browsers to use new JavaScript features. However, many aren\u2019t necessary for modern browsers. Consider modifying your JavaScript build process to not transpile [Baseline](https://web.dev/articles/baseline-and-polyfills) features, unless you know you must support older browsers. [Learn why most sites can deploy ES6+ code without transpiling](https://developer.chrome.com/docs/performance/insights/legacy-javascript)."
+        },
+        {
+          "id": "unused-javascript",
+          "title": "Reduce unused JavaScript",
+          "score": 0.5,
+          "display": "Est savings of 103\u00a0KiB",
+          "description": "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/)."
+        },
+        {
+          "id": "max-potential-fid",
+          "title": "Max Potential First Input Delay",
+          "score": 0.8,
+          "display": "160\u00a0ms",
+          "description": "The maximum potential First Input Delay that your users could experience is the duration of the longest task. [Learn more about the Maximum Potential First Input Delay metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/)."
+        },
+        {
+          "id": "interactive",
+          "title": "Time to Interactive",
+          "score": 0.84,
+          "display": "4.4\u00a0s",
+          "description": "Time to Interactive is the amount of time it takes for the page to become fully interactive. [Learn more about the Time to Interactive metric](https://developer.chrome.com/docs/lighthouse/performance/interactive/)."
+        },
+        {
+          "id": "total-blocking-time",
+          "title": "Total Blocking Time",
+          "score": 0.89,
+          "display": "200\u00a0ms",
+          "description": "Sum of all time periods between FCP and Time to Interactive, when task length exceeded 50ms, expressed in milliseconds. [Learn more about the Total Blocking Time metric](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/)."
+        }
+      ],
+      "passed_audits_count": 94,
+      "seo_audits": [
+        {
+          "id": "is-crawlable",
+          "title": "Page isn\u2019t blocked from indexing",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "document-title",
+          "title": "Document has a `<title>` element",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "meta-description",
+          "title": "Document has a meta description",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "http-status-code",
+          "title": "Page has successful HTTP status code",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "link-text",
+          "title": "Links have descriptive text",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "crawlable-anchors",
+          "title": "Links are crawlable",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "robots-txt",
+          "title": "robots.txt is valid",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "image-alt",
+          "title": "Image elements have `[alt]` attributes",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "hreflang",
+          "title": "Document has a valid `hreflang`",
+          "score": 1,
+          "pass": true
+        },
+        {
+          "id": "canonical",
+          "title": "Document has a valid `rel=canonical`",
+          "score": 1,
+          "pass": true
+        }
+      ],
+      "accessibility_audits": [],
+      "audit_details": {
+        "trusted-types-xss": {
+          "title": "Mitigate DOM-based XSS with Trusted Types",
+          "headings": [
+            "description",
+            "severity"
+          ],
+          "items": [
+            {
+              "description": "No `Content-Security-Policy` header with Trusted Types directive found",
+              "severity": "High"
+            }
+          ],
+          "total_items": 1
+        },
+        "network-requests": {
+          "title": "Network Requests",
+          "headings": [
+            "url",
+            "protocol",
+            "networkRequestTime",
+            "networkEndTime",
+            "transferSize",
+            "resourceSize",
+            "statusCode",
+            "mimeType",
+            "resourceType"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/",
+              "protocol": "h2",
+              "networkRequestTime": 1.312000036239624,
+              "networkEndTime": 244.06900000572205,
+              "transferSize": 28980,
+              "resourceSize": 188288,
+              "statusCode": 200,
+              "mimeType": "text/html",
+              "resourceType": "Document"
+            },
+            {
+              "url": "https://norasdr.com/_next/static/media/22a5144ee8d83bca-s.p.woff2",
+              "protocol": "h2",
+              "networkRequestTime": 260.66999995708466,
+              "networkEndTime": 569.4889999628067,
+              "transferSize": 29853,
+              "resourceSize": 29288,
+              "statusCode": 200,
+              "mimeType": "font/woff2",
+              "resourceType": "Font"
+            },
+            {
+              "url": "https://norasdr.com/_next/static/media/7d4881bb7e1bf84d-s.p.woff2",
+              "protocol": "h2",
+              "networkRequestTime": 260.80599999427795,
+              "networkEndTime": 553.3040000200272,
+              "transferSize": 23673,
+              "resourceSize": 23108,
+              "statusCode": 200,
+              "mimeType": "font/woff2",
+              "resourceType": "Font"
+            },
+            {
+              "url": "https://norasdr.com/_next/image?url=%2Fpeople%2Fexample-1.webp&w=128&q=75",
+              "protocol": "h2",
+              "networkRequestTime": 270.4889999628067,
+              "networkEndTime": 837.1060000658035,
+              "transferSize": 2684,
+              "resourceSize": 2068,
+              "statusCode": 200,
+              "mimeType": "image/webp",
+              "resourceType": "Image"
+            },
+            {
+              "url": "https://norasdr.com/_next/static/css/11b729651c7fa68f.css",
+              "protocol": "h2",
+              "networkRequestTime": 260.92400002479553,
+              "networkEndTime": 645.0249999761581,
+              "transferSize": 1405,
+              "resourceSize": 5338,
+              "statusCode": 200,
+              "mimeType": "text/css",
+              "resourceType": "Stylesheet"
+            }
+          ],
+          "total_items": 31
+        },
+        "bootup-time": {
+          "title": "JavaScript execution time",
+          "headings": [
+            "url",
+            "total",
+            "scripting",
+            "scriptParseCompile"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/",
+              "total": 300.01679999999993,
+              "scripting": 12.796799999999992,
+              "scriptParseCompile": 17.01
+            },
+            {
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-LJFP6XV9YB",
+              "total": 246.62399999999974,
+              "scripting": 158.53919999999977,
+              "scriptParseCompile": 86.1024
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/9237-f690a6ab9f3ec0fe.js",
+              "total": 176.27879999999985,
+              "scripting": 150.64799999999985,
+              "scriptParseCompile": 21.036
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/f53d6b4e-798f5bd02a095180.js",
+              "total": 172.26119999999992,
+              "scripting": 148.9187999999999,
+              "scriptParseCompile": 17.770799999999998
+            },
+            {
+              "url": "Unattributable",
+              "total": 70.89120000000007,
+              "scripting": 2.8188,
+              "scriptParseCompile": 0
+            }
+          ],
+          "total_items": 6
+        },
+        "long-tasks": {
+          "title": "Avoid long main-thread tasks",
+          "headings": [
+            "url",
+            "startTime",
+            "duration"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/_next/static/chunks/f53d6b4e-798f5bd02a095180.js",
+              "startTime": 1973.0179828696776,
+              "duration": 160.99999999999977
+            },
+            {
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-LJFP6XV9YB",
+              "startTime": 4206.024522095015,
+              "duration": 138
+            },
+            {
+              "url": "https://norasdr.com/",
+              "startTime": 934.0065392253373,
+              "duration": 104
+            },
+            {
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-LJFP6XV9YB",
+              "startTime": 4344.024522095015,
+              "duration": 104
+            }
+          ],
+          "total_items": 4
+        },
+        "origin-isolation": {
+          "title": "Ensure proper origin isolation with COOP",
+          "headings": [
+            "description",
+            "directive",
+            "severity"
+          ],
+          "items": [
+            {
+              "description": "No COOP header found",
+              "severity": "High"
+            }
+          ],
+          "total_items": 1
+        },
+        "csp-xss": {
+          "title": "Ensure CSP is effective against XSS attacks",
+          "headings": [
+            "description",
+            "directive",
+            "severity"
+          ],
+          "items": [
+            {
+              "description": "No CSP found in enforcement mode",
+              "severity": "High"
+            }
+          ],
+          "total_items": 1
+        },
+        "resource-summary": {
+          "title": "Resources Summary",
+          "headings": [
+            "label",
+            "requestCount",
+            "transferSize"
+          ],
+          "items": [
+            {
+              "label": "Total",
+              "requestCount": 31,
+              "transferSize": 559996
+            },
+            {
+              "label": "Script",
+              "requestCount": 16,
+              "transferSize": 392353
+            },
+            {
+              "label": "Font",
+              "requestCount": 2,
+              "transferSize": 53526
+            },
+            {
+              "label": "Stylesheet",
+              "requestCount": 2,
+              "transferSize": 45000
+            },
+            {
+              "label": "Document",
+              "requestCount": 1,
+              "transferSize": 28980
+            }
+          ],
+          "total_items": 9
+        },
+        "network-rtt": {
+          "title": "Network Round Trip Times",
+          "headings": [
+            "origin",
+            "rtt"
+          ],
+          "items": [
+            {
+              "origin": "https://www.google-analytics.com",
+              "rtt": 0.8999999999999999
+            },
+            {
+              "origin": "https://norasdr.com",
+              "rtt": 0.002363556497500134
+            },
+            {
+              "origin": "https://www.googletagmanager.com",
+              "rtt": 0.0007287501631695419
+            }
+          ],
+          "total_items": 3
+        },
+        "total-byte-weight": {
+          "title": "Avoids enormous network payloads",
+          "headings": [
+            "url",
+            "totalBytes"
+          ],
+          "items": [
+            {
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-LJFP6XV9YB",
+              "totalBytes": 186961
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/f53d6b4e-798f5bd02a095180.js",
+              "totalBytes": 52724
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/9237-f690a6ab9f3ec0fe.js",
+              "totalBytes": 43934
+            },
+            {
+              "url": "https://norasdr.com/_next/static/css/fb2a238987567c1d.css",
+              "totalBytes": 43595
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/6105-b2227503dabbc332.js",
+              "totalBytes": 41705
+            }
+          ],
+          "total_items": 10
+        },
+        "third-parties-insight": {
+          "title": "3rd parties",
+          "headings": [
+            "entity",
+            "transferSize",
+            "mainThreadTime"
+          ],
+          "items": [
+            {
+              "entity": "Google Tag Manager",
+              "transferSize": 186961,
+              "mainThreadTime": 203.093
+            },
+            {
+              "entity": "Google Analytics",
+              "transferSize": 794,
+              "mainThreadTime": 0
+            }
+          ],
+          "total_items": 2
+        },
+        "mainthread-work-breakdown": {
+          "title": "Minimizes main-thread work",
+          "headings": [
+            "groupLabel",
+            "duration"
+          ],
+          "items": [
+            {
+              "groupLabel": "Script Evaluation",
+              "duration": 525.2903999999962
+            },
+            {
+              "groupLabel": "Script Parsing & Compilation",
+              "duration": 178.41360000000003
+            },
+            {
+              "groupLabel": "Style & Layout",
+              "duration": 152.85839999999996
+            },
+            {
+              "groupLabel": "Other",
+              "duration": 152.55000000000047
+            },
+            {
+              "groupLabel": "Rendering",
+              "duration": 35.120400000000004
+            }
+          ],
+          "total_items": 6
+        },
+        "server-response-time": {
+          "title": "Initial server response time was short",
+          "headings": [
+            "url",
+            "responseTime"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/",
+              "responseTime": 42
+            }
+          ],
+          "total_items": 1
+        },
+        "network-server-latency": {
+          "title": "Server Backend Latencies",
+          "headings": [
+            "origin",
+            "serverResponseTime"
+          ],
+          "items": [
+            {
+              "origin": "https://www.googletagmanager.com",
+              "serverResponseTime": 5
+            },
+            {
+              "origin": "https://norasdr.com",
+              "serverResponseTime": 1
+            },
+            {
+              "origin": "https://www.google-analytics.com",
+              "serverResponseTime": 1
+            }
+          ],
+          "total_items": 3
+        },
+        "has-hsts": {
+          "title": "Use a strong HSTS policy",
+          "headings": [
+            "description",
+            "directive",
+            "severity"
+          ],
+          "items": [
+            {
+              "description": "No `includeSubDomains` directive found",
+              "directive": "includeSubDomains",
+              "severity": "Medium"
+            },
+            {
+              "description": "No `preload` directive found",
+              "directive": "preload",
+              "severity": "Medium"
+            }
+          ],
+          "total_items": 2
+        },
+        "render-blocking-insight": {
+          "title": "Render-blocking requests",
+          "headings": [
+            "url",
+            "totalBytes",
+            "wastedMs"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/_next/static/css/11b729651c7fa68f.css",
+              "totalBytes": 1405,
+              "wastedMs": 231
+            },
+            {
+              "url": "https://norasdr.com/_next/static/css/fb2a238987567c1d.css",
+              "totalBytes": 43595
+            }
+          ],
+          "total_items": 2
+        },
+        "dom-size-insight": {
+          "title": "Optimize DOM size",
+          "headings": [
+            "statistic",
+            "node",
+            "value"
+          ],
+          "items": [
+            {
+              "statistic": "Total elements",
+              "value": "{'value': 974, 'type': 'numeric', 'granularity': 1}"
+            },
+            {
+              "statistic": "DOM depth",
+              "node": "{'selector': 'div.hm-strategy-top > span.hm-strategy-icon > svg.mk-icon > circle', 'path': '2,HTML,1,BODY,4,MAIN,5,SECTION,0,DIV,1,OL,0,LI,0,DIV,2,DIV,0,DIV,0,DIV,0,SPAN,0,svg,0,circle', 'snippet': '<",
+              "value": "{'granularity': 1, 'value': 13, 'type': 'numeric'}"
+            },
+            {
+              "statistic": "Most children",
+              "node": "{'type': 'node', 'boundingRect': {'height': 16498, 'width': 412, 'top': 0, 'bottom': 16498, 'right': 412, 'left': 0}, 'lhId': 'page-3-BODY', 'snippet': '<body>', 'selector': 'body', 'nodeLabel': 'body",
+              "value": "{'value': 63, 'granularity': 1, 'type': 'numeric'}"
+            }
+          ],
+          "total_items": 3
+        },
+        "video-caption": {
+          "title": "`<video>` elements contain a `<track>` element with `[kind=\"captions\"]`",
+          "headings": [
+            "node"
+          ],
+          "items": [
+            {
+              "node": "{'path': '2,HTML,1,BODY,4,MAIN,4,SECTION,0,DIV,1,DIV,0,VIDEO', 'selector': 'section#video > div.container > div.hm-film > video.hm-film-video', 'lhId': '2-2-VIDEO', 'nodeLabel': 'Meet Nora, the AI SDR"
+            }
+          ],
+          "total_items": 1
+        },
+        "legacy-javascript-insight": {
+          "title": "Legacy JavaScript",
+          "headings": [
+            "url",
+            "wastedBytes"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/_next/static/chunks/9237-f690a6ab9f3ec0fe.js",
+              "wastedBytes": 11174
+            }
+          ],
+          "total_items": 1
+        },
+        "unused-css-rules": {
+          "title": "Reduce unused CSS",
+          "headings": [
+            "url",
+            "totalBytes",
+            "wastedBytes"
+          ],
+          "items": [
+            {
+              "url": "https://norasdr.com/_next/static/css/fb2a238987567c1d.css",
+              "totalBytes": 42919,
+              "wastedBytes": 35655
+            }
+          ],
+          "total_items": 1
+        },
+        "viewport-insight": {
+          "title": "Optimize viewport for mobile",
+          "headings": [
+            "node"
+          ],
+          "items": [
+            {
+              "node": "{'type': 'node', 'selector': 'head > meta', 'boundingRect': {'right': 0, 'height': 0, 'left': 0, 'width': 0, 'top': 0, 'bottom': 0}, 'nodeLabel': 'head > meta', 'lhId': 'page-2-META', 'snippet': '<met"
+            }
+          ],
+          "total_items": 1
+        },
+        "unused-javascript": {
+          "title": "Reduce unused JavaScript",
+          "headings": [
+            "url",
+            "totalBytes",
+            "wastedBytes"
+          ],
+          "items": [
+            {
+              "url": "https://www.googletagmanager.com/gtag/js?id=G-LJFP6XV9YB",
+              "totalBytes": 186272,
+              "wastedBytes": 77101
+            },
+            {
+              "url": "https://norasdr.com/_next/static/chunks/6105-b2227503dabbc332.js",
+              "totalBytes": 41017,
+              "wastedBytes": 28517
+            }
+          ],
+          "total_items": 2
+        },
+        "clickjacking-mitigation": {
+          "title": "Mitigate clickjacking with XFO or CSP",
+          "headings": [
+            "description",
+            "severity"
+          ],
+          "items": [
+            {
+              "description": "No frame control policy found",
+              "severity": "High"
+            }
+          ],
+          "total_items": 1
+        },
+        "baseline": {
+          "title": "Baseline Features",
+          "headings": [
+            "featureId",
+            "displayStatus",
+            "source"
+          ],
+          "items": [
+            {
+              "featureId": "https://webstatus.dev/features/marker",
+              "displayStatus": "{'type': 'baseline-status', 'displayString': 'Limited Availability', 'status': 'limited'}",
+              "source": "https://norasdr.com/"
+            },
+            {
+              "featureId": "https://webstatus.dev/features/font-metric-overrides",
+              "displayStatus": "{'displayString': 'Limited Availability', 'status': 'limited', 'type': 'baseline-status'}",
+              "source": "https://norasdr.com/"
+            },
+            {
+              "featureId": "https://webstatus.dev/features/background-clip-text",
+              "displayStatus": "{'status': 'limited', 'displayString': 'Limited Availability', 'type': 'baseline-status'}",
+              "source": "https://norasdr.com/"
+            },
+            {
+              "featureId": "https://webstatus.dev/features/box-decoration-break",
+              "displayStatus": "{'displayString': 'Limited Availability', 'type': 'baseline-status', 'status': 'limited'}",
+              "source": "https://norasdr.com/"
+            },
+            {
+              "featureId": "https://webstatus.dev/features/text-wrap-pretty",
+              "displayStatus": "{'type': 'baseline-status', 'status': 'limited', 'displayString': 'Limited Availability'}",
+              "source": "https://norasdr.com/"
+            }
+          ],
+          "total_items": 45
+        },
+        "main-thread-tasks": {
+          "title": "Tasks",
+          "headings": [
+            "startTime",
+            "duration"
+          ],
+          "items": [
+            {
+              "startTime": 248.419,
+              "duration": 17.083
+            },
+            {
+              "startTime": 266.105,
+              "duration": 11.104
+            },
+            {
+              "startTime": 645.48,
+              "duration": 6.884
+            },
+            {
+              "startTime": 653.321,
+              "duration": 172.81
+            },
+            {
+              "startTime": 834.391,
+              "duration": 10.812
+            }
+          ],
+          "total_items": 30
+        }
+      },
+      "analysis_timestamp": "2026-12-31T13:36:04.606Z",
+      "error": null
+    }
+  },
+  "error": null
+}

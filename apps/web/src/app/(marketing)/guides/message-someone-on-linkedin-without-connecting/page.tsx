@@ -242,7 +242,8 @@ export default function Page() {
       <h2 id="group">Message someone in a shared LinkedIn group</h2>
       <p>
         If you are both in the same group, you can send a message request straight from the member list. They choose
-        whether to accept it.
+        whether to accept it, and our guide to{" "}
+        <Link href="/guides/linkedin-message-requests">LinkedIn message requests</Link> shows what it looks like on their side.
       </p>
       <ol>
         <li>Open the group from your Groups page.</li>

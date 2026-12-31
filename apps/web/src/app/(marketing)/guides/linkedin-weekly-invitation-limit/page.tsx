@@ -299,7 +299,8 @@ export default function Page() {
         says an attendee can message only the attendees they are already connected to, and only the organizer can write to
         the rest. A member of a group you share can still get a message request from you, unless they have opted out, and our guide on{" "}
         <Link href="/guides/message-someone-on-linkedin-without-connecting">how to message someone on LinkedIn without connecting</Link>{" "}
-        shows how. Keep it for people you have a real reason to write to. Sent in volume, it is a stranger&rsquo;s message
+        shows how. It lands in{" "}
+        <Link href="/guides/linkedin-message-requests">their list of message requests</Link>, not their inbox. Keep it for people you have a real reason to write to. Sent in volume, it is a stranger&rsquo;s message
         arriving uninvited, which is the reaction LinkedIn&rsquo;s triggers are built around.
       </p>
 
