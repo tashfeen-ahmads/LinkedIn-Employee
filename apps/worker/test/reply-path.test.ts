@@ -1,3 +1,4 @@
+import { SEQUENCE_WENT_QUIET } from "../src/sequence.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MockLinkedInProvider, UNREPLYABLE_THREAD } from "@le/linkedin";
 import { MANUAL_PROMPT_VERSION, MESSAGE_WEBHOOK_BEAT } from "@le/shared";
@@ -1753,6 +1754,15 @@ describe("a reply to the last message of a sequence", () => {
     expect(row.status).toBe("positive");
     expect(row.replied_at).toBeTruthy();
     expect(row.closed_at).toBeNull();
+  });
+
+  it("reopens a sequence that ended because it had gone quiet (rule 83)", async () => {
+    const { db, ctx, queues } = harness();
+    completed(db, { status_reason: SEQUENCE_WENT_QUIET });
+
+    await handleInboundMessage(ctx, queues, inboundJob("Sounds interesting"));
+
+    expect(db.find("campaign_prospects", { id: CP })!.status).toBe("positive");
   });
 
   it("never reopens a row closed for any other reason", async () => {

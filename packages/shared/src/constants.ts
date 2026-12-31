@@ -79,6 +79,15 @@ export const LINKEDIN_LIMITS = {
   acceptFollowUpMinMs: 20 * 60_000,
   acceptFollowUpMaxMs: 90 * 60_000,
   /**
+   * How far past its own delay a second or later follow-up may still go out.
+   *
+   * The next step reads as part of a conversation, so it only makes sense while
+   * there is one. A campaign that stood still for weeks resumed as if no time
+   * had passed: on 31 Dec 2026 "Could this approach be relevant to your firm?"
+   * went to somebody last written to 17 days earlier.
+   */
+  followUpMaxLateDays: 7,
+  /**
    * How long after looking at somebody's profile the invitation goes out.
    *
    * The point of the warm-up is that the request arrives to a name they have

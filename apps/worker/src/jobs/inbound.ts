@@ -35,6 +35,7 @@ import { clearHold, flagForHuman } from "../holds.js";
 import { autoSendAt } from "./auto-send.js";
 import { enqueueOnce, jobId } from "../queues.js";
 import type { InboundMessageJob, Queues } from "../queues.js";
+import { SEQUENCE_WENT_QUIET } from "../sequence.js";
 import { ensureConversation, markUnreplyable, newerInboundExists } from "./linkedin-action.js";
 import { offerSlots, resolveCalendar, type CalendarBinding } from "../calendar.js";
 import { syncConversationToCrm, syncMeetingToCrm } from "../crm.js";
@@ -1610,7 +1611,8 @@ async function reopenCompletedSequence(
     .select("id, campaign_id, variant_id, status_reason")
     .eq("prospect_id", prospectId)
     .eq("status", "closed")
-    .eq("status_reason", SEQUENCE_COMPLETED)
+    // Both mean nobody said no: the messages ran out, or stopped being timely.
+    .in("status_reason", [SEQUENCE_COMPLETED, SEQUENCE_WENT_QUIET])
     .order("closed_at", { ascending: false })
     .limit(1)
     .maybeSingle();

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND, DEFAULT_WORKING_HOURS, FREE_NOTES_PER_MONTH, INVITE_NOTE_MAX_CHARS, LINKEDIN_LIMITS, POST_SPACING_DAYS, SUSTAINED_INVITES_PER_DAY, WEEKS_TO_CEILING } from "@le/shared";
+import { NewYearNight } from "./new-year";
 import { SITE } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/plans";
 import {
@@ -66,6 +67,7 @@ export const HOME_TITLE = `${BRAND.name}: AI SDR that books meetings from Linked
 export function Hero() {
   return (
     <section className="hm-hero nx-dark">
+      <NewYearNight place="home" greet />
       <div className="container hm-hero-grid">
         <div className="hm-hero-copy">
           <p className="hm-badge">

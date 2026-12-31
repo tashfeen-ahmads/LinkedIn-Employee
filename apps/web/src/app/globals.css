@@ -120,6 +120,10 @@
   --nx-cyan:          #22D3EE;
   --nx-cyan-ink:      #6BE6F5;
   --nx-magenta:       #C155FF;
+  /* New Year only (components/new-year.tsx). */
+  --nx-gold:          #FFC857;
+  --nx-gold-soft:     #FFE6A8;
+  --nx-gold-text:     linear-gradient(100deg, #FFE6A8 0%, #FFC857 46%, #FF9F6B 100%);
   /* Text on the button gradient is white, so the gradient stays deep enough
      to hold 4.5:1 at both ends. */
   --nx-btn-grad:      linear-gradient(110deg, #6A45FF 0%, #3D5BF0 100%);
@@ -9225,4 +9229,136 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
 @media (prefers-reduced-motion: reduce) {
   .app .cmp-card,
   .app .rl-item { transition: none; }
+}
+
+/* ------------------------------------------------------------- New Year */
+
+/*
+ * New Year 2027 (components/new-year.tsx, lib/season.ts). Every layer is laid
+ * over space the page already has, so arriving after the page has painted
+ * moves nothing. When the window closes none of these classes is rendered.
+ */
+.ny-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Behind a hero's words the sky is dimmed, so reading them is no harder. */
+.ny-canvas.is-home,
+.ny-canvas.is-page {
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.38) 34%, #000 50%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.38) 34%, #000 50%);
+}
+.ny-canvas.is-app {
+  -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0.4) 42%, #000 62%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 0.4) 42%, #000 62%);
+}
+
+.ny-skyline {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  width: 100%;
+  height: clamp(3.5rem, 8vw, 6.5rem);
+  pointer-events: none;
+}
+.ny-tower { fill: color-mix(in srgb, var(--nx-ink-0) 70%, var(--nx-ink-3)); }
+.ny-window { fill: var(--nx-gold); opacity: 0.55; }
+
+/* The greeting, in the strip of sky between the header and the hero's words. */
+.ny-ribbon {
+  position: absolute;
+  top: calc(68px + clamp(0.3rem, 1vw, 0.9rem));
+  left: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.1rem 0.2rem 0.1rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--nx-gold) 48%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--nx-ink-0) 78%, transparent);
+  box-shadow: 0 0 34px -10px color-mix(in srgb, var(--nx-gold) 65%, transparent);
+  color: var(--nx-gold-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.ny-ribbon p { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
+.ny-clock { font-variant-numeric: tabular-nums; color: var(--nx-text); }
+/* Four points of light, drawn rather than typed. */
+.ny-star {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--nx-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.ny-pause {
+  display: inline-grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ny-pause:hover { background: color-mix(in srgb, var(--nx-gold) 20%, transparent); }
+.ny-pause:focus-visible { outline: 2px solid var(--nx-gold); outline-offset: 1px; }
+.ny-pause svg { width: 0.75rem; height: 0.75rem; fill: currentColor; }
+
+/* The page's own highlights, in the season's metal. */
+[data-new-year] .hm-grad-text { background-image: var(--nx-gold-text); }
+[data-new-year] .hm-badge-dot {
+  background: var(--nx-gold);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nx-gold) 22%, transparent), 0 0 14px var(--nx-gold);
+}
+[data-new-year] .site-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--nx-gold) 75%, transparent) 50%, transparent);
+}
+
+/* The dashboard's greeting as a night sky. */
+.app .overview-hero.ny-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-color: var(--nx-line-strong);
+  color: var(--text);
+  background:
+    radial-gradient(60% 120% at 84% 20%, color-mix(in srgb, var(--nx-violet) 34%, transparent) 0%, transparent 72%),
+    radial-gradient(44% 90% at 100% 100%, color-mix(in srgb, var(--nx-gold) 16%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--nx-ink-0) 0%, var(--nx-ink-1) 100%);
+}
+.app .ny-hero .page-header { max-width: 36rem; }
+.app .ny-hero .overview-chip { background: var(--nx-ink-2); }
+.app .ny-app-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: calc(var(--space-2) * -1); color: var(--nx-gold-soft); }
+.app .ny-app-eyebrow { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--nx-gold-soft); }
+.app .ny-year { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; }
+.app .ny-year > div { display: flex; flex-direction: column-reverse; }
+.app .ny-year dt { font-size: 0.8125rem; color: var(--text-muted); }
+.app .ny-year dd { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--nx-gold-soft); }
+.app .ny-year > .ny-year-title { flex-direction: column; justify-content: flex-end; padding-right: var(--space-5); border-right: 1px solid var(--nx-line-strong); }
+.app .ny-year > .ny-year-title dt { font-size: 1.5rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; color: var(--text); }
+.app .ny-year > .ny-year-title dd { font-size: 0.8125rem; font-weight: 400; line-height: inherit; letter-spacing: 0; color: var(--text-muted); }
+@media (max-width: 700px) {
+  .ny-canvas.is-home,
+  .ny-canvas.is-page,
+  .ny-canvas.is-app { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.3) 40%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.3) 40%); }
+  .ny-ribbon { top: calc(68px + 0.15rem); padding-block: 0; font-size: 0.75rem; }
+  .app .ny-year { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .ny-year > .ny-year-title { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 0.4rem; padding: 0; border: 0; }
 }

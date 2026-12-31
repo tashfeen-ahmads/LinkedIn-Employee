@@ -2878,6 +2878,18 @@ tests that were verified by deliberately breaking the code.
     instruction, and LinkedIn's own words replace the file's. The event holds
     counts only (rule 15).
 
+83. **A follow-up is only sent while the conversation it continues is
+    recent.** Step 2 or later goes out at most
+    `LINKEDIN_LIMITS.followUpMaxLateDays` past its own delay, counted from the
+    last message that person received; later than that the row is closed as
+    `SEQUENCE_WENT_QUIET`. On 31 Dec 2026 a campaign that had stood still for 17
+    days resumed mid-sentence with people who had forgotten it.
+
+    *Never measured from `next_action_at`.* Repairs re-date it, so after a
+    pause it says nothing about how long somebody waited. *The first message is
+    exempt:* a person who accepted and heard nothing is still owed one. *A reply
+    still reopens the row*, as it does for a completed sequence: nobody said no.
+
 ## Conventions
 
 - Agent output is validated against a zod schema before it touches the

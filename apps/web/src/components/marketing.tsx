@@ -5,6 +5,7 @@ import { BRAND, FREE_NOTES_PER_MONTH, POWERED_BY, LINKEDIN_LIMITS, RAMP_SENTENCE
 import { GA4_ID, SITE } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/plans";
 import { Wordmark } from "./logo";
+import { NewYearNight } from "./new-year";
 
 /*
  * The frame every public page wears: header, the inner pages' hero, the FAQ,
@@ -107,6 +108,7 @@ export function PageHero({
   );
   return (
     <section className="mk-page-hero hero-wash nx-dark">
+      <NewYearNight place="page" greet />
       {aside ? (
         <div className="container mk-page-hero-split">
           {copy}
@@ -250,6 +252,7 @@ export function Faq({
 export function ClosingCta() {
   return (
     <section className="mk-cta nx-dark" aria-labelledby="mk-cta-title">
+      <NewYearNight place="closing" />
       <div className="container mk-cta-band">
         <div className="mk-cta-copy">
           <h2 id="mk-cta-title">Your first meetings, at a careful pace.</h2>

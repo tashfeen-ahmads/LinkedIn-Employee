@@ -60,7 +60,7 @@ import {
   type AccountRecord,
   ACCOUNT_USAGE_COLUMNS,
 } from "../accounts.js";
-import { stepFor } from "../sequence.js";
+import { SEQUENCE_WENT_QUIET, stepFor } from "../sequence.js";
 import { warmUpWaitMs } from "../warm.js";
 import { accountCampaignIds, lastInviteAt, warmedWaitingOnAccount } from "../pace.js";
 import { syncConversationToCrm } from "../crm.js";
@@ -721,6 +721,51 @@ export async function runLinkedInAction(ctx: WorkerContext, job: LinkedInActionJ
     linkedinAccountId: accountRow.id,
     campaignId: cp.campaign_id,
   });
+
+  /*
+   * A later step is only sent while the conversation it continues is recent
+   * (rule 83).
+   *
+   * Measured from the last message this person got, not from `next_action_at`:
+   * a paused campaign's schedule is re-dated by every repair that touches it,
+   * so by the time it runs again the due date says nothing about the silence.
+   * The first message is not held to it. Somebody who accepted and has heard
+   * nothing is still owed one.
+   */
+  if (job.stepNumber > 1) {
+    const { data: lastSent, error: lastSentError } = await db
+      .from("messages")
+      .select("sent_at")
+      .eq("conversation_id", conversation.id)
+      .eq("direction", "outbound")
+      .not("sent_at", "is", null)
+      .order("sent_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    // A read that failed is not "never written to" (rule 17): the job retries.
+    if (lastSentError) throw new Error(`could not read the last message sent: ${lastSentError.message}`);
+    const quietDays = lastSent?.sent_at ? (Date.now() - Date.parse(lastSent.sent_at)) / 86_400_000 : 0;
+    if (quietDays > stepRow.delay_days + LINKEDIN_LIMITS.followUpMaxLateDays) {
+      await db
+        .from("campaign_prospects")
+        .update({
+          status: "closed",
+          status_reason: SEQUENCE_WENT_QUIET,
+          closed_at: new Date().toISOString(),
+          next_action_at: null,
+        })
+        .eq("id", cp.id)
+        // Only if nothing moved it since the read: a reply is a conversation.
+        .eq("status", cp.status);
+      await recordEvent(db, {
+        workspaceId: cp.workspace_id,
+        name: "follow_up.too_late",
+        subjectType: "campaign_prospect",
+        subjectId: cp.id,
+      });
+      return;
+    }
+  }
 
   /*
    * The offer comes from the one approved pitch, not from the campaign's copy.

@@ -1,3 +1,4 @@
+import { NewYearNight } from "./new-year";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -170,6 +171,7 @@ export function ArticleLayout({
         what the page is about. The H1 stays the largest paint.
       */}
       <header className={`article-head nx-dark${aside ? " has-tool" : ""}`}>
+        <NewYearNight place="page" greet />
         <div className="container ar-hero-grid">
           <div className="ar-hero-copy">
             {trail.length > 2 ? (
@@ -515,6 +517,7 @@ export function HubLayout({
       {/* The same opening every inner page wears, so a hub is not the one
           page in the site whose title sits higher and on a flat ground. */}
       <section className="mk-page-hero hero-wash nx-dark">
+        <NewYearNight place="page" greet />
         <div className="container hub-hero-grid">
           <div className="mk-page-hero-inner">
             <nav className="mk-crumb" aria-label="Breadcrumb">

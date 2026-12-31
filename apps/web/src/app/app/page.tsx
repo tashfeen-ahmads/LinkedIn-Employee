@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dailySends, funnelReport, isReadyToSend, nextRequiredStep, ONBOARDING_STEPS } from "@le/shared";
+import { countFunnel, dailySends, funnelReport, isReadyToSend, nextRequiredStep, ONBOARDING_STEPS } from "@le/shared";
 import { requireSession } from "@/lib/workspace";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { NextStep } from "@/components/next-step";
@@ -22,6 +22,9 @@ import { DailyReportSection } from "./report-section";
 import { AccountSafety } from "./limits-section";
 import { HeadlineStats } from "./analytics-section";
 import { workspaceUsesOwnBookingLink } from "@/lib/booking-link";
+import { NewYearDashboard } from "@/components/new-year";
+import { NEW_YEAR, inOldYear, newYearPhase } from "@/lib/season";
+
 /**
  * The morning screen: what to do, and whether what was done is working.
  *
@@ -103,6 +106,13 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
     canSeeTeam: canSeeTeamFunnel(session.role),
   });
   const report = funnelReport(funnel.rows, funnel.goals, Date.now());
+
+  // New Year, for the reader's own calendar day: the greeting turns into a
+  // night sky and says what the old year came to. People invited in the old
+  // year, and how far each of them has got: the same funnel as Results,
+  // scoped the same way.
+  const newYear = newYearPhase(new Date(), me?.timezone);
+  const yearInNumbers = countFunnel(newYear ? funnel.rows.filter((row) => inOldYear(row.invited_at, me?.timezone)) : []);
   // Whether the Meetings figure below can be the whole story (rule 31). Only
   // asked when that figure is shown at all.
   const ownBookingLink =
@@ -139,11 +149,38 @@ export default async function OverviewPage({ searchParams }: { searchParams: Not
 
   return (
     <>
-      <div className="overview-hero">
+      <div className={newYear ? "overview-hero ny-hero nx-dark" : "overview-hero"}>
+        {newYear ? <NewYearDashboard timeZone={me?.timezone ?? null} phase={newYear} /> : null}
         <PageHeader
-          title={session.fullName ? `${greeting(me?.timezone)}, ${session.fullName.split(" ")[0]}` : "Overview"}
+          title={
+            session.fullName
+              ? `${newYear === "day" ? "Happy New Year" : greeting(me?.timezone)}, ${session.fullName.split(" ")[0]}`
+              : newYear === "day"
+                ? "Happy New Year"
+                : "Overview"
+          }
           lede={statusLine(team, waiting)}
         />
+        {newYear && yearInNumbers.invited ? (
+          <dl className="ny-year" aria-label={`Your ${NEW_YEAR.year - 1} with Nora`}>
+            <div className="ny-year-title">
+              <dt>Your {NEW_YEAR.year - 1}</dt>
+              <dd>with Nora</dd>
+            </div>
+            <div>
+              <dt>People invited</dt>
+              <dd>{yearInNumbers.invited.toLocaleString("en-US")}</dd>
+            </div>
+            <div>
+              <dt>Accepted</dt>
+              <dd>{yearInNumbers.accepted.toLocaleString("en-US")}</dd>
+            </div>
+            <div>
+              <dt>Replied</dt>
+              <dd>{yearInNumbers.replied.toLocaleString("en-US")}</dd>
+            </div>
+          </dl>
+        ) : null}
         <ul className="overview-chips" aria-label="At a glance">
           <li className={`overview-chip ${team.linkedInConnected ? "is-good" : "is-bad"}`}>
             <span className="overview-chip-dot" aria-hidden="true" />

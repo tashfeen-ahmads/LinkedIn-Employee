@@ -1,5 +1,8 @@
 import type { Db } from "@le/db";
 
+/** The reason the send path ends a sequence whose next step came too late (rule 83). */
+export const SEQUENCE_WENT_QUIET = "sequence ended: too long since the last message";
+
 /**
  * Which steps make up one prospect's sequence. Rule 28.
  *
