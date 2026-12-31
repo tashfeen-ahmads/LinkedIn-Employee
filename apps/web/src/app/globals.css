@@ -121,6 +121,7 @@
   --nx-cyan-ink:      #6BE6F5;
   --nx-magenta:       #C155FF;
   /* New Year only (components/new-year.tsx). */
+  --nx-alert:         #FF9A9A;
   --nx-gold:          #FFC857;
   --nx-gold-soft:     #FFE6A8;
   --nx-gold-text:     linear-gradient(100deg, #FFE6A8 0%, #FFC857 46%, #FF9F6B 100%);
@@ -9342,6 +9343,12 @@ figure.mf ol.mf-who-steps { display: flex; flex-direction: column; gap: var(--sp
     radial-gradient(60% 120% at 84% 20%, color-mix(in srgb, var(--nx-violet) 34%, transparent) 0%, transparent 72%),
     radial-gradient(44% 90% at 100% 100%, color-mix(in srgb, var(--nx-gold) 16%, transparent) 0%, transparent 70%),
     linear-gradient(180deg, var(--nx-ink-0) 0%, var(--nx-ink-1) 100%);
+}
+/* The status colours are made for white cards; on the night sky they need more light. */
+.app .ny-hero .overview-chips {
+  --danger: var(--nx-alert);
+  --positive: var(--nx-cyan-ink);
+  --warning: var(--nx-gold);
 }
 .app .ny-hero .page-header { max-width: 36rem; }
 .app .ny-hero .overview-chip { background: var(--nx-ink-2); }
