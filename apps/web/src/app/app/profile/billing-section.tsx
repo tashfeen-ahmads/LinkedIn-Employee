@@ -296,7 +296,7 @@ function PlanChooser({ offer }: { offer: MemberOffer }) {
           <div key={plan.key} className={`card plan-card${plan.key === "autopilot" ? " is-featured" : ""}`}>
             <p className="plan-card-name">{plan.name}</p>
             <p className="plan-card-price">
-              <span className="sr-only">Was </span>
+              <span className="sr-only">{isMember ? "Public price " : "Was "}</span>
               <s className="nums plan-card-was">${isMember ? plan.monthly : plan.list.monthly}</s>
               <span className="nums">${price.monthly}</span>
               <span className="small muted"> a month</span>

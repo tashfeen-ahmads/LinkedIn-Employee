@@ -2,6 +2,14 @@
 
 Rules: `docs/seo/RULEBOOK.md`. Last audit: `docs/audit-2026-12-14/seo.md`. Keyword plan: `docs/seo/seo-plan.md`. Newest entry first.
 
+## 2027-01-01: New prices with a Referral Nova member rate, job changes guide
+
+- Report `daily/2027-01-01.md`: 708 impressions, 3 clicks, position 68.8. Data ends 12-29. 52 of 59 indexed. Bing 65 in index, 0 impressions.
+- **/guides/linkedin-prospecting, the biggest page by impressions, left the index on 1 January** ("Crawled - currently not indexed"). No technical fault. First job next session: shorten and sharpen the body, same URL, title and H1.
+- Prices: Pro $49 a month or $490 a year, Autopilot $79 or $790. Referral Nova members $29 or $290, and $59 or $590. Rules in CLAUDE.md 67 and 84. Title, H1 and meta of /pricing unchanged. Check: `pages/pricing/06-playbook-check-2027-01-01.md`.
+- New: `/guides/track-job-changes-on-linkedin`. Rater round 1: accuracy 82, voice 88, twelve fixes; round 2: 91 to 95. Links in from linkedin-prospecting, prospecting-without-sales-navigator, export-linkedin-connections. Rejected: AI comments (news sites lead), who viewed your profile (ten near-identical guides), commercial use limit (overlap).
+- GSC Request indexing order, after Lori: track-job-changes-on-linkedin, pricing, linkedin-message-requests, linkedin-reply-rate, automate-linkedin-outreach-with-ai, ai-sdr-vs-human-sdr, tools/connection-note-checker. Hold linkedin-prospecting until its rewrite is live.
+
 ## 2026-12-31: Message requests guide, 404 fixed, New Year theme
 
 - Report `daily/2026-12-31.md`: 662 impressions, 3 clicks, position 68.5. Data ends 12-29. 54 of 58 indexed. Bing 65 in index, 0 impressions.
