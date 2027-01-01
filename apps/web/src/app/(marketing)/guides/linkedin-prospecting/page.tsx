@@ -254,7 +254,9 @@ export default function Page() {
           <strong>Job changes.</strong> A buyer in a new role is often reviewing what the last person bought. Sales Navigator
           can{" "}
           <a href="https://www.linkedin.com/help/sales-navigator/answer/a105133" rel="nofollow noopener" target="_blank">alert you when a saved lead changes jobs</a>; on a free account, the same signal shows up as a new-position post in
-          your feed.
+          your feed, if the person chose to share it. Our guide to{" "}
+          <Link href="/guides/track-job-changes-on-linkedin">tracking job changes on LinkedIn</Link> shows how to catch the
+          ones who didn&rsquo;t.
         </li>
       </ul>
       <CompareTable

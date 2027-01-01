@@ -263,7 +263,8 @@ export default function Page() {
         users report the option missing from their search page, so check for it on yours. If it is not
         there, bookmark the search address and run it again each week. Either way, save the one search
         you would otherwise rebuild every Monday, and new people who fit arrive without spending your
-        monthly search allowance on finding the same ones again.
+        monthly search allowance on finding the same ones again. For the job change half of those alerts, you can{" "}
+        <Link href="/guides/track-job-changes-on-linkedin">keep a free watch list</Link> of the people who matter most.
       </p>
 
       <h2 id="premium-vs-sales-navigator">Premium Business vs Sales Navigator vs free LinkedIn</h2>

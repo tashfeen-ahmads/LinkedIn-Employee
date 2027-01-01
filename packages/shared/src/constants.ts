@@ -446,3 +446,6 @@ export const POST_MAX_CHARS = 3000;
  */
 export const POST_DRAFTS_MIN = 2;
 export const POST_DRAFTS_MAX = 3;
+
+/** A prospect counts as new in the role for this many days after the start date LinkedIn shows. */
+export const NEW_ROLE_WINDOW_DAYS = 90;
