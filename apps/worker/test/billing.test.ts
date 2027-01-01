@@ -1,6 +1,12 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
-import { TIER_FEATURES } from "@le/billing";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  MEMBER_PRICE_KEY,
+  TIER_FEATURES,
+  intervalFromPriceLookupKey,
+  isMemberPriceKey,
+  planFromPriceLookupKey,
+} from "@le/billing";
 import { RulesOfEngagementSchema } from "@le/shared";
 import { FakeDb } from "./fake-db.js";
 import { rulesForPlan, workspaceEntitlement, workspaceFeatures } from "../src/billing.js";
@@ -325,5 +331,122 @@ describe("the Stripe webhook and checkout routes", () => {
     const { error } = await res.json();
     expect(error).toMatch(/Payments are not switched on yet/);
     expect(error).not.toMatch(/stripe|STRIPE/i);
+  });
+
+  describe("the Referral Nova member price (rule 84)", () => {
+    const members = {
+      ...configured,
+      STRIPE_PRICE_PRO_MEMBER_MONTHLY: "price_mpm",
+      STRIPE_PRICE_PRO_MEMBER_YEARLY: "price_mpy",
+      STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY: "price_mam",
+      STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY: "price_may",
+      STRIPE_PORTAL_MEMBER_CONFIG: "bpc_member",
+      REFERRALNOVA_API_URL: "https://rn.test/",
+      REFERRALNOVA_MEMBER_SECRET: "shared",
+    };
+    afterEach(() => vi.unstubAllGlobals());
+
+    /** Stripe and Referral Nova, faked at the network; returns what each was sent. */
+    function network(member: boolean | "down", subscriptionKey = "pro_member_monthly") {
+      const sent: Array<{ url: string; body: string }> = [];
+      vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
+        sent.push({ url: String(url), body: String(init?.body ?? "") });
+        if (String(url).startsWith("https://rn.test/")) {
+          return member === "down" ? new Response("no", { status: 503 }) : Response.json({ success: true, data: { member } });
+        }
+        if (String(url).includes("/subscriptions/")) return Response.json({ items: { data: [{ price: { lookup_key: subscriptionKey } }] } });
+        return Response.json({ id: "cs_1", url: "https://stripe.test/pay" });
+      });
+      return sent;
+    }
+    function memberServer(env: Record<string, string> = members, confirmed = true, extra: Record<string, unknown> = {}) {
+      const db = checkoutDb(extra);
+      const fake = Object.assign(Object.create(db.asDb() as object), {
+        from: (db.asDb() as unknown as { from: unknown }).from,
+        auth: { admin: { getUserById: async () => ({ data: { user: { email: "Jane@Example.com", email_confirmed_at: confirmed ? "2027-01-01" : null } }, error: null }) } },
+      });
+      return createServer({ db: fake, env } as unknown as WorkerContext, {} as Queues);
+    }
+    const post = (app: ReturnType<typeof createServer>, path: string, extra: Record<string, unknown> = {}) =>
+      app.request(path, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${SECRET}` },
+        body: JSON.stringify({ workspaceId: WS, userId: USER, ...extra }),
+      });
+    const priceSent = (sent: Array<{ url: string; body: string }>) =>
+      new URLSearchParams(sent.find((s) => s.url.includes("/checkout/sessions"))?.body).get("line_items[0][price]");
+
+    it.each([
+      ["pro_monthly", "price_mpm", "price_pm"],
+      ["pro_yearly", "price_mpy", "price_py"],
+      ["autopilot_monthly", "price_mam", "price_am"],
+      ["autopilot_yearly", "price_may", "price_ay"],
+    ])("charges a member and everybody else the right %s", async (price, memberPrice, publicPrice) => {
+      let sent = network(true);
+      expect((await post(memberServer(), "/jobs/checkout", { price })).status).toBe(200);
+      expect(priceSent(sent)).toBe(memberPrice);
+      expect(sent[0]).toEqual({ url: "https://rn.test/api/v1/partner/nora/member", body: '{"email":"jane@example.com"}' });
+
+      sent = network(false);
+      expect((await post(memberServer(), "/jobs/checkout", { price })).status).toBe(200);
+      expect(priceSent(sent)).toBe(publicPrice);
+    });
+
+    it("gives nothing to a browser that only says it is a member, and charges nothing", async () => {
+      const sent = network(false);
+      const res = await post(memberServer(), "/jobs/checkout", { price: "pro_monthly", memberShown: true });
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toMatch(/could not find a Referral Nova membership/);
+      expect(priceSent(sent)).toBeNull();
+    });
+
+    it("never charges the public price to somebody shown the member one when the check is down", async () => {
+      const sent = network("down");
+      const res = await post(memberServer(), "/jobs/checkout", { price: "pro_monthly", memberShown: true });
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toMatch(/nothing was charged/);
+      expect(priceSent(sent)).toBeNull();
+    });
+
+    it("sells at the public price when the check is down and the public price was shown", async () => {
+      const sent = network("down");
+      expect((await post(memberServer(), "/jobs/checkout", { price: "pro_monthly" })).status).toBe(200);
+      expect(priceSent(sent)).toBe("price_pm");
+    });
+
+    it("does not look up an address nobody confirmed", async () => {
+      const sent = network(true);
+      expect(await (await post(memberServer(members, false), "/jobs/member-price")).json()).toEqual({ offered: true, membership: "unknown" });
+      expect(sent).toHaveLength(0);
+    });
+
+    it("is not offered, and asks nobody, until every price and the secret are set", async () => {
+      const { REFERRALNOVA_MEMBER_SECRET: _s, ...noSecret } = members;
+      const { STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY: _p, ...noPrice } = members;
+      for (const env of [noSecret, noPrice, configured]) {
+        const sent = network(true);
+        expect(await (await post(memberServer(env), "/jobs/member-price")).json()).toEqual({ offered: false, membership: "not_member" });
+        expect((await post(memberServer(env), "/jobs/checkout", { price: "pro_monthly" })).status).toBe(200);
+        expect(priceSent(sent)).toBe("price_pm");
+      }
+    });
+
+    it("opens the member portal only for a subscription on a member price", async () => {
+      const live = { stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", subscription_status: "active" };
+      for (const [key, config] of [["autopilot_member_yearly", "bpc_member"], ["pro_monthly", null]] as const) {
+        const sent = network(true, key);
+        expect((await post(memberServer(members, true, live), "/jobs/portal")).status).toBe(200);
+        const form = new URLSearchParams(sent.find((s) => s.url.includes("/billing_portal/sessions"))?.body);
+        expect(form.get("configuration")).toBe(config);
+      }
+    });
+
+    it("turns a member price into the same plan as the public one", () => {
+      for (const [key, member] of Object.entries(MEMBER_PRICE_KEY)) {
+        expect(planFromPriceLookupKey(member)).toBe(planFromPriceLookupKey(key));
+        expect(intervalFromPriceLookupKey(member)).toBe(intervalFromPriceLookupKey(key));
+        expect([isMemberPriceKey(member), isMemberPriceKey(key)]).toEqual([true, false]);
+      }
+    });
   });
 });

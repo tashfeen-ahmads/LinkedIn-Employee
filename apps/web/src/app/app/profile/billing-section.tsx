@@ -3,7 +3,8 @@ import { readTrialEnforced } from "@/lib/entitlement";
 import { Panel, Section } from "@/components/page";
 import { requireSession } from "@/lib/workspace";
 import { createClient } from "@/lib/supabase-server";
-import { PLANS, PLAN_FEATURES, chargesOnChoosing, yearlyPerMonth, yearlySaving } from "@/lib/plans";
+import { callWorker } from "@/lib/worker";
+import { PLANS, PLAN_FEATURES, REFERRAL_NOVA, chargesOnChoosing, yearlyPerMonth, yearlySaving } from "@/lib/plans";
 
 /**
  * The workspace's plan, and its data.
@@ -76,7 +77,7 @@ export async function BillingSection({ checkout }: { checkout?: string } = {}) {
         // portal is the fix, and a new checkout beside it would bill twice.
         !(workspace?.subscription_status === "unpaid" && workspace?.stripe_customer_id) ? (
           isAdmin ? (
-            <PlanChooser />
+            <PlanChooser offer={await readMemberOffer(session)} />
           ) : (
             <p className="small muted">An owner or admin of this workspace can choose the plan.</p>
           )
@@ -211,6 +212,58 @@ function PlanState({
   }
 }
 
+/** What the worker says about this person and the member price (rule 84). */
+type MemberOffer = "member" | "not_member" | "unknown" | "off";
+
+/**
+ * Asked only when the plans are on screen. A failure is "unknown", which shows
+ * the public price and says the check did not work, never a silent "no".
+ */
+async function readMemberOffer(session: { workspaceId: string; userId: string }): Promise<MemberOffer> {
+  const result = await callWorker<{ offered?: boolean; membership?: string }>("/jobs/member-price", {
+    workspaceId: session.workspaceId,
+    userId: session.userId,
+  });
+  if (!result.ok) return "unknown";
+  if (!result.data?.offered) return "off";
+  return result.data.membership === "member" ? "member" : result.data.membership === "not_member" ? "not_member" : "unknown";
+}
+
+/** One line over the plans: the member price is on, or how to get it. */
+function MemberLine({ offer }: { offer: MemberOffer }) {
+  if (offer === "off") return null;
+  if (offer === "member") {
+    return (
+      <div className="notice accent" role="status">
+        <p>
+          <strong>{REFERRAL_NOVA.name} member price is on.</strong> We found your membership, so both plans below cost
+          less.
+        </p>
+      </div>
+    );
+  }
+  if (offer === "unknown") {
+    return (
+      <p className="small muted">
+        We could not check your {REFERRAL_NOVA.name} membership just now. If you are a member, refresh this page before
+        you choose, so you get the member price.
+      </p>
+    );
+  }
+  return (
+    <div className="notice">
+      <p>
+        <strong>{REFERRAL_NOVA.name} members pay less:</strong>{" "}
+        {PLANS.map((plan) => `$${plan.member.monthly} a month for ${plan.name}`).join(", ")}.{" "}
+        <a href={REFERRAL_NOVA.join} target="_blank" rel="noopener">
+          Join {REFERRAL_NOVA.name} here
+        </a>{" "}
+        with the same email you use for Nora, then refresh this page.
+      </p>
+    </div>
+  );
+}
+
 /**
  * The two plans, monthly or yearly, as one form.
  *
@@ -218,9 +271,14 @@ function PlanState({
  * once and the plan by the button pressed. No script: it posts to the route
  * that opens Stripe's checkout.
  */
-function PlanChooser() {
+function PlanChooser({ offer }: { offer: MemberOffer }) {
+  const isMember = offer === "member";
   return (
     <form action="/app/billing/checkout" method="post" className="stack-4">
+      <MemberLine offer={offer} />
+      {/* Which price was on screen, so checkout can refuse to charge a higher
+          one. It grants nothing: the worker asks Referral Nova itself. */}
+      {isMember ? <input type="hidden" name="memberShown" value="1" /> : null}
       <fieldset className="plan-period">
         <legend className="small strongish">Pay</legend>
         <label>
@@ -232,15 +290,19 @@ function PlanChooser() {
         </label>
       </fieldset>
       <div className="plan-cards">
-        {PLANS.map((plan) => (
+        {PLANS.map((plan) => {
+          const price = isMember ? plan.member : plan;
+          return (
           <div key={plan.key} className={`card plan-card${plan.key === "autopilot" ? " is-featured" : ""}`}>
             <p className="plan-card-name">{plan.name}</p>
             <p className="plan-card-price">
-              <span className="nums">${plan.monthly}</span>
+              <span className="sr-only">Was </span>
+              <s className="nums plan-card-was">${isMember ? plan.monthly : plan.list.monthly}</s>
+              <span className="nums">${price.monthly}</span>
               <span className="small muted"> a month</span>
             </p>
             <p className="tiny subtle">
-              Or ${plan.yearly.toLocaleString("en-US")} a year (about ${yearlyPerMonth(plan)} a month, ${yearlySaving(plan)} saved)
+              Or ${price.yearly.toLocaleString("en-US")} a year (about ${yearlyPerMonth(price)} a month, ${yearlySaving(price)} saved)
             </p>
             <p className="small">{plan.bestFor}.</p>
             <ul className="plan-card-list small">
@@ -258,7 +320,8 @@ function PlanChooser() {
               Choose {plan.name}
             </button>
           </div>
-        ))}
+          );
+        })}
       </div>
     </form>
   );

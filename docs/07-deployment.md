@@ -160,8 +160,13 @@ the integration is broken.
 
 ## 6. Stripe
 
-Create three prices with lookup keys exactly `solo`, `pro` and `teams`; the
-webhook maps them onto plans by that key. Point the webhook at
+`node scripts/stripe-prices.mjs` prints what it would change and
+`--apply` does it: eight prices (Pro and Autopilot, monthly and yearly, public
+and Referral Nova member), each with the lookup key the webhook maps onto a
+plan, and the two sets of portal settings. It prints the variables to set on
+the worker. Run it where `STRIPE_SECRET_KEY` already is, such as the worker's
+shell. The member price also needs `REFERRALNOVA_MEMBER_SECRET` here and the
+same value as `NORA_MEMBER_CHECK_SECRET` on Referral Nova's API. Point the webhook at
 `$WORKER_URL/webhooks/stripe` and subscribe to `checkout.session.completed` and
 `customer.subscription.*`.
 

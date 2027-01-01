@@ -165,6 +165,14 @@ export const BILLING_ENV_KEYS = [
   "STRIPE_PRICE_AUTOPILOT_YEARLY",
 ] as const;
 
+/** The member prices (rule 84). Optional: without them everybody is offered the public price. */
+export const MEMBER_BILLING_ENV_KEYS = [
+  "STRIPE_PRICE_PRO_MEMBER_MONTHLY",
+  "STRIPE_PRICE_PRO_MEMBER_YEARLY",
+  "STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY",
+  "STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY",
+] as const;
+
 /** The variables the two readings below look at; `process.env` and the worker's parsed env both fit. */
 export type BillingEnv = Partial<Record<(typeof BILLING_ENV_KEYS)[number] | "TRIAL_LIMIT_ENFORCED", string | undefined>>;
 

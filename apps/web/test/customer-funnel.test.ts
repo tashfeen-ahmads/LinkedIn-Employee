@@ -33,8 +33,9 @@ describe("billingState", () => {
 
 describe("monthly revenue", () => {
   it("counts paying plans, yearly as a twelfth, and nothing else", () => {
-    expect(monthlyRevenue(ws({ plan: "pro", subscription_status: "active", billing_interval: "month" }), NOW)).toBe(99);
-    expect(monthlyRevenue(ws({ plan: "autopilot", subscription_status: "active", billing_interval: "year" }), NOW)).toBeCloseTo(1790 / 12);
+    expect(monthlyRevenue(ws({ plan: "pro", subscription_status: "active", billing_interval: "month" }), NOW)).toBe(49);
+    expect(monthlyRevenue(ws({ plan: "autopilot", subscription_status: "active", billing_interval: "year" }), NOW)).toBeCloseTo(790 / 12);
+    expect(monthlyRevenue(ws({ plan: "pro", subscription_status: "active", billing_interval: "month", member_price: true }), NOW)).toBe(29);
     expect(monthlyRevenue(ws({}), NOW)).toBe(0);
     expect(monthlyRevenue(ws({ plan: "pro", subscription_status: "trialing" }), NOW)).toBe(0);
   });
@@ -64,7 +65,7 @@ describe("customerFunnel", () => {
       30,
     );
     expect(funnel.steps.map((s) => s.value)).toEqual([2, 2, 1, 1, 1, 1, 1]);
-    expect(funnel.mrr).toBe(99);
+    expect(funnel.mrr).toBe(49);
     expect(funnel.endingSoon.map((t) => t.id)).toEqual(["a"]);
   });
 });

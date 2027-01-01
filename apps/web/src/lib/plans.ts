@@ -12,6 +12,11 @@ import { LINKEDIN_LIMITS, POST_SPACING_DAYS } from "@le/shared";
  * that is how people work it out. The trial is fourteen days of Autopilot with
  * no card; the paid plans are charged through Stripe from the moment one is
  * chosen, or from the trial's end when it is chosen early.
+ *
+ * Launch prices (owner, 1 Jan 2027, rule 84): `list` is what the plan
+ * cost until then, shown struck through, and `member` is the price for anybody
+ * with a Referral Nova account, free or Premium. The worker checks that
+ * account at checkout; nothing here decides who gets it.
  */
 export type PlanKey = "pro" | "autopilot";
 export type Interval = "month" | "year";
@@ -23,6 +28,10 @@ export interface PlanDefinition {
   bestFor: string;
   monthly: number;
   yearly: number;
+  /** The price before the launch prices, for the struck-through figure. */
+  list: { monthly: number; yearly: number };
+  /** What a Referral Nova member pays. */
+  member: { monthly: number; yearly: number };
 }
 
 export const PLANS: readonly PlanDefinition[] = [
@@ -30,15 +39,19 @@ export const PLANS: readonly PlanDefinition[] = [
     key: "pro",
     name: "Nora Pro",
     bestFor: "For people who want to approve every reply",
-    monthly: 99,
-    yearly: 990,
+    monthly: 49,
+    yearly: 490,
+    list: { monthly: 99, yearly: 990 },
+    member: { monthly: 29, yearly: 290 },
   },
   {
     key: "autopilot",
     name: "Nora Autopilot",
     bestFor: "For people who want meetings booked without doing anything",
-    monthly: 179,
-    yearly: 1790,
+    monthly: 79,
+    yearly: 790,
+    list: { monthly: 179, yearly: 1790 },
+    member: { monthly: 59, yearly: 590 },
   },
 ];
 
@@ -57,13 +70,30 @@ export function chargesOnChoosing(trialEndsAt: string | null, now: Date = new Da
   return Date.parse(trialEndsAt) - now.getTime() <= TRIAL_CARRY_MIN_MS;
 }
 
+/** Two sets of figures with one shape, so every sum below works on either. */
+type Priced = Pick<PlanDefinition, "monthly" | "yearly">;
+
 /** Two months free on a yearly plan, in dollars. */
-export function yearlySaving(plan: PlanDefinition): number {
+export function yearlySaving(plan: Priced): number {
   return plan.monthly * 12 - plan.yearly;
 }
 
+/** How much less a member pays, as a whole percent of the public price. */
+export function memberDiscount(plan: PlanDefinition): number {
+  return Math.round((1 - plan.member.monthly / plan.monthly) * 100);
+}
+
+/**
+ * Where somebody joins Referral Nova. Tagged, so its own sign-up report can
+ * say how many members Nora sent.
+ */
+export const REFERRAL_NOVA = {
+  name: "Referral Nova",
+  join: "https://referralnova.com/signup?utm_source=norasdr&utm_medium=referral&utm_campaign=nora_member_price",
+} as const;
+
 /** What a yearly plan works out to each month, to the cent. */
-export function yearlyPerMonth(plan: PlanDefinition): string {
+export function yearlyPerMonth(plan: Priced): string {
   const value = plan.yearly / 12;
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }

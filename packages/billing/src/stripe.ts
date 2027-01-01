@@ -80,11 +80,29 @@ export class StripeClient {
     });
   }
 
-  async createPortalSession(input: { customerId: string; returnUrl: string }): Promise<{ url: string }> {
+  async createPortalSession(input: {
+    customerId: string;
+    returnUrl: string;
+    /** Which portal settings to open; Stripe's default when left out. */
+    configuration?: string;
+  }): Promise<{ url: string }> {
     return this.request<{ url: string }>("/billing_portal/sessions", {
       customer: input.customerId,
       return_url: input.returnUrl,
+      ...(input.configuration ? { configuration: input.configuration } : {}),
     });
+  }
+
+  /** The lookup key of the price a subscription is on, or null when it has none. */
+  async subscriptionPriceKey(subscriptionId: string): Promise<string | null> {
+    const path = `/subscriptions/${encodeURIComponent(subscriptionId)}`;
+    const res = await this.fetchImpl(`${API}${path}`, {
+      headers: { authorization: `Bearer ${this.config.secretKey}` },
+    });
+    const text = await res.text();
+    if (!res.ok) throw new StripeError(`Stripe ${path} failed with ${res.status}`, res.status, text);
+    const body = JSON.parse(text) as { items?: { data?: Array<{ price?: { lookup_key?: string | null } }> } };
+    return body.items?.data?.[0]?.price?.lookup_key ?? null;
   }
 }
 
@@ -137,6 +155,26 @@ export function verifyStripeWebhook(input: {
 /** The four prices, by the lookup key each carries in Stripe. */
 export const PRICE_KEYS = ["pro_monthly", "pro_yearly", "autopilot_monthly", "autopilot_yearly"] as const;
 export type PriceKey = (typeof PRICE_KEYS)[number];
+
+/**
+ * The same four for a Referral Nova member (rule 84). Separate prices rather
+ * than a coupon: money off a yearly price follows a customer who switches to
+ * monthly in the portal, and $200 off a $49 month is Nora free for good.
+ *
+ * Each still starts with its plan and ends with its interval, so the two
+ * readers below need to know nothing about members.
+ */
+export const MEMBER_PRICE_KEY: Record<PriceKey, string> = {
+  pro_monthly: "pro_member_monthly",
+  pro_yearly: "pro_member_yearly",
+  autopilot_monthly: "autopilot_member_monthly",
+  autopilot_yearly: "autopilot_member_yearly",
+};
+
+/** Whether a price is one of the member prices. */
+export function isMemberPriceKey(lookupKey: string | null | undefined): boolean {
+  return Object.values(MEMBER_PRICE_KEY).includes((lookupKey ?? "").toLowerCase());
+}
 
 /**
  * Maps a Stripe price's lookup key onto our plan, or null when it is not one

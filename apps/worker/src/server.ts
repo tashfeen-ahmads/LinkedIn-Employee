@@ -9,9 +9,11 @@ import {
   billingConfigured,
   intervalFromPriceLookupKey,
   normalizeSubscriptionStatus,
+  isMemberPriceKey,
   planFromPriceLookupKey,
   verifyStripeWebhook,
 } from "@le/billing";
+import { checkMembership, confirmedEmail, memberPricingConfigured } from "./member-price.js";
 import type { ConnectedAccount } from "@le/linkedin";
 import {
   IMPORT_FILE_MAX_BYTES,
@@ -310,6 +312,8 @@ const ImportRequest = LinkRequest.extend({ file: z.unknown() });
 const CheckoutRequest = LinkRequest.extend({
   price: z.enum(PRICE_KEYS),
   email: z.string().email().optional(),
+  /** The member price was on the card they pressed, so nothing higher may be charged. */
+  memberShown: z.boolean().optional(),
 });
 
 /**
@@ -1862,7 +1866,7 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
       return c.json({ error: "not a member of that workspace" }, 403);
     }
 
-    const priceId = {
+    const publicPriceId = {
       pro_monthly: ctx.env.STRIPE_PRICE_PRO_MONTHLY,
       pro_yearly: ctx.env.STRIPE_PRICE_PRO_YEARLY,
       autopilot_monthly: ctx.env.STRIPE_PRICE_AUTOPILOT_MONTHLY,
@@ -1872,7 +1876,7 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     // "payments are not switched on" and "your trial keeps sending" are one
     // fact. The sentence reaches the customer as written: no supplier, no
     // variable (rule 54).
-    if (!billingConfigured(ctx.env) || !priceId || !ctx.env.STRIPE_SECRET_KEY || !ctx.env.STRIPE_WEBHOOK_SECRET) {
+    if (!billingConfigured(ctx.env) || !publicPriceId || !ctx.env.STRIPE_SECRET_KEY || !ctx.env.STRIPE_WEBHOOK_SECRET) {
       return c.json(
         { error: "Payments are not switched on yet. Your account keeps sending, and we will email you before anything changes." },
         501,
@@ -1905,6 +1909,29 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
         409,
       );
     }
+    // Referral Nova members pay less (rule 84), asked now rather than taken
+    // from the page. A check that failed never turns into the higher price for
+    // somebody who was shown the lower one.
+    const membership = await checkMembership(ctx.env, await confirmedEmail(ctx.db, parsed.data.userId));
+    if (parsed.data.memberShown && membership !== "member") {
+      return c.json(
+        {
+          error:
+            membership === "unknown"
+              ? "We could not check your Referral Nova membership just now, so nothing was charged. Try again in a minute."
+              : "We could not find a Referral Nova membership for your email, so nothing was charged. The prices below are up to date.",
+        },
+        409,
+      );
+    }
+    const memberPriceId = {
+      pro_monthly: ctx.env.STRIPE_PRICE_PRO_MEMBER_MONTHLY,
+      pro_yearly: ctx.env.STRIPE_PRICE_PRO_MEMBER_YEARLY,
+      autopilot_monthly: ctx.env.STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY,
+      autopilot_yearly: ctx.env.STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY,
+    }[parsed.data.price];
+    const priceId = membership === "member" && memberPriceId ? memberPriceId : publicPriceId;
+
     // Stripe refuses a trial that ends within two days, so a trial that close
     // to its end simply starts the paid period now.
     const trialLeftMs = workspace?.plan === "trial" && workspace.trial_ends_at ? Date.parse(workspace.trial_ends_at) - Date.now() : 0;
@@ -1934,12 +1961,28 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     }
   });
 
+  /** Whether the person looking at the plans is offered the member price (rule 84). */
+  app.post("/jobs/member-price", async (c) => {
+    const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "invalid request" }, 400);
+    if (!(await assertMembership(ctx.db, parsed.data.workspaceId, parsed.data.userId))) {
+      return c.json({ error: "not a member of that workspace" }, 403);
+    }
+    if (!memberPricingConfigured(ctx.env)) return c.json({ offered: false, membership: "not_member" });
+    const membership = await checkMembership(ctx.env, await confirmedEmail(ctx.db, parsed.data.userId));
+    return c.json({ offered: true, membership });
+  });
+
   /**
    * Stripe's own page for changing plan, card or interval, and cancelling.
    *
    * Switching between the four prices is set up in Stripe's portal settings,
    * so a plan change made there arrives here as a subscription update like any
    * other and nothing in this product has to model it.
+   *
+   * Somebody on a member price opens the settings that list the member prices,
+   * so moving from Pro to Autopilot keeps the price they joined at. Everybody
+   * else opens the default, which never lists them.
    */
   app.post("/jobs/portal", async (c) => {
     const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
@@ -1955,7 +1998,7 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
     }
     const { data: workspace } = await ctx.db
       .from("workspaces")
-      .select("stripe_customer_id")
+      .select("stripe_customer_id, stripe_subscription_id")
       .eq("id", parsed.data.workspaceId)
       .maybeSingle();
     if (!workspace?.stripe_customer_id) return c.json({ error: "no billing account yet" }, 404);
@@ -1964,7 +2007,13 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
       webhookSecret: ctx.env.STRIPE_WEBHOOK_SECRET,
     });
     try {
+      const memberConfig = ctx.env.STRIPE_PORTAL_MEMBER_CONFIG?.trim();
+      const onMemberPrice =
+        memberConfig && workspace.stripe_subscription_id
+          ? isMemberPriceKey(await stripe.subscriptionPriceKey(workspace.stripe_subscription_id))
+          : false;
       const session = await stripe.createPortalSession({
+        ...(memberConfig && onMemberPrice ? { configuration: memberConfig } : {}),
         customerId: workspace.stripe_customer_id,
         returnUrl: `${ctx.env.APP_URL}/app/profile/billing`,
       });
@@ -2196,7 +2245,7 @@ export async function applyBillingEvent(
       name,
       subjectType: "workspace",
       subjectId: workspaceId,
-      payload: { subscription: subscriptionId, plan, interval },
+      payload: { subscription: subscriptionId, plan, interval, member: isMemberPriceKey(first?.price?.lookup_key) },
     }).catch(() => undefined);
   }
 }

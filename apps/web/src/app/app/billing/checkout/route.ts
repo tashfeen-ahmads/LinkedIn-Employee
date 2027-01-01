@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     workspaceId: session.workspaceId,
     userId: session.userId,
     price: priceKey(plan, interval),
+    memberShown: form?.get("memberShown") === "1",
     ...(session.email ? { email: session.email } : {}),
   });
   if (!result.ok) {

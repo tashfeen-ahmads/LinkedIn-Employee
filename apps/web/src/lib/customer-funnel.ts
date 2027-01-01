@@ -21,6 +21,8 @@ export interface FunnelWorkspace {
   cancel_at_period_end?: boolean | null;
   /** Set once a workspace subscribes, and kept after a cancellation. */
   stripe_subscription_id?: string | null;
+  /** On the Referral Nova member price (rule 84), from its `billing.*` events. */
+  member_price?: boolean;
 }
 
 export interface FunnelFacts {
@@ -79,7 +81,8 @@ export function monthlyRevenue(w: FunnelWorkspace, now: Date = new Date()): numb
   if (state !== "paying" && state !== "cancelling" && state !== "past_due") return 0;
   const plan = PLANS.find((p) => p.key === w.plan);
   if (!plan) return 0;
-  return w.billing_interval === "year" ? plan.yearly / 12 : plan.monthly;
+  const price = w.member_price ? plan.member : plan;
+  return w.billing_interval === "year" ? price.yearly / 12 : price.monthly;
 }
 
 export interface CustomerFunnel {

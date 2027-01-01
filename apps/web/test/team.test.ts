@@ -214,8 +214,8 @@ function rendered(file: string): string {
 describe("the plans", () => {
   it("are priced in one place, and the pricing page and the app read it", () => {
     const plans = readFileSync(join(here, "../src/lib/plans.ts"), "utf8");
-    expect(plans).toMatch(/monthly: 99,\s*yearly: 990/);
-    expect(plans).toMatch(/monthly: 179,\s*yearly: 1790/);
+    expect(plans).toMatch(/monthly: 49,\s*yearly: 490,\s*list: \{ monthly: 99, yearly: 990 \},\s*member: \{ monthly: 29, yearly: 290 \}/);
+    expect(plans).toMatch(/monthly: 79,\s*yearly: 790,\s*list: \{ monthly: 179, yearly: 1790 \},\s*member: \{ monthly: 59, yearly: 590 \}/);
     for (const reader of ["../src/app/(marketing)/pricing/page.tsx", "../src/app/app/profile/billing-section.tsx"]) {
       expect(readFileSync(join(here, reader), "utf8"), reader).toContain('from "@/lib/plans"');
     }

@@ -49,7 +49,7 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
       if (!data || data.length < 1000) return { data: rows, error: null };
     }
   };
-  const [{ data: workspaces, error }, { data: accounts }, { data: campaigns }, { data: replies }, hidden] = await Promise.all([
+  const [{ data: workspaces, error }, { data: accounts }, { data: campaigns }, { data: replies }, { data: billed }, hidden] = await Promise.all([
     all((from, to) =>
       supabase
         .from("workspaces")
@@ -60,13 +60,29 @@ export default async function AdminFunnelPage({ searchParams }: { searchParams: 
     all((from, to) => supabase.from("linkedin_accounts").select("workspace_id, provider_account_id, first_action_at").order("id").range(from, to)),
     all((from, to) => supabase.from("campaigns").select("workspace_id, launched_at").order("id").range(from, to)),
     all((from, to) => supabase.from("events").select("workspace_id").eq("name", "message.received").order("id").range(from, to)),
+    // Which subscriptions are on the member price: the row does not say, the event does.
+    all((from, to) =>
+      supabase
+        .from("events")
+        .select("workspace_id, payload, created_at")
+        .in("name", ["billing.active", "billing.trialing"])
+        .order("created_at")
+        .range(from, to),
+    ),
     hiddenWorkspaces(),
   ]);
 
   const visible = shown(workspaces, hidden, "id");
   const now = new Date();
+  // Oldest first, so the newest event for a subscription is the one kept.
+  const memberSubscriptions = new Map(
+    (billed ?? []).map((e) => {
+      const payload = (e.payload ?? {}) as { subscription?: string; member?: boolean };
+      return [payload.subscription ?? "", payload.member === true] as const;
+    }),
+  );
   const facts = {
-    workspaces: visible,
+    workspaces: visible.map((w) => ({ ...w, member_price: memberSubscriptions.get(w.stripe_subscription_id ?? "") ?? false })),
     accounts: shown(accounts, hidden),
     campaigns: shown(campaigns, hidden),
     replied: new Set((replies ?? []).map((r) => r.workspace_id).filter((id): id is string => Boolean(id))),

@@ -2011,7 +2011,7 @@ tests that were verified by deliberately breaking the code.
     write cleanly is left null and step 1 goes as the campaign wrote it.
 
 67. **Two plans separated by what Nora does on its own, never by what it
-    sends.** Nora Pro ($99 a month, $990 a year) and Nora Autopilot ($179, $1,790)
+    sends.** Nora Pro ($49 a month, $490 a year) and Nora Autopilot ($79, $790)
     are said once, in `apps/web/src/lib/plans.ts`; the pricing page and the
     plan cards read it, and `team.test.ts` refuses a dollar figure typed
     anywhere public. Both plans get the same caps (rule 4). Pro holds every
@@ -2889,6 +2889,29 @@ tests that were verified by deliberately breaking the code.
     pause it says nothing about how long somebody waited. *The first message is
     exempt:* a person who accepted and heard nothing is still owed one. *A reply
     still reopens the row*, as it does for a completed sequence: nobody said no.
+
+84. **A Referral Nova member pays less, and Referral Nova is the one that says
+    who is a member.** From 1 Jan 2027: Pro $29 a month ($290 a year) instead of
+    $49, Autopilot $59 ($590) instead of $79, for any member, free or Premium
+    (owner). `checkMembership` (`apps/worker/src/member-price.ts`) asks its API
+    for the confirmed email on the signed-in account, when the plans are shown
+    and again at checkout. Nothing the browser sends grants the price.
+
+    *Three answers, not two.* A check that failed is "unknown". It is never
+    read as "no" for somebody who was shown the member price: checkout refuses
+    and says nothing was charged (`memberShown`), rather than charging more than
+    the card said.
+
+    *Prices, not a coupon.* Money off a yearly price follows a customer who
+    switches to monthly in the portal, and $200 off $49 is free for good. So
+    there are four member prices (`MEMBER_PRICE_KEY`), and a member's portal
+    opens `STRIPE_PORTAL_MEMBER_CONFIG`, which lists only those. Never add a
+    member price to the default portal settings: everybody could switch to it.
+
+    The price is kept for as long as the subscription runs. Membership is not
+    re-checked later. Revenue in the console reads `member` off the `billing.*`
+    event. With a member price or the secret unset, everybody sees the public
+    price and nothing breaks.
 
 ## Conventions
 

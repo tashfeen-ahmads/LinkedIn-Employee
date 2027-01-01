@@ -7,7 +7,15 @@ import { Faq, PageHero } from "@/components/marketing";
 import { WhoDoesWhat } from "@/components/seo/media-figures";
 import { BreadcrumbSchema, SoftwareSchema } from "@/components/schema";
 import { PUBLIC_LIMITS, SITE, pageMeta } from "@/lib/site";
-import { PLANS, PLAN_FEATURES, TRIAL_DAYS, yearlyPerMonth, yearlySaving } from "@/lib/plans";
+import {
+  PLANS,
+  PLAN_FEATURES,
+  REFERRAL_NOVA,
+  TRIAL_DAYS,
+  memberDiscount,
+  yearlyPerMonth,
+  yearlySaving,
+} from "@/lib/plans";
 import { BRAND, FREE_NOTES_PER_MONTH } from "@le/shared";
 
 /*
@@ -70,6 +78,10 @@ const QA = [
     a: "Yes. Change plan, switch between monthly and yearly, update your card or cancel from your billing settings at any time. Paying yearly gives you two months free.",
   },
   {
+    q: "How do I get the Referral Nova member price?",
+    a: `Use the same email for both accounts. ${REFERRAL_NOVA.name} is a business referral network, and any member, free or Premium, pays $${PRO.member.monthly} a month for ${PRO.name} or $${AUTOPILOT.member.monthly} for ${AUTOPILOT.name}. ${BRAND.name} checks your membership when you open the billing page, and the lower price shows by itself. Not a member yet? Join first, then choose your plan.`,
+  },
+  {
     q: "Do I need to pay LinkedIn for anything?",
     a: `No. It works with any LinkedIn account. A free account can add a note to only ${FREE_NOTES_PER_MONTH} invitations a month, LinkedIn's own limit; after that ${BRAND.name} sends invitations without one. Premium lifts that limit, and Sales Navigator also makes the search more precise.`,
   },
@@ -95,6 +107,24 @@ function Check() {
     <svg viewBox="0 0 24 24" className="fx4-check" aria-hidden="true" focusable="false">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
+  );
+}
+
+/** The member price, under the public one on each card. */
+function MemberPrice({ amount, percent, billed }: { amount: string; percent: number; billed?: number }) {
+  return (
+    <div className="pr-member">
+      <p className="pr-member-who">
+        {REFERRAL_NOVA.name} members <span className="pr-badge">{percent}% less</span>
+      </p>
+      <p className="pr-member-amount">
+        ${amount} <span className="pr-unit">a month</span>
+      </p>
+      {billed ? <p className="pr-note">${billed.toLocaleString("en-US")} billed yearly.</p> : null}
+      <p className="pr-note">
+        Not a member? <a href="#member-price">Join here</a>.
+      </p>
+    </div>
   );
 }
 
@@ -206,13 +236,22 @@ export default function PricingPage() {
                 </header>
                 <p className="pr-card-for">{plan.bestFor}.</p>
                 <div className="pr-price is-month">
+                  <p className="pr-was">
+                    <span className="sr-only">Was </span>
+                    <s>${plan.list.monthly}</s>
+                  </p>
                   <p className="pr-amount">
                     ${plan.monthly}
                     <span className="pr-unit">a month</span>
                   </p>
                   <p className="pr-note">Billed monthly. Cancel any time.</p>
+                  <MemberPrice amount={String(plan.member.monthly)} percent={memberDiscount(plan)} />
                 </div>
                 <div className="pr-price is-year">
+                  <p className="pr-was">
+                    <span className="sr-only">Was </span>
+                    <s>${yearlyPerMonth(plan.list)}</s>
+                  </p>
                   <p className="pr-amount">
                     ${yearlyPerMonth(plan)}
                     <span className="pr-unit">a month</span>
@@ -220,6 +259,11 @@ export default function PricingPage() {
                   <p className="pr-note">
                     ${plan.yearly.toLocaleString("en-US")} billed yearly. Two months free, ${yearlySaving(plan)} saved.
                   </p>
+                  <MemberPrice
+                    amount={yearlyPerMonth(plan.member)}
+                    percent={memberDiscount(plan)}
+                    billed={plan.member.yearly}
+                  />
                 </div>
                 {/* Pro lists what both plans share, then its own terms; Autopilot
                     is everything in Pro plus what it does on its own. */}
@@ -256,6 +300,22 @@ export default function PricingPage() {
               </article>
             ))}
           </div>
+          <aside className="pr-join" aria-labelledby="member-price">
+            <div className="pr-join-text">
+              <h2 id="member-price" className="pr-join-title">
+                {REFERRAL_NOVA.name} members pay less
+              </h2>
+              <p>
+                {PRO.name} is ${PRO.member.monthly} a month and {AUTOPILOT.name} is ${AUTOPILOT.member.monthly} for anyone
+                with a {REFERRAL_NOVA.name} account, free or Premium. It is a network where business owners refer
+                customers to each other. Join with the email you use for {BRAND.name}, and the member price shows on your
+                billing page.
+              </p>
+            </div>
+            <a className="btn large" href={REFERRAL_NOVA.join} target="_blank" rel="nofollow noopener">
+              Join {REFERRAL_NOVA.name} here
+            </a>
+          </aside>
           <p className="pr-fineprint">
             Prices in US dollars. No card for the trial. Workspaces that joined while {BRAND.name} was free keep
             everything, free, for good.
