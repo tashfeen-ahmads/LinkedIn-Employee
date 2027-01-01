@@ -125,7 +125,9 @@ export default function Page() {
       />
       <p>
         Did you export before that date? Keep that copy. It is the only version with companies and titles in it, though every
-        month a few more of them will be out of date.
+        month a few more of them will be out of date. That makes it useful in another way: compare it with today&rsquo;s
+        profiles and you can{" "}
+        <Link href="/guides/track-job-changes-on-linkedin">see who has changed jobs</Link> since.
       </p>
 
       <h2 id="excel">How to open LinkedIn connections in Excel or Google Sheets</h2>
