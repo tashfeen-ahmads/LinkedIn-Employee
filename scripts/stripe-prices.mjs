@@ -9,6 +9,11 @@
  * so the key never leaves the machine that already has it. Safe to run twice:
  * a price that already has the right amount and lookup key is left alone.
  *
+ * Nora's own key may not create prices, on purpose. Add a missing one in the
+ * Stripe dashboard with the lookup key printed here, then run this again. The
+ * October prices keep `pro_monthly` and the rest; the worker reads a plan from
+ * how a key starts and its interval from how it ends, so both work.
+ *
  * It never edits or cancels a subscription, and never switches an old price
  * off: a price somebody is paying keeps working. It only touches the two
  * products those ids belong to, because this Stripe account also bills for
@@ -19,10 +24,10 @@ const APPLY = process.argv.includes("--apply");
 if (!KEY) fail("STRIPE_SECRET_KEY is not set.");
 
 const WANTED = [
-  ["STRIPE_PRICE_PRO_MONTHLY", "pro", "pro_monthly", 4900, "month"],
-  ["STRIPE_PRICE_PRO_YEARLY", "pro", "pro_yearly", 49000, "year"],
-  ["STRIPE_PRICE_AUTOPILOT_MONTHLY", "autopilot", "autopilot_monthly", 7900, "month"],
-  ["STRIPE_PRICE_AUTOPILOT_YEARLY", "autopilot", "autopilot_yearly", 79000, "year"],
+  ["STRIPE_PRICE_PRO_MONTHLY", "pro", "pro_launch_monthly", 4900, "month"],
+  ["STRIPE_PRICE_PRO_YEARLY", "pro", "pro_launch_yearly", 49000, "year"],
+  ["STRIPE_PRICE_AUTOPILOT_MONTHLY", "autopilot", "autopilot_launch_monthly", 7900, "month"],
+  ["STRIPE_PRICE_AUTOPILOT_YEARLY", "autopilot", "autopilot_launch_yearly", 79000, "year"],
   ["STRIPE_PRICE_PRO_MEMBER_MONTHLY", "pro", "pro_member_monthly", 2900, "month"],
   ["STRIPE_PRICE_PRO_MEMBER_YEARLY", "pro", "pro_member_yearly", 29000, "year"],
   ["STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY", "autopilot", "autopilot_member_monthly", 5900, "month"],

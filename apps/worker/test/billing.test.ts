@@ -447,6 +447,11 @@ describe("the Stripe webhook and checkout routes", () => {
         expect(planFromPriceLookupKey(member)).toBe(planFromPriceLookupKey(key));
         expect(intervalFromPriceLookupKey(member)).toBe(intervalFromPriceLookupKey(key));
         expect([isMemberPriceKey(member), isMemberPriceKey(key)]).toEqual([true, false]);
+        // The January 2027 public prices carry "launch" in the middle.
+        const launch = key.replace("_", "_launch_");
+        expect(planFromPriceLookupKey(launch)).toBe(planFromPriceLookupKey(key));
+        expect(intervalFromPriceLookupKey(launch)).toBe(intervalFromPriceLookupKey(key));
+        expect(isMemberPriceKey(launch)).toBe(false);
       }
     });
   });
