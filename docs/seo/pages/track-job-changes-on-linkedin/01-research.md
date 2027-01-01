@@ -26,10 +26,10 @@ Read 2027-01-01. Intent in one line: a seller wants to know when people they car
 | Tenure | bls.gov/news.release/tenure.nr0.htm (24 September 2026) | January 2026: 20.6 percent with a year or less; median 4.1 years for all workers; management occupations 6.1 years median, the longest. Read through the web-fetch tool; the site refuses curl |
 
 ## Arithmetic
-100 x 20.6% = 20.6, shown as 21 a year; 21 / 12 = 1.75, shown as 2 a month. A rough guide: it also counts people who came from no job.
+100 x 20.6% = 20.6, shown as 21 a year; 21 / 12 = 1.75, shown as 2 a month. A rough guide: it also counts people in a first job, and leaves out promotions. The page says both.
 
 ## Not confirmed, and how the page handles it
-- Whether the free saved search still shows for everybody: the page says some people don't see it (our own guide already says so).
+- Whether the free saved search still shows for everybody: the page says what to do if yours doesn't show the option.
 - Whether every filter is free: LinkedIn marks only Actively hiring as Premium; the page says "should be open to you".
 - Whether Sales Navigator alerts depend on the person's sharing switch: not claimed either way.
 - No method was tried in a signed-in account. The page never says it was.
@@ -37,7 +37,7 @@ Read 2027-01-01. Intent in one line: a seller wants to know when people they car
 ## Claims about Nora
 | Claim | Code |
 |---|---|
-| "New role" on the card when a role started recently and the date is there | `packages/linkedin/src/unipile.ts` `startedRoleRecently`, `toProspectCandidate`; label in `app/prospects/page.tsx` |
+| "New role" on the card when a role started in the last 90 days and the date is there | `packages/linkedin/src/unipile.ts` `startedRoleRecently`, `toProspectCandidate`; label in `app/prospects/page.tsx` |
 | It counts in who is written to first, and fit counts for more | `packages/agents/src/scoring.ts` `SIGNAL_WEIGHTS`, `rankScore` |
 | It does not watch a list of names | no such job in the worker |
 | Note length | `INVITE_NOTE_MAX_CHARS` |

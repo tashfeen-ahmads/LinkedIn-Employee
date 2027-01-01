@@ -10,3 +10,6 @@ Read as the rendered page text, start to finish.
 - **Numbers:** moves a year and a month, the note's length and the note limit are computed or imported. 20.6, 6.1 and 4.1 are from the BLS release.
 - **Overlap:** the export guide and the follow-up guide are linked, not repeated. The bullet in linkedin-prospecting and the paragraph in without-sales-navigator now point here.
 - **Not checked by eye:** LinkedIn's own screens, signed in. Button names come from its help pages, and the Catch up page is three years old by its own label.
+
+## After rater round 1
+All 12 fixes in `05-rater.md` applied. One wording differs: "Even with it on" became "Even with the switch on", because the switch is two sentences back. The printed formula and the page's `check()` helper were compared on 12 rows, covering blanks, stray spaces, capital letters and spelling, with no mismatch. That was in code, not in Excel or Google Sheets.

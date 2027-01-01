@@ -32,14 +32,15 @@ const MOVERS_A_YEAR = Math.round((LIST_SIZE * NEW_TO_EMPLOYER_PCT) / 100);
 const MOVERS_A_MONTH = Math.round(MOVERS_A_YEAR / 12);
 
 /** Row 2 of the watch list: C and D are what you had on file, E and F what the profile says today. */
-const CHECK = '=IF(E2="","Check",IF(TRIM(E2)<>TRIM(C2),"New company",IF(TRIM(F2)<>TRIM(D2),"New title","Same")))';
+const CHECK = '=IF(TRIM(C2)="","",IF(OR(TRIM(E2)="",TRIM(F2)=""),"Check",IF(TRIM(E2)<>TRIM(C2),"New company",IF(TRIM(F2)<>TRIM(D2),"New title","Same"))))';
 
-/** The same rule as CHECK, so the example table can't disagree with the formula. Sheets ignore case, so this does too. */
+/** The same rule as CHECK, so the example table can't disagree with the formula. TRIM and case work as they do in a sheet. */
 function check(onFile: readonly [string, string], today: readonly [string, string]): string {
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  if (!today[0]) return "Check";
-  if (!same(today[0], onFile[0])) return "New company";
-  return same(today[1], onFile[1]) ? "Same" : "New title";
+  const trim = (text: string) => text.trim().replace(/ +/g, " ").toLowerCase();
+  if (!trim(onFile[0])) return "";
+  if (!trim(today[0]) || !trim(today[1])) return "Check";
+  if (trim(today[0]) !== trim(onFile[0])) return "New company";
+  return trim(today[1]) === trim(onFile[1]) ? "Same" : "New title";
 }
 
 const WATCHED: ReadonlyArray<{ name: string; onFile: readonly [string, string]; today: readonly [string, string]; next: string }> = [
@@ -59,7 +60,7 @@ const WATCHED: ReadonlyArray<{ name: string; onFile: readonly [string, string]; 
     name: "Nadia Shaw",
     onFile: ["Pelham Freight", "Office lead"],
     today: ["Pelham Group", "Office lead"],
-    next: "Look at the start date. It hasn't changed, so the company only changed its name",
+    next: "Look at the start date. It hasn't changed, so the company was probably renamed or bought",
   },
   {
     name: "Greg Lowe",
@@ -70,7 +71,7 @@ const WATCHED: ReadonlyArray<{ name: string; onFile: readonly [string, string]; 
 ];
 
 const NOTE =
-  "Hi Simone, I saw you took over operations at Halden in December. I work with food companies on shift planning and would like to follow what you build there.";
+  "Hi Simone, I saw you took over operations at Marlow in December. I work with food companies on shift planning and would like to follow what you build there.";
 
 const FAQ: readonly Faq[] = [
   {
@@ -99,7 +100,7 @@ export default function Page() {
   return (
     <ArticleLayout
       path={PATH}
-      lede="To track job changes on LinkedIn for free, open My Network, click Catch up and filter by job changes. That covers connections who chose to announce a move. For everybody else, keep a short list of names with their company and title, and check it once a month. Sales Navigator can alert you instead, but only about people you have saved as leads."
+      lede="To track job changes on LinkedIn for free, open My Network, click Catch up and filter by job changes. That covers your connections, but LinkedIn picks which updates to show. For everybody else, keep a short list of names with their company and title, and check it once a month. Sales Navigator can alert you instead, but only about people you have saved as leads."
       faq={FAQ}
       cta={{
         title: "Let Nora find the people you haven't met",
@@ -108,8 +109,7 @@ export default function Page() {
       conclusion={
         <p>
           Start with ten people you would hate to lose touch with: customers who liked working with you, and the ones who
-          nearly bought. Write down where they work today. Next month, ten minutes with that list will tell you more than a
-          year of hoping the news turns up in your feed, and our{" "}
+          nearly bought. Write down where they work today. Next month, open those ten profiles and see who has moved. Our{" "}
           <Link href="/guides/linkedin-outreach-tracker">free outreach tracker</Link> can hold the conversations that come
           out of it.
         </p>
@@ -123,8 +123,7 @@ export default function Page() {
       <p>
         The announcement is optional. LinkedIn gives every member a switch called{" "}
         <a href={LI_SHARE} rel="nofollow noopener" target="_blank">Share profile updates</a>, and if it is off, their network
-        hears nothing. The profile changes either way, and anybody who opens it sees the new job as soon as it is saved. So a
-        quiet feed doesn&rsquo;t mean nobody moved. It means nobody said so.
+        hears nothing. The profile changes either way, and anybody who opens it sees the new job as soon as it is saved. Even with the switch on, LinkedIn says some edits don&rsquo;t notify anyone. So people can move without a word in your feed.
       </p>
       <p>
         That is why you need more than one method. Here is what each one catches. If you would rather start with new people who
@@ -134,7 +133,7 @@ export default function Page() {
         caption="Ways to track job changes on LinkedIn, and what each one misses"
         columns={["Who it covers", "What it misses", "Cost"]}
         rows={[
-          { label: "Catch up tab", values: ["Your connections", "Anybody who didn't share the news", "Free"] },
+          { label: "Catch up tab", values: ["Your connections", "Updates LinkedIn leaves out, and anybody you aren't connected to", "Free"] },
           { label: "Past company search", values: ["People who list a company as a past employer", "The date they left", "Free, within the monthly search limit"] },
           { label: "Your own watch list", values: ["Anybody whose profile you can open", "Whatever happened since you last looked", "Free, and your time"] },
           { label: "Sales Navigator alert", values: ["People you saved as leads", "Everybody you didn't save", "Paid"] },
@@ -153,9 +152,8 @@ export default function Page() {
       </ol>
       <p>
         LinkedIn says the{" "}
-        <a href={LI_CATCH_UP} rel="nofollow noopener" target="_blank">Catch up tab</a> shows the most relevant updates, which
-        is a polite way of saying it may not show all of them. If somebody&rsquo;s news never interests you, open the More menu
-        beside it and stop seeing their updates. The list gets more useful each time you do.
+        <a href={LI_CATCH_UP} rel="nofollow noopener" target="_blank">Catch up tab</a> shows the most relevant updates, so don&rsquo;t assume it shows all of them. If somebody&rsquo;s news never interests you, open the More menu
+        beside it and stop seeing their updates.
       </p>
       <p>
         Want to be told instead of looking? On a computer, click <strong>Notifications</strong>, then{" "}
@@ -188,8 +186,7 @@ export default function Page() {
       <p>
         Can you save the search? LinkedIn&rsquo;s{" "}
         <a href={LI_PLANS} rel="nofollow noopener" target="_blank">comparison of free and Premium accounts</a> says a basic
-        account can save up to three and get weekly alerts. Some people don&rsquo;t see the option. If you don&rsquo;t,
-        bookmark the results page and open it once a month. Searches like this count toward the{" "}
+        account can save up to three and get weekly alerts. If yours doesn&rsquo;t show the option, bookmark the results page and open it once a month. Searches like this count toward the{" "}
         <a href={LI_LIMIT} rel="nofollow noopener" target="_blank">commercial use limit</a>, which starts again on the 1st.
       </p>
 
@@ -203,8 +200,7 @@ export default function Page() {
         <code className="gb2-code">{CHECK}</code>
       </p>
       <p>
-        Once a month, open each profile and type what it says today. The last column tells you who moved. These four people are
-        invented:
+        Once a month, open each profile and type what it says today. The last column shows what changed. <strong>Check</strong> means you haven&rsquo;t filled in that row yet. Capital letters don&rsquo;t matter, but spelling does: Acme and Acme Inc. count as two companies. These four people are invented:
       </p>
       <CompareTable
         caption="A job change watch list after one monthly check, with invented people"
@@ -235,7 +231,7 @@ export default function Page() {
         <a href={BLS_TENURE} rel="nofollow noopener" target="_blank">
           {NEW_TO_EMPLOYER_PCT}% of US employees had been with their employer for a year or less
         </a>
-        . As a rough guide, a list of {LIST_SIZE} people would give you about {MOVERS_A_YEAR} moves a year, or {MOVERS_A_MONTH} a month.
+        . As a rough guide, a list of {LIST_SIZE} people would give you about {MOVERS_A_YEAR} company moves a year, or {MOVERS_A_MONTH} a month. That leaves out promotions, and it counts people in their first job.
         Expect fewer if your list is mostly managers, because they stay longest: a median of 6.1 years,
         against 4.1 for everybody.
       </p>
@@ -246,12 +242,12 @@ export default function Page() {
           { where: "Every week", steps: ["Open Catch up", "Filter by job changes", "Write to anyone you know well"] },
           { where: "Every month", steps: ["Run your past company search", "Update the watch list", "Check start dates", "Write to the real movers"] },
         ]}
-        caption="The weekly look catches the people who announce it. The monthly one catches the people who don't."
+        caption="The weekly look catches the moves LinkedIn shows you. The monthly one catches the rest of your list."
       />
 
       <h2 id="sales-navigator">Track job changes in Sales Navigator</h2>
       <p>
-        Sales Navigator does this in two ways, and people mix them up.
+        Sales Navigator does this in two ways: an alert and a filter.
       </p>
       <p>
         <strong>The alert is for people you already know about.</strong> Save someone as a lead and you can hear when they move
@@ -269,15 +265,14 @@ export default function Page() {
       </p>
       <p>
         Is that worth paying for? If you have a few dozen people to watch, the spreadsheet does the job. If you want strangers in
-        new roles every week, nothing on a free account replaces that filter. We go through the rest of the trade in{" "}
+        new roles every week, LinkedIn&rsquo;s list of free search filters has nothing like it. We go through the rest of the trade in{" "}
         <Link href="/guides/linkedin-prospecting-without-sales-navigator">prospecting without Sales Navigator</Link>.
       </p>
       <Callout>
         <p>
           <strong>Be careful with tools that watch profiles for you.</strong> LinkedIn{" "}
           <a href={LI_PROHIBITED} rel="nofollow noopener" target="_blank">doesn&rsquo;t permit</a> unauthorized software,
-          extensions or AI agents that copy data from its pages or automate activity, and your account carries the risk. The
-          automation half of that rule covers Nora too, and we explain what it means in{" "}
+          extensions or AI agents that copy data from its pages or automate activity, and your account carries the risk. Nora reads profiles and sends through your own account, so the same rule covers it too. We explain what that means in{" "}
           <Link href="/guides/is-linkedin-automation-safe">is LinkedIn automation safe</Link>.
         </p>
       </Callout>
@@ -304,7 +299,7 @@ export default function Page() {
         <p>&ldquo;{NOTE}&rdquo;</p>
       </Callout>
       <p>
-        <strong>The company they left.</strong> This is the one people forget. When your contact leaves a customer, somebody else
+        <strong>The company they left.</strong> When your contact leaves a customer, somebody else
         now decides whether to keep you. Ask who took over, this week, before the renewal comes around.
       </p>
       <p>
@@ -314,7 +309,7 @@ export default function Page() {
       </p>
       <p>
         Nora uses the same signal, in a smaller way. It doesn&rsquo;t watch a list of names for you. But when somebody it finds
-        started their job recently and LinkedIn shows the date, their card says New role, and that counts in their favor when
+        started their job in the last 90 days and LinkedIn shows the date, their card says New role, and that counts in their favor when
         Nora decides who to write to first. Fit still counts for more.
       </p>
     </ArticleLayout>
