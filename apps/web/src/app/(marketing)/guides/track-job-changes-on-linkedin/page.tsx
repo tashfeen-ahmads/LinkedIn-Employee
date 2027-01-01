@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { INVITE_NOTE_MAX_CHARS } from "@le/shared";
+import { INVITE_NOTE_MAX_CHARS, NEW_ROLE_WINDOW_DAYS } from "@le/shared";
 import { ArticleLayout, articleMeta, Callout, CompareTable, type Faq } from "@/components/article";
 import { ClickPath } from "@/components/seo/media-figures";
 
@@ -309,7 +309,7 @@ export default function Page() {
       </p>
       <p>
         Nora uses the same signal, in a smaller way. It doesn&rsquo;t watch a list of names for you. But when somebody it finds
-        started their job in the last 90 days and LinkedIn shows the date, their card says New role, and that counts in their favor when
+        started their job in the last {NEW_ROLE_WINDOW_DAYS} days and LinkedIn shows the date, their card says New role, and that counts in their favor when
         Nora decides who to write to first. Fit still counts for more.
       </p>
     </ArticleLayout>

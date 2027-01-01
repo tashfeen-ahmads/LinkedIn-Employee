@@ -1,7 +1,7 @@
 import { accountDisconnected, threadRefusesReplies } from "./provider-errors.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { invitationSentAt } from "./invitations.js";
-import type { ProspectCandidate } from "@le/shared";
+import { NEW_ROLE_WINDOW_DAYS, type ProspectCandidate } from "@le/shared";
 import type {
   OwnProfile,
   ProviderCompany,
@@ -2185,7 +2185,7 @@ function startedRoleRecently(raw: UnipileRawProfile): boolean {
   if (!start) return false;
   const parsed = Date.parse(start);
   if (Number.isNaN(parsed)) return false;
-  return Date.now() - parsed < 90 * 86_400_000;
+  return Date.now() - parsed < NEW_ROLE_WINDOW_DAYS * 86_400_000;
 }
 
 function mapAccountStatus(status: string): AccountHealth {

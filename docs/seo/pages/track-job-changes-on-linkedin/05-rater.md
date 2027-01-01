@@ -90,3 +90,53 @@ Replace with: "If yours doesn't show the option, bookmark the results page and o
 - Formula: both versions parsed and ran in a JavaScript formula engine on 11 test rows, with blanks passed as empty text. That engine compares case-sensitively; Excel and Google Sheets do not, so the case row was judged from known behavior. IF, OR, TRIM and <> exist in both apps. Not opened in Excel or Google Sheets themselves. Locales that use a semicolon between arguments need semicolons.
 - Overlap: highest shared 6-word phrases with another guide is 6.3% (export-linkedin-connections), mostly the shared "Read next" and trial text.
 - The linked follow-up guide does include a role change message, and every sample there asks a question.
+
+# Round 2
+
+1 January 2027, by the gatekeeper, on the built page at 3cea9f8. Cited pages were opened again, not taken from round 1.
+
+| Dimension | Round 1 | Round 2 |
+|---|---|---|
+| Answers fast | 94 | 95 |
+| Information gain | 90 | 91 |
+| Accuracy | 82 | 93 |
+| Flow | 91 | 92 |
+| Voice | 88 | 91 |
+| Title and meta | 95 | 95 |
+| Zero overlap | 93 | 92 |
+
+Verdict: PASS, 90 or more on every dimension. One rulebook item is still open (the typed "90 days"); see `06-playbook-check.md`.
+
+## The 12 fixes
+All 12 are in the built text and none of the old phrases remain.
+
+| Fix | Checked against | Result |
+|---|---|---|
+| 1 Nora disclosure | a1341387: tools that "copy data, modify the appearance of, or automate activity" | Correct |
+| 2 Formula | Built text matches the proposed formula; straight quotes, 12 opening and 12 closing brackets | Correct |
+| 3 "Check" explained | Formula logic | Correct |
+| 4 Catch up | a795321: "the most relevant updates" | Correct |
+| 5 Sharing switch | a529062: setting named "Share profile updates"; "some types of profile edits won't generate notifications" | Correct |
+| 6 BLS limits | BLS, 24 September 2026: 20.6%, 4.1 years, 6.1 for management | Correct; 21 and 2 recomputed |
+| 7 Marlow note | 156 characters, limit 200 | Correct |
+| 8 Nadia | Agrees with the next paragraph | Correct |
+| 9 90 days | `startedRoleRecently` | Correct, but typed |
+| 10 Saved search | a545596: "Save up to three searches and get weekly alerts" | Correct |
+| 11 Filler | Four lines gone or replaced | Correct |
+| 12 Overclaims | a525054 lists no job change filter | Correct |
+
+The other cited pages also match: notifications, bell, search limit reset, export change, both Sales Navigator alert lines, Changed jobs, weekly saved-search emails.
+
+## The formula in Excel and Google Sheets
+| Point | Evidence | Result |
+|---|---|---|
+| `<>` means not equal | Microsoft's operator table; Google's NE page, "Equivalent to the "<>" operator" | Confirmed for both |
+| TRIM removes leading, trailing and repeated spaces | Both TRIM pages | Confirmed for both |
+| IF takes test, true, false | Google's IF page. Excel's IF page was not opened | Confirmed for Sheets; standard in Excel |
+| Capital letters don't matter | Not stated on the vendors' operator pages. Journal of Accountancy says it for Excel; Tiller and OWOX for Sheets. Both vendors describe EXACT as the case-sensitive one | Supported by secondary sources |
+| Result on blanks, spaces, case, spelling | 9 rows worked through the same logic in Python | As the page says |
+
+Not run in Excel or Google Sheets. Two limits, neither a blocker: TRIM leaves a nonbreaking space in both apps, so pasted text can read as "New company" (the page says to type it), and some regional settings need semicolons instead of commas.
+
+## Overlap
+Shared 6-word phrases, whole article element including "Read next": 9.1% with export-linkedin-connections, 4.7% or less with every other page. Under the 10% bar.
