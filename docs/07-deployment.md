@@ -166,7 +166,10 @@ and Referral Nova member), each with the lookup key the webhook maps onto a
 plan, and the two sets of portal settings. It prints the variables to set on
 the worker. Run it where `STRIPE_SECRET_KEY` already is, such as the worker's
 shell. The member price also needs `NORA_MEMBER_CHECK_SECRET` here and the
-same value on Referral Nova's API (one Render environment group linked to both). Point the webhook at
+same value on Referral Nova's API (one Render environment group, `referralnova-nora-member-check`,
+linked to both). Nora's key may not create prices, on purpose: add those in the
+Stripe dashboard. Then `node scripts/stripe-live-check.mjs` in the worker's shell
+proves what each price charges, without charging anybody. Point the webhook at
 `$WORKER_URL/webhooks/stripe` and subscribe to `checkout.session.completed` and
 `customer.subscription.*`.
 
