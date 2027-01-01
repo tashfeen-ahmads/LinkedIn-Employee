@@ -139,11 +139,15 @@ const EnvSchema = z.object({
   STRIPE_PRICE_PRO_MEMBER_YEARLY: z.string().optional(),
   STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY: z.string().optional(),
   STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY: z.string().optional(),
-  /** The Stripe portal settings (bpc_…) that list the member prices only. */
+  /**
+   * Nora's own Stripe portal settings (bpc_…), for the public prices and for
+   * the member prices. Never the account's default, which is Referral Nova's.
+   */
+  STRIPE_PORTAL_CONFIG: z.string().optional(),
   STRIPE_PORTAL_MEMBER_CONFIG: z.string().optional(),
   /** Where Referral Nova answers "is this a member", and the secret both sides share. */
   REFERRALNOVA_API_URL: z.string().default("https://api.referralnova.com"),
-  REFERRALNOVA_MEMBER_SECRET: z.string().optional(),
+  NORA_MEMBER_CHECK_SECRET: z.string().optional(),
   EMAIL_PROVIDER: z.enum(["resend", "mock", "off"]).default("off"),
   RESEND_API_KEY: z.string().optional(),
   /** e.g. "Nora <hello@norasdr.com>" */

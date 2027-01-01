@@ -1982,7 +1982,8 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
    *
    * Somebody on a member price opens the settings that list the member prices,
    * so moving from Pro to Autopilot keeps the price they joined at. Everybody
-   * else opens the default, which never lists them.
+   * else opens Nora's public settings, which never list them. The account's
+   * default settings are Referral Nova's and offer its plan, not ours.
    */
   app.post("/jobs/portal", async (c) => {
     const parsed = LinkRequest.safeParse(await c.req.json().catch(() => null));
@@ -2013,7 +2014,7 @@ export function createServer(ctx: WorkerContext, queues: Queues, connection?: IO
           ? isMemberPriceKey(await stripe.subscriptionPriceKey(workspace.stripe_subscription_id))
           : false;
       const session = await stripe.createPortalSession({
-        ...(memberConfig && onMemberPrice ? { configuration: memberConfig } : {}),
+        configuration: (onMemberPrice ? memberConfig : ctx.env.STRIPE_PORTAL_CONFIG?.trim()) || undefined,
         customerId: workspace.stripe_customer_id,
         returnUrl: `${ctx.env.APP_URL}/app/profile/billing`,
       });

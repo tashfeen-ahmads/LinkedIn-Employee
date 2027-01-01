@@ -2905,8 +2905,10 @@ tests that were verified by deliberately breaking the code.
     *Prices, not a coupon.* Money off a yearly price follows a customer who
     switches to monthly in the portal, and $200 off $49 is free for good. So
     there are four member prices (`MEMBER_PRICE_KEY`), and a member's portal
-    opens `STRIPE_PORTAL_MEMBER_CONFIG`, which lists only those. Never add a
-    member price to the default portal settings: everybody could switch to it.
+    opens `STRIPE_PORTAL_MEMBER_CONFIG`, which lists only those, while everybody
+    else opens `STRIPE_PORTAL_CONFIG`. The Stripe account is shared with
+    Referral Nova and its default portal settings are Referral Nova's: never
+    send a Nora customer there, and never list a Nora price in them.
 
     The price is kept for as long as the subscription runs. Membership is not
     re-checked later. Revenue in the console reads `member` off the `billing.*`

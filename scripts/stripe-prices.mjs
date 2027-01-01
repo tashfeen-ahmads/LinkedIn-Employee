@@ -16,7 +16,6 @@
  */
 const KEY = process.env.STRIPE_SECRET_KEY?.trim();
 const APPLY = process.argv.includes("--apply");
-const VERSION = "nora-member-v1";
 if (!KEY) fail("STRIPE_SECRET_KEY is not set.");
 
 const WANTED = [
@@ -82,61 +81,48 @@ for (const [variable, plan, lookup, amount, interval] of WANTED) {
   ids[variable] = made.id;
 }
 
-/** Portal settings listing exactly these prices, grouped by product. */
-function portalProducts(members) {
-  const byProduct = {};
-  for (const [variable, plan, lookup] of WANTED) {
-    if (lookup.includes("_member_") === members) (byProduct[product[plan]] ??= []).push(ids[variable]);
-  }
-  const form = {};
-  Object.entries(byProduct).forEach(([id, prices], i) => {
-    form[`features[subscription_update][products][${i}][product]`] = id;
-    prices.forEach((price, j) => (form[`features[subscription_update][products][${i}][prices][${j}]`] = price));
+/**
+ * Nora's own portal settings, one set for the public prices and one for the
+ * member prices. The account's default settings belong to Referral Nova, which
+ * shares this Stripe account: they are never read for a decision or written,
+ * because a price listed there is one its members could switch to.
+ */
+function portalForm(kind) {
+  const form = {
+    "business_profile[headline]": "Nora: your plan, card and invoices",
+    "features[subscription_update][enabled]": "true",
+    "features[subscription_update][default_allowed_updates][0]": "price",
+    "features[subscription_update][proration_behavior]": "always_invoice",
+    // Changing plan inside the trial keeps the trial (rule 67).
+    "features[subscription_update][trial_update_behavior]": "continue_trial",
+    "features[subscription_cancel][enabled]": "true",
+    "features[subscription_cancel][mode]": "at_period_end",
+    "features[payment_method_update][enabled]": "true",
+    "features[invoice_history][enabled]": "true",
+    "metadata[nora]": kind,
+  };
+  ["pro", "autopilot"].forEach((plan, i) => {
+    form[`features[subscription_update][products][${i}][product]`] = product[plan];
+    WANTED.filter(([, p, lookup]) => p === plan && lookup.includes("_member_") === (kind === "member")).forEach(([variable], j) => {
+      form[`features[subscription_update][products][${i}][prices][${j}]`] = ids[variable];
+    });
   });
   return form;
 }
 
 const { data: configs } = await stripe("GET", "/billing_portal/configurations", { limit: "100", active: "true" });
-const fallback = configs.find((c) => c.is_default);
-const noraMember = configs.find((c) => c.metadata?.nora === VERSION);
-const listed = fallback?.features?.subscription_update?.products ?? [];
-console.log(`default portal: ${fallback?.id ?? "none"}, switching ${fallback?.features?.subscription_update?.enabled ? "on" : "off"}`);
-// Other products in the same default settings are somebody else's: kept as they are.
-const nora = new Set(Object.values(product));
-const others = listed.filter((p) => !nora.has(p.product));
-if (others.length) console.log(`default portal also lists ${others.length} other product(s), kept as they are`);
-console.log(`member portal: ${noraMember?.id ?? "to be created"}`);
+const portals = [["public", "STRIPE_PORTAL_CONFIG"], ["member", "STRIPE_PORTAL_MEMBER_CONFIG"]];
+for (const [kind, variable] of portals) {
+  const held = configs.find((c) => c.metadata?.nora === kind && !c.is_default);
+  console.log(`${held ? "update " : "create "} ${kind} portal ${held?.id ?? ""}`);
+  if (!APPLY) continue;
+  const made = await stripe("POST", `/billing_portal/configurations${held ? `/${held.id}` : ""}`, portalForm(kind));
+  ids[variable] = made.id;
+}
 
 if (!APPLY) {
   console.log("\nNothing was changed. Run again with --apply.");
   process.exit(0);
 }
-
-if (fallback?.features?.subscription_update?.enabled) {
-  const form = portalProducts(false);
-  others.forEach((p, i) => {
-    form[`features[subscription_update][products][${i + nora.size}][product]`] = p.product;
-    p.prices.forEach((price, j) => (form[`features[subscription_update][products][${i + nora.size}][prices][${j}]`] = price));
-  });
-  await stripe("POST", `/billing_portal/configurations/${fallback.id}`, form);
-  console.log("default portal now lists the new public prices");
-} else {
-  console.log("default portal does not let customers switch plans, so it was left alone");
-}
-
-const memberForm = {
-  "features[subscription_update][enabled]": "true",
-  "features[subscription_update][default_allowed_updates][0]": "price",
-  "features[subscription_update][proration_behavior]": fallback?.features?.subscription_update?.proration_behavior ?? "create_prorations",
-  "features[subscription_cancel][enabled]": "true",
-  "features[subscription_cancel][mode]": "at_period_end",
-  "features[payment_method_update][enabled]": "true",
-  "features[invoice_history][enabled]": "true",
-  "metadata[nora]": VERSION,
-  ...portalProducts(true),
-};
-const member = await stripe("POST", `/billing_portal/configurations${noraMember ? `/${noraMember.id}` : ""}`, memberForm);
-
 console.log("\nSet these on the worker:");
-for (const [variable] of WANTED) console.log(`${variable}=${ids[variable]}`);
-console.log(`STRIPE_PORTAL_MEMBER_CONFIG=${member.id}`);
+for (const [variable, id] of Object.entries(ids)) console.log(`${variable}=${id}`);

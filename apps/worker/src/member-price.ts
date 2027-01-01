@@ -16,7 +16,7 @@ import type { Db } from "@le/db";
 export type Membership = "member" | "not_member" | "unknown";
 
 export type MemberPriceEnv = Partial<
-  Record<(typeof MEMBER_BILLING_ENV_KEYS)[number] | "REFERRALNOVA_API_URL" | "REFERRALNOVA_MEMBER_SECRET", string | undefined>
+  Record<(typeof MEMBER_BILLING_ENV_KEYS)[number] | "REFERRALNOVA_API_URL" | "NORA_MEMBER_CHECK_SECRET", string | undefined>
 >;
 
 /** Whether the member price can be sold at all: every price, and a way to check. */
@@ -24,7 +24,7 @@ export function memberPricingConfigured(env: MemberPriceEnv): boolean {
   return (
     MEMBER_BILLING_ENV_KEYS.every((key) => Boolean(env[key]?.trim())) &&
     Boolean(env.REFERRALNOVA_API_URL?.trim()) &&
-    Boolean(env.REFERRALNOVA_MEMBER_SECRET?.trim())
+    Boolean(env.NORA_MEMBER_CHECK_SECRET?.trim())
   );
 }
 
@@ -42,7 +42,7 @@ export async function checkMembership(
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${env.REFERRALNOVA_MEMBER_SECRET}`,
+        authorization: `Bearer ${env.NORA_MEMBER_CHECK_SECRET}`,
       },
       body: JSON.stringify({ email }),
       signal: AbortSignal.timeout(TIMEOUT_MS),

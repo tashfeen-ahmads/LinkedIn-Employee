@@ -340,9 +340,10 @@ describe("the Stripe webhook and checkout routes", () => {
       STRIPE_PRICE_PRO_MEMBER_YEARLY: "price_mpy",
       STRIPE_PRICE_AUTOPILOT_MEMBER_MONTHLY: "price_mam",
       STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY: "price_may",
+      STRIPE_PORTAL_CONFIG: "bpc_public",
       STRIPE_PORTAL_MEMBER_CONFIG: "bpc_member",
       REFERRALNOVA_API_URL: "https://rn.test/",
-      REFERRALNOVA_MEMBER_SECRET: "shared",
+      NORA_MEMBER_CHECK_SECRET: "shared",
     };
     afterEach(() => vi.unstubAllGlobals());
 
@@ -421,7 +422,7 @@ describe("the Stripe webhook and checkout routes", () => {
     });
 
     it("is not offered, and asks nobody, until every price and the secret are set", async () => {
-      const { REFERRALNOVA_MEMBER_SECRET: _s, ...noSecret } = members;
+      const { NORA_MEMBER_CHECK_SECRET: _s, ...noSecret } = members;
       const { STRIPE_PRICE_AUTOPILOT_MEMBER_YEARLY: _p, ...noPrice } = members;
       for (const env of [noSecret, noPrice, configured]) {
         const sent = network(true);
@@ -433,7 +434,7 @@ describe("the Stripe webhook and checkout routes", () => {
 
     it("opens the member portal only for a subscription on a member price", async () => {
       const live = { stripe_customer_id: "cus_1", stripe_subscription_id: "sub_1", subscription_status: "active" };
-      for (const [key, config] of [["autopilot_member_yearly", "bpc_member"], ["pro_monthly", null]] as const) {
+      for (const [key, config] of [["autopilot_member_yearly", "bpc_member"], ["pro_monthly", "bpc_public"]] as const) {
         const sent = network(true, key);
         expect((await post(memberServer(members, true, live), "/jobs/portal")).status).toBe(200);
         const form = new URLSearchParams(sent.find((s) => s.url.includes("/billing_portal/sessions"))?.body);
